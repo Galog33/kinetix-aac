@@ -29,6 +29,15 @@ class LanguageTest extends TestCase
         $this->get(route('login'))->assertOk()->assertSee('Conta ou e-mail')->assertSee('Senha');
     }
 
+    public function test_topbar_flags_mark_the_current_language(): void
+    {
+        foreach (['pt_BR' => 'Português', 'en' => 'English'] as $locale => $label) {
+            $this->withSession(['locale' => $locale])->get(route('login'))->assertOk()
+                ->assertSee('value="'.$locale.'" aria-label="'.$label.'" data-tooltip="'.$label.'" aria-pressed="true"', false)
+                ->assertDontSee('Español');
+        }
+    }
+
     public function test_an_unsupported_language_does_not_change_the_session(): void
     {
         $this->withSession(['locale' => 'pt_BR'])->from(route('login'))
