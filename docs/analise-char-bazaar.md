@@ -1,158 +1,158 @@
-# Char Bazaar: análise completa para implementação
+# Char Bazaar: complete analysis for implementation
 
-Data da análise: 09/12/2026. Referências usadas:
+Analysis Date: 09/12/2026. References used:
 
-- a página salva do RubinOT (`TibiaWiki/Rubinot/Bazaar - RubinOT.html`, lista "Leilões Atuais", e os bundles JS dela: endpoints, campos, textos e validações);
-- o FAQ oficial do Tibia, tópico *Character Auctions* (entradas 132, 191–203 e 220);
-- **o nosso próprio servidor** (`meu-server/canary/canary-main/src/game/character_auction/*`, `config.lua`, migração `63.lua`). É ele quem manda: o site tem que seguir o mesmo contrato de banco.
-
----
-
-## 1. Onde estamos e o que falta
-
-| Parte | Quem faz | Situação |
-|---|---|---|
-| Criar o leilão (condições, preço inicial, data de fim, destaques) | Cliente 15.40 → servidor (pacote 0x76) | **Pronto no servidor** |
-| Iniciar, encerrar, cobrar, pagar o vendedor, transferir o personagem, anular | Ciclo do servidor (`processAuctions`), no startup e no server save | **Pronto no servidor** |
-| Cancelar leilão sem lance | Servidor (`/auction cancel <id>`, só GM) | Pronto no servidor e no site (página do leilão e Meus Leilões; `App\Support\BazaarCancellation`) |
-| Listar leilões, histórico, meus leilões, meus lances, favoritos | Site | **Pronto (versão simples)** em `BazaarController` + `app/Support/Bazaar.php` |
-| **Dar lance** | Site (no Tibia oficial os lances só existem no site) | **Falta. Ninguém grava em `character_auction_bids` hoje.** |
-| Página de detalhes do leilão (abas) | Site | **Falta** |
-| Modal "Resumo" na lista | Site | **Falta** |
-| Pagar um leilão "aguardando pagamento" | Site/ciclo | O ciclo já tenta de novo a cada server save; falta mostrar isso no site |
-
-Conclusão: o servidor está completo; o trabalho do site é **lance**, **detalhes**, **resumo**, **cancelar/abortar** e o **visual** da lista. O texto atual da lista ("Os lances são dados dentro do jogo") está errado e deve sair quando o lance existir.
+- the saved RubinOT page (`TibiaWiki/Rubinot/Bazaar - RubinOT.html`, "Current Auctions" list, and its JS bundles: endpoints, fields, texts, and validations);
+- the official Tibia FAQ, topic *Character Auctions* (entries 132, 191–203, and 220);
+- **our own server** (`meu-server/canary/canary-main/src/game/character_auction/*`, `config.lua`, migration `63.lua`). It is the authority: the site must follow the same database contract.
 
 ---
 
-## 2. Regras do Char Bazaar
+## 1. Where we are and what remains
 
-### 2.1 Configuração do nosso servidor (`config.lua`)
-
-| Chave | Valor | Uso |
+| Part | Who does | Status |
 |---|---|---|
-| `characterAuctionFee` | 50 | Taxa do vendedor, em coins **transferíveis**, reservada ao criar |
-| `characterAuctionCommissionPercent` | 12 | Comissão sobre o preço final, arredondada para baixo (a favor do vendedor) |
-| `characterAuctionMinBid` | 57 | Menor preço inicial aceito |
-| `characterAuctionMinDays` / `MaxDays` | 1 / 28 | Duração permitida (fansites citam 2–28 no oficial; ajustável) |
-| `characterAuctionMinLevel` | 8 | Nível mínimo para leiloar |
-| `PaymentDays` (código) | 7 | Prazo para o vencedor pagar |
-| `MaximumItems` / `MaximumHighlights` (código) | 4 / 5 | Itens em destaque / argumentos de venda (store items contam como argumento) |
+| Create the auction (conditions, starting price, end date, highlights) | Client 15.40 → Server (package 0x76) | **Ready on Server** |
+| Start, end, collect, pay the seller, transfer the character, cancel | Server Cycle (`processAuctions`), on startup and server save | **Ready on Server** |
+| Cancel auction without bid | Server (`/auction cancel <id>`, GM only) | Ready on server and site (auction page and My Auctions; `App\Support\BazaarCancellation`) |
+| List auctions, history, my auctions, my bids, favorites | Site | **Ready (simple version)** in `BazaarController` + `app/Support/Bazaar.php` |
+| **Place bid** | Site (on the official Tibia, bids only exist on the site) | **Remaining. No one records in `character_auction_bids` today.** |
+| Auction details page (tabs) | Site | **Remaining** |
+| "Summary" modal in the list | Site | **Remaining** |
+| Paying an auction "awaiting payment" | Site/cycle | The cycle already attempts again on each server save; remaining to show this on the site |
 
-O site deve ler esses valores de um lugar só (sugestão: `config/ot.php` → `bazaar`), nunca espalhar números nas views.
+Conclusion: the server is complete; the site's work is **bid**, **details**, **summary**, **cancel/abort**, and the **visual** of the list. The current list text ("Bids are given in-game") is incorrect and must be removed when the bid exists.
 
-### 2.2 Vendedor e personagem (validado pelo servidor ao criar)
+---
 
-Conta: só **um** leilão ativo por conta; 2FA; coins transferíveis ≥ taxa. Personagem: nível ≥ 8; sem casa, sem lance em casa, sem transferência de casa; fora de guild e sem convite; sem ofertas no Market; sem exclusão agendada; sem skull; em protection zone; sem logout block. Casado pode: é divorciado na venda.
+## 2. Char Bazaar Rules
 
-Enquanto o leilão está pendente, ativo ou aguardando pagamento, **o personagem não loga** (`protocolgame.cpp`, `isPlayerOnAuction`). Por isso os dados dele ficam congelados e o site pode ler as tabelas do jogo direto para a página de detalhes. O site já bloqueia excluir personagem/conta nesse estado (`CharacterController`, `AccountExtrasController`).
+### 2.1 Server Configuration (`config.lua`)
 
-### 2.3 Estados
+| Key | Value | Usage |
+|---|---|---|
+| `characterAuctionFee` | 50 | Seller fee, in **transferable** coins, reserved when creating |
+| `characterAuctionCommissionPercent` | 12 | Commission on the final price, rounded down (in favor of the seller) |
+| `characterAuctionMinBid` | 57 | Minimum initial price accepted |
+| `characterAuctionMinDays` / `MaxDays` | 1 / 28 | Allowed duration (fansites cite 2–28 on official; adjustable) |
+| `characterAuctionMinLevel` | 8 | Minimum level to auction |
+| `PaymentDays` (code) | 7 | Time for winner to pay |
+| `MaximumItems` / `MaximumHighlights` (code) | 4 / 5 | Featured items / sales arguments (store items count as argument) |
 
-O leilão começa **no próximo server save** depois de criado (`start_at`). O ciclo só roda no server save e no startup do servidor. Logo, entre `end_at` e o próximo server save o leilão continua com `status = 1` no banco: **o site precisa tratar `end_at <= agora` como encerrado** (sem lance, rótulo "Processando").
+The site must read these values from one place only (suggestion: `config/ot.php` → `bazaar`), never scatter numbers across views.
 
-| `status` | Servidor | Rótulo no site (RubinOT) | Observação |
+### 2.2 Seller and character (validated by the server upon creation)
+
+Account: only **one** active auction per account; 2FA; transferable coins ≥ fee. Character: level ≥ 8; no house, no bid on house, no house transfer; not in a guild and no invite; no offers on Market; no scheduled exclusion; no skull; in protection zone; no logout block. Married can: is divorced at sale.
+
+While the auction is pending, active, or awaiting payment, **the character cannot log in** (`protocolgame.cpp`, `isPlayerOnAuction`). Therefore, its data remains frozen and the site can read the game tables directly for the details page. The site already blocks deleting character/account in this state (`CharacterController`, `AccountExtrasController`).
+
+### 2.3 States
+
+The auction starts **at the next server save** after creation (`start_at`). The cycle only runs at server save and server startup. Therefore, between `end_at` and the next server save, the auction continues with `status = 1` in the database: **the site must treat `end_at <= now` as closed** (no bid, label "Processing").
+
+| `status` | Server | Label on site (RubinOT) | Note |
 |---|---|---|---|
-| 0 | Pending | "Iniciando em Breve" / "Prestes a Iniciar" | Aparece em Meus Leilões; não aparece em Leilões Atuais |
-| 1 e `end_at > agora` | Running | "Ativo" | Aceita lance |
-| 1 e `end_at <= agora` | Running (não processado) | "Processando" | Não aceita lance |
-| 2 | AwaitingPayment | "Processando" | Vencedor tem até `payment_due_at`; o ciclo tenta cobrar a cada server save |
-| 3 | Finished | "Finalizado" | Vendido (`bidder_account_id` preenchido) ou terminou sem lance |
-| 4 | Cancelled | "Cancelado" (ou "Abortado", ver 2.6) | |
-| 5 | Annulled | "Cancelado" | Vencedor não pagou |
+| 0 | Pending | "Starting Soon" / "About to Start" | Appears in My Auctions; does not appear in Current Auctions |
+| 1 and `end_at > now` | Running | "Active" | Accepts bid |
+| 1 and `end_at <= now` | Running (unprocessed) | "Processing" | Does not accept bid |
+| 2 | AwaitingPayment | "Processing" | Winner has until `payment_due_at`; the cycle attempts to charge at each server save |
+| 3 | Finished | "Completed" | Sold (`bidder_account_id` filled) or ended without bid |
+| 4 | Cancelled | "Cancelled" (or "Aborted", see 2.6) | |
+| 5 | Annulled | "Cancelled" | Winner did not pay |
 
-`STATUS_LABELS` em `app/Support/Bazaar.php` já existe; acrescentar o caso "status 1 vencido = Processando" e diferenciar "Vendido" de "Sem lances" no status 3.
+`STATUS_LABELS` in `app/Support/Bazaar.php` already exists; add the case "status 1 expired = Processing" and differentiate "Sold" from "No bids" in status 3.
 
-### 2.4 Lance (o que falta construir)
+### 2.4 Bid (what remains to be built)
 
-Regras do Tibia (FAQ 192 e 196), que o site deve reproduzir:
+Tibia rules (FAQ 192 and 196), which the site must reproduce:
 
-- Só com conta logada; **o vendedor não pode dar lance no próprio leilão**.
-- O jogador informa o **limite máximo** que aceita pagar (lance por procuração, estilo eBay). Ele paga só o necessário para ficar na frente.
-- Só valem **coins transferíveis** (`accounts.coins_transferable`).
-- Ao dar o lance, **10% do limite fica reservado** (mínimo **51**). Ex.: limite 1.000 → reserva 100; subir para 2.000 → reserva total 200 (reserva mais 100).
-- **Lance não pode ser cancelado.**
-- Venceu e tem saldo: o servidor desconta no fim (usa a reserva primeiro). Venceu sem saldo: 7 dias para ter as coins; se não tiver, perde a reserva e o leilão é anulado.
+- Only with a logged-in account; **the seller cannot bid on their own auction**.
+- The player specifies the **maximum limit** they are willing to pay (proxy bid, eBay style). They only pay what is necessary to stay ahead.
+- Only **transferable coins** count (`accounts.coins_transferable`).
+- When placing a bid, **10% of the limit is reserved** (minimum **51**). Ex.: limit 1,000 → reserve 100; increase to 2,000 → total reserve 200 (reserve plus 100).
+- **Bid cannot be cancelled**.
+- Won and have balance: the server deducts at the end (uses the reserve first). Won without balance: 7 days to obtain the coins; if not obtained, the reserve is lost and the auction is annulled.
 
-Exemplo do FAQ (preço inicial 700): X dá limite 900 → X lidera; Y dá 800 → X continua, preço sobe para ~801; Y dá 1.000 → Y lidera pagando ~901. O FAQ é ambíguo em 1 coin no caso de um único licitante; **regra adotada** (ver decisões na seção 9):
+FAQ example (starting price 700): X sets limit 900 → X leads; Y sets 800 → X continues, price rises to ~801; Y sets 1,000 → Y leads paying ~901. The FAQ is ambiguous regarding 1 coin in the case of a single bidder; **adopted rule** (see decisions in section 9):
 
 ```
-mínimo do próximo lance = current_bid > 0 ? current_bid + 1 : start_bid
+minimum next bid = current_bid > 0 ? current_bid + 1 : start_bid
 
-novo lance L da conta A (já validado L >= mínimo):
-  se não há líder:                líder = A, bid_limit = L, current_bid = start_bid
-  se A já é o líder:              só pode subir o próprio limite (L > bid_limit); current_bid não muda
-  se L > bid_limit (do líder B):  líder = A, current_bid = min(bid_limit + 1, L), bid_limit = L   → B foi superado
-  se L <= bid_limit:              líder continua B, current_bid = min(L + 1, bid_limit)          → A foi superado na hora
+new bid L from account A (L >= minimum already validated):
+  if there is no leader:         leader = A, bid_limit = L, current_bid = start_bid
+  if A is already the leader:    can only raise their own limit (L > bid_limit); current_bid stays unchanged
+  if L > bid_limit (leader B):   leader = A, current_bid = min(bid_limit + 1, L), bid_limit = L   → B is outbid
+  if L <= bid_limit:             B remains leader, current_bid = min(L + 1, bid_limit)          → A is immediately outbid
 ```
 
-Empate (L == limite do líder): ganha quem deu primeiro. Mostrar ao usuário, depois do lance, se ele está vencendo ou se foi superado na hora.
+Draw (L == leader limit): the winner is the one who bids first. Show the user, after the bid, whether they are winning or have been surpassed at that moment.
 
-**Contrato com o servidor** (o ciclo lê exatamente isto):
+**Contract with the server** (the cycle reads exactly this):
 
-- `character_auctions.current_bid` = preço que o líder paga; `bid_limit` = limite do líder; `bidder_account_id` = conta do líder. O ciclo considera "tem lance" quando `bidder_account_id <> 0 AND current_bid > 0`.
-- `character_auction_bids` = uma linha por lance: `auction_id`, `account_id`, `bid_limit`, `reserved` (reserva **acrescentada** por aquele lance), `created_at` (Unix). O ciclo soma `reserved` por conta.
-- Reserva = mover coins: `coins_transferable -= X`, `coins_reserved += X` na mesma conta, e registrar em `coins_transactions` + `store_history` como o servidor faz (`recordCoins`, descrição tipo `Character Auction bid reserve (Nome)`).
-- No fim, o servidor devolve a reserva de quem perdeu, usa a do vencedor, cobra o resto, paga o vendedor (`preço − comissão`), consome a taxa e move o personagem.
+- `character_auctions.current_bid` = price the leader pays; `bid_limit` = leader limit; `bidder_account_id` = leader account. The cycle considers "has bid" when `bidder_account_id <> 0 AND current_bid > 0`.
+- `character_auction_bids` = one line per bid: `auction_id`, `account_id`, `bid_limit`, `reserved` (reserve **added** by that bid), `created_at` (Unix). The cycle sums `reserved` per account.
+- Reserve = move coins: `coins_transferable -= X`, `coins_reserved += X` in the same account, and register in `coins_transactions` + `store_history` as the server does (`recordCoins`, description type `Character Auction bid reserve (Name)`).
+- At the end, the server returns the reserve of the loser, uses the winner's reserve, charges the remainder, pays the seller (`price − commission`), consumes the fee, and moves the character.
 
-**Reserva de quem foi superado: devolvida na hora** (decisão 1). Zerar `reserved` das linhas da conta superada e voltar as coins para transferível, na mesma transação. O servidor continua devolvendo no fim o que ainda estiver reservado, então os dois lados ficam coerentes. A conta superada que der novo lance paga a reserva de novo.
+**Reserve of the surpassed player: returned immediately** (decision 1). Zero `reserved` on the lines of the surpassed account and return the coins to transferable, in the same transaction. The server continues to return at the end what is still reserved, so both sides remain consistent. The surpassed account that makes a new bid pays the reserve again.
 
-**Transação** (obrigatória, o ciclo usa `SELECT ... FOR UPDATE` na mesma linha):
+**Transaction** (mandatory, the cycle uses `SELECT ... FOR UPDATE` on the same line):
 
-1. `SELECT ... FROM character_auctions WHERE id = ? FOR UPDATE` (conexão `canary`).
-2. Validar: `status = 1`, `start_at <= agora < end_at`, conta ≠ vendedor, `L >= mínimo`, `L <= 999.999.999`, regra do líder (acima).
-3. Calcular a reserva nova da conta: `max(51, ceil(L × 10%)) − soma(reserved da conta neste leilão)`; se > 0, `SELECT coins_transferable FROM accounts WHERE id = ? FOR UPDATE` e exigir saldo.
-4. Gravar a linha em `character_auction_bids`, mover coins, atualizar o leilão, devolver a reserva do superado (se a decisão for "na hora").
-5. Commit. Qualquer erro → rollback e mensagem.
+1. `SELECT ... FROM character_auctions WHERE id = ? FOR UPDATE` (connection `canary`).
+2. Validate: `status = 1`, `start_at <= now < end_at`, account ≠ seller, `L >= minimum`, `L <= 999,999,999`, leader rule (above).
+3. Calculate the new reserve of the account: `max(51, ceil(L × 10%)) − sum(account reserved amounts in this auction)`; if > 0, `SELECT coins_transferable FROM accounts WHERE id = ? FOR UPDATE` and require balance.
+4. Write the line in `character_auction_bids`, move coins, update the auction, return the reserve of the surpassed player (if the decision is "immediately").
+5. Commit. Any error → rollback and message.
 
-Validação no PHP com Form Request (`PlaceBidRequest`) e a regra de negócio numa classe em `app/Support` (ex.: `BazaarBidding`), testável sem HTTP.
+Validation in PHP with Form Request (`PlaceBidRequest`) and business logic in a class in `app/Support` (e.g., `BazaarBidding`), testable without HTTP.
 
-Mensagens (iguais às do RubinOT, já em pt-BR): "Você precisa estar logado para dar um lance.", "Por favor, insira um valor de lance válido.", "Você não pode dar lances no seu próprio leilão.", "Seu lance foi muito baixo.", mais "Coins transferíveis insuficientes para a reserva de X." e "Este leilão já terminou.".
+Messages (same as RubinOT, already in pt-BR): "You need to be logged in to place a bid.", "Please enter a valid bid value.", "You cannot bid on your own auction.", "Your bid is too low.", plus "Insufficient transferable coins for the reserve of X." and "This auction has already ended."
 
-**Fluxo de tela** (igual ao RubinOT): campo numérico + botão "Dar Lance" no card → página **Confirmar Lance** (`/bazaar/{id}/bid?amount=N`) mostrando personagem, lance atual, mínimo, seu limite, **reserva que será feita**, saldo transferível depois da reserva, aviso "lance não pode ser cancelado" → botão confirmar (POST, CSRF, `data-confirm` opcional) → volta para o leilão com `<x-status />`. Throttle na rota (ex.: `throttle:20,1`).
+**Screen flow** (same as RubinOT): numeric field + "Place Bid" button on card → **Confirm Bid** page (`/bazaar/{id}/bid?amount=N`) showing character, current bid, minimum, your limit, **reserve that will be made**, transferable balance after reserve, "bid cannot be cancelled" notice → confirm button (POST, CSRF, `data-confirm` optional) → back to auction with `<x-status />`. Throttle on route (e.g.: `throttle:20,1`).
 
-### 2.5 Fim e transferência (já feito pelo servidor; o site só mostra)
+### 2.5 End and transfer (already done by server; site only shows)
 
-- Vendido: personagem vai para a conta do comprador (`players.account_id`), sai da guild, perde convites, divórcio, hirelings ganham nome novo, sai da VIP list do comprador. Fica no **mesmo mundo**. Leva tudo: inventário, depot, inbox, store inbox, stash, outfits, mounts, skills, quests, conquistas, bênçãos, charms, bestiary etc. (FAQ 198).
-- Vendedor recebe `preço − floor(preço × 12%)` em coins **transferíveis**. No oficial essas coins podem ficar intransferíveis por até 120 dias (FAQ 199); **aqui não** (decisão 4).
-- Só há troca de conta por leilão (FAQ 193); não existe venda direta.
-- Leilão sem lance: termina, taxa não volta.
+- Sold: character goes to buyer's account (`players.account_id`), leaves guild, loses invites, divorce, hirelings get new name, leaves buyer's VIP list. Stays in the **same world**. Takes everything: inventory, depot, inbox, store inbox, stash, outfits, mounts, skills, quests, achievements, blessings, charms, bestiary etc. (FAQ 198).
+- Seller receives `price − floor(price × 12%)` in **transferable** coins. On official these coins can become non-transferable for up to 120 days (FAQ 199); **here not** (decision 4).
+- Only account transfer via auction (FAQ 193); no direct sales exist.
+- Auction without bid: ends, fee not returned.
 
-### 2.6 Cancelar e abortar
+### 2.6 Cancel and abort
 
-RubinOT separa dois botões em "Meus Leilões", que batem com `cancelOutcome` do servidor:
+RubinOT separates two buttons in "My Auctions", which match `cancelOutcome` of the server:
 
-| Ação | Quando | Taxa | Texto RubinOT |
+| Action | When | Fee | RubinOT text |
 |---|---|---|---|
-| **Abortar Leilão** | `status = 0` (ainda não começou) | **devolvida** | "Taxa será reembolsada" / "Leilão abortado com sucesso. X coins foram reembolsadas." |
-| **Cancelar Leilão** | `status = 1`, sem lance | **perdida** | "Sem reembolso" / "Leilão cancelado com sucesso. Nota: Não há reembolso para leilões cancelados." |
-| — | Já tem lance | impossível | — |
+| **Abort Auction** | `status = 0` (has not started yet) | **returned** | "Fee will be refunded" / "Auction aborted successfully. X coins were refunded." |
+| **Cancel Auction** | `status = 1`, no bid | **lost** | "No refund" / "Auction cancelled successfully. Note: No refund for cancelled auctions." |
+| — | Already has bid | impossible | — |
 
-O site precisa reproduzir `CharacterAuction::cancelAuction` em PHP (mesma transação: lock do leilão, devolver ou consumir a taxa de `coins_reserved`, devolver reservas de lances, `status = 4`, `finished_at`). Autorização por Policy (`AuctionPolicy::cancel`: dono do leilão). Sugestão: gravar a diferença abortado/cancelado (hoje os dois viram 4); dá para inferir por `finished_at < start_at`.
+The site needs to reproduce `CharacterAuction::cancelAuction` in PHP (same transaction: lock auction, return or consume fee of `coins_reserved`, return bid reserves, `status = 4`, `finished_at`). Authorization by Policy (`AuctionPolicy::cancel`: auction owner). Suggestion: record the difference aborted/cancelled (today both become 4); can infer by `finished_at < start_at`.
 
-Outros casos do FAQ 201 (conta deletada/congelada, erro técnico) são do servidor/suporte; não entram no site agora.
+Other cases from FAQ 201 (account deleted/frozen, technical error) are from server/support; not included in site now.
 
 ---
 
-## 3. Páginas e rotas
+## 3. Pages and routes
 
-RubinOT usa uma API JSON (`/api/bazaar?…`, `/api/bazaar/{id}?view=summary`, `/api/bazaar/{id}/watch` POST/DELETE, `/abort`, `/cancel`, `history`, `myauctions`, `mybids`, `mywatched`). Nós usamos Blade + JS puro, então:
+RubinOT uses a JSON API (`/api/bazaar?…`, `/api/bazaar/{id}?view=summary`, `/api/bazaar/{id}/watch` POST/DELETE, `/abort`, `/cancel`, `history`, `myauctions`, `mybids`, `mywatched`). We use Blade + pure JS, so:
 
-| Rota (nome) | Método | O que faz | Existe? |
+| Route (name) | Method | What it does | Exists? |
 |---|---|---|---|
-| `/bazaar` (`bazaar`) | GET | Leilões Atuais (status 1, `end_at > agora`) | Sim |
-| `/bazaar/history` (`bazaar.history`) | GET | Encerrados nos últimos 30 dias, filtro "Apenas comprados" | Sim (falta o filtro) |
-| `/bazaar/my-auctions` (`bazaar.mine`) | GET | Leilões da conta: prestes a começar, em andamento, finalizados, cancelados | Sim |
-| `/bazaar/bids` (`bazaar.bids`) | GET | Leilões em que a conta deu lance + "Meu Limite de Lance" + vencendo/superado | Sim (falta o estado) |
-| `/bazaar/watched` (`bazaar.watched`) | GET | Favoritos | Sim |
-| `/bazaar/{auction}` (`bazaar.show`) | GET | **Detalhes do leilão** com abas | Não |
-| `/bazaar/{auction}/summary` (`bazaar.summary`) | GET | Fragmento HTML do **Resumo** (modal), carregado por `fetch` | Não |
-| `/bazaar/{auction}/bid` (`bazaar.bid`) | GET | **Confirmar Lance** | Não |
-| `/bazaar/{auction}/bid` (`bazaar.bid.store`) | POST | Grava o lance | Não |
-| `/bazaar/{auction}/cancel` (`bazaar.cancel`) | POST | Cancelar (com ou sem devolução da taxa) | Sim |
-| `/bazaar/{auction}/watch` (`bazaar.watch`) | POST | Favoritar (já existe) | Sim |
+| `/bazaar` (`bazaar`) | GET | Current Auctions (status 1, `end_at > now`) | Yes |
+| `/bazaar/history` (`bazaar.history`) | GET | Ended in the last 30 days, filter "Only bought" | Yes (filter missing) |
+| `/bazaar/my-auctions` (`bazaar.mine`) | GET | Account auctions: about to start, in progress, finished, cancelled | Yes |
+| `/bazaar/bids` (`bazaar.bids`) | GET | Auctions where the account bid + "My Bid Limit" + winning/exceeded | Yes (status missing) |
+| `/bazaar/watched` (`bazaar.watched`) | GET | Favorites | Yes |
+| `/bazaar/{auction}` (`bazaar.show`) | GET | **Auction Details** with tabs | No |
+| `/bazaar/{auction}/summary` (`bazaar.summary`) | GET | HTML fragment of **Summary** (modal), loaded by `fetch` | No |
+| `/bazaar/{auction}/bid` (`bazaar.bid`) | GET | **Confirm Bid** | No |
+| `/bazaar/{auction}/bid` (`bazaar.bid.store`) | POST | Records the bid | No |
+| `/bazaar/{auction}/cancel` (`bazaar.cancel`) | POST | Cancel (with or without fee refund) | Yes |
+| `/bazaar/{auction}/watch` (`bazaar.watch`) | POST | Favorite (already exists) | Yes |
 
-Todas as páginas de usuário pedem login (`auth`); a lista e os detalhes são públicos.
+All user pages require login (`auth`); the list and details are public.
 
 ---
 
@@ -160,9 +160,9 @@ Todas as páginas de usuário pedem login (`auth`); a lista e os detalhes são p
 
 ### 4.1 Tokens
 
-O tema claro do RubinOT é o nosso (`resources/css/app.css` já tem as mesmas cores). Mapa para não inventar hex:
+RubinOT's light theme is ours (`resources/css/app.css` already has the same colors). Map to avoid inventing hex:
 
-| RubinOT | Nosso token |
+| RubinOT | Our token |
 |---|---|
 | `--box-content-bg #f4ecd8` | `bg-parchment` |
 | `--box-inner-bg #d4c4a8` | `bg-surface` |
@@ -172,174 +172,174 @@ O tema claro do RubinOT é o nosso (`resources/css/app.css` já tem as mesmas co
 | `--text-link #1a4d7a` | `text-link` |
 | `--color-danger #c0392b` | `text-danger` / `border-danger` |
 | `--color-primary #c4a24d` | `text-primary` |
-| botão primário (gradiente azul) | `<x-button>` (variante `primary`) |
+| primary button (blue gradient) | `<x-button>` (variant `primary`) |
 
-As classes `.bz-*` atuais em `app.css` têm hex soltos (`#a8730a`, `#b8ab92`, `#e0a800`, `#fff3`): trocar por tokens ao refazer (regra 2 do CLAUDE.md).
+The `.bz-*` current classes in `app.css` have loose hex values (`#a8730a`, `#b8ab92`, `#e0a800`, `#fff3`): replace with tokens when refactoring (rule 2 of CLAUDE.md).
 
-### 4.2 Painel de filtros
+### 4.2 Filter Panel
 
-Dentro de `<x-panel title="Leilões Atuais" icon="...">`, descrição curta, e uma caixa de filtros com **3 abas** (botões com `aria-pressed`), "Limpar filtros" e "Aplicar" no cabeçalho:
+Inside `<x-panel title="Current Auctions" icon="...">`, short description, and a filter box with **3 tabs** (buttons with `aria-pressed`), "Clear Filters" and "Apply" in the header:
 
-- **Geral**: Mundos (multiseleção) + Categoria de mundo ("(todos os tipos de PvP)", Open, Optional, Retro); Vocações (multiseleção: Sorcerer, Druid, Paladin, Knight, Monk); Nível mín–máx; Lance atual mín–máx; Ordenar por (Data de Término, Data de Início, Lance Atual, Nível, Nome) + direção ("menor / mais antigo", "maior / mais recente"); Buscar com seletor **Nome do Personagem / Nome do Item**.
-- **Skills**: tipo de skill (Axe, Club, Distance, Fist, Magic Level, Shielding, Sword, "(sem tipo de skill)") + mín–máx; Magic Level mín–máx.
-- **Extras**: Charm Points, Boss Points, Linked Tasks (mín–máx cada).
+- **General**: Worlds (multiselect) + World Category ("(all PvP types)", Open, Optional, Retro); Vocations (multiselect: Sorcerer, Druid, Paladin, Knight, Monk); Min–Max Level; Current Bid Min–Max; Sort by (End Date, Start Date, Current Bid, Level, Name) + direction ("lowest / oldest", "highest / newest"); Search with selector **Character Name / Item Name**.
+- **Skills**: skill type (Axe, Club, Distance, Fist, Magic Level, Shielding, Sword, "(no skill type)") + min–max; Magic Level min–max.
+- **Extras**: Charm Points, Boss Points, Linked Tasks (min–max each).
 
-Hoje temos só vocação, nível, lance, nome e ordenação. Mundo só faz sentido se houver mais de um mundo; com um mundo, esconder. "Nome do Item" exige busca em `player_items`/`player_depotitems`/`player_inboxitems`/`player_stash` por id → precisa da tabela de nomes de itens (ver 6).
+Currently we only have vocation, level, bid, name, and sorting. World only makes sense if there is more than one world; with a single world, hide. "Item Name" requires search in `player_items`/`player_depotitems`/`player_inboxitems`/`player_stash` by id → requires the item name table (see 6).
 
-Contador "Resultados: 1.139" e paginação numerada (`<x-pagination>`) em cima e embaixo da lista.
+Counter "Results: 1,139" and numbered pagination (`<x-pagination>`) above and below the list.
 
-### 4.3 Card do leilão (lista)
+### 4.3 Auction card (list)
 
-Grade com 14 px de espaço; card `bg-surface`, cantos 10 px, sombra leve, 12 px de padding. **Borda vermelha (`border-danger`) quando falta menos de 1 h**; o tempo restante também em vermelho.
+Grid with 14 px spacing; card `bg-surface`, corners 10 px, light shadow, 12 px padding. **Red border (`border-danger`) when less than 1 h remaining**; remaining time also in red.
 
 ```
-┌──────────────────────────────────────────────────────────────────────┐
-│ Nome do Personagem (link)                          [👁 Resumo] [☆]  │
-│ Nível: 254 | Vocação: Master Sorcerer | Masculino | Mundo: Auroria   │
-├────────┬────────┬───────────────────────────────┬───────────────────┤
-│ outfit │ 2×2    │ Início do Leilão:  07 dez, 15:02│ [ valor       ] │
-│ 64 px  │ itens  │ Tempo Restante:    11m 41s     │ [ Dar Lance    ] │
-│ animado│ 33 px  │               09 dez 2026, 15:00│ ✓ Você está     │
-│        │        │ Lance Atual:       51 ◎        │   vencendo       │
-├────────┴────────┴───────────────────────────────┴───────────────────┤
-│ ◇ 131 distance fighting (Loyalty bonus not included)                │
-│ ◇ 36 Magic Level (Loyalty bonus not included)                       │
-└──────────────────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────────────┐
+│ Character Name (link)                                     [👁 Summary] [☆]│
+│ Level: 254 | Vocation: Master Sorcerer | Male | World: Auroria            │
+├─────────┬────────┬───────────────────────────────────┬───────────────────┤
+│ outfit  │ 2×2    │ Auction Start:   Dec 07, 15:02     │ [ amount        ] │
+│ 64 px   │ items  │ Time Left:       11m 41s           │ [ Place Bid     ] │
+│ animated│ 33 px  │                  Dec 09 2026 15:00│ ✓ You are         │
+│         │        │ Current Bid:     51 ◎             │   winning         │
+├─────────┴────────┴───────────────────────────────────┴───────────────────┤
+│ ◇ 131 distance fighting (Loyalty bonus not included)                     │
+│ ◇ 36 Magic Level (Loyalty bonus not included)                            │
+└──────────────────────────────────────────────────────────────────────────┘
 ```
 
-- **Cabeçalho**: nome em `text-link` 14 px semibold (vai para os detalhes); linha `text-xs text-muted` com nível, vocação, sexo e mundo (mundo em `text-link`). À direita, botão **Resumo** (ícone `scan-eye`, texto escondido no celular) e **estrela** (favoritar; cheia quando favoritado).
-- **Corpo** (flex que quebra no celular):
-  1. Caixa 68×68 com o **outfit animado** do personagem (looktype + cores + addons).
-  2. Grade 2×2 de **4 itens em destaque** (33×33, `title` com o nome; "x5" no canto se quantidade > 1; "[Tier N]" no tooltip). Escondida no celular.
-  3. Bloco de datas e preço: Início; Tempo Restante (+ data de fim pequena abaixo); "**Lance Mínimo**" quando não há lance, "**Lance Atual**" quando há; valor com `<x-coin />` (coin transferível).
-  4. Caixa de lance (largura 144 px; 100% no celular): input numérico e `<x-button size="sm">Dar Lance</x-button>`. Se a conta deu lance: selo **Vencendo** (verde) ou **Superado** (vermelho) com o limite dela. Se é o dono: sem caixa de lance.
-- **Rodapé** (borda superior): até 5 **argumentos de venda** em texto, cada um com o ícone da categoria (12 px). Ícones = `CharacterAuctionHighlightCategory` 0–14 (Skills, Gold, Achievements, Blessings, Store Items, Store Assets, Quests, Bestiary, Cyclopedia Map, Prey/Hunting Tasks, Daily Reward Streak, World Transfer, Exaltation, Bosstiary, Promotion Points). Extrair os ícones do cliente (`usp-category-N`), não copiar do RubinOT.
+- **Header**: name in `text-link` 14 px semibold (goes to details); line `text-xs text-muted` with level, vocation, gender, and world (world in `text-link`). On the right, **Summary** button (icon `scan-eye`, text hidden on mobile) and **star** (favorite; filled when favorited).
+- **Body** (flex that breaks on mobile):
+  1. 68×68 box with the character's **animated outfit** (looktype + colors + addons).
+  2. 2×2 grid of **4 highlighted items** (33×33, `title` with name; "x5" in corner if quantity > 1; "[Tier N]" in tooltip). Hidden on mobile.
+  3. Dates and price block: Start; Remaining Time (+ small end date below); "**Minimum Bid**" when no bid, "**Current Bid**" when there is; value with `<x-coin />` (transferable coin).
+  4. Bid box (width 144 px; 100% on mobile): numeric input and `<x-button size="sm">Place Bid</x-button>`. If the account has bid: **Winning** badge (green) or **Outbid** (red) with its limit. If owner: no bid box.
+- **Footer** (top border): up to 5 **sale arguments** in text, each with category icon (12 px). Icons = `CharacterAuctionHighlightCategory` 0–14 (Skills, Gold, Achievements, Blessings, Store Items, Store Assets, Quests, Bestiary, Cyclopedia Map, Prey/Hunting Tasks, Daily Reward Streak, World Transfer, Exaltation, Bosstiary, Promotion Points). Extract icons from client (`usp-category-N`), do not copy from RubinOT.
 
-No **Histórico** o card troca a caixa de lance pelo estado (Finalizado/Cancelado/Processando) e "Lance Vencedor"; em **Meus Leilões**, por "Abortar Leilão"/"Cancelar Leilão" com o aviso de reembolso.
+In **History**, the card swaps the bid box for the status (Completed/Cancelled/Processing) and "Winning Bid"; in **My Auctions**, for "Abort Auction"/"Cancel Auction" with the refund notice.
 
-Viram componentes (regra 1 do CLAUDE.md): `<x-bazaar.card>`, `<x-bazaar.outfit>`, `<x-bazaar.item-slot>`, `<x-bazaar.highlight>`, `<x-bazaar.bid-box>`, `<x-bazaar.countdown>`, `<x-bazaar.filters>`.
+See components (rule 1 of CLAUDE.md): `<x-bazaar.card>`, `<x-bazaar.outfit>`, `<x-bazaar.item-slot>`, `<x-bazaar.highlight>`, `<x-bazaar.bid-box>`, `<x-bazaar.countdown>`, `<x-bazaar.filters>`.
 
-**Contagem regressiva**: renderizar no servidor (`Bazaar::remaining`) e atualizar por JS com `data-countdown="{end_at}"` em `resources/js/app.js` (formato "3d 4h", "1h 56m", "11m 41s" na última hora). Datas em `America/Sao_Paulo`, formato "09 de dez. de 2026, 15:00".
+**Countdown**: render on the server (`Bazaar::remaining`) and update via JS with `data-countdown="{end_at}"` in `resources/js/app.js` (format "3d 4h", "1h 56m", "11m 41s" in the last hour). Dates in `America/Sao_Paulo`, format "09 Dec 2026, 15:00".
 
-### 4.4 Modal "Resumo"
+### 4.4 "Summary" Modal
 
-Abre por cima da lista (Esc fecha, trava o scroll), carregado por `fetch` de `bazaar.summary` e guardado em cache no JS. Conteúdo:
+Opens over the list (Esc closes, locks scroll), loaded by `fetch` from `bazaar.summary` and cached in JS. Content:
 
-- Topo: outfit 56 px, nome (link), "Nível · Vocação · Mundo", chips de destaque (ex.: "Soul War disponível", "Primal Ordeal disponível" — derivados de storages de quest).
-- Duas colunas (`270px | 1fr`, uma coluna no celular):
-  - **Esquerda**: Lance Atual/Mínimo e Tempo Restante; grade 4×N dos itens em destaque; skills em 2 colunas (Magic Level, Fist, Club, Sword, Axe, Distance, Shielding, Fishing; o maior em destaque); Achievement Points, Charm Points, Boss Points, Charm Expansion; "Extras" com ✓/✗: Slot de Hunting Task, Slots de Prey permanentes, Expansão de Task Semanal; Hirelings (quantidade, jobs, outfits).
-  - **Direita**: abas compactas **Itens da Loja**, **Outfits**, **Montarias**, **Gems**, **Bestiário**, **Quests**, com "Mostrando X de Y".
-- Rodapé: botão **Abrir leilão completo** → `bazaar.show`.
+- Top: outfit 56 px, name (link), "Level · Vocation · World", highlight chips (e.g., "Soul War available", "Primal Ordeal available" — derived from quest storages).
+- Two columns (`270px | 1fr`, one column on mobile):
+  - **Left**: Current Bid/Minimum and Time Remaining; 4×N grid of highlighted items; skills in 2 columns (Magic Level, Fist, Club, Sword, Axe, Distance, Shielding, Fishing; the highest highlighted); Achievement Points, Charm Points, Boss Points, Charm Expansion; "Extras" with ✓/✗: Hunting Task Slot, Permanent Prey Slots, Weekly Task Expansion; Hirelings (quantity, jobs, outfits).
+  - **Right**: compact tabs **Store Items**, **Outfits**, **Mounts**, **Gems**, **Bestiary**, **Quests**, with "Showing X of Y".
+- Footer: button **Open full auction** → `bazaar.show`.
 
-### 4.5 Página de detalhes (`/bazaar/{id}`)
+### 4.5 Details page (`/bazaar/{id}`)
 
-Referência: `TibiaWiki/Rubinot/View Bazaar - RubinOT.html` (leilão #322168). O RubinOT carrega tudo com **uma** chamada (`/api/bazaar/{id}`) e pagina as abas no navegador. Nós renderizamos no servidor: aba Geral na carga, as outras via `?tab=items` (link normal, funciona sem JS) ou `fetch` do fragmento.
+Reference: `TibiaWiki/Rubinot/View Bazaar - RubinOT.html` (auction #322168). RubinOT loads everything with **one** call (`/api/bazaar/{id}`) and paginates tabs in the browser. We render on the server: General tab on load, others via `?tab=items` (normal link, works without JS) or `fetch` of the fragment.
 
-**Estrutura (de cima para baixo):**
+**Structure (top to bottom):**
 
-1. **Voltar aos Leilões** (`<x-back-link>`).
+1. **Back to Auctions** (`<x-back-link>`).
 2. **Hero** (flex, `space-between`):
-   - à esquerda: sobretítulo `DETALHES DO LEILÃO · #322168` (10 px, maiúsculas, espaçamento .12em, `text-muted`); **nome** grande (22–28 px, bold, `text-link`, link para a página do personagem); linha `Nível: 1982 | Vocação: Master Sorcerer | Feminino | Mundo: Auroria` (12 px, `text-muted`);
-   - à direita: **placa de status** (caixa 190 px, `bg-surface`, borda `border-line`): rótulo `STATUS` pequeno e o estado em 17 px com ícone — **Ativo** verde, **Abortado/Cancelado** `text-danger`, e os demais (Iniciando em Breve, Processando, Finalizado) em `text-ink`.
-3. **Resumo** (caixa `bg-surface`, 14–16 px de padding):
-   - linha principal (flex que quebra): **retrato** 68×68 com o outfit animado e o selo **Novo** no canto superior esquerdo (leilão iniciado há pouco — sugerimos < 24 h); grade **2×2 de itens** (33 px) com o **tier** num selo marrom no canto (`#aa7626` → criar token `--color-tier`); **datas** (Início do Leilão; Tempo Restante com ícone de relógio; data de fim pequena à direita); **preço** separado por borda à esquerda: "Lance Mínimo:"/"Lance Atual:" pequeno e o valor em 23 px `text-link` com a coin de 18 px;
-   - **barra de lance** (borda superior, alinhada à direita): input 120 px + botão "Dar Lance" com ícone `gavel`. Mesmas regras da lista (dono não vê; leilão fechado não vê). Se a conta deu lance: "Vencendo"/"Superado" à esquerda da barra;
-   - **argumentos de venda** (borda superior): até 5 linhas com ícone da categoria (14 px) + texto em `text-muted` 12 px.
-4. **Painel "Detalhes do personagem"** (`<x-panel>`): grade `158px | 1fr`:
-   - **menu de abas vertical** à esquerda (caixa arredondada, botões de 39 px com ícone 15 px + texto 11 px semibold + seta `chevron-right` só na aba ativa; ativa com fundo do cabeçalho do box e texto branco). Em tablet vira linha que quebra; **no celular vira um `<select>`** "Detalhes do personagem";
-   - **conteúdo**: título da seção (16 px, bold, `text-link`, ícone 19 px, borda inferior) e o conteúdo da aba. Tabelas 12 px com linhas zebradas.
-5. (Admin) caixa vermelha com informações internas do leilão — só para staff.
+   - left: subtitle `AUCTION DETAILS · #322168` (10 px, uppercase, spacing .12em, `text-muted`); **name** large (22–28 px, bold, `text-link`, link to character page); line `Level: 1982 | Vocation: Master Sorcerer | Female | World: Auroria` (12 px, `text-muted`);
+   - right: **status badge** (190 px box, `bg-surface`, border `border-line`): small label `STATUS` and status in 17 px with icon — **Active** green, **Aborted/Cancelled** `text-danger`, and the rest (Starting Soon, Processing, Completed) in `text-ink`.
+3. **Summary** (box `bg-surface`, 14–16 px padding):
+   - main line (flex that wraps): **portrait** 68×68 with animated outfit and **New** badge in top-left corner (auction started recently — suggest < 24 h); **2×2 item grid** (33 px) with **tier** in brown badge in corner (`#aa7626` → create token `--color-tier`); **dates** (Auction Start; Remaining Time with clock icon; small end date to the right); **price** separated by left border: "Minimum Bid:"/"Current Bid:" small and value in 23 px `text-link` with 18 px coin;
+   - **bid bar** (top border, right-aligned): input 120 px + "Place Bid" button with icon `gavel`. Same rules as list (owner doesn't see; closed auction doesn't see). If account placed bid: "Winning"/"Outbid" to left of bar;
+   - **sale arguments** (top border): up to 5 lines with category icon (14 px) + text in `text-muted` 12 px.
+4. **"Character Details" panel** (`<x-panel>`): grid `158px | 1fr`:
+   - **vertical tab menu** on left (rounded box, 39 px buttons with 15 px icon + 11 px text semibold + arrow `chevron-right` only on active tab; active with box header background and white text). On tablet becomes wrapping line; **on mobile becomes a `<select>`** "Character Details";
+   - **content**: section title (16 px, bold, `text-link`, 19 px icon, bottom border) and tab content. Tables 12 px with zebra lines.
+5. (Admin) red box with internal auction info — staff only.
 
-**Abas, ícone (Lucide), o que mostrar e de onde vem no Canary:**
+**Tabs, icon (Lucide), what to show and where from in Canary:**
 
-| Aba | Ícone | Conteúdo (RubinOT) | Fonte no nosso banco | Fazer? |
+| Tab | Icon | Content (RubinOT) | Source in our DB | Do it? |
 |---|---|---|---|---|
-| **Geral** | `layout-dashboard` | Duas tabelas lado a lado (uma coluna no celular). **Tabela 1**: Pontos de Vida, Mana, Capacidade, Bênçãos (`29/8` = cargas/tipos), Montarias, Outfits, Títulos. **Tabela 2 — skills com barra de progresso**: Axe, Club, Distance, Fishing, Fist, **Magic Level (barra azul)**, Shielding, Sword (barras verdes), cada uma com nível + `%` (2 casas). **Lista**: Data de Criação, Experiência, Ouro, Pontos de Conquista, Expansão de Charm (sim/não), Charm Points Disponíveis/Gastos, Minor Charm Echoes Disponíveis/Gastos, Sequência de Recompensa Diária, Pontos de Hunting Task, Tarefas Vinculadas, Expansão Permanente de Task Semanal, Slots de Prey Permanentes, Prey Wildcards, Hirelings, Trabalhos de Hireling, Outfits de Hireling, Exalted Dust (`663/4600`), Pontos de Boss, Pontos de Wheel (`8/1968`) | `players` (healthmax, manamax, cap, experience, balance + ouro em itens, maglevel/manaspent, skill_*/skill_*_tries, prey_wildcard, task_points, boss_points, forge_dusts/forge_dust_level), `player_charms`, `player_prey`, `player_taskhunt`, `player_hirelings`, `player_wheeldata`, `kv_store` (achievements/points, titles), storages de outfits/mounts. **% de skill** exige a fórmula de tries por vocação do Canary (`vocations.xml`: skill base e multiplicador). **Data de criação**: o Canary não grava; mostrar só se existir (`player_options`/site) | Sim |
-| **Itens** | `backpack` | Total de itens únicos, busca, grade de itens com quantidade e tier; tooltip com imbuements e cargas; paginação | `player_items`, `player_depotitems`, `player_inboxitems`, `player_stash` (soma por item id + tier; atributos em BLOB) | Sim |
-| **Cosméticos** | `sparkles` | Sub-abas com contagem: Outfits (com os 2 addons marcados), Montarias, Familiares, Auras, Telas de Login; "Mostrando X de Y" | `player_storage`: faixa `PSTRG_OUTFITS_RANGE_START` (10.001.000+) e `PSTRG_MOUNTS_RANGE_START` (10.002.001+, bits de 31 em 31), `PSTRG_FAMILIARS_RANGE_START` (10.003.000+). Auras/Telas de Login: sem sistema no servidor | Outfits, Montarias, Familiares |
-| **Bênçãos** | `shield-check` | Nome da bênção + quantidade | `players.blessings1..8` | Sim |
-| **Charms** | `zap` | Nome do charm, tipo, grau, custo | `player_charms` | Sim |
-| **Títulos** | `crown` | Títulos desbloqueados | `kv_store` `titles` | Sim |
-| **Bestiário** | `book-open` | Monstro, kills, completo; busca; paginação | `player_storage` `STORAGEVALUE_BESTIARYKILLCOUNT + raceId` + tabela de monstros (raceId → nome, kills para completar) | Sim (precisa da tabela de monstros) |
-| **Mastery** | `crown` | Monstro, mastery (bônus ganhos 1/2/3) | sem equivalente confirmado | Não por agora |
-| **Bosstiary** | `trophy` | Boss, etapa, kills; busca | `player_bosstiary` | Sim |
-| **Gems** | `gem` | Gem, nível, Mod 1/2/3 (domínio, bônus lesser/regular/supreme) | `player_wheeldata` (BLOB) | Depois |
-| **Proficiência** | `sword` | Arma, nível, XP, maestria, perks ativos | `kv_store` `weapon-proficiency` (por id de arma) | Depois |
-| **Battlepass** | `trophy` | Temporada, deluxe, pontos da loja, passos resgatados | sistema do RubinOT; não temos | Não |
-| **Quests** | `scroll-text` | Quest, missões feitas/em progresso; busca | `player_storage` + mapa de quests (storages → nome/missão) | Depois (precisa do mapa) |
-| **Conquistas** | `trophy` | Total, busca, nome, pontos, grau (Normal/Raro/Elite), data | `kv_store` `achievements` (`unlocked`) + lista de conquistas do servidor | Sim |
-| **Bounty** | `target` | Pontos de bounty, tokens de reroll, efeitos (dano, roubo de vida, loot, bestiário em dobro) com nível/valor | `players.bounty_points_earned` + sistema do servidor (confirmar) | Depois |
-| **Hirelings** | `bot` | Quantidade, jobs liberados, outfits, lista (outfit, sexo) | `player_hirelings` + storages de jobs/outfits | Sim |
+| **General** | `layout-dashboard` | Two tables side by side (one column on mobile). **Table 1**: Health Points, Mana Points, Capacity, Blessings (`29/8` = charges/types), Mounts, Outfits, Titles. **Table 2 — skills with progress bar**: Axe, Club, Distance, Fishing, Fist, **Magic Level (blue bar)**, Shielding, Sword (green bars), each with level + `%` (2 decimal places). **List**: Creation Date, Experience, Gold, Achievement Points, Charm Expansion (yes/no), Available/Spent Charm Points, Available/Spent Minor Charm Echoes, Daily Reward Sequence, Hunting Task Points, Linked Tasks, Permanent Weekly Task Expansion, Permanent Prey Slots, Prey Wildcards, Hirelings, Hireling Tasks, Hireling Outfits, Exalted Dust (`663/4600`), Boss Points, Wheel Points (`8/1968`) | `players` (healthmax, manamax, cap, experience, balance + gold in items, maglevel/manaspent, skill_*/skill_*_tries, prey_wildcard, task_points, boss_points, forge_dusts/forge_dust_level), `player_charms`, `player_prey`, `player_taskhunt`, `player_hirelings`, `player_wheeldata`, `kv_store` (achievements/points, titles), outfit/mount storage. **% skill** requires the Canary vocation tries formula (`vocations.xml`: skill base and multiplier). **Creation Date**: Canary does not save; show only if exists (`player_options`/site) | Yes |
+| **Items** | `backpack` | Total unique items, search, item grid with quantity and tier; tooltip with imbuements and charges; pagination | `player_items`, `player_depotitems`, `player_inboxitems`, `player_stash` (sum by item id + tier; attributes in BLOB) | Yes |
+| **Cosmetics** | `sparkles` | Sub-tabs with counts: Outfits (with the 2 addons marked), Mounts, Familiars, Auras, Login Screens; "Showing X of Y" | `player_storage`: range `PSTRG_OUTFITS_RANGE_START` (10.001.000+) and `PSTRG_MOUNTS_RANGE_START` (10.002.001+, 31 bits in 31), `PSTRG_FAMILIARS_RANGE_START` (10.003.000+). Auras/Login Screens: no system on server | Outfits, Mounts, Familiars |
+| **Blessings** | `shield-check` | Blessing name + quantity | `players.blessings1..8` | Yes |
+| **Charms** | `zap` | Charm name, type, degree, cost | `player_charms` | Yes |
+| **Titles** | `crown` | Unlocked titles | `kv_store` `titles` | Yes |
+| **Bestiary** | `book-open` | Monster, kills, completed; search; pagination | `player_storage` `STORAGEVALUE_BESTIARYKILLCOUNT + raceId` + monster table (raceId → name, kills to complete) | Yes (needs monster table) |
+| **Mastery** | `crown` | Monster, mastery (bonuses gained 1/2/3) | no confirmed equivalent | Not for now |
+| **Bosstiary** | `trophy` | Boss, stage, kills; search | `player_bosstiary` | Yes |
+| **Gems** | `gem` | Gem, level, Mod 1/2/3 (mastery, lesser/regular/supreme bonuses) | `player_wheeldata` (BLOB) | Later |
+| **Proficiency** | `sword` | Weapon, level, XP, mastery, active perks | `kv_store` `weapon-proficiency` (by weapon id) | Later |
+| **Battlepass** | `trophy` | Season, deluxe, store points, redeemed steps | RubinOT system; we don't have it | No |
+| **Quests** | `scroll-text` | Quest, missions done/in progress; search | `player_storage` + quest map (storages → name/mission) | Later (needs map) |
+| **Achievements** | `trophy` | Total, search, name, points, grade (Normal/Rare/Elite), date | `kv_store` `achievements` (`unlocked`) + server achievements list | Yes |
+| **Bounty** | `target` | Bounty points, reroll tokens, effects (damage, life steal, loot, double bestiary) with level/value | `players.bounty_points_earned` + server system (confirm) | Later |
+| **Hirelings** | `bot` | Quantity, unlocked jobs, outfits, list (outfit, gender) | `player_hirelings` + job/outfit storages | Yes |
 
-Observações de implementação:
+Implementation notes:
 
-- **`kv_store` guarda valores serializados (protobuf do Canary)**: o PHP precisa de um leitor para os tipos usados (inteiro, string, mapa). Fazer isso uma vez em `app/Support/CanaryKv.php`.
-- Abas que dependem de tabelas de dados do cliente/servidor (nomes de itens, monstros por raceId, quests, conquistas) ficam para depois de importar esses dados (seção 6). Até lá, a aba não aparece.
-- Como o personagem não loga durante o leilão, os dados não mudam: **cachear por leilão** (`Cache::remember("bazaar.details.$id", …)`) e montar tudo numa classe (`app/Support/BazaarCharacterDetails`), nunca na view.
-- Componentes novos: `<x-bazaar.hero>` (nome + placa de status), `<x-bazaar.summary>` (o resumo do topo, reaproveitado no modal "Resumo" da lista), `<x-bazaar.skill-bar>`, `<x-bazaar.tabs>` (menu vertical + select no celular, JS com `data-*` em `app.js`).
+- **`kv_store` stores serialized values (Canary protobuf)**: PHP needs a reader for the types used (integer, string, map). Do this once in `app/Support/CanaryKv.php`.
+- Tabs that depend on client/server data tables (item names, monsters by raceId, quests, achievements) are deferred until after importing that data (section 6). Until then, the tab does not appear.
+- Since the character does not log in during the auction, data does not change: **cache per auction** (`Cache::remember("bazaar.details.$id", …)`) and build everything in a class (`app/Support/BazaarCharacterDetails`), never in the view.
+- New components: `<x-bazaar.hero>` (name + status badge), `<x-bazaar.summary>` (top summary, reused in the "Summary" modal of the list), `<x-bazaar.skill-bar>`, `<x-bazaar.tabs>` (vertical menu + select on mobile, JS with `data-*` in `app.js`).
 
-**Tela Confirmar Lance do RubinOT** (mesmo arquivo de CSS): coluna central de 680 px; cabeçalho com ícone em caixa 48 px + título 23 px + subtítulo; **caixa do valor** grande (rótulo em maiúsculas e o lance em 38 px `text-link` com a coin); embaixo, 3 colunas com personagem/nível/mundo etc. (`dt` em maiúsculas 10 px); **aviso** com borda esquerda dourada; botões alinhados à esquerda. Nossa tela atual usa `<x-table variant="info">`; dá para trazer esse visual quando refizermos as telas do Bazaar.
-
----
-
-## 5. Segurança e cuidados
-
-- **Corrida com o servidor**: todo lance/cancelamento numa transação com `FOR UPDATE` no leilão e na conta, na conexão `canary`. O ciclo faz o mesmo, então não há venda com lance pela metade.
-- Nunca aceitar lance com `end_at <= agora`, mesmo com `status = 1`.
-- Coins: só transferíveis; nunca deixar `coins_transferable` negativo; registrar toda movimentação em `coins_transactions` e `store_history` (aparece no "Histórico da Loja" do jogador).
-- Lance do próprio vendedor: bloquear pela **conta**, não pelo personagem.
-- Throttle nas rotas POST; CSRF; Policy para cancelar; nunca confiar no `amount` da query string na confirmação (revalidar no POST).
-- Valor máximo: 999.999.999 (limite do servidor) e inteiro positivo.
-- Exclusão de conta com lance ativo: o FAQ (RubinOT `terminationReqNoBids`) exige "nenhum lance ativo" — acrescentar essa checagem em `AccountExtrasController` junto da de leilão.
+**RubinOT Bid Confirmation Screen** (same CSS file): central column of 680 px; header with icon in 48 px box + 23 px title + subtitle; **value box** large (uppercase label and bid in 38 px `text-link` with the coin); below, 3 columns with character/level/world etc. (`dt` in uppercase 10 px); **warning** with left gold border; buttons left-aligned. Our current screen uses `<x-table variant="info">`; we can bring this look when we redo the Bazaar screens.
 
 ---
 
-## 6. Recursos visuais que faltam
+## 5. Security and precautions
 
-1. **Imagens de itens** por id do cliente (RubinOT usa `objects/hd/{id}.gif`). Extrair do nosso cliente (pasta `PARSE-CLIENT`) para `public/images/items/{id}.gif` + um arquivo de nomes (id → nome) para tooltip e para o filtro "Nome do Item".
-2. **Outfit animado** (looktype, cores, addons, montaria). RubinOT gera uma tira de 8 quadros e anima com CSS `steps(8)`. Precisa de um gerador de outfit (endpoint que monta o PNG a partir dos sprites) — serve também para a página de personagem.
-3. **Ícones das categorias de destaque** (`usp-category-0…14`) e da coin transferível (já temos `<x-coin />`).
-
-Sem isso o card funciona com fallback (sem imagem, só texto), então dá para entregar o lance antes.
-
----
-
-## 7. Testes (feature, PHPUnit)
-
-- Lance: primeiro lance; lance abaixo do mínimo; vendedor tentando dar lance; leilão vencido (`end_at` passado com status 1); leilão pendente; saldo insuficiente para a reserva; superar o líder (preço = limite antigo + 1); lance menor que o limite do líder (líder continua, preço sobe); líder subindo o próprio limite (reserva só da diferença); reserva mínima 51; devolução da reserva do superado.
-- Cancelar/abortar: pendente devolve taxa; ativo sem lance perde taxa; com lance é recusado; só o dono.
-- Páginas: lista, detalhes, resumo, confirmar lance (logado e deslogado).
-
-A regra de preço/reserva deve ficar numa classe pura para ter teste unitário igual ao `character_auction_rules_test.cpp` do servidor.
+- **Race with the server**: every bid/cancellation in a transaction with `FOR UPDATE` in the auction and account, on connection `canary`. The cycle does the same, so there is no half-bid sale.
+- Never accept a bid with `end_at <= now`, even with `status = 1`.
+- Coins: transferable only; never leave `coins_transferable` negative; record all movement in `coins_transactions` and `store_history` (appears in the player's "Store History").
+- Seller's own bid: block via **account**, not via character.
+- Throttle on POST routes; CSRF; Policy to cancel; never trust `amount` from the query string on confirmation (revalidate on POST).
+- Maximum value: 999,999,999 (server limit) and positive integer.
+- Account deletion with active bid: the FAQ (RubinOT `terminationReqNoBids`) requires "no active bids" — add this check in `AccountExtrasController` along with the auction check.
 
 ---
 
-## 8. Ordem sugerida
+## 6. Missing visual features
 
-1. **Lance** (regra + transação + confirmar + mensagens) e estado vencendo/superado em "Meus Lances". Corrigir o texto "lances no jogo".
-2. **Abortar/Cancelar** em "Meus Leilões".
-3. **Card novo** da lista (componentes, contagem regressiva, borda de última hora, itens em destaque, ícones de categoria).
-4. **Página de detalhes** com as abas que têm dados.
-5. **Modal Resumo**.
-6. Filtros Skills/Extras, "Nome do Item", "Apenas comprados".
-7. Imagens de itens e gerador de outfit.
+1. **Item images** by client id (RubinOT uses `objects/hd/{id}.gif`). Extract from our client (folder `PARSE-CLIENT`) for `public/images/items/{id}.gif` + a names file (id → name) for tooltip and the "Item Name" filter.
+2. **Animated outfit** (looktype, colors, addons, mount). RubinOT generates an 8-frame strip and animates with CSS `steps(8)`. Needs an outfit generator (endpoint that builds the PNG from sprites) — also useful for the character page.
+3. **Category highlight icons** (`usp-category-0…14`) and transferable coin (we already have `<x-coin />`).
+
+Without this, the card works with fallback (no image, text only), so we can deliver the bid earlier.
 
 ---
 
-## 9. Decisões (tomadas em 09/12/2026)
+## 7. Tests (feature, PHPUnit)
 
-1. **Reserva de quem é superado: devolvida na hora.** O site zera o `reserved` das linhas da conta superada e devolve as coins para transferível na mesma transação do lance novo.
-2. **Primeiro lance pode ser igual ao preço inicial** (`L >= start_bid`). Depois disso, mínimo = `current_bid + 1`.
-3. **Sem prorrogação do fim** (sem anti-sniping). `end_at` é fixo.
-4. **Coins da venda não ficam bloqueadas:** o vendedor recebe transferível, como o servidor já faz. Nada muda no C++.
-5. **Duração mínima continua 1 dia** (máximo 28). `config.lua` fica como está.
-6. **2FA não é exigido para dar lance**; só o vendedor precisa (o servidor já cobra isso ao criar).
+- Bid: first bid; bid below minimum; seller trying to bid; auction expired (`end_at` passed with status 1); pending auction; insufficient balance for deposit; surpass leader (price = old limit + 1); bid lower than leader's limit (leader continues, price rises); leader raising own limit (deposit only for difference); minimum deposit 51; return of deposit from surpassed.
+- Cancel/abort: pending returns fee; active without bid loses fee; with bid is rejected; only owner.
+- Pages: list, details, summary, confirm bid (logged in and logged out).
+
+The price/deposit rule should stay in a pure class to have unit test equal to `character_auction_rules_test.cpp` of the server.
 
 ---
 
-## Fontes
+## 8. Suggested order
 
-- RubinOT: páginas salvas `TibiaWiki/Rubinot/Bazaar - RubinOT.html` (lista) e `View Bazaar - RubinOT.html` (detalhes), com os bundles JS/CSS.
-- FAQ oficial do Tibia, tópico *Character Auctions*: <https://www.tibia.com/support/?subtopic=gethelp&topicid=72> (entradas 132, 191, 192, 193, 195, 196, 197, 198, 199, 200, 201, 202, 203, 220).
-- Duração 2–28 dias e comissão de 12% (não confirmados no FAQ): <https://www.tibiaqa.com/19216/how-long-does-an-auction-to-buy-a-character-take>, <https://www.tibiaqa.com/19228/what-happens-selling-price-commission-character-trade-doesnt-through>.
-- Nosso servidor: `meu-server/canary/canary-main/src/game/character_auction/`, `config.lua` (linhas 400–409), `data-otservbr-global/migrations/63.lua`.
+1. **Bid** (rule + transaction + confirm + messages) and expiring/surpassed status in "My Bids". Fix text "bids in game".
+2. **Abort/Cancel** in "My Auctions".
+3. **New card** from list (components, countdown, last-minute border, highlighted items, category icons).
+4. **Details page** with tabs that have data.
+5. **Summary Modal**.
+6. Skills/Extras filters, "Item Name", "Bought only".
+7. Item images and outfit generator.
+
+---
+
+## 9. Decisions (taken on 09/12/2026)
+
+1. **Deposit from surpassed: returned immediately.** The site zeroes the `reserved` of the surpassed account lines and returns coins to transferable in the same transaction as the new bid.
+2. **First bid can equal initial price** (`L >= start_bid`). After that, minimum = `current_bid + 1`.
+3. **No end extension** (no anti-sniping). `end_at` is fixed.
+4. **Sale coins do not stay blocked:** seller receives transferable, as the server already does. Nothing changes in C++.
+5. **Minimum duration remains 1 day** (maximum 28). `config.lua` stays as is.
+6. **2FA not required to bid**; only seller needs it (server already charges this on creation).
+
+---
+
+## Sources
+
+- RubinOT: saved pages `TibiaWiki/Rubinot/Bazaar - RubinOT.html` (list) and `View Bazaar - RubinOT.html` (details), with JS/CSS bundles.
+- Official Tibia FAQ, topic *Character Auctions*: <https://www.tibia.com/support/?subtopic=gethelp&topicid=72> (entries 132, 191, 192, 193, 195, 196, 197, 198, 199, 200, 201, 202, 203, 220).
+- Duration 2–28 days and 12% commission (not confirmed in FAQ): <https://www.tibiaqa.com/19216/how-long-does-an-auction-to-buy-a-character-take>, <https://www.tibiaqa.com/19228/what-happens-selling-price-commission-character-trade-doesnt-through>.
+- Our server: `meu-server/canary/canary-main/src/game/character_auction/`, `config.lua` (lines 400–409), `data-otservbr-global/migrations/63.lua`.

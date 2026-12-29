@@ -1,130 +1,130 @@
-# Guia de arquitetura e boas práticas — site do OT Server
+# Architecture guide and best practices — OT Server site
 
-Análise do projeto em 09/12/2026 e o padrão que ele deve seguir daqui pra frente.
-As regras curtas (o "o quê") estão no `CLAUDE.md` / `AGENTS.md`; este documento explica o "porquê" e o plano.
+Project analysis as of 09/12/2026 and the standard it must follow from now on.
+The short rules (the "what") are in `CLAUDE.md` / `AGENTS.md`; this document explains the "why" and the plan.
 
 ---
 
-## 1. Onde o projeto está hoje
+## 1. Where the project stands today
 
-**Stack:** Laravel 13 (PHP 8.3) · Blade · Tailwind CSS v4 via Vite · JS puro · MySQL (site) + banco do Canary (jogo) · PHPUnit (94 testes de feature).
+**Stack:** Laravel 13 (PHP 8.3) · Blade · Tailwind CSS v4 via Vite · Pure JS · MySQL (site) + Canary game database · PHPUnit (94 feature tests).
 
-### Pontos fortes
-- **Testes de feature cobrindo as páginas** (94 testes, 922 asserções). Isso foi o que permitiu migrar 130 botões com segurança: qualquer view quebrada aparece como erro 500 no teste.
-- **Lógica fora das views na maior parte:** `app/Support/*` (Bazaar, Shop, Highscores, TwoFactor…) concentra regra de negócio em classes testáveis.
-- **Tokens de cor** já existiam no `:root` (`--btn-primary-*`, `--box-*`), o que facilita tema e consistência.
-- Alguns componentes já existiam (`x-panel`, `x-icon`, `x-field`, `x-status`).
+### Strengths
+- **Feature tests covering the pages** (94 tests, 922 assertions). This is what allowed migrating 130 buttons safely: any broken view appears as a 500 error in the test.
+- **Logic outside of views for the most part:** `app/Support/*` (Bazaar, Shop, Highscores, TwoFactor…) concentrates business logic in testable classes.
+- **Color tokens** already existed in `:root` (`--btn-primary-*`, `--box-*`), which facilitates theming and consistency.
+- Some components already existed (`x-panel`, `x-icon`, `x-field`, `x-status`).
 
-### Problemas encontrados
-| # | Problema | Impacto |
+### Problems found
+| # | Problem | Impact |
 |---|----------|---------|
-| 1 | **Botões escritos à mão** em 127 lugares, com 5 variações (`rt-btn`, `-secondary`, `-success`, `-danger`, `-sm`) + `pager-btn` duplicando o mesmo visual | Qualquer ajuste visual exigia editar dezenas de arquivos; fácil esquecer um |
-| 2 | **CSS fora de camada (`@layer`)**: as classes do site venciam as utilities do Tailwind. Por isso apareciam `!py-2`, `!p-2`, `!w-auto`, e `class="rt-btn py-2"` simplesmente **não fazia nada** (9 botões "grandes" eram iguais aos normais) | Bugs visuais silenciosos e uso de `!important` |
-| 3 | **22 prefixos de CSS por página** (`tk-`, `chr-`, `si-`, `dl-`, `vp-`, `mng-`…) e **8 estilos de tabela diferentes** (resolvido: agora é tudo `<x-table>`) | Visual inconsistente entre páginas; CSS cresce a cada página nova |
-| 4 | **95 cores hex soltas** em `app.css`, fora dos tokens | Trocar a paleta/marca vira caça ao tesouro |
-| 5 | Formulários: `x-field` existe, mas só 9 arquivos usam; vários blocos label + input + `@error` escritos à mão | Mensagem de erro e acessibilidade inconsistentes |
-| 6 | View acessando classes do backend (`\App\Http\Controllers\TicketController::SORTS`, `\App\Models\Ticket::CATEGORIES`) | Acoplamento: a view conhece o controller |
-| 7 | `onclick=` / `onsubmit=` inline em 8 lugares | Mistura comportamento com markup; dificulta CSP |
-| 8 | Rotas com nome de classe completo (`\App\Http\Controllers\...`) em vez de `use`; alguns links fixos (`href="/vip"`, `href="/shop"`) | Ler e renomear rotas fica mais difícil |
-| 9 | **O projeto não está em Git** | Sem histórico, sem desfazer, sem revisão. É o risco nº 1 |
-| 10 | Logo, fundo e nome visual copiados do RubinOT | Risco legal antes de publicar: precisa da marca própria |
-| 11 | Laravel Boost não instalado (o `CLAUDE.md` pede) | Agentes de IA trabalham sem as diretrizes oficiais do Laravel para este projeto |
+| 1 | **Hand-written buttons** in 127 places, with 5 variations (`rt-btn`, `-secondary`, `-success`, `-danger`, `-sm`) + `pager-btn` duplicating the same visual | Any visual adjustment required editing dozens of files; easy to forget one |
+| 2 | **CSS outside of layer (`@layer`)**: site classes overrode Tailwind utilities. Therefore `!py-2`, `!p-2`, `!w-auto`, and `class="rt-btn py-2"` simply **did nothing** (9 "large" buttons were equal to normal ones) | Silent visual bugs and use of `!important` |
+| 3 | **22 CSS prefixes per page** (`tk-`, `chr-`, `si-`, `dl-`, `vp-`, `mng-`…) and **8 different table styles** (resolved: now it's all `<x-table>`) | Inconsistent visual between pages; CSS grows with each new page |
+| 4 | **95 loose hex colors** in `app.css`, outside of tokens | Changing the palette/brand becomes a treasure hunt |
+| 5 | Forms: `x-field` exists, but only 9 files use it; several label + input + `@error` hand-written blocks | Error message and accessibility inconsistent |
+| 6 | View accessing backend classes (`\App\Http\Controllers\TicketController::SORTS`, `\App\Models\Ticket::CATEGORIES`) | Coupling: the view knows the controller |
+| 7 | `onclick=` / `onsubmit=` inline in 8 places | Mixes behavior with markup; hinders CSP |
+| 8 | Full class name routes (`\App\Http\Controllers\...`) instead of `use`; some fixed links (`href="/vip"`, `href="/shop"`) | Reading and renaming routes is harder |
+| 9 | **The project is not in Git** | No history, no undo, no review. It's risk #1 |
+| 10 | Logo, background, and visual name copied from RubinOT | Legal risk before publishing: needs own branding |
+| 11 | Laravel Boost not installed (the `CLAUDE.md` requires it) | AI agents work without official Laravel guidelines for this project |
 
 ---
 
-## 2. O que foi feito agora
+## 2. What was done now
 
-### Componentes novos (`resources/views/components/`)
-| Componente | Substitui | Uso |
+### New components (`resources/views/components/`)
+| Component | Replaces | Usage |
 |---|---|---|
-| `<x-button>` | `rt-btn*`, `pager-btn` (130 usos) | `<x-button variant="danger" size="sm" icon="file-warning">Excluir</x-button>` |
-| `<x-back-link>` | 13 botões "Voltar para …" | `<x-back-link :href="route('account')" class="mb-3">Voltar para Conta</x-back-link>` |
-| `<x-alert>` | `rt-alert-*`, `dl-warning`, `pi-note` | `<x-alert type="warning" icon="file-warning" title="Atenção">…</x-alert>` |
-| `<x-card>` | `<div class="rt-card">` (40 usos) | `<x-card as="form" method="GET" compact>…</x-card>` |
-| `<x-stat>` | cartões "número + legenda" | `<x-stat label="Membros">{{ $n }}</x-stat>` |
-| `<x-select>` | `<select class="hs-select">` (24 usos) | `<x-select name="status" :options="$opts" placeholder="Todos" />` |
+| `<x-button>` | `rt-btn*`, `pager-btn` (130 uses) | `<x-button variant="danger" size="sm" icon="file-warning">Excluir</x-button>` |
+| `<x-back-link>` | 13 "Back to …" buttons | `<x-back-link :href="route('account')" class="mb-3">Back to Account</x-back-link>` |
+| `<x-alert>` | `rt-alert-*`, `dl-warning`, `pi-note` | `<x-alert type="warning" icon="file-warning" title="Warning">…</x-alert>` |
+| `<x-card>` | `<div class="rt-card">` (40 uses) | `<x-card as="form" method="GET" compact>…</x-card>` |
+| `<x-stat>` | "number + caption" cards | `<x-stat label="Membros">{{ $n }}</x-stat>` |
+| `<x-select>` | `<select class="hs-select">` (24 uses) | `<x-select name="status" :options="$opts" placeholder="Todos" />` |
 | `<x-pagination>` | `@include('partials.pager')` | `<x-pagination :paginator="$guilds" label="guildas" />` |
-| `<x-icon>` (reescrito) | 50 desenhos SVG colados à mão + 4 `<svg>` soltos nas views | Lucide via Blade Icons: 2.400+ ícones por nome, logos em `resources/svg/brands` |
-| `<x-badge>` | 5 estilos de selo (`tk-status`, `wd-pvp`, `lg-badge`, `bd-chip`, `sh-bonus`) + 2 montados com Tailwind solto | `<x-badge variant="success">` · `soft` · `pill` · `<x-world.pvp-badge>` |
-| `<x-textarea>`, `<x-form-select>`, `<x-checkbox>`, `<x-form.label>`, `<x-form.error>` | 23 blocos `label` + campo + `@error(...)<p class=...>` montados à mão | `<x-textarea name="body" label="Mensagem" mark="required" hint="..." />` |
-| `<x-input>`, `<x-code-input>` | `<input class="rt-control">` nos filtros; `tf-box !w-40` repetido no 2FA | `<x-input name="search" :value="$s" />` · `<x-code-input autofocus />` |
-| Componentes de domínio | 7 partials `_*.blade.php` com `@include` | `<x-news.article>`, `<x-shop.steps :step="2">`, `<x-guild-war.card>`, `<x-ticket.status>`… |
-| `<x-table>` | 8 estilos de tabela (`rt-table`, `chr-table`, `chr-list`, `si-table`, `dl-table`, `vp-table`, `mng-info` e tabelas com Tailwind solto): 42 tabelas | `<x-table scroll>` (lista) · `<x-table variant="info">` (rótulo → valor) |
+| `<x-icon>` (rewritten) | 50 hand-drawn SVGs + 4 `<svg>` loose in views | Lucide via Blade Icons: 2,400+ icons by name, logos in `resources/svg/brands` |
+| `<x-badge>` | 5 seal styles (`tk-status`, `wd-pvp`, `lg-badge`, `bd-chip`, `sh-bonus`) + 2 built with loose Tailwind | `<x-badge variant="success">` · `soft` · `pill` · `<x-world.pvp-badge>` |
+| `<x-textarea>`, `<x-form-select>`, `<x-checkbox>`, `<x-form.label>`, `<x-form.error>` | 23 blocks `label` + field + `@error(...)<p class=...>` built by hand | `<x-textarea name="body" label="Mensagem" mark="required" hint="..." />` |
+| `<x-input>`, `<x-code-input>` | `<input class="rt-control">` in filters; `tf-box !w-40` repeated in 2FA | `<x-input name="search" :value="$s" />` · `<x-code-input autofocus />` |
+| Domain components | 7 partials `_*.blade.php` with `@include` | `<x-news.article>`, `<x-shop.steps :step="2">`, `<x-guild-war.card>`, `<x-ticket.status>`… |
+| `<x-table>` | 8 table styles (`rt-table`, `chr-table`, `chr-list`, `si-table`, `dl-table`, `vp-table`, `mng-info` and loose Tailwind tables): 42 tables | `<x-table scroll>` (list) · `<x-table variant="info">` (label → value) |
 
-Componentes antigos ajustados: `x-status` agora usa `x-alert`; `x-field` usa as classes `rt-hint` / `rt-error`.
+Old components adjusted: `x-status` now uses `x-alert`; `x-field` uses classes `rt-hint` / `rt-error`.
 
 ### CSS
-- Novo `resources/css/components.css` com todos os estilos de componente **dentro de `@layer components`**. Resultado: `class="py-2"`, `w-full`, `mb-3` passados a um componente funcionam, sem `!`.
-- Botão reescrito com **variáveis por variante**: uma regra de desenho só, cada variante troca 10 variáveis. Adicionar uma variante nova = 1 bloco de variáveis.
-- Foco visível no teclado (`:focus-visible`) em todos os botões; link desativado usa `aria-disabled` e não é clicável.
-- `hs-select` virou `rt-control` (o controle compacto dos filtros, usado também nos inputs de filtro).
+- New `resources/css/components.css` with all component styles **inside `@layer components`**. Result: `class="py-2"`, `w-full`, `mb-3` passed to a component work, without `!`.
+- Button rewritten with **variables per variant**: one drawing rule only, each variant swaps 10 variables. Adding a new variant = 1 block of variables.
+- Visible focus on keyboard (`:focus-visible`) on all buttons; disabled link uses `aria-disabled` and is not clickable.
+- `hs-select` turned into `rt-control` (the compact filter control, also used in filter inputs).
 
-### Ferramentas
-- **Catálogo vivo em `/dev/ui`** (só com `APP_ENV=local`): mostra todas as variantes lado a lado. Todo componente novo ganha um exemplo lá.
-- **Regras do projeto** no topo de `CLAUDE.md` e `AGENTS.md` (fora do bloco do Boost, para não serem apagadas quando o Boost for instalado).
+### Tools
+- **Live catalog in `/dev/ui`** (only with `APP_ENV=local`): shows all variants side by side. Every new component gets an example there.
+- **Project rules** at the top of `CLAUDE.md` and `AGENTS.md` (outside the Boost block, so they aren't deleted when Boost is installed).
 
-Os 94 testes continuam passando.
+The 94 tests continue to pass.
 
 ---
 
-## 3. O padrão a seguir (pesquisa de boas práticas)
+## 3. The standard to follow (best practices research)
 
-### 3.1 Componentes Blade — como o Laravel recomenda
-1. **Componente anônimo** (só o arquivo `.blade.php`) para UI. Componente com classe PHP (`php artisan make:component`) só quando precisa de lógica/injeção de dependência.
-2. **`@props` na primeira linha**, com valores padrão. O que não for prop cai em `$attributes` e deve ir para o elemento raiz com `$attributes->merge([...])` ou `$attributes->class([...])`. Assim quem usa pode passar `id`, `wire:`, `data-*`, `aria-*`, `class` extra sem o componente precisar prever.
-3. **Props pequenas e enumeradas** (`variant`, `size`) em vez de booleanos soltos (`primary`, `big`, `red`). Isso é o que Breeze/Jetstream, Flux e shadcn fazem.
-4. **Slots nomeados** para regiões (`<x-slot:actions>` no `x-panel`) em vez de passar HTML em prop.
-5. **Organização por pasta** quando crescer: `components/ui/*` (genéricos: button, card, alert) e `components/<domínio>/*` (ex.: `components/guild/war-card.blade.php` → `<x-guild.war-card>`). Os parciais com `_` (`guild-wars/_card`, `news/_article`, `shop/_steps`) são candidatos naturais.
-6. **Cuidado conhecido:** não coloque comentários `//` dentro de `@props([...])` — o compilador do Blade se perde com `<x-…>` e parênteses ali (foi o erro 500 de hoje). Documente no bloco `{{-- --}}`.
+### 3.1 Blade components — as Laravel recommends
+1. **Anonymous component** (only the file `.blade.php`) for UI. Component with PHP class (`php artisan make:component`) only when logic/dependency injection is needed.
+2. **`@props` on the first line**, with default values. Anything that doesn't fit props falls into `$attributes` and should go to the root element with `$attributes->merge([...])` or `$attributes->class([...])`. This way users can pass extra `id`, `wire:`, `data-*`, `aria-*`, `class` without the component needing to predict them.
+3. **Small and enumerated props** (`variant`, `size`) instead of loose booleans (`primary`, `big`, `red`). This is what Breeze/Jetstream, Flux, and shadcn do.
+4. **Named slots** for regions (`<x-slot:actions>` in `x-panel`) instead of passing HTML in prop.
+5. **Folder organization** when growing: `components/ui/*` (generics: button, card, alert) and `components/<domain>/*` (e.g., `components/guild/war-card.blade.php` → `<x-guild.war-card>`). Partials with `_` (`guild-wars/_card`, `news/_article`, `shop/_steps`) are natural candidates.
+6. **Known caveat:** don't put comments `//` inside `@props([...])` — the Blade compiler gets lost with `<x-…>` and parentheses there (that was today's 500 error). Document in the `{{-- --}}` block.
 
-### 3.2 Design system em camadas
+### 3.2 Layered design system
 ```
-Tokens (cores, fontes, espaçamentos)  → :root em app.css
-  └─ Componentes base (rt-*)          → components.css (@layer components) + components/*.blade.php
-       └─ Componentes de domínio       → components/<domínio>/*.blade.php (usam os base)
-            └─ Páginas                 → views/* só compõem componentes + utilities de layout
+Tokens (colors, fonts, spacing)   → :root in app.css
+  └─ Base components (rt-*)        → components.css (@layer components) + components/*.blade.php
+       └─ Domain components       → components/<domain>/*.blade.php (use the base components)
+            └─ Pages              → views/* only compose components + layout utilities
 ```
-Regra de ouro: **página não define cor nem desenho de controle**; só layout (grid, gap, margem) com utilities do Tailwind.
+Golden rule: **page does not define color or control styling**; only layout (grid, gap, margin) with Tailwind utilities.
 
 ### 3.3 Tailwind v4
-- Tema em CSS com `@theme` (já usado). Os tokens de cor do site podem migrar para `@theme` (`--color-primary` etc.) para virarem utilities (`bg-primary`, `text-danger`) e acabar com `text-[var(--color-danger)]` repetido em dezenas de views.
-- Estilos próprios em `@layer components`; nunca soltos.
-- `@source` para garantir que classes usadas só em PHP sejam encontradas (já existe para a paginação do framework).
+- Theme in CSS with `@theme` (already used). Site color tokens can migrate to `@theme` (`--color-primary` etc.) to become utilities (`bg-primary`, `text-danger`) and end `text-[var(--color-danger)]` repetition in dozens of views.
+- Custom styles in `@layer components`; never loose.
+- `@source` to ensure classes used only in PHP are found (already exists for framework pagination).
 
-### 3.4 Acessibilidade (WCAG 2.1 AA)
-- Botão de ação = `<button>`; navegação = `<a>`. O `x-button` decide pela presença de `href`.
-- Foco visível, contraste ≥ 4.5:1 no texto, `aria-disabled` em link desativado, `role="alert"` em erro (já no `x-alert`).
-- Todo input com `<label for>` — o `x-field` garante isso; por isso usá-lo em todos os formulários.
+### 3.4 Accessibility (WCAG 2.1 AA)
+- Action button = `<button>`; navigation = `<a>`. The `x-button` decides based on the presence of `href`.
+- Visible focus, contrast ≥ 4.5:1 on text, `aria-disabled` on disabled link, `role="alert"` on error (already in `x-alert`).
+- Every input with `<label for>` — the `x-field` ensures this; hence using it on all forms.
 
 ### 3.5 Backend
-- **Controller magro:** valida (Form Request), chama `app/Support` ou um Action, devolve view com dados prontos.
-- **Form Requests** para validação e **Policies** para "pode fazer isso?" (líder da guilda, dono do personagem…).
-- **Rotas** agrupadas por controller (`Route::controller(GuildController::class)->group(...)`), com `use` no topo e `->name()` em todas.
-- **Config/env:** nada de `env()` fora de `config/*.php` (quebra com `config:cache`).
-- **Segurança:** throttle nas rotas sensíveis (já existe), CSRF (padrão), não confiar em input do client do jogo.
+- **Slim Controller:** validates (Form Request), calls `app/Support` or an Action, returns view with ready data.
+- **Form Requests** for validation and **Policies** for "can do this?" (guild leader, character owner...).
+- **Routes** grouped by controller (`Route::controller(GuildController::class)->group(...)`), with `use` at the top and `->name()` everywhere.
+- **Config/env:** nothing with `env()` outside `config/*.php` (breaks with `config:cache`).
+- **Security:** throttle on sensitive routes (already exists), CSRF (default), never trust game client input.
 
-### 3.6 Qualidade e processo
-- **Git imediatamente** (`git init`, `.gitignore` já existe) + commits pequenos. Sem isso, nenhuma das outras práticas protege o projeto.
-- **Pint** (`vendor/bin/pint`) para formatar PHP; rodar antes de cada commit.
-- **Testes:** manter o hábito; adicionar testes de componente com `$this->blade('<x-button href="/x">Ok</x-button>')->assertSee('href="/x"', false)`.
-- **CI** (GitHub Actions): `composer install` → `pint --test` → `php artisan test` → `npm run build` em cada push.
-- **Laravel Boost** (`composer require laravel/boost --dev` + `php artisan boost:install`): dá aos agentes de IA as diretrizes oficiais da versão exata do Laravel/Tailwind e ferramentas para ler logs, rotas e o banco.
+### 3.6 Quality and process
+- **Git immediately** (`git init`, `.gitignore` already exists) + small commits. Without this, none of the other practices protect the project.
+- **Pint** (`vendor/bin/pint`) to format PHP; run before each commit.
+- **Tests:** keep the habit; add component tests with `$this->blade('<x-button href="/x">Ok</x-button>')->assertSee('href="/x"', false)`.
+- **CI** (GitHub Actions): `composer install` → `pint --test` → `php artisan test` → `npm run build` on every push.
+- **Laravel Boost** (`composer require laravel/boost --dev` + `php artisan boost:install`): gives AI agents official guidelines for the exact Laravel/Tailwind version and tools to read logs, routes, and the database.
 
 ---
 
-## 4. Plano recomendado (em ordem)
+## 4. Recommended plan (in order)
 
-| Prioridade | Tarefa | Esforço |
+| Priority | Task | Effort |
 |---|---|---|
-| 🔴 Agora | Colocar o projeto no Git | 10 min |
-| 🔴 Agora | Instalar o Laravel Boost | 5 min |
-| 🔴 Antes de publicar | Trocar logo, fundo e nome visuais do RubinOT pela marca própria | variável |
-| ✅ Feito | `x-field` em todos os formulários + `<x-textarea>`, `<x-checkbox>`, `<x-form-select>`, `<x-input>`, `<x-code-input>` | — |
-| ✅ Feito | Cores do tema no `@theme static` (utilitários `text-muted`, `border-line`…); 0 hex e 0 `[var(--…)]` de cor nas views; 0 `!` | — |
-| ✅ Feito | Partials `_*.blade.php` viraram componentes de domínio | — |
-| ✅ Feito | `onclick`/`onsubmit` inline → `data-confirm`, `data-copy`, `data-href` + `app.js` | — |
-| ✅ Feito | Controllers importados com `use`, todas as 117 rotas com nome, views só com `route()` | — |
-| ✅ Feito | CI no GitHub Actions: Pint + build + testes + `composer audit` | — |
-| ✅ Feito | Mensagens de validação em português (`lang/pt_BR`) | — |
-| 🟡 Depois | Hex restantes em classes de página do `app.css` (cores decorativas únicas) e no `rubinot.css` portado | médio |
-| 🟡 Depois | Classes `\App\Support\...` chamadas direto nas views (ex.: `Shop::money`) → helpers/dados prontos do controller | pequeno |
+| 🔴 Now | Put the project in Git | 10 min |
+| 🔴 Now | Install Laravel Boost | 5 min |
+| 🔴 Before publishing | Swap logo, background, and visual name of RubinOT for own brand | variable |
+| ✅ Implemented | `x-field` on all forms + `<x-textarea>`, `<x-checkbox>`, `<x-form-select>`, `<x-input>`, `<x-code-input>` | — |
+| ✅ Implemented | Theme colors in `@theme static` (utilities `text-muted`, `border-line`…); 0 hex and 0 `[var(--…)]` color in views; 0 `!` | — |
+| ✅ Implemented | Partials `_*.blade.php` became domain components | — |
+| ✅ Implemented | `onclick`/`onsubmit` inline → `data-confirm`, `data-copy`, `data-href` + `app.js` | — |
+| ✅ Implemented | Controllers imported with `use`, all 117 routes with name, views only with `route()` | — |
+| ✅ Implemented | CI in GitHub Actions: Pint + build + tests + `composer audit` | — |
+| ✅ Implemented | Validation messages in Portuguese (`lang/pt_BR`) | — |
+| 🟡 After | remaining Hex in page classes of `app.css` (unique decorative colors) and in the `rubinot.css` ported | average |
+| 🟡 After | Classes `\App\Support\...` called directly in views (e.g.: `Shop::money`) → ready helpers/data from the controller | small |

@@ -1,67 +1,67 @@
-# Regras do projeto (OT Server — site)
+# Project rules (OT Server — site)
 
-Site do servidor (Laravel 13 + Blade + Tailwind v4 + JS puro, sem React). Leia `docs/guia-de-arquitetura.md` para o porquê de cada regra.
+Server site (Laravel 13 + Blade + Tailwind v4 + pure JS, no React). Read `docs/guia-de-arquitetura.md` for the reason behind each rule.
 
-## 1. Interface: SEMPRE use componentes
-- Nunca escreva à mão um elemento que já tem componente em `resources/views/components/`. Antes de criar markup novo, procure lá.
-- Botões: `<x-button>` (variantes `primary|secondary|success|danger`, tamanhos `sm|md|lg`, `href` vira link, `icon`/`icon-right`, `disabled`, `block`, `as`). Proibido `class="rt-btn ..."` direto nas views.
-- "Voltar para ...": `<x-back-link :href="...">`.
-- Mensagens: `<x-alert type="success|error|warning|info">`; retorno de controller com `->with('status')` → `<x-status />`. Erro de validação num bloco: `<x-alert error="campo" />` (ou `bag="member"` para bolsa nomeada); some sozinho sem erro. Proibido `@error('x')<x-alert ...>{{ $message }}</x-alert>@enderror`.
-- Aviso rápido que some sozinho (toast): `->with('toast', 'Texto')` ou `->with('toast', ['message' => ..., 'type' => 'error'])` no controller; `toast('Texto', { type })` no JS; `data-toast="Texto"` (+ `data-toast-type`) num botão. A área `<x-toast.stack>` já está nos layouts.
-- Dica ao passar o mouse: `data-tooltip="Texto"` (o `title=""` também vira a tooltip do site; prefira `data-tooltip` em código novo). Botão só com ícone: `aria-label` + `data-tooltip`.
-- Caixas internas: `<x-card>` (`as`, `title`, `compact`); número com legenda: `<x-stat label="...">`.
-- Selos/etiquetas (status, tipo, conquista): `<x-badge variant="neutral|success|danger|warning|info|gold|purple">` (`soft`, `pill`, `icon`); tipo de PvP: `<x-world.pvp-badge :type>`. Proibido `<span class="rounded bg-... text-[10px]">` montado à mão.
-- Tabelas: `<x-table>` (lista com cabeçalho) ou `<x-table variant="info">` (pares rótulo → valor); `scroll` para tabelas largas. Proibido `<table class="...">` com estilo próprio.
-- Formulários (rótulo + campo + erro): `<x-field>` (input), `<x-textarea>`, `<x-form-select>` (`options` ou `<option>` no slot), `<x-checkbox>` (texto no slot, `hint`, `unchecked`), `<x-radio>` (par do checkbox: `name`, `value`, `checked`, `hint`); todos aceitam `label`, `icon`, `hint` (prop ou `<x-slot:hint>`), `mark="required|optional"`. Sem `label`, só o campo (rótulo numa célula de tabela). Código 2FA/Recovery Key: `<x-code-input>`. Grupo de rádios: `<x-form.label>` + vários `<x-radio>` + `<x-form.error name>`; opção em cartão: `<x-form.choice>`. Nunca `<input type="checkbox|radio">` solto nas views. Proibido `@error(...)<p class="...">` montado à mão.
-- Filtros de lista: `<x-input>` e `<x-select>` (compactos, sem rótulo). Paginação numerada: `<x-pagination :paginator="$x" label="..." />`.
-- Busca de lista (GET): `<x-search-bar :action :value placeholder :keep>` (outros filtros no slot, `name`, `button`, `active` para mostrar "Limpar"). Nada de `<form role="search">` montado à mão.
-- Coluna que ordena: `<x-table.sort column :sort :direction>` (`first="desc"` para números); o controller lê e valida `?sort=` e `?dir=`.
-- Filtros em uso como etiquetas removíveis: `<x-filter-chips :filters>` (lista `['label' => ..., 'params' => [...]]` montada no controller ou em `app/Support`).
-- Carregando: `<x-skeleton>` (`lines`, `variant text|box|avatar`); lista que escurece enquanto o filtro carrega: `data-loading-target="#lista"` no `<form>` GET.
-- Etapas de um processo (compra, ativar 2FA, andamento de pedido): `<x-steps :steps :current label>` (cada etapa texto ou `['label', 'hint', 'icon', 'state' => done|current|failed|pending]`).
-- Senha: `<x-field type="password">` já tem o botão de mostrar/ocultar; em senha nova, `strength` mostra o medidor de força.
-- Envio de arquivo: `<x-file-input name accept :max-kb>` (`max` para vários, nome com `[]`; `preview` para miniaturas). Nunca `<input type="file">` solto nem `<x-field type="file">`.
-- Histórico de eventos (punições, alterações): `<x-timeline>` + `<x-timeline.item title icon variant :date by>` (detalhe no slot).
-- Inicial/foto de alguém em círculo: `<x-avatar :name>` (`src`, `size sm|md|lg`, `tone`).
-- Painel de página: `<x-panel title icon>`.
-- Barra de progresso: `<x-progress :value :max>` (`variant primary|success|danger|warning|gold`, `size sm|md`, `label`). Proibido `<span style="width: ...%">` montado à mão.
-- Abas/filtros em botões no site público: `<x-tabs label :current :items>` (cada item `label`, `href`, `icon`, `hint`, `count`; `tight` para A-Z); no painel, `<x-admin.tabs>`.
-- "Clique para ver mais": `<x-disclosure title summary>` (`open`). Nada de `<details>` estilizado à mão no site público.
-- Tempo restante que corre sozinho: `<x-countdown :until>` (`ended="Expirado"`).
-- Menu de ações "⋯" (linha com 3+ ações ou ação perigosa): `<x-dropdown label>` + `<x-dropdown.item>` (`href`, ou `action` + `method` para formulário, `icon`, `danger`, aceita `data-confirm`).
-- Lista vazia ("Nenhum ... encontrado"): `<x-empty icon="...">Texto</x-empty>` (`compact`, `tone="success"`, slot `action` para um botão); no painel da equipe, `<x-admin.empty>`.
-- Data: `<x-date :value="$x" />` (Carbon, timestamp do jogo ou texto; `format="datetime|date|day|time|long|long-time|month|relative"`, `empty="—"`). Já põe fuso do servidor, português e dica ao passar o mouse. Proibido `->format('d/m/Y ...')`, `diffForHumans()` ou `Carbon::createFromTimestamp()` direto na view, exceto dentro de atributo HTML (aí `->format()` mesmo).
-- Link para personagem: `<x-character.link :name="$nome" />` (`external` abre em outra aba). Nunca monte `route('characters', ['name' => ...])` à mão.
-- Linha "Vocação · Level · Mundo": `<x-character.summary :vocation :level :world>` (vocação por nome ou número do jogo; só mostra o que for passado).
-- Número: `<x-number :value="$x" />` (`decimals`, `compact` = "1,2 mi" com o valor exato na dica). Proibido `number_format()` na view; dentro de atributo ou texto montado em PHP, `App\Support\DisplayNumber::format($x)`.
-- Gold do jogo: `<x-gold :value="$x" />` (`compact`). Online/offline: `<x-online-dot :online>` (`label`, `show-offline`, `offline-tone="danger"`, `pulse`); nada de bolinha `rounded-full bg-...` à mão.
-- Texto copiável (código, ID, comando): `<x-copy :value="$x" />` (slot troca o que aparece); botão comum que copia: `data-copy-text="..."`.
-- Janela modal: `<x-modal id title icon>` (`size sm|md|lg`, `tone info|question|success|warning|danger`, `:dismissible="false"`, `open`, slot `footer`); abre com `data-modal-open="#id"`, fecha com `data-modal-close`. Proibido `<dialog>` ou overlay montado à mão.
-- Valor em Coins: `<x-coin />` antes do número (padrão = transferível; `:transferable="false"` para coins não transferíveis; `:size="24"` em destaque). Não use `<x-icon name="coins">` para saldo/preço.
-- Ícones: só `<x-icon name="...">` com nomes do Lucide (https://lucide.dev/icons). Nunca cole `<svg>` nas views. Logo de marca que o Lucide não tem: salve o .svg em `resources/svg/brands/` e adicione o nome na lista `$brands` de `components/icon.blade.php`.
-- Se um mesmo trecho de markup aparece 2+ vezes, vire componente (anônimo em `components/`, ou em subpasta, ex.: `components/account/…` → `<x-account.…>`). Nada de partial `_algo.blade.php` com `@include`: componentes de domínio ficam em `components/<área>/` (`<x-news.article>`, `<x-shop.steps>`, `<x-guild-war.card>`…).
-- Todo componente novo: `@props([...])` na primeira linha SEM comentários dentro (o compilador do Blade quebra), bloco `{{-- --}}` com props e exemplos, `$attributes->merge()/->class()` no elemento raiz, e um exemplo em `resources/views/dev/ui.blade.php` (catálogo em `/dev/ui`, só local).
+## 1. Interface: ALWAYS use components
+- Never hand-code an element that already has a component in `resources/views/components/`. Before creating new markup, search there.
+- Buttons: `<x-button>` (variants `primary|secondary|success|danger`, sizes `sm|md|lg`, `href` becomes link, `icon`/`icon-right`, `disabled`, `block`, `as`). Forbidden `class="rt-btn ..."` directly in views.
+- "Back to ...": `<x-back-link :href="...">`.
+- Messages: `<x-alert type="success|error|warning|info">`; controller return with `->with('status')` → `<x-status />`. Validation error in a block: `<x-alert error="campo" />` (or `bag="member"` for named stash); disappear alone without error. Forbidden `@error('x')<x-alert ...>{{ $message }}</x-alert>@enderror`.
+- Quick toast that disappears alone: `->with('toast', 'Texto')` or `->with('toast', ['message' => ..., 'type' => 'error'])` in the controller; `toast('Texto', { type })` in JS; `data-toast="Texto"` (+ `data-toast-type`) on a button. The `<x-toast.stack>` area is already in the layouts.
+- Hover tip: `data-tooltip="Texto"` (the `title=""` also becomes the site tooltip; prefer `data-tooltip` in new code). Button with icon only: `aria-label` + `data-tooltip`.
+- Inner boxes: `<x-card>` (`as`, `title`, `compact`); number with caption: `<x-stat label="...">`.
+- Badges/labels (status, type, achievement): `<x-badge variant="neutral|success|danger|warning|info|gold|purple">` (`soft`, `pill`, `icon`); PvP type: `<x-world.pvp-badge :type>`. Forbidden `<span class="rounded bg-... text-[10px]">` hand-built.
+- Tables: `<x-table>` (list with header) or `<x-table variant="info">` (label → value pairs); `scroll` for wide tables. Forbidden `<table class="...">` with custom style.
+- Forms (label + field + error): `<x-field>` (input), `<x-textarea>`, `<x-form-select>` (`options` or `<option>` in the slot), `<x-checkbox>` (text in the slot, `hint`, `unchecked`), `<x-radio>` (checkbox pair: `name`, `value`, `checked`, `hint`); all accept `label`, `icon`, `hint` (prop or `<x-slot:hint>`), `mark="required|optional"`. Without `label`, only the field (label in a table cell). 2FA/Recovery Key code: `<x-code-input>`. Radio group: `<x-form.label>` + several `<x-radio>` + `<x-form.error name>`; option in card: `<x-form.choice>`. Never `<input type="checkbox|radio">` loose in views. Forbidden `@error(...)<p class="...">` assembled by hand.
+- List filters: `<x-input>` and `<x-select>` (compact, no label). Numbered pagination: `<x-pagination :paginator="$x" label="..." />`.
+- List search (GET): `<x-search-bar :action :value placeholder :keep>` (other filters in the slot, `name`, `button`, `active` to show "Clear"). Nothing of `<form role="search">` assembled by hand.
+- Sorting column: `<x-table.sort column :sort :direction>` (`first="desc"` for numbers); the controller reads and validates `?sort=` and `?dir=`.
+- Filters in use as removable tags: `<x-filter-chips :filters>` (list `['label' => ..., 'params' => [...]]` assembled in the controller or in `app/Support`).
+- Loading: `<x-skeleton>` (`lines`, `variant text|box|avatar`); list that darkens while the filter loads: `data-loading-target="#lista"` in the `<form>` GET.
+- Steps in a process (purchase, activate 2FA, order status): `<x-steps :steps :current label>` (each step text or `['label', 'hint', 'icon', 'state' => done|current|failed|pending]`).
+- Password: `<x-field type="password">` already has the show/hide button; in new password, `strength` shows the strength meter.
+- File upload: `<x-file-input name accept :max-kb>` (`max` for multiple, name with `[]`; `preview` for thumbnails). Never `<input type="file">` loose nor `<x-field type="file">`.
+- Event history (punishments, changes): `<x-timeline>` + `<x-timeline.item title icon variant :date by>` (detail in slot).
+- Initial/circle photo of someone: `<x-avatar :name>` (`src`, `size sm|md|lg`, `tone`).
+- Page panel: `<x-panel title icon>`.
+- Progress bar: `<x-progress :value :max>` (`variant primary|success|danger|warning|gold`, `size sm|md`, `label`). Forbidden `<span style="width: ...%">` hand-built.
+- Tabs/filters in buttons on public site: `<x-tabs label :current :items>` (each item `label`, `href`, `icon`, `hint`, `count`; `tight` for A-Z); in dashboard, `<x-admin.tabs>`.
+- "Click to see more": `<x-disclosure title summary>` (`open`). Nothing of `<details>` hand-styled on public site.
+- Remaining time running alone: `<x-countdown :until>` (`ended="Expirado"`).
+- Actions menu "⋯" (line with 3+ actions or dangerous action): `<x-dropdown label>` + `<x-dropdown.item>` (`href`, or `action` + `method` for form, `icon`, `danger`, accepts `data-confirm`).
+- Empty list ("No ... found"): `<x-empty icon="...">Texto</x-empty>` (`compact`, `tone="success"`, slot `action` for a button); in team dashboard, `<x-admin.empty>`.
+- Date: `<x-date :value="$x" />` (Carbon, game timestamp or text; `format="datetime|date|day|time|long|long-time|month|relative"`, `empty="—"`). Already sets server timezone, Portuguese and tooltip on hover. Forbidden `->format('d/m/Y ...')`, `diffForHumans()` or `Carbon::createFromTimestamp()` directly in view, except inside HTML attribute (then `->format()` anyway).
+- Link to character: `<x-character.link :name="$name" />` (`external` opens in another tab). Never build `route('characters', ['name' => ...])` by hand.
+- Line "Vocation · Level · World": `<x-character.summary :vocation :level :world>` (vocation by name or game number; only shows what is passed).
+- Number: `<x-number :value="$x" />` (`decimals`, `compact` = "1.2 mi" with exact value in tooltip). Forbidden `number_format()` in view; inside attribute or PHP-built text, `App\Support\DisplayNumber::format($x)`.
+- Game gold: `<x-gold :value="$x" />` (`compact`). Online/offline: `<x-online-dot :online>` (`label`, `show-offline`, `offline-tone="danger"`, `pulse`); nothing of ball `rounded-full bg-...` by hand.
+- Copyable text (code, ID, command): `<x-copy :value="$x" />` (slot swaps what appears); common button that copies: `data-copy-text="..."`.
+- Modal window: `<x-modal id title icon>` (`size sm|md|lg`, `tone info|question|success|warning|danger`, `:dismissible="false"`, `open`, slot `footer`); opens with `data-modal-open="#id"`, closes with `data-modal-close`. Forbidden `<dialog>` or overlay hand-built.
+- Value in Coins: `<x-coin />` before the number (default = transferable; `:transferable="false"` for non-transferable coins; `:size="24"` highlighted). Do not use `<x-icon name="coins">` for balance/price.
+- Icons: only `<x-icon name="...">` with Lucide names (https://lucide.dev/icons). Never paste `<svg>` into views. Brand logos that Lucide doesn't have: save the .svg in `resources/svg/brands/` and add the name to the `$brands` list of `components/icon.blade.php`.
+- If the same markup snippet appears 2+ times, turn it into a component (anonymous in `components/`, or in a subfolder, e.g.: `components/account/…` → `<x-account.…>`). No partial `_algo.blade.php` with `@include`: domain components go in `components/<area>/` (`<x-news.article>`, `<x-shop.steps>`, `<x-guild-war.card>`…).
+- Every new component: `@props([...])` on the first line WITHOUT comments inside (the Blade compiler breaks), `{{-- --}}` block with props and examples, `$attributes->merge()/->class()` on the root element, and an example in `resources/views/dev/ui.blade.php` (catalog in `/dev/ui`, local only).
 
 ## 2. CSS
-- Cores só por tokens. As cores do tema ficam no `@theme static` de `resources/css/app.css` e viram utilitários do Tailwind: use `text-muted`, `border-line`, `bg-surface`, `bg-parchment`, `text-link`, `text-success`, `text-danger`, `text-coin`… nas views (nunca `text-[var(--...)]` nem `[#hex]`). No CSS, `var(--color-...)`. Cor nova = token novo no `@theme`; não crie hex solto.
-- Estilos de componente vão em `resources/css/components.css`, dentro de `@layer components`, com prefixo `rt-`. Assim utilities do Tailwind no `class` sempre vencem: não use `!` (important).
-- Classe de página (`tk-`, `chr-`, `bz-`…) só para o que é realmente único daquela página. Tabela, card, badge e aviso novos usam o componente/estilo `rt-` existente.
-- Depois de mudar CSS ou classes Tailwind: `npm run build`.
+- Colors only via tokens. Theme colors live in `@theme static` of `resources/css/app.css` and become Tailwind utilities: use `text-muted`, `border-line`, `bg-surface`, `bg-parchment`, `text-link`, `text-success`, `text-danger`, `text-coin`… in views (never `text-[var(--...)]` nor `[#hex]`). In CSS, `var(--color-...)`. New color = new token in `@theme`; do not create loose hex.
+- Component styles go in `resources/css/components.css`, inside `@layer components`, with prefix `rt-`. Thus Tailwind utilities in `class` always win: do not use `!` (important).
+- Page class (`tk-`, `chr-`, `bz-`…) only for what is truly unique to that page. New table, card, badge, and alert use the existing `rt-` component/style.
+- After changing CSS or Tailwind classes: `npm run build`.
 
 ## 3. Blade / PHP
-- Views sem lógica de negócio: consultas e cálculos ficam no controller ou em `app/Support`. Nada de `\App\Http\Controllers\...` dentro de view; passe os dados prontos.
-- Nunca `window.confirm`/`alert`/`prompt` (janela nativa do navegador). Para confirmar uma ação: `data-confirm="Pergunta?"` no `<form>`, botão ou link (opcionais `data-confirm-title`, `data-confirm-button`, `data-confirm-variant`, e `data-confirm-type="Nome"` para exigir digitar o nome em ações sem volta), que abre o modal global `<x-modal.dialogs>`; no JS, `await confirmDialog({ message })` / `alertDialog({ message })`.
-- Formulário POST já mostra spinner no botão e bloqueia envio duplo (JS). Formulário GET que demora: `data-loading`; para desligar: `data-no-loading`.
-- Sem `onclick`/`onsubmit` inline: use `data-*` + `resources/js/app.js`. Já existem: `data-confirm="Pergunta?"` (em `<form>`, botão ou link), `data-copy="#alvo"`, `data-href` (linha clicável), `data-toggle-target`.
-- Rotas: nomes em todas (`->name()`), `route('nome')` nas views (nunca URL fixa como `/shop`), controllers importados com `use`.
-- Validação em Form Request quando passar de 3 regras; autorização em Policy/Gate.
-- Textos fixos em português do Brasil. Mensagens de validação vêm de `lang/pt_BR/validation.php`; nome de campo novo em formulário → adicione em `attributes` lá (ex.: `'subject' => 'título'`).
-- Arquivos em UTF-8 com LF (ver `.editorconfig`).
+- Views without business logic: queries and calculations stay in the controller or in `app/Support`. No `\App\Http\Controllers\...` inside view; pass ready data.
+- Never `window.confirm`/`alert`/`prompt` (native browser window). To confirm an action: `data-confirm="Question?"` on `<form>`, button or link (optional `data-confirm-title`, `data-confirm-button`, `data-confirm-variant`, and `data-confirm-type="Name"` to require typing name in actions without return), which opens global modal `<x-modal.dialogs>`; in JS, `await confirmDialog({ message })` / `alertDialog({ message })`.
+- POST form already shows spinner on button and blocks double submission (JS). GET form that takes time: `data-loading`; to disable: `data-no-loading`.
+- Without `onclick`/`onsubmit` inline: use `data-*` + `resources/js/app.js`. Already exist: `data-confirm="Question?"` (in `<form>`, button or link), `data-copy="#target"`, `data-href` (clickable line), `data-toggle-target`.
+- Routes: names everywhere (`->name()`), `route('name')` in views (never fixed URL like `/shop`), controllers imported with `use`.
+- Validation in Form Request when passing 3+ rules; authorization in Policy/Gate.
+- Fixed texts in Brazilian Portuguese. Validation messages come from `lang/pt_BR/validation.php`; new field name in form → add in `attributes` there (e.g.: `'subject' => 'título'`).
+- Files in UTF-8 with LF (see `.editorconfig`).
 
-## 4. Antes de entregar
-- `php artisan test --compact` precisa passar (feature tests cobrem as páginas).
-- `vendor/bin/pint --dirty` para formatar PHP (o CI roda `pint --test` no projeto todo e falha se algo estiver fora do padrão).
-- Mudou interface? Abra a página no navegador e confira (incluindo largura de celular).
+## 4. Before delivering
+- `php artisan test --compact` must pass (feature tests cover the pages).
+- `vendor/bin/pint --dirty` to format PHP (the CI runs `pint --test` on the whole project and fails if anything is out of standard).
+- Changed interface? Open the page in the browser and check (including mobile width).
 
 <laravel-boost-guidelines>
 === foundation rules ===
