@@ -34,7 +34,7 @@ class WorldAndTwitchTest extends TestCase
         }
         $db->table('server_config')->updateOrInsert(['config' => 'players_record'], ['value' => '42']);
 
-        $this->get('/worlds')->assertOk()->assertSee('Testera')->assertSee('42 jogadores')->assertSee('South America');
+        $this->get('/worlds')->assertOk()->assertSee('Testera')->assertSee('42 players')->assertSee('South America');
         $this->get('/worlds/testera')->assertOk()
             ->assertSee('Online Players (2)')->assertSeeInOrder(['Alpha Knight', 'Beta Druid'])->assertDontSee('Offline Guy')
             ->assertSee('Jan 15, 2026');

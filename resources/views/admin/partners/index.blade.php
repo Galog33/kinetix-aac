@@ -46,7 +46,7 @@
                         <th>Canal</th>
                         <th>Account</th>
                         <th>{{ $status === 'pending' ? 'Sent' : 'Decision' }}</th>
-                        <th>{{ $status === 'pending' ? 'Decidir' : ($status === 'approved' ? 'Encerrar parceria' : 'Rever') }}</th>
+                        <th>{{ $status === 'pending' ? 'Decide' : ($status === 'approved' ? 'End partnership' : 'Review') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -90,7 +90,7 @@
                                     <x-badge :variant="$app->statusVariant()" soft>{{ $statuses[$app->status] }}</x-badge>
                                     <span class="block text-[10px] text-muted">
                                         <x-date :value="$app->decided_at ?? $app->updated_at" format="date" />
-                                        por {{ $app->decider?->name ?? 'comando' }}
+                                        by {{ $app->decider?->name ?? 'command' }}
                                     </span>
                                     @if ($app->note)<span class="block max-w-xs whitespace-normal text-[11px]">“{{ $app->note }}”</span>@endif
                                 @endif
@@ -105,7 +105,7 @@
                                     @if ($status === 'pending')
                                         <x-button variant="danger" size="sm" name="decision" value="rejected" icon="x" data-confirm="Recusar o canal {{ $app->channel }}?">Recusar</x-button>
                                     @elseif ($status === 'approved')
-                                        <x-button variant="danger" size="sm" name="decision" value="rejected" icon="user-x" data-confirm="Encerrar a parceria do canal {{ $app->channel }}? O streamer vê a mensagem na conta dele.">Encerrar</x-button>
+                                        <x-button variant="danger" size="sm" name="decision" value="rejected" icon="user-x" data-confirm="End the partnership for {{ $app->channel }}? The streamer sees the message on their account.">End</x-button>
                                     @endif
                                 </form>
                             </td>

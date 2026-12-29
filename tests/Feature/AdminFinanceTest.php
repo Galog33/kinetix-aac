@@ -170,7 +170,7 @@ class AdminFinanceTest extends TestCase
         $this->actingAs($this->staff());
 
         $this->post('/admin/coins/adjust', ['account' => 'player', 'operation' => 'add', 'amount' => 50, 'column' => 'coins_transferable', 'reason' => 'Bug no evento'])
-            ->assertSessionHas('status', '50 coins dadas para player.');
+            ->assertSessionHas('status', '50 coins granted to player.');
         $this->post('/admin/coins/adjust', ['account' => (string) $player->id, 'operation' => 'remove', 'amount' => 30, 'column' => 'coins_transferable', 'reason' => 'Devolução'])
             ->assertSessionHasNoErrors();
 

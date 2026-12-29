@@ -115,7 +115,7 @@
             <div class="space-y-2">
                 @foreach ($guildInvites as $invite)
                     <x-card compact class="flex flex-wrap items-center gap-2">
-                        <p class="min-w-0 flex-1 text-xs"><strong>{{ $invite->player_name }}</strong> foi convidado para <a href="{{ route('guilds.show', $invite->guild_name) }}" class="rt-link font-semibold">{{ $invite->guild_name }}</a> <span class="text-[10px] text-muted">em <x-date :value="$invite->invited_at" format="date" /></span></p>
+                        <p class="min-w-0 flex-1 text-xs"><strong>{{ $invite->player_name }}</strong> was invited to <a href="{{ route('guilds.show', $invite->guild_name) }}" class="rt-link font-semibold">{{ $invite->guild_name }}</a> <span class="text-[10px] text-muted">on <x-date :value="$invite->invited_at" format="date" /></span></p>
                         <div class="flex gap-1.5">
                             <form method="POST" action="{{ route('guilds.invites.accept', [$invite->guild_name, $invite->player_id]) }}">@csrf<x-button variant="success" size="sm">Aceitar</x-button></form>
                             <form method="POST" action="{{ route('guilds.invites.decline', [$invite->guild_name, $invite->player_id]) }}">@csrf<x-button variant="secondary" size="sm">Recusar</x-button></form>
@@ -179,7 +179,7 @@
                             <x-dropdown :label="'Actions of '.$player->name">
                                 <x-dropdown.item :href="route('account.characters.edit', $player->id)" icon="square-pen">Edit Character</x-dropdown.item>
                                 @unless ($option?->main)
-                                    <x-dropdown.item :action="route('account.characters.main', $player->id)" icon="award">Usar no ranking de loyalty</x-dropdown.item>
+                                    <x-dropdown.item :action="route('account.characters.main', $player->id)" icon="award">Use in the loyalty ranking</x-dropdown.item>
                                 @endunless
                                 <x-dropdown.item :href="route('account.characters.delete', $player->id)" icon="trash-2" danger>Delete character</x-dropdown.item>
                             </x-dropdown>

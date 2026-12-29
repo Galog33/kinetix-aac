@@ -70,7 +70,7 @@
                     </div>
                     <div data-show-if="type=hint">
                         <x-field name="image" label="Image" :value="$news->image" maxlength="255" mark="optional" placeholder="/images/hints/montaria.png"
-                            hint="Caminho de uma imagem do site (começando em /) ou endereço completo (https://...)." />
+                            hint="Site image path (starting with /) or full address (https://...)." />
                     </div>
                 </div>
             </x-admin.card>
@@ -124,7 +124,7 @@
     </form>
 
     @if ($news->exists)
-        <form id="delete-news" method="POST" action="{{ route('admin.news.destroy', $news) }}" data-confirm="Excluir &quot;{{ $news->title }}&quot;? Não dá para desfazer.">
+        <form id="delete-news" method="POST" action="{{ route('admin.news.destroy', $news) }}" data-confirm="Delete &quot;{{ $news->title }}&quot;? This cannot be undone.">
             @csrf
             @method('DELETE')
         </form>

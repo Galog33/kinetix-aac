@@ -57,7 +57,7 @@ class AdminMarketTest extends TestCase
         $this->actingAs($this->staff());
 
         $this->post('/admin/codes', ['vip_days' => 7, 'coins' => 0, 'count' => 3, 'max_uses' => 2, 'note' => 'Sorteio', 'format' => 'random'])
-            ->assertRedirect(route('admin.codes'))->assertSessionHas('status', '3 códigos criados.');
+            ->assertRedirect(route('admin.codes'))->assertSessionHas('status', '3 codes created.');
 
         $codes = GameCode::all();
         $this->assertCount(3, $codes);
@@ -174,7 +174,7 @@ class AdminMarketTest extends TestCase
             ->assertSee('Sales of the month by vocation')->assertSee('Accounts that negotiate a lot with each other')->assertSeeInOrder(['seller', 'buyer', '3']);
         $this->get('/admin/bazaar?vocation=4')->assertSee('Running Knight')->assertDontSee('Running Sorc');
         $this->get('/admin/bazaar?ending=1')->assertSee('Running Knight')->assertDontSee('Running Sorc');
-        $this->get("/admin/bazaar/{$last}")->assertOk()->assertSee('já vendeu 3 personagens para buyer')->assertSee('880 coins');
+        $this->get("/admin/bazaar/{$last}")->assertOk()->assertSee('has sold 3 characters to buyer')->assertSee('880 coins');
 
         $csv = $this->get('/admin/bazaar/export?status=finished')->assertOk()->streamedContent();
         $this->assertStringContainsString('"Sold Three";200;"Master Sorcerer";seller;buyer;1000;0;', $csv);
@@ -185,7 +185,7 @@ class AdminMarketTest extends TestCase
     {
         $this->auction($this->account('seller'), 'Stuck Druid', 2, ['end_at' => time() - 3 * 86400]);
 
-        $this->actingAs($this->staff())->get('/admin/bazaar')->assertOk()->assertSee('em Processando há mais de um dia');
+        $this->actingAs($this->staff())->get('/admin/bazaar')->assertOk()->assertSee('processing for more than a day');
     }
 
     public function test_staff_approves_or_rejects_twitch_partners(): void
@@ -195,7 +195,7 @@ class AdminMarketTest extends TestCase
         $this->actingAs($this->staff(StaffRole::CommunityManager));
 
         $this->get('/admin/partners')->assertOk()->assertSee('canal_legal');
-        $this->post("/admin/partners/{$app->id}", ['decision' => 'approved', 'note' => 'Bem-vindo!'])->assertSessionHas('status', 'Canal canal_legal aprovado.');
+        $this->post("/admin/partners/{$app->id}", ['decision' => 'approved', 'note' => 'Bem-vindo!'])->assertSessionHas('status', 'Channel canal_legal approved.');
 
         $this->assertSame('approved', $app->fresh()->status);
         $this->assertSame('Bem-vindo!', $app->fresh()->note);
@@ -213,7 +213,7 @@ class AdminMarketTest extends TestCase
         $this->post("/admin/partners/{$app->id}", ['decision' => 'rejected'])->assertSessionHasErrors('note');
         $this->assertSame('pending', $app->fresh()->status);
 
-        $this->post("/admin/partners/{$app->id}", ['decision' => 'approved'])->assertSessionHas('status', 'Canal canal_legal aprovado.');
+        $this->post("/admin/partners/{$app->id}", ['decision' => 'approved'])->assertSessionHas('status', 'Channel canal_legal approved.');
         $this->assertSame($staff->id, $app->fresh()->decided_by);
         $this->assertNotNull($app->fresh()->decided_at);
         $this->get('/admin/partners?status=approved')->assertOk()->assertSee('por '.$staff->name)->assertSee('Encerrar');

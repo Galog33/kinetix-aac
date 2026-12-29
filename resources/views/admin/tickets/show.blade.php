@@ -196,7 +196,7 @@
                                 <th>Situation</th>
                                 <td>
                                     <x-badge :variant="\App\Models\ShopOrder::STATUS_VARIANTS[$order->status] ?? 'neutral'" soft>{{ \App\Models\ShopOrder::STATUSES[$order->status] ?? $order->status }}</x-badge>
-                                    @if ($order->awaitingCredit())<x-badge variant="warning" soft>Falta creditar</x-badge>@endif
+                                    @if ($order->awaitingCredit())<x-badge variant="warning" soft>Awaiting credit</x-badge>@endif
                                 </td>
                             </tr>
                             <tr><th>Created</th><td><x-date :value="$order->created_at" />@if ($order->paid_at) · pago em <x-date :value="$order->paid_at" />@endif</td></tr>

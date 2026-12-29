@@ -87,7 +87,7 @@ class AccountTimelineTest extends TestCase
 
         $page = $this->history($admin);
 
-        $this->assertSame(['Banned account', 'Coins ajustadas', 'Abriu um ticket: Nao consigo entrar', 'Compra: 250 Coins', 'Entrou no site', 'Última entrada no jogo com Heroi', 'Account created'], $this->titles($page));
+        $this->assertSame(['Banned account', 'Coins ajustadas', 'Abriu um ticket: Nao consigo entrar', 'Compra: 250 Coins', 'Entrou no site', 'Last game login with Heroi', 'Account created'], $this->titles($page));
         $page->assertSee('R$ 20,00 · Pago')->assertSee('203.0.113.7')->assertSee('Duration: 7 days');
 
         $this->assertSame(['Coins ajustadas', 'Compra: 250 Coins'], $this->titles($this->history($admin, ['kind' => 'money'])));

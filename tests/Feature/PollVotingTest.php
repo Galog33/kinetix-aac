@@ -39,7 +39,7 @@ class PollVotingTest extends TestCase
         [$arena, $raid, $quest] = $this->optionIds($poll);
 
         $this->actingAs($this->voter())->post("/polls/{$poll->id}", ['options' => [$arena, $raid, $quest]])
-            ->assertSessionHasErrors(['option' => 'Escolha no máximo 2 opções.']);
+            ->assertSessionHasErrors(['option' => 'Choose no more than 2 options.']);
         $this->post("/polls/{$poll->id}", ['options' => [$arena, $raid]])->assertSessionHasNoErrors();
         $this->actingAs($this->voter())->post("/polls/{$poll->id}", ['options' => [$arena]])->assertSessionHasNoErrors();
 
@@ -103,7 +103,7 @@ class PollVotingTest extends TestCase
         $this->actingAs($this->voter(['premdays' => 0]))->post("/polls/{$poll->id}", ['option' => $option])
             ->assertSessionHasErrors(['option' => 'Only VIP accounts can vote for this poll.']);
         $this->actingAs($this->voter(['premdays' => 10, 'creation' => time() - 86400 * 5]))->post("/polls/{$poll->id}", ['option' => $option])
-            ->assertSessionHasErrors(['option' => 'A conta precisa ter pelo menos 30 dias para votar nesta enquete.']);
+            ->assertSessionHasErrors(['option' => 'The account must be at least 30 days old to vote in this poll.']);
         $this->actingAs($this->voter(['premdays' => 10]))->post("/polls/{$poll->id}", ['option' => $option])->assertSessionHasNoErrors();
     }
 }

@@ -113,7 +113,7 @@ class BazaarController extends Controller
             'auction' => $row,
             'bids' => $bids,
             'dates' => [
-                'Criado' => $date($row->created_at), 'Início' => $date($row->start_at), 'Término' => $date($row->end_at),
+                'Created' => $date($row->created_at), 'Start' => $date($row->start_at), 'End' => $date($row->end_at),
                 'Prazo de pagamento' => $date($row->payment_due_at), 'Finalizado' => $date($row->finished_at),
             ],
             'vocation' => config('ot.vocations')[$row->vocation] ?? 'Unknown',

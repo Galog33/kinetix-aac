@@ -22,7 +22,7 @@
                         </div>
                         <div class="text-[11px] sm:text-right">
                             @if ($event->state() === 'active')
-                                <x-badge :variant="$event->isMaintenance() ? 'warning' : 'success'" soft>{{ $event->isMaintenance() ? 'Em andamento' : '♪ Happening now ♪' }}</x-badge>
+                                <x-badge :variant="$event->isMaintenance() ? 'warning' : 'success'" soft>{{ $event->isMaintenance() ? 'In progress' : '♪ Happening now ♪' }}</x-badge>
                                 <span class="block text-muted">{{ $event->isMaintenance() ? 'Volta prevista em' : 'Termina em' }} <x-countdown :until="$event->ends_at" /></span>
                             @else
                                 <span class="block font-semibold">Starts at <x-countdown :until="$event->starts_at" ended="instantes" /></span>

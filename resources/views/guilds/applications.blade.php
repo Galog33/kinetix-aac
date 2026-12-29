@@ -81,7 +81,7 @@
                         <tr>
                             <td>{{ $players[$app->player_id]->name ?? '—' }}</td>
                             <td><x-date :value="$app->created_at" /></td>
-                            <td>{{ $statusLabel[$app->status] ?? $app->status }}@if ($app->decided_by) <span class="text-muted">por {{ $app->decided_by }}</span>@endif</td>
+                            <td>{{ $statusLabel[$app->status] ?? $app->status }}@if ($app->decided_by) <span class="text-muted">by {{ $app->decided_by }}</span>@endif</td>
                             <td class="text-right">
                                 @if ($app->status === 'pending')
                                     <form method="POST" action="{{ route('guilds.applications.withdraw', [$guild->name, $app->id]) }}">@csrf<button class="rt-link text-[10px]">Cancel</button></form>

@@ -62,7 +62,7 @@ class CoinApprovalTest extends TestCase
         $bob = $this->staff('bob');
 
         $this->actingAs($ana);
-        $this->adjust('add', 999)->assertSessionHas('status', '999 coins dadas para player.');
+        $this->adjust('add', 999)->assertSessionHas('status', '999 coins granted to player.');
         $this->adjust('add', 5000)->assertSessionHas('status', fn (string $s) => str_contains($s, 'Pedido de 5.000 coins para player enviado'));
         $this->assertSame(1099, $this->balance($player));
 
@@ -72,7 +72,7 @@ class CoinApprovalTest extends TestCase
         $this->get(route('admin.coins.approvals'))->assertOk()->assertSee('Someone else on the staff needs to approve.');
 
         $this->actingAs($bob)->get(route('admin.dashboard'))->assertSee('Coins adjustments waiting for approval');
-        $this->post(route('admin.coins.approvals.approve', $approval))->assertSessionHas('status', '5.000 coins dadas para player. Pedido aprovado.');
+        $this->post(route('admin.coins.approvals.approve', $approval))->assertSessionHas('status', '5.000 coins granted to player. Request approved.');
         $this->post(route('admin.coins.approvals.approve', $approval))->assertSessionHasErrors('approval');
 
         $this->assertSame(6099, $this->balance($player));
@@ -136,7 +136,7 @@ class CoinApprovalTest extends TestCase
         $player = $this->account('player');
         $this->actingAs($this->staff('ana'));
 
-        $this->adjust('add', 50000)->assertSessionHas('status', '50.000 coins dadas para player.');
+        $this->adjust('add', 50000)->assertSessionHas('status', '50.000 coins granted to player.');
 
         $this->assertSame(50000, $this->balance($player));
         $this->assertSame(0, CoinApproval::count());
@@ -155,6 +155,6 @@ class CoinApprovalTest extends TestCase
 
         Http::assertSentCount(1);
         Http::assertSent(fn (Request $r) => str_contains($r['embeds'][0]['title'], 'Coins adjustments waiting for approval')
-            && str_contains($r['embeds'][0]['description'], 'Dar 1.000 coins · player · pedido por ana'));
+            && str_contains($r['embeds'][0]['description'], 'Dar 1.000 coins · player · requested by ana'));
     }
 }

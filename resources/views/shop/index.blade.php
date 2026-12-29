@@ -40,7 +40,7 @@
                 <a href="{{ route('shop.review', $p['id']) }}" class="sh-card">
                     <x-icon name="crown" class="w-7 h-7 mx-auto text-coin" />
                     <span class="mt-1 block text-sm font-bold">{{ $p['days'] }} days</span>
-                    <span class="block text-[10px] text-muted">de VIP</span>
+                    <span class="block text-[10px] text-muted">of VIP</span>
                     <span class="sh-price">{{ \App\Support\Shop::money($p['price']) }}</span>
                 </a>
             @endforeach

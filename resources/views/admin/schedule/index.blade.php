@@ -83,7 +83,7 @@
                                     @if ($event->state() === 'active')
                                         <form method="POST" action="{{ route('admin.schedule.end', $event) }}" data-confirm="The warning goes off the site.">
                                             @csrf
-                                            <x-button variant="secondary" size="sm" icon="square">Encerrar</x-button>
+                                            <x-button variant="secondary" size="sm" icon="square">End</x-button>
                                         </form>
                                     @endif
                                     <form method="POST" action="{{ route('admin.schedule.destroy', $event) }}" data-confirm="Delete from the calendar? Add from the site calendar.">

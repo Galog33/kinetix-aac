@@ -33,7 +33,7 @@
                     <td class="whitespace-nowrap"><x-date :value="$log->created_at" /></td>
                     <td>
                         @if ($log->account_id && $canAudit)
-                            <a href="{{ route('admin.audit', ['actor' => $log->account_id]) }}" class="rt-link" title="Ver tudo o que {{ $log->actor?->name }} fez">{{ $log->actor?->name ?? '#'.$log->account_id }}</a>
+                            <a href="{{ route('admin.audit', ['actor' => $log->account_id]) }}" class="rt-link" title="View all actions by {{ $log->actor?->name }}">{{ $log->actor?->name ?? '#'.$log->account_id }}</a>
                         @else
                             {{ $log->actor?->name ?? 'Terminal' }}
                         @endif

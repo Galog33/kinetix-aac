@@ -123,11 +123,11 @@ class ScheduledEventTest extends TestCase
 
         $down('06:30');
         Http::assertSentCount(1);
-        Http::assertSent(fn ($r) => $r['embeds'][0]['title'] === 'Belaria está fora do ar');
+        Http::assertSent(fn ($r) => $r['embeds'][0]['title'] === 'Belaria is offline');
 
         $down('07:05');
         Http::assertSentCount(2);
-        Http::assertSent(fn ($r) => $r['embeds'][0]['title'] === 'Auroria está fora do ar');
+        Http::assertSent(fn ($r) => $r['embeds'][0]['title'] === 'Auroria is offline');
     }
 
     public function test_game_client_receives_the_schedule(): void

@@ -89,7 +89,7 @@
                                 <x-button variant="secondary" size="sm" icon="pencil" :href="route('admin.notices', ['edit' => $notice->id])">Edit</x-button>
                                 <form method="POST" action="{{ route('admin.notices.end', $notice) }}" data-confirm="Take this notice off the site now?">
                                     @csrf
-                                    <x-button variant="secondary" size="sm" icon="square">Encerrar</x-button>
+                                    <x-button variant="secondary" size="sm" icon="square">End</x-button>
                                 </form>
                                 <form method="POST" action="{{ route('admin.notices.destroy', $notice) }}" data-confirm="Delete this warning? It also disappears from the history.">
                                     @csrf @method('DELETE')

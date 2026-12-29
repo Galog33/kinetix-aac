@@ -29,7 +29,7 @@
                 $letterTabs[$l] = ['label' => $l, 'href' => $url(['letter' => $l] + $sortQuery)];
             }
         @endphp
-        <x-tabs label="Filtrar por letra" :current="$letter" :items="$letterTabs" tight class="mb-3" />
+        <x-tabs label="Filter by letter" :current="$letter" :items="$letterTabs" tight class="mb-3" />
 
         @if ($players->isEmpty())
             <x-empty compact>No online player{{ $letter ? " com a letra {$letter}" : '' }}.</x-empty>

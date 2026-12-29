@@ -44,7 +44,7 @@ class AccountServicesTest extends TestCase
         $row = DB::connection('canary')->table('accounts')->where('id', $acc->id)->first();
         $this->assertSame(100, (int) $row->coins_transferable);
         $this->assertGreaterThan(time() + 6 * 86400, (int) $row->lastday);
-        $this->get('/account/game-code')->assertSee($code)->assertSee('7 dias de VIP + 100');
+        $this->get('/account/game-code')->assertSee($code)->assertSee('7 days of VIP + 100');
 
         // Código de 1 uso não serve para outra conta.
         $other = Account::create(['name' => 'outra', 'email' => 'o@example.com', 'password' => sha1('x'), 'creation' => time()]);

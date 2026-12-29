@@ -19,7 +19,7 @@
                     </div>
                     @unless ($s->current)
                         <form method="POST" action="{{ route('account.sessions.destroy', $s->id) }}">@csrf @method('DELETE')
-                            <x-button variant="danger" size="sm">Encerrar</x-button>
+                            <x-button variant="danger" size="sm">End</x-button>
                         </form>
                     @endunless
                 </div>

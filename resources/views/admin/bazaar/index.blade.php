@@ -22,7 +22,7 @@
 
 @section('content')
     <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <x-admin.kpi label="Em andamento" icon="gavel" :href="route('admin.bazaar', ['status' => 'active', 'ending' => 1])"
+        <x-admin.kpi label="In progress" icon="gavel" :href="route('admin.bazaar', ['status' => 'active', 'ending' => 1])"
             :hint="App\Support\DisplayNumber::format($stats['ending_soon']).' terminam em 24 h'"><x-number :value="$stats['active']" /></x-admin.kpi>
         <x-admin.kpi label="Sold in the month" icon="badge-check" :href="route('admin.bazaar', ['status' => 'finished'])"
             :hint="$change === null ? 'No basis last month' : ($change >= 0 ? '+' : '').$change.'% over the same period last month'"><x-number :value="$stats['sold_month']" /></x-admin.kpi>

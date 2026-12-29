@@ -288,7 +288,7 @@
                     <div class="bz-stats p-3">
                         <form method="GET" action="{{ $url }}" class="mb-2 flex flex-wrap items-center justify-between gap-2">
                             <input type="hidden" name="tab" value="bosstiary">
-                            <span class="text-xs text-muted">Total de bosses: <strong class="text-ink"><x-number :value="count($details['bosstiary'])" /></strong></span>
+                            <span class="text-xs text-muted">Total bosses: <strong class="text-ink"><x-number :value="count($details['bosstiary'])" /></strong></span>
                             <x-input name="q" :value="request('q')" placeholder="Pick up boss..." aria-label="Search boss" class="w-40" />
                         </form>
                         @if ($list->total() > 0)
@@ -408,11 +408,11 @@
                                                 @if ($q['status'] === 'done')
                                                     <x-icon name="circle-check" class="inline w-4 h-4 text-success" title="Done" />
                                                 @elseif ($q['status'] === 'started')
-                                                    <x-icon name="circle-dot" class="inline w-4 h-4 text-warning" title="Em andamento" />
+                                                    <x-icon name="circle-dot" class="inline w-4 h-4 text-warning" title="In progress" />
                                                 @else
                                                     <x-icon name="circle" class="inline w-4 h-4 text-muted" title="Not started" />
                                                 @endif
-                                                <span class="sr-only">{{ ['done' => 'Done', 'started' => 'Em andamento', 'none' => 'Not started'][$q['status']] }}</span>
+                                                <span class="sr-only">{{ ['done' => 'Done', 'started' => 'In progress', 'none' => 'Not started'][$q['status']] }}</span>
                                             </td>
                                             <td>{{ $q['name'] }}</td>
                                         </tr>
@@ -480,11 +480,11 @@
                     <div class="space-y-3">
                         <div class="bz-stats flex flex-wrap gap-x-6 gap-y-1 px-3 py-2.5 text-xs text-muted">
                             <span>Hirelings: <strong class="text-ink">{{ count($details['hirelings']) }}</strong></span>
-                            <span>Trabalhos de Hireling: <strong class="text-ink">{{ count($details['hireling_jobs']) }}</strong></span>
-                            <span>Outfits de Hireling: <strong class="text-ink">{{ count($details['hireling_outfits']) }}</strong></span>
+                            <span>Hireling jobs: <strong class="text-ink">{{ count($details['hireling_jobs']) }}</strong></span>
+                            <span>Hireling outfits: <strong class="text-ink">{{ count($details['hireling_outfits']) }}</strong></span>
                         </div>
                         <section class="bz-stats">
-                            <h3 class="bz-cosmetics-title">Trabalhos de Hireling</h3>
+                            <h3 class="bz-cosmetics-title">Hireling jobs</h3>
                             <div class="flex flex-wrap gap-1.5 p-3">
                                 @forelse ($details['hireling_jobs'] as $job)
                                     <x-badge soft>{{ $job }}</x-badge>
@@ -493,7 +493,7 @@
                                 @endforelse
                             </div>
                         </section>
-                        <x-bazaar.cosmetics title="Outfits de Hireling" icon="shirt" :items="$details['hireling_outfits']" />
+                        <x-bazaar.cosmetics title="Hireling outfits" icon="shirt" :items="$details['hireling_outfits']" />
                         @if ($details['hirelings'])
                             <div class="bz-stats p-3">
                                 <x-table>

@@ -85,7 +85,7 @@
                                         @if ($item->status() === 'published')
                                             <x-button variant="secondary" size="sm" :href="url($item->url())" icon="external-link" target="_blank" aria-label="Ver {{ $item->title }} no site" title="Ver no site" />
                                         @else
-                                            <x-button variant="secondary" size="sm" :href="route('admin.news.preview', $item)" icon="eye" target="_blank" aria-label="Pré-visualizar {{ $item->title }}" title="Preview" />
+                                            <x-button variant="secondary" size="sm" :href="route('admin.news.preview', $item)" icon="eye" target="_blank" aria-label="Preview {{ $item->title }}" title="Preview" />
                                         @endif
                                     @endif
                                     <x-button size="sm" :href="route('admin.news.edit', $item)" icon="pencil" aria-label="Editar {{ $item->title }}" title="Edit" />

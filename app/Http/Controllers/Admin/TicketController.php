@@ -124,7 +124,7 @@ class TicketController extends Controller
             'body' => ['required', 'string', 'min:2', 'max:5000'],
             'then' => ['required', Rule::in(['answered', 'closed', 'note'])],
             'reply_id' => ['nullable', 'integer'],
-        ], [], ['body' => 'resposta']);
+        ], [], ['body' => 'reply']);
 
         // Nota interna: fica na conversa só para a equipe e não muda a situação do ticket.
         if ($data['then'] === 'note') {
@@ -227,7 +227,7 @@ class TicketController extends Controller
             $target->messages()->create(['from_staff' => true, 'internal' => true, 'author' => 'Sistema',
                 'body' => "Ticket #{$ticket->id} ({$ticket->subject}) mesclado aqui por {$request->user()->name}."]);
             $ticket->messages()->create(['from_staff' => true, 'author' => 'Sistema',
-                'body' => "This ticket was merged into #{$target->id}, which covers the same subject. Continue the conversation there."]);
+                'body' => "This ticket was merged into ticket #{$target->id}, which covers the same subject. Continue the conversation there."]);
 
             $ticket->update(['status' => 'closed', 'merged_into_id' => $target->id]);
             // Se o jogador esperava resposta no ticket juntado, o outro volta para a fila.
@@ -251,7 +251,7 @@ class TicketController extends Controller
         $this->audit('ticket.issue', $ticket, ['issue' => $ticket->knownIssue?->title]);
 
         return redirect()->route('admin.tickets.show', $ticket)->with('status', $ticket->knownIssue
-            ? "Ticket ligado a \"{$ticket->knownIssue->title}\". Quando o problema for resolvido, o jogador é avisado."
+            ? "Ticket linked to \"{$ticket->knownIssue->title}\". The player will be notified when it is resolved."
             : 'Ticket desligado do problema conhecido.');
     }
 

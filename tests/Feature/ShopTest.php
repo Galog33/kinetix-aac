@@ -120,7 +120,7 @@ class ShopTest extends TestCase
             'amount_total' => 2190, 'currency' => 'brl', 'metadata' => ['order_id' => (string) $order->id],
         ]]])->assertOk();
         $this->assertSame(250, (int) DB::connection('canary')->table('accounts')->where('id', $acc->id)->value('coins_transferable'));
-        $this->get('/shop/subscriptions')->assertSee('Your subscription: VIP Monthly + Coins')->assertSee('Cancel renewal');
+        $this->get('/shop/subscriptions')->assertSee('Your subscription: Monthly VIP + Coins')->assertSee('Cancel renewal');
         $this->get('/shop/sub-vip-month')->assertRedirect('/shop/subscriptions');
 
         $renewal = ['type' => 'invoice.paid', 'data' => ['object' => ['id' => 'in_2', 'subscription' => 'sub_123', 'billing_reason' => 'subscription_cycle', 'amount_paid' => 2190, 'currency' => 'brl']]];

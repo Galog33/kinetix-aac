@@ -51,7 +51,7 @@
                                 <td class="whitespace-nowrap text-muted"><x-date :value="$d->time" format="j M Y, H:i:s" /></td>
                                 <td class="text-muted">{{ $gameWorld->name }}</td>
                                 <td>
-                                    {!! $who($d->name, true) !!} morreu no level {{ $d->level }} por {!! $who($d->killed_by, $d->is_player) !!}@if ($d->mostdamage_by && $d->mostdamage_by !== $d->killed_by) (maior dano por {!! $who($d->mostdamage_by, $d->mostdamage_is_player) !!})@endif.
+                                    {!! $who($d->name, true) !!} died at level {{ $d->level }} by {!! $who($d->killed_by, $d->is_player) !!}@if ($d->mostdamage_by && $d->mostdamage_by !== $d->killed_by) (most damage by {!! $who($d->mostdamage_by, $d->mostdamage_is_player) !!})@endif.
                                 </td>
                             </tr>
                         @endforeach

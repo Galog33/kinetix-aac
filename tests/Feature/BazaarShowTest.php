@@ -119,7 +119,7 @@ class BazaarShowTest extends TestCase
         ]);
 
         $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'quests']))->assertOk()
-            ->assertSeeInOrder(['Done', 'In Service of Yalahar', 'Em andamento', 'Paradise Lost', 'Not started', 'Soul War']);
+            ->assertSeeInOrder(['Done', 'In Service of Yalahar', 'In progress', 'Paradise Lost', 'Not started', 'Soul War']);
 
         File::deleteDirectory($root);
     }
@@ -143,7 +143,7 @@ class BazaarShowTest extends TestCase
 
         // Archfoe: 5/20/60 mortes; Nemesis: 1/3/5. Orshabaal sem mortes não aparece.
         $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'bosstiary']))->assertOk()
-            ->assertSee('Total de bosses: <strong class="text-ink">2</strong>', false)
+            ->assertSee('Total bosses: <strong class="text-ink">2</strong>', false)
             ->assertSeeInOrder(['2', '20 x', 'Abyssador', '1', '1 x', 'Ghazbaran'])
             ->assertDontSee('Orshabaal');
         $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'bosstiary', 'sort' => 'name', 'dir' => 'desc']))
@@ -205,7 +205,7 @@ class BazaarShowTest extends TestCase
 
         // 12 títulos (11 + o do leilão base, desbloqueado em 1); os mais recentes primeiro e 10 por padrão.
         $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'titles']))->assertOk()
-            ->assertSeeInOrder(['Title 11x', 'Title 10x', 'Title 2x', '(2 more entries)', '[mostrar todos]'])
+            ->assertSeeInOrder(['Title 11x', 'Title 10x', 'Title 2x', '(2 more entries)', '[show all]'])
             ->assertDontSee('Legend of the Club');
         $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'titles', 'all' => 1]))
             ->assertSeeInOrder(['Title 1x', 'Legend of the Club'])->assertDontSee('mais entradas');
@@ -273,11 +273,11 @@ class BazaarShowTest extends TestCase
         $level = (int) $db->table('players')->where('id', $this->player)->value('level');
 
         $this->get(route('bazaar.show', ['auction' => $id]))->assertOk()
-            ->assertSeeInOrder(['Daily Reward Streak', '12', 'Permanent Weekly Task Expansion', 'sim',
-                'Slots de Prey Permanentes', '0', 'Trabalhos de Hireling', '2', 'Outfits de Hireling', '1',
+            ->assertSeeInOrder(['Daily Reward Streak', '12', 'Permanent Weekly Task Expansion', 'yes',
+                'Slots de Prey Permanentes', '0', 'Hireling jobs', '2', 'Hireling outfits', '1',
                 'Pontos de Wheel', '42/'.(max(0, $level - 50) + ($level >= 51 ? 5 : 0))]);
         $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'hirelings']))->assertOk()
-            ->assertSeeInOrder(['Trabalhos de Hireling: <strong class="text-ink">2</strong>', 'Banker', 'Cooking', 'Outfits de Hireling: 1', 'Banker Dress'], false);
+            ->assertSeeInOrder(['Hireling jobs: <strong class="text-ink">2</strong>', 'Banker', 'Cooking', 'Hireling outfits: 1', 'Banker Dress'], false);
     }
 
     /** ValueWrapper do Canary (protobuf) para int, bool, texto, lista ou mapa. */

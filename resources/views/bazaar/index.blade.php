@@ -161,7 +161,7 @@
                                     @csrf
                                     <button class="acc-action text-coin" title="Remove from List" aria-label="Parar de observar {{ $a->name }}"><x-icon name="star" class="w-4 h-4 fill-current" /></button>
                                 </form>
-                                <a href="{{ route('bazaar.show', $a->id) }}" class="acc-action text-muted" title="View details" aria-label="Ver detalhes de {{ $a->name }}"><x-icon name="eye" class="w-4 h-4" /></a>
+                                <a href="{{ route('bazaar.show', $a->id) }}" class="acc-action text-muted" title="View details" aria-label="View details for {{ $a->name }}"><x-icon name="eye" class="w-4 h-4" /></a>
                             @elseif ($a->open)
                                 <x-button size="sm" icon="scan-eye" :href="route('bazaar.show', $a->id)">Resumo</x-button>
                                 @auth
@@ -171,7 +171,7 @@
                                     </form>
                                 @endauth
                             @else
-                                <a href="{{ route('bazaar.show', $a->id) }}" class="acc-action text-muted" title="View details" aria-label="Ver detalhes de {{ $a->name }}"><x-icon name="eye" class="w-4 h-4" /></a>
+                                <a href="{{ route('bazaar.show', $a->id) }}" class="acc-action text-muted" title="View details" aria-label="View details for {{ $a->name }}"><x-icon name="eye" class="w-4 h-4" /></a>
                             @endif
                         </div>
                     </div>

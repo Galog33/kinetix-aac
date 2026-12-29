@@ -7,7 +7,7 @@
         <x-slot:badges><x-badge variant="gold" soft>{{ $member->role->label() }}</x-badge></x-slot:badges>
         <x-slot:meta>
             <x-admin.meta icon="globe">Worlds: {{ $member->worldsLabel() }}</x-admin.meta>
-            <x-admin.meta icon="calendar">On the staff since <x-date :value="$member->created_at" format="date" />@if ($addedBy), por {{ $addedBy }}@endif</x-admin.meta>
+            <x-admin.meta icon="calendar">On the staff since <x-date :value="$member->created_at" format="date" />@if ($addedBy), by {{ $addedBy }}@endif</x-admin.meta>
             <x-admin.meta :icon="$twoFactor ? 'shield-check' : 'shield-off'">2-step verification: <strong>{{ $twoFactor ? ($twoFactor === 'app' ? 'app' : 'e-mail') : 'desligada' }}</strong></x-admin.meta>
             <x-admin.meta icon="activity"><strong>{{ $actions30 }}</strong> {{ $actions30 === 1 ? 'action' : 'actions' }} in 30 days</x-admin.meta>
         </x-slot:meta>

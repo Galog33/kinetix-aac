@@ -67,7 +67,7 @@
                                     <a href="{{ route('admin.players.show', $house->owner_account) }}" class="rt-link">{{ $house->owner_name }}</a>
                                     <span class="block text-[11px] text-muted">Level <x-number :value="$house->owner_level" /></span>
                                 @elseif ((int) $house->bidder > 0)
-                                    <span class="text-[11px] text-muted">Lance de {{ $house->bidder_name }}</span>
+                                    <span class="text-[11px] text-muted">Bid by {{ $house->bidder_name }}</span>
                                 @else
                                     <span class="text-muted">—</span>
                                 @endif

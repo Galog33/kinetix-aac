@@ -73,7 +73,7 @@
         @else
             <x-table scroll class="min-w-max">
                 <thead>
-                    <tr><th>When</th><th>Account</th><th class="text-right">Ajuste</th><th>Situation</th><th>Requested by</th><th>Decidido por</th><th>Reason</th></tr>
+                    <tr><th>When</th><th>Account</th><th class="text-right">Adjustment</th><th>Situation</th><th>Requested by</th><th>Decided by</th><th>Reason</th></tr>
                 </thead>
                 <tbody>
                     @foreach ($history as $approval)

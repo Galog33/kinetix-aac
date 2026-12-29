@@ -320,7 +320,7 @@ class GuildTest extends TestCase
         // Uma candidatura pendente por personagem, em qualquer guilda.
         $this->actingAs($acc)->post('/guilds/Guild A/applications', ['player' => $joiner])->assertSessionHasNoErrors();
         $this->post('/guilds/Guild B/applications', ['player' => $joiner])->assertSessionHasErrors('player');
-        $this->get('/guilds/Guild B/applications')->assertOk()->assertSee('não ter outra candidatura pendente');
+        $this->get('/guilds/Guild B/applications')->assertOk()->assertSee('have no other pending application');
         $app = GuildApplication::where('player_id', $joiner)->firstOrFail();
         $this->post("/guilds/Guild A/applications/{$app->id}/withdraw")->assertSessionHasNoErrors();
         $this->post('/guilds/Guild B/applications', ['player' => $joiner])->assertSessionHasNoErrors();

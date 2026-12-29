@@ -160,7 +160,7 @@ class DiscordAlerts
     {
         return CoinApproval::with('requester')->pending()->oldest('id')->get()
             ->mapWithKeys(fn (CoinApproval $a) => ["coin_approval:{$a->id}" => ($a->amount > 0 ? 'Dar ' : 'Tirar ').number_format(abs($a->amount), 0, ',', '.')
-                ." coins · {$a->account_name} · requested by ".($a->requester?->name ?? 'equipe')]);
+                ." coins · {$a->account_name} · requested by ".($a->requester?->name ?? 'staff')]);
     }
 
     /** @return Collection<string, string> */

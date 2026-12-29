@@ -68,7 +68,7 @@ class DiscordAlertTest extends TestCase
 
         Http::assertSentCount(1);
         Http::assertSent(fn (Request $r) => $r['content'] === '<@&555>' && $r['allowed_mentions']['roles'] === ['555']
-            && $r['embeds'][0]['title'] === 'Auroria está fora do ar');
+            && $r['embeds'][0]['title'] === 'Auroria is offline');
 
         $this->travel(5)->minutes();
         $this->snapshot(0, true);

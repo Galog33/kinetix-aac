@@ -36,7 +36,7 @@
         <x-admin.kpi label="Now" icon="users"
             :hint="$summary['latest'] ? 'Retrato de '.$summary['latest']->taken_at->format('H:i') : 'Sem retratos'"
             :alert="(bool) $summary['downSince']">{{ $summary['latest'] ? ($summary['latest']->up ? App\Support\DisplayNumber::format($summary['latest']->online) : 'Fora do ar') : '—' }}</x-admin.kpi>
-        <x-admin.kpi label="Pico da semana" icon="trending-up"
+        <x-admin.kpi label="Weekly peak" icon="trending-up"
             :hint="$summary['peak'] ? $summary['peak']->taken_at->translatedFormat('D, M j H:i') : 'Sem retratos'">{{ $summary['peak'] ? App\Support\DisplayNumber::format($summary['peak']->online) : '—' }}</x-admin.kpi>
         <x-admin.kpi label="Week average" icon="chart-line" hint="Average of all portraits">{{ $summary['average'] === null ? '—' : App\Support\DisplayNumber::format($summary['average']) }}</x-admin.kpi>
         <x-admin.kpi label="Weather in the air (7 days)" icon="activity" :alert="$summary['uptime'] !== null && $summary['uptime'] < 99"

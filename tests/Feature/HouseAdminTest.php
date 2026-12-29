@@ -93,7 +93,7 @@ class HouseAdminTest extends TestCase
         $this->actingAs($this->account('gm', StaffRole::GameMaster));
 
         $this->post(route('admin.houses.transfer', 1), ['character' => 'busy owner', 'reason' => 'Compra combinada'])
-            ->assertSessionHasErrors(['character' => 'Busy Owner já tem (ou vai receber) a casa Other House.']);
+            ->assertSessionHasErrors(['character' => 'Busy Owner already owns (or will receive) the house Other House.']);
         $this->post(route('admin.houses.transfer', 1), ['character' => 'new owner', 'reason' => 'Compra combinada no ticket 12'])
             ->assertSessionHasNoErrors()->assertSessionHas('status');
         $this->assertSame($buyer, (int) DB::connection('canary')->table('houses')->where('id', 1)->value('new_owner'));

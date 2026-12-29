@@ -28,10 +28,10 @@
                 <tr><th>Tamanho</th><td><x-number :value="$house->size" /> sqm · {{ $house->beds }} cama(s)</td></tr>
                 <tr><th>Aluguel</th><td><x-gold :value="$house->rent" /> {{ $settings['rentPeriod'] }}</td></tr>
                 @if ($house->guild_name)
-                    <tr><th>Guildhall de</th><td><a href="{{ route('guilds.show', $house->guild_name) }}" class="rt-link" target="_blank" rel="noopener">{{ $house->guild_name }}</a></td></tr>
+                    <tr><th>Guildhall of</th><td><a href="{{ route('guilds.show', $house->guild_name) }}" class="rt-link" target="_blank" rel="noopener">{{ $house->guild_name }}</a></td></tr>
                 @endif
                 @if ((int) $house->bidder > 0)
-                    <tr><th>Auction</th><td>Maior lance de {{ $house->bidder_name }}: <x-gold :value="$house->highest_bid" /> · termina <x-date :value="(int) $house->bid_end_date" format="datetime" /></td></tr>
+                    <tr><th>Auction</th><td>Highest bid by {{ $house->bidder_name }}: <x-gold :value="$house->highest_bid" /> · ends <x-date :value="(int) $house->bid_end_date" format="datetime" /></td></tr>
                 @endif
                 <tr><th>Number</th><td>{{ $house->id }}</td></tr>
             </x-table>
@@ -53,7 +53,7 @@
                         </td></tr>
                     @endif
                     <tr><th>Rent paid up to</th><td><x-date :value="(int) $house->paid" format="date" empty="—" /></td></tr>
-                    <tr><th>Warnings of delay</th><td @class(['text-danger' => (int) $house->warnings > 0])>{{ (int) $house->warnings > 0 ? $house->warnings.' de 7 (no 7º perde a casa)' : 'None' }}</td></tr>
+                    <tr><th>Warnings of delay</th><td @class(['text-danger' => (int) $house->warnings > 0])>{{ (int) $house->warnings > 0 ? $house->warnings.' of 7 (the house is lost on the seventh)' : 'None' }}</td></tr>
                 </x-table>
             @else
                 <x-admin.empty icon="house">Casa sem dono.</x-admin.empty>

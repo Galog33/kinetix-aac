@@ -93,7 +93,7 @@
                     @if ($pendingApprovals)
                         <x-alert type="warning" class="mb-3">
                             <x-number :value="$pendingApprovals" /> {{ $pendingApprovals === 1 ? 'ajuste esperando' : 'ajustes esperando' }} That's okay.
-                            <a href="{{ route('admin.coins.approvals') }}" class="font-semibold text-link underline">Ver pedidos</a>
+                            <a href="{{ route('admin.coins.approvals') }}" class="font-semibold text-link underline">View requests</a>
                         </x-alert>
                     @endif
                     <x-admin.coin-adjust-form :threshold="$approvalThreshold" />

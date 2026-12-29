@@ -134,13 +134,13 @@ class PunishmentTest extends TestCase
         $this->post(route('admin.players.namelock', $target), ['player_id' => $other, 'namelock_reason' => 'Nome ofensivo'])
             ->assertSessionHasErrors('player_id');
         $this->post(route('admin.players.namelock', $target), ['player_id' => $playerId, 'namelock_reason' => 'Nome ofensivo'])
-            ->assertSessionHas('status', 'Nome de Xx Killer xX bloqueado. Ele só entra no jogo depois de trocar de nome.');
+            ->assertSessionHas('status', 'Xx Killer xX is name-locked and can only enter after changing the name.');
         $this->assertSame('Nome ofensivo', DB::connection('canary')->table('player_namelocks')->where('player_id', $playerId)->value('reason'));
 
         $this->get(route('admin.bans', ['tab' => 'namelocks']))->assertOk()->assertSee('Xx Killer xX');
 
         $this->post(route('admin.namelocks.remove', $playerId), ['unban_reason' => 'Trocou de nome'])
-            ->assertSessionHas('status', 'Bloqueio de nome de Xx Killer xX retirado.');
+            ->assertSessionHas('status', 'Name lock removed for Xx Killer xX.');
         $this->assertSame(0, DB::connection('canary')->table('player_namelocks')->count());
     }
 

@@ -57,7 +57,7 @@
         <x-alert :type="$freeze->isDueForReview() ? 'error' : 'warning'" icon="snowflake" title="Account frozen for review ({{ $freeze->levelLabel() }})">
             <p>{{ $freeze->reason }}</p>
             <p class="mt-1 text-[11px]">
-                {{ $freeze->levelDescription() }} Congelada em <x-date :value="$freeze->created_at" empty="—" /> por {{ $freeze->frozenBy?->name ?? '—' }}.
+                {{ $freeze->levelDescription() }} Congelada em <x-date :value="$freeze->created_at" empty="—" /> by {{ $freeze->frozenBy?->name ?? '—' }}.
                 Review until <strong><x-date :value="$freeze->review_at" format="date" /></strong>@if ($freeze->isDueForReview()) (vencido)@endif.
                 @if ($freeze->ticket_id)
                     @can('tickets.reply')

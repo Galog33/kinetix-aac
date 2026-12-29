@@ -10,5 +10,5 @@
 --}}
 <span {{ $attributes->class('inline-flex flex-wrap items-center gap-1') }}>
     <x-badge :variant="App\Models\ShopOrder::STATUS_VARIANTS[$order->status] ?? 'neutral'" soft>{{ App\Models\ShopOrder::STATUSES[$order->status] ?? $order->status }}</x-badge>
-    @if ($order->awaitingCredit())<x-badge variant="danger" icon="clock">Falta creditar</x-badge>@endif
+    @if ($order->awaitingCredit())<x-badge variant="danger" icon="clock">Awaiting credit</x-badge>@endif
 </span>

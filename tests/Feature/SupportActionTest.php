@@ -114,7 +114,7 @@ class SupportActionTest extends TestCase
             ->assertSee('Cancel account deletion')->assertSee('Exclusion in');
 
         $this->post($this->url('temple', true), ['support_reason' => 'Preso', 'town_id' => 2])
-            ->assertSessionHas('status', 'Preso Na Parede vai aparecer no templo no próximo login.');
+            ->assertSessionHas('status', 'Preso Na Parede will appear at the temple on the next login.');
         $this->assertSame([32369, 32241, 7], array_values((array) DB::connection('canary')->table('players')->where('id', $this->playerId)->first(['posx', 'posy', 'posz'])));
 
         $this->post($this->url('rename', true), ['support_reason' => 'Pediu', 'name' => 'x'])->assertSessionHasErrors('name');
@@ -136,7 +136,7 @@ class SupportActionTest extends TestCase
         $this->actingAs($this->staff());
 
         $this->post($this->url('temple', true), ['support_reason' => 'Preso', 'town_id' => 2])
-            ->assertSessionHas('status', 'Preso Na Parede está dentro do jogo. Peça para sair (ou espere sair) e tente de novo.');
+            ->assertSessionHas('status', 'Preso Na Parede is in the game. Ask them to log out (or wait), then try again.');
         $this->assertSame(1, (int) DB::connection('canary')->table('players')->where('id', $this->playerId)->value('posx'));
     }
 

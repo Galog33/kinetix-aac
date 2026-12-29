@@ -32,7 +32,7 @@
             </x-table>
 
             @if ($pending)
-                <p class="mb-3 text-center text-[11px] text-muted">There is a purchase awaiting confirmation of payment (<a href="{{ route('shop.done', $pending) }}" class="rt-link">pedido #{{ $pending->id }}</a>). The key appears here as soon as the payment is confirmed.</p>
+                <p class="mb-3 text-center text-[11px] text-muted">There is a purchase awaiting confirmation of payment (<a href="{{ route('shop.done', $pending) }}" class="rt-link">order #{{ $pending->id }}</a>). The key appears here as soon as the payment is confirmed.</p>
             @endif
 
             <div class="flex justify-center gap-2">

@@ -120,7 +120,7 @@ class GuildController extends Controller
             'name' => ['required', 'string'],
             'leader' => ['required', 'integer'],
             'password' => ['required', 'string'],
-        ], [], ['name' => 'guild name', 'leader' => 'leader', 'password' => 'senha']);
+        ], [], ['name' => 'guild name', 'leader' => 'leader', 'password' => 'password']);
 
         $name = trim(preg_replace('/\s+/', ' ', $data['name']));
         $back = fn (string $field, string $msg) => back()->withInput($request->except('password'))->withErrors([$field => $msg]);
@@ -183,7 +183,7 @@ class GuildController extends Controller
         $data = $request->validate([
             'player' => ['required', 'integer'],
             'message' => ['nullable', 'string', 'max:255'],
-        ], [], ['player' => 'personagem', 'message' => 'mensagem']);
+        ], [], ['player' => 'character', 'message' => 'message']);
 
         if (! Guilds::acceptsApplications($guild->id)) {
             return back()->withErrors(['player' => "{$guild->name} is not accepting applications right now."]);

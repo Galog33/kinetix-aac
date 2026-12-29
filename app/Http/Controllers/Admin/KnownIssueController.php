@@ -49,7 +49,7 @@ class KnownIssueController extends Controller
     public function resolve(Request $request, KnownIssue $issue): RedirectResponse
     {
         abort_if($issue->isResolved(), 403);
-        $data = $request->validate(['message' => ['nullable', 'string', 'max:2000']], [], ['message' => 'mensagem']);
+        $data = $request->validate(['message' => ['nullable', 'string', 'max:2000']], [], ['message' => 'message']);
 
         $body = "O problema \"{$issue->title}\" foi corrigido.".(filled($data['message'] ?? null) ? "\n\n".trim($data['message']) : '')
             ."\n \n If it still happens to you, answer this ticket.";

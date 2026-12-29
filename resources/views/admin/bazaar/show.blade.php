@@ -42,7 +42,7 @@
                     <tr><th>Rate of announcement</th><td><x-number :value="$auction->fee" /></td></tr>
                     <tr><th>Commission</th><td>{{ $auction->commission_percent }}% @if ($auction->current_bid)<span class="text-muted">(<x-number :value="$commission" /> coins)</span>@endif</td></tr>
                     @if ($auction->current_bid)
-                        <tr><th>Vendedor recebe</th><td class="font-semibold"><x-number :value="$auction->current_bid - $commission" /> coins {{ (int) $auction->status === 3 ? '' : 'If it ends like this' }}</td></tr>
+                        <tr><th>Seller receives</th><td class="font-semibold"><x-number :value="$auction->current_bid - $commission" /> coins {{ (int) $auction->status === 3 ? '' : 'If it ends like this' }}</td></tr>
                     @endif
                 </tbody>
             </x-table>

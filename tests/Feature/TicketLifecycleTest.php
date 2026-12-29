@@ -166,7 +166,7 @@ class TicketLifecycleTest extends TestCase
         $this->artisan('ot:close-idle-tickets')->assertSuccessful();
 
         $this->assertSame('closed', $idle->fresh()->status);
-        $this->assertStringContainsString('fechado automaticamente', $idle->messages()->reorder('id', 'desc')->first()->body);
+        $this->assertStringContainsString('closed automatically', $idle->messages()->reorder('id', 'desc')->first()->body);
         $this->assertSame('answered', $recent->fresh()->status);
         $this->assertSame('open', $waiting->fresh()->status);
         $this->assertCount(1, $this->sentMails());
@@ -229,7 +229,7 @@ class TicketLifecycleTest extends TestCase
         $ticket = Ticket::sole();
         $this->assertSame($order->id, $ticket->shop_order_id);
         $this->actingAs($this->staff('admin', StaffRole::Admin))->get("/admin/tickets/{$ticket->id}")
-            ->assertSee(route('admin.payments.show', $order))->assertSee('R$ 10,00')->assertSee('Falta creditar');
+            ->assertSee(route('admin.payments.show', $order))->assertSee('R$ 10,00')->assertSee('Awaiting credit');
     }
 
     public function test_appeal_shows_the_account_punishments(): void

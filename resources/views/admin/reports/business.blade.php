@@ -128,7 +128,7 @@
             <x-table variant="info">
                 <tr><th>Disputed payments</th><td @class(['text-danger' => $exceptions['disputes'] > 0])><x-number :value="$exceptions['disputes']" />{{ $exceptions['disputedRevenue'] ? ' · '.$money($exceptions['disputedRevenue']) : '' }}</td></tr>
                 @forelse ($exceptions['otherCurrencies'] as $currency => $cents)
-                    <tr><th>Sales in {{ strtoupper($currency) }} (fora do total)</th><td>{{ App\Support\Shop::money($cents, $currency) }}</td></tr>
+                    <tr><th>Sales in {{ strtoupper($currency) }} (excluded from total)</th><td>{{ App\Support\Shop::money($cents, $currency) }}</td></tr>
                 @empty
                     <tr><th>Sales in other currencies</th><td>None</td></tr>
                 @endforelse

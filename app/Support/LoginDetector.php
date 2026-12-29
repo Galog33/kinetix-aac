@@ -160,7 +160,7 @@ class LoginDetector
             ->sum(function (object $row) use ($since) {
                 $ids = AccountEvent::successful()->where('ip', $row->ip)->where('created_at', '>=', $since)->distinct()->limit(20)->pluck('account_id');
 
-                return self::raise('shared_login_ip', "ip:{$row->ip}:".now()->format('o-W'), null, 'info', "{$row->accounts} accounts signed in from the same IP within ".self::LOOKBACK_DAYS.' dias',
+                return self::raise('shared_login_ip', "ip:{$row->ip}:".now()->format('o-W'), null, 'info', "{$row->accounts} accounts signed in from the same IP within ".self::LOOKBACK_DAYS.' days',
                     ['IP' => $row->ip, 'Contas' => Account::whereIn('id', $ids)->orderBy('name')->pluck('name')->implode(', ').($row->accounts > $ids->count() ? '…' : '')]);
             });
     }

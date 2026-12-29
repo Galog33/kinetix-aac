@@ -39,7 +39,7 @@
             </div>
             <p class="mt-1 flex justify-between gap-2 text-[10px] text-muted">
                 <span><x-date :value="$daily[0]['date']" format="day" /></span>
-                <span class="text-center">Last 30 days in {{ strtoupper(config('ot.shop.currency')) }}. Passe o mouse numa barra para ver o valor.</span>
+                <span class="text-center">Last 30 days in {{ strtoupper(config('ot.shop.currency')) }}. Hover over a bar to see its value.</span>
                 <span><x-date :value="end($daily)['date']" format="day" /></span>
             </p>
         </x-admin.card>
@@ -53,7 +53,7 @@
                         @php($pct = $monthCents ? round($row->cents / $monthCents * 100) : 0)
                         <li>
                             <div class="mb-0.5 flex justify-between gap-2 text-xs">
-                                <span class="font-semibold">{{ $types[$row->product_type] ?? $row->product_type }} <span class="font-normal text-muted">· {{ $row->orders }} {{ $row->orders == 1 ? 'pedido' : 'pedidos' }}</span></span>
+                                <span class="font-semibold">{{ $types[$row->product_type] ?? $row->product_type }} <span class="font-normal text-muted">· {{ $row->orders }} {{ $row->orders == 1 ? 'order' : 'orders' }}</span></span>
                                 <span class="whitespace-nowrap">{{ App\Support\Shop::money((int) $row->cents) }} <span class="text-muted">({{ $pct }}%)</span></span>
                             </div>
                             <x-progress :value="$pct" />
@@ -66,7 +66,7 @@
 
     @if (($counts['uncredited'] ?? 0) > 0 && $filter !== 'uncredited')
         <x-alert type="warning" icon="clock" title="{{ $counts['uncredited'] }} {{ $counts['uncredited'] === 1 ? 'paid order has not yet been credited' : 'paid orders have not yet been credited' }}">
-            It's usually VIP waiting for the account to come out of the game. <a href="{{ route('admin.payments', ['status' => 'uncredited']) }}" class="rt-link">Ver pedidos</a>
+            It's usually VIP waiting for the account to come out of the game. <a href="{{ route('admin.payments', ['status' => 'uncredited']) }}" class="rt-link">View requests</a>
         </x-alert>
     @endif
 
@@ -118,7 +118,7 @@
                                 @if ($order->status !== 'paid' || (! $order->coins && ! $order->vip_days))
                                     <span class="text-muted">—</span>
                                 @elseif ($order->awaitingCredit())
-                                    <x-badge variant="danger" soft icon="clock">Falta creditar</x-badge>
+                                    <x-badge variant="danger" soft icon="clock">Awaiting credit</x-badge>
                                 @else
                                     <x-badge variant="success" soft icon="check">Creditado</x-badge>
                                 @endif

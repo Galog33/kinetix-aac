@@ -129,7 +129,7 @@
             </x-card>
         </div>
         <x-tabs label="Exemplo de abas" current="news" class="mt-3" :items="['all' => ['label' => 'All', 'href' => '#', 'icon' => 'layers'], 'news' => ['label' => 'News', 'href' => '#', 'icon' => 'newspaper', 'count' => 12], 'events' => ['label' => 'Events', 'href' => '#', 'hint' => 'Server Events']]" />
-        <x-tabs label="Filtrar por letra" current="B" tight class="mt-2" :items="collect(range('A', 'H'))->mapWithKeys(fn ($l) => [$l => ['label' => $l, 'href' => '#']])->all()" />
+        <x-tabs label="Filter by letter" current="B" tight class="mt-2" :items="collect(range('A', 'H'))->mapWithKeys(fn ($l) => [$l => ['label' => $l, 'href' => '#']])->all()" />
         <div class="mt-3 rounded border border-line">
             <x-disclosure title="Uso de programas proibidos" summary="Bots, macros e afins.">Details that come up when you open.</x-disclosure>
             <x-disclosure title="It's already open." open>Visible content.</x-disclosure>
@@ -432,7 +432,7 @@
                 <x-slot:toolbar>
                     <div class="mr-auto flex flex-wrap gap-1.5">
                         <x-admin.chip href="#" active :count="182">Pagos</x-admin.chip>
-                        <x-admin.chip href="#" :count="1" alert>Falta creditar</x-admin.chip>
+                        <x-admin.chip href="#" :count="1" alert>Awaiting credit</x-admin.chip>
                     </div>
                     <x-search-bar action="#" placeholder="Request or account" />
                 </x-slot:toolbar>
@@ -499,9 +499,9 @@
     <x-panel title="Achievement by degree (x-account.achievement-group)" icon="trophy">
         <form data-max-checked="5">
             <x-account.achievement-group :grade="2" :selected="['Alumni']" :per-page="2" :items="[
-                ['name' => 'Alumni', 'description' => 'Graduado da Academia de Edron.', 'secret' => false, 'unlocked' => true],
+                ['name' => 'Alumni', 'description' => 'Graduate of the Edron Academy.', 'secret' => false, 'unlocked' => true],
                 ['name' => 'Castlemania', 'description' => 'You read the vampire journals.', 'secret' => true, 'unlocked' => true],
-                ['name' => 'Culinary Master', 'description' => 'Mestre da cozinha.', 'secret' => false, 'unlocked' => false],
+                ['name' => 'Culinary Master', 'description' => 'Master of the kitchen.', 'secret' => false, 'unlocked' => false],
             ]" />
         </form>
     </x-panel>

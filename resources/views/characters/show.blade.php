@@ -24,7 +24,7 @@
                     @if ($town)<tr><th>Residence:</th><td>{{ $town }}</td></tr>@endif
                     @if ($house)<tr><th>Casa:</th><td>{{ $house }}</td></tr>@endif
                     @if ($guild)
-                        <tr><th>Guild:</th><td>{{ $guild->rank }} da <a href="{{ route('guilds', ['name' => $guild->guild]) }}" class="rt-link">{{ $guild->guild }}</a>@if ($guild->nick) ({{ $guild->nick }})@endif</td></tr>
+                        <tr><th>Guild:</th><td>{{ $guild->rank }} of <a href="{{ route('guilds', ['name' => $guild->guild]) }}" class="rt-link">{{ $guild->guild }}</a>@if ($guild->nick) ({{ $guild->nick }})@endif</td></tr>
                     @endif
                     <tr><th>Last Login:</th><td>{{ $character->lastlogin ? $date($character->lastlogin) : 'Nunca entrou' }}</td></tr>
                     @if (trim($character->comment) !== '')<tr><th>Comment:</th><td class="whitespace-pre-line break-words">{{ $character->comment }}</td></tr>@endif
@@ -42,10 +42,10 @@
                             <tr>
                                 <td class="whitespace-nowrap text-muted">{{ $date($d->time) }}</td>
                                 <td>
-                                    Morto no level <strong>{{ $d->level }}</strong> por
+                                    Died at level <strong>{{ $d->level }}</strong> by
                                     @if ($d->is_player)<x-character.link :name="$d->killed_by" />@else{{ $d->killed_by }}@endif
                                     @if ($d->mostdamage_by && $d->mostdamage_by !== $d->killed_by)
-                                        (maior dano por @if ($d->mostdamage_is_player)<x-character.link :name="$d->mostdamage_by" />@else{{ $d->mostdamage_by }}@endif)
+                                        (most damage by @if ($d->mostdamage_is_player)<x-character.link :name="$d->mostdamage_by" />@else{{ $d->mostdamage_by }}@endif)
                                     @endif
                                 </td>
                             </tr>

@@ -97,7 +97,7 @@ class SupportToolsTest extends TestCase
         $this->assertSame(1, $duplicate->messages()->count());
         $this->assertSame(['into' => $first->id], StaffAuditLog::where('action', 'ticket.merge')->sole()->data);
 
-        $this->actingAs($player)->get("/account/tickets/{$duplicate->id}")->assertSee('foi juntado ao')->assertSee("ticket #{$first->id}");
+        $this->actingAs($player)->get("/account/tickets/{$duplicate->id}")->assertSee('was merged into')->assertSee("ticket #{$first->id}");
     }
 
     public function test_reports_made_in_game_become_tickets(): void

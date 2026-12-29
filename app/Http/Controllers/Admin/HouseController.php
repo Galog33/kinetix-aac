@@ -80,7 +80,7 @@ class HouseController extends Controller
         $data = $request->validate([
             'character' => ['required', 'string', 'max:30'],
             'reason' => ['required', 'string', 'min:5', 'max:255'],
-        ], [], ['character' => 'personagem', 'reason' => 'motivo']);
+        ], [], ['character' => 'character', 'reason' => 'reason']);
 
         [$player, $error] = Houses::receiver($data['character'], $row);
         if ($error) {

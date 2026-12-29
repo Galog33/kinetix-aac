@@ -130,7 +130,7 @@
                 <x-admin.empty icon="star">No note {{ App\Support\SupportStats::LOW_RATING }} or less in the period.</x-admin.empty>
             @else
                 <x-table>
-                    <thead><tr><th>Ticket</th><th>Rating</th><th>Atendido por</th></tr></thead>
+                    <thead><tr><th>Ticket</th><th>Rating</th><th>Handled by</th></tr></thead>
                     <tbody>
                         @foreach ($stats['lowRatings'] as $row)
                             <tr>

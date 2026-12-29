@@ -63,7 +63,7 @@
                     <tr><th>Created in</th><td><x-date :value="$order->created_at" empty="—" /></td></tr>
                     <tr><th>Pago em</th><td><x-date :value="$order->paid_at" empty="—" /></td></tr>
                     @if ($subscription)
-                        <tr><th>Assinatura</th><td>{{ App\Support\Shop::subscription($subscription->product_id)['name'] ?? $subscription->product_id }} ({{ $subscription->isActive() ? 'ativa' : 'encerrada' }})</td></tr>
+                        <tr><th>Subscription</th><td>{{ App\Support\Shop::subscription($subscription->product_id)['name'] ?? $subscription->product_id }} ({{ $subscription->isActive() ? 'active' : 'ended' }})</td></tr>
                     @endif
                 </tbody>
             </x-table>
@@ -77,7 +77,7 @@
                             <th><x-coin :size="14" /><x-number :value="$order->coins" /> coins</th>
                             <td>
                                 @if ($order->coins_credited_at)<x-badge variant="success" soft>Creditadas em <x-date :value="$order->coins_credited_at" /></x-badge>
-                                @elseif ($order->status === 'paid')<x-badge variant="danger" soft>Falta creditar</x-badge>
+                                @elseif ($order->status === 'paid')<x-badge variant="danger" soft>Awaiting credit</x-badge>
                                 @else<span class="text-muted">Only after payment</span>@endif
                             </td>
                         </tr>
@@ -87,7 +87,7 @@
                             <th>{{ $order->vip_days }} VIP days</th>
                             <td>
                                 @if ($order->vip_credited_at)<x-badge variant="success" soft>Creditado em <x-date :value="$order->vip_credited_at" /></x-badge>
-                                @elseif ($order->status === 'paid')<x-badge variant="danger" soft>Falta creditar</x-badge> <span class="text-[11px] text-muted">Comes in when the bill comes out of the game.</span>
+                                @elseif ($order->status === 'paid')<x-badge variant="danger" soft>Awaiting credit</x-badge> <span class="text-[11px] text-muted">Comes in when the bill comes out of the game.</span>
                                 @else<span class="text-muted">Only after payment</span>@endif
                             </td>
                         </tr>

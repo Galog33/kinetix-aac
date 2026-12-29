@@ -27,7 +27,7 @@
                 <x-form.error name="category" />
                 <p class="mt-2 text-[10px] text-muted">
                     Quer ser tutor? <a href="{{ route('account.tutor') }}" class="rt-link">Run here.</a>.
-                    Live on the server? <a href="{{ route('account.twitch') }}" class="rt-link">Programa de parceiros da Twitch</a>.
+                    Live on the server? <a href="{{ route('account.twitch') }}" class="rt-link">Twitch partner program</a>.
                 </p>
             </fieldset>
 

@@ -88,7 +88,7 @@ class AdminStaffTest extends TestCase
         $this->post('/admin/staff', ['account' => 'ninguem', 'role' => 'support', 'all_worlds' => '1'])
             ->assertSessionHasErrors(['account' => 'Account not found. Use the exact account number, name or email.']);
         $this->post('/admin/staff', ['account' => 'gm', 'role' => 'support', 'all_worlds' => '1'])
-            ->assertSessionHasErrors(['account' => 'A conta gm já faz parte da equipe. Edite o cargo dela na lista.']);
+            ->assertSessionHasErrors(['account' => 'Account gm is already a staff member. Edit its role in the list.']);
         $this->post('/admin/staff', ['account' => 'semmundo', 'role' => 'support', 'all_worlds' => '0'])
             ->assertSessionHasErrors(['worlds' => 'Mark at least one world, or leave "All the worlds" marked.']);
         $this->post('/admin/staff', ['account' => 'semmundo', 'role' => 'support', 'all_worlds' => '0', 'worlds' => ['narnia']])
