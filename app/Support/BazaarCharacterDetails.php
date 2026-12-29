@@ -448,7 +448,7 @@ class BazaarCharacterDetails
     ];
 
     private const GEM_STATS = [
-        'health' => ['Life Points', false], 'mana' => ['Mana', false], 'capacity' => ['Capacidade', false],
+        'health' => ['Life Points', false], 'mana' => ['Mana', false], 'capacity' => ['Capacity', false],
         'dodge' => ['Esquiva', true], 'life_leech' => ['Roubo de Vida', true], 'mana_leech' => ['Mana Leech', true],
         'critical_damage' => ['Extra Critical Damage', true], 'mitigation' => ['Mitigation Multiplier', true],
     ];

@@ -216,10 +216,10 @@ class AdminMarketTest extends TestCase
         $this->post("/admin/partners/{$app->id}", ['decision' => 'approved'])->assertSessionHas('status', 'Channel canal_legal approved.');
         $this->assertSame($staff->id, $app->fresh()->decided_by);
         $this->assertNotNull($app->fresh()->decided_at);
-        $this->get('/admin/partners?status=approved')->assertOk()->assertSee('por '.$staff->name)->assertSee('Encerrar');
+        $this->get('/admin/partners?status=approved')->assertOk()->assertSee('by '.$staff->name)->assertSee('End');
 
         $this->post("/admin/partners/{$app->id}", ['decision' => 'rejected', 'note' => 'Sem webcam.'])
-            ->assertSessionHas('status', 'Parceria do canal canal_legal encerrada.');
+            ->assertSessionHas('status', 'Partnership for channel canal_legal ended.');
         $this->assertSame('rejected', $app->fresh()->status);
         $this->get('/admin/partners?status=rejected&search=streamer')->assertOk()->assertSee('canal_legal')->assertSee('Sem webcam.');
         $this->get('/admin/partners?status=rejected&search=outro')->assertOk()->assertDontSee('canal_legal');

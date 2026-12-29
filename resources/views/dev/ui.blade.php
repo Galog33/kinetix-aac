@@ -514,7 +514,7 @@
                     <x-bazaar.skill-bar name="Sword Fighting" :level="98" :percent="41.27" />
                 </x-bazaar.stats>
                 <x-bazaar.cosmetics title="Outfits" :items="[['name' => 'Citizen', 'addons' => 3], ['name' => 'Hunter', 'addons' => 1], ['name' => 'Mage', 'addons' => 0]]" />
-                <x-bazaar.cosmetics title="Montarias" icon="footprints" :items="['Widow Queen', 'Racing Bird']" empty="None." />
+                <x-bazaar.cosmetics title="Mounts" icon="footprints" :items="['Widow Queen', 'Racing Bird']" empty="None." />
                 <x-bazaar.item-grid label="Total single items" :items="[['name' => 'Gold Coin', 'count' => 150], ['name' => 'Magic Plate Armor', 'count' => 1], ['name' => 'Mana Potion', 'count' => 42]]" :total="3" search="demo_items" :keep="['tab' => 'items']" />
             </div>
         </x-bazaar.tabs>

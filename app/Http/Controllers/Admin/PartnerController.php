@@ -78,7 +78,7 @@ class PartnerController extends Controller
 
         $message = match (true) {
             $data['decision'] === 'approved' => "Channel {$application->channel} approved.",
-            $wasApproved => "Parceria do canal {$application->channel} encerrada.",
+            $wasApproved => "Partnership for channel {$application->channel} ended.",
             default => "Canal {$application->channel} recusado.",
         };
 

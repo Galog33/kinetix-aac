@@ -68,7 +68,7 @@ class BazaarShowTest extends TestCase
         $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'charms']))->assertOk()->assertSee('Wound');
         $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'titles']))->assertOk()->assertSee('Legend of the Club');
         $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'hirelings']))->assertOk()->assertSee('Bob');
-        $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'cosmetics']))->assertOk()->assertSee('Mounts: 2')->assertSee('Addons 1 e 2');
+        $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'cosmetics']))->assertOk()->assertSee('Mounts: 2')->assertSee('Addons 1 and 2');
         // Dano nível 11 = 2,5 + 11 × 0,5; bestiário nível 60 = 40 + 5 × 0,2; nível 0 ainda dá 2,5%.
         $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'bounty']))->assertOk()
             ->assertSeeInOrder(['Bounty Points:', '114', 'Reroll Tokens:', '9'])

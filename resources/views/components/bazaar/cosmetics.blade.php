@@ -21,7 +21,7 @@
                     <x-icon :name="$icon" class="w-5 h-5 text-muted" />
                     <span>{{ $item['name'] }}</span>
                     @if (($item['addons'] ?? 0) > 0)
-                        <x-badge :variant="$item['addons'] === 3 ? 'gold' : 'neutral'" soft>{{ $item['addons'] === 3 ? 'Addons 1 e 2' : 'Addon '.$item['addons'] }}</x-badge>
+                        <x-badge :variant="$item['addons'] === 3 ? 'gold' : 'neutral'" soft>{{ $item['addons'] === 3 ? 'Addons 1 and 2' : 'Addon '.$item['addons'] }}</x-badge>
                     @endif
                 </li>
             @endforeach

@@ -124,7 +124,7 @@
                 @case('cosmetics')
                     <div class="space-y-3">
                         <x-bazaar.cosmetics title="Outfits" icon="shirt" :items="$details['cosmetics']['outfits']" />
-                        <x-bazaar.cosmetics title="Montarias" icon="footprints" :items="$details['cosmetics']['mounts']" empty="None." />
+                        <x-bazaar.cosmetics title="Mounts" icon="footprints" :items="$details['cosmetics']['mounts']" empty="None." />
                         <x-bazaar.cosmetics title="Familiares" icon="paw-print" :items="$details['cosmetics']['familiars']" />
                     </div>
                     @break
