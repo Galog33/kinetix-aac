@@ -22,7 +22,7 @@ class FormExtrasComponentsTest extends TestCase
         $this->assertSame(1, substr_count($html, 'is-done'));
         $this->assertSame(1, substr_count($html, 'aria-current="step"'));
         $this->assertStringContainsString('is-pending', $html);
-        $this->assertStringContainsString('(concluída)', $html);
+        $this->assertStringContainsString('(completed)', $html);
 
         $failed = Blade::render('<x-steps :steps="[[\'label\' => \'Pagamento\', \'state\' => \'failed\', \'hint\' => \'Pendente\']]" />');
         $this->assertStringContainsString('is-failed', $failed);
@@ -56,7 +56,7 @@ class FormExtrasComponentsTest extends TestCase
         $this->assertStringContainsString('0/3 arquivos', $many);
         $this->assertStringNotContainsString('multiple', $one);
         $this->assertStringContainsString('accept="image/png"', $one);
-        $this->assertStringContainsString('Nenhum arquivo escolhido', $one);
+        $this->assertStringContainsString('No file chosen', $one);
     }
 
     public function test_timeline_item_shows_detail_date_and_author(): void

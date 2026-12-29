@@ -134,8 +134,8 @@ class Bazaar
                 return null;
             }
             $text = match (true) {
-                $min !== null && $max !== null => DisplayNumber::format($min).' a '.DisplayNumber::format($max),
-                $min !== null => 'a partir de '.DisplayNumber::format($min),
+                $min !== null && $max !== null => DisplayNumber::format($min).' to '.DisplayNumber::format($max),
+                $min !== null => 'from '.DisplayNumber::format($min),
                 default => 'until '.DisplayNumber::format($max),
             };
 

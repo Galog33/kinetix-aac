@@ -47,14 +47,14 @@ class PollEngagementTest extends TestCase
         $account = $this->voter();
         $this->actingAs($account);
 
-        $this->post("/polls/{$poll->id}", ['option' => $yes])->assertSessionHas('status', 'Voto registrado! Você ganhou 25 coins.');
-        $this->post("/polls/{$poll->id}", ['option' => $no])->assertSessionHas('status', 'Voto atualizado.');
+        $this->post("/polls/{$poll->id}", ['option' => $yes])->assertSessionHas('status', 'Vote recorded! You earned 25 coins.');
+        $this->post("/polls/{$poll->id}", ['option' => $no])->assertSessionHas('status', 'Vote updated.');
 
         $this->assertSame(25, $this->coins($account));
         $this->assertSame(25, (int) PollVote::where('poll_id', $poll->id)->sum('reward_coins'));
         $this->assertSame(1, DB::connection('canary')->table('coins_transactions')->where('account_id', $account->id)
             ->where('description', "Enquete: {$poll->title}")->where('amount', 25)->count());
-        $this->get("/polls/{$poll->id}")->assertSee('25 coins por participar desta enquete');
+        $this->get("/polls/{$poll->id}")->assertSee('25 Coins for participating in this poll.');
     }
 
     public function test_quiz_reveals_the_answer_pays_only_right_answers_and_never_allows_a_change(): void
@@ -69,12 +69,12 @@ class PollEngagementTest extends TestCase
 
         $lucky = $this->voter();
         $this->actingAs($lucky)->post("/polls/{$poll->id}", ['option' => $right->id])->assertSessionHasNoErrors();
-        $this->get("/polls/{$poll->id}")->assertSee('Você acertou!')->assertSee('Ferumbras mora na Citadel.')->assertDontSee('Trocar voto');
-        $this->post("/polls/{$poll->id}", ['option' => $wrong->id])->assertSessionHasErrors(['option' => 'Sua conta já votou nesta enquete.']);
+        $this->get("/polls/{$poll->id}")->assertSee('You got it!')->assertSee('Ferumbras mora na Citadel.')->assertDontSee('Trocar voto');
+        $this->post("/polls/{$poll->id}", ['option' => $wrong->id])->assertSessionHasErrors(['option' => 'Your account has already voted for this poll.']);
 
         $unlucky = $this->voter();
-        $this->actingAs($unlucky)->post("/polls/{$poll->id}", ['option' => $wrong->id])->assertSessionHas('status', 'Voto registrado. Obrigado por participar!');
-        $this->get("/polls/{$poll->id}")->assertSee('Não foi dessa vez.');
+        $this->actingAs($unlucky)->post("/polls/{$poll->id}", ['option' => $wrong->id])->assertSessionHas('status', 'Thank you for participating!');
+        $this->get("/polls/{$poll->id}")->assertSee('It wasn\'t this time.');
 
         $this->assertSame([10, 0], [$this->coins($lucky), $this->coins($unlucky)]);
     }
@@ -84,10 +84,10 @@ class PollEngagementTest extends TestCase
         $poll = Poll::factory()->withOptions()->create(['title' => 'Nova montaria', 'featured' => true, 'reward_coins' => 5]);
         Poll::factory()->withOptions()->closed()->create(['title' => 'Antiga em destaque', 'featured' => true]);
 
-        $this->get('/news')->assertOk()->assertSee('Enquete em destaque')->assertSee('Nova montaria')->assertDontSee('Antiga em destaque');
+        $this->get('/news')->assertOk()->assertSee('Featured poll')->assertSee('Nova montaria')->assertDontSee('Antiga em destaque');
 
         $hints = $this->get('/hints.json')->assertOk()->json();
-        $this->assertSame('Enquete: Nova montaria', $hints[0]['title']);
+        $this->assertSame('Survey: Nova montaria', $hints[0]['title']);
         $this->assertStringContainsString(route('polls.show', $poll), $hints[0]['richText']);
         $this->assertSame($poll->ends_at->getTimestamp(), $hints[0]['displayUntil']);
     }
@@ -102,7 +102,7 @@ class PollEngagementTest extends TestCase
             'type' => 'quiz', 'results_visibility' => 'after_vote', 'explanation' => 'Na Citadel.',
         ];
 
-        $this->actingAs($staff)->post('/admin/polls', $payload)->assertSessionHasErrors(['correct_option' => 'Marque qual opção é a resposta certa do quiz.']);
+        $this->actingAs($staff)->post('/admin/polls', $payload)->assertSessionHasErrors(['correct_option' => 'Check which option is the right answer to the quiz.']);
         $this->post('/admin/polls', $payload + ['correct_option' => '0'])->assertSessionHasNoErrors();
         $poll = Poll::with('options')->firstOrFail();
         $this->assertSame([true, false], $poll->options->pluck('is_correct')->all());
@@ -112,7 +112,7 @@ class PollEngagementTest extends TestCase
         }
 
         $this->actingAs($staff)->get("/admin/polls/{$poll->id}")->assertOk()
-            ->assertSee('66,7%</strong> acertaram', false)->assertSeeInOrder(['Quem votou', 'Sorcerer', 'Knight']);
+            ->assertSee('66.7%</strong> acertaram', false)->assertSeeInOrder(['Quem votou', 'Sorcerer', 'Knight']);
         $this->get("/admin/polls/{$poll->id}?segment=level")->assertSee('100 a 199');
     }
 }

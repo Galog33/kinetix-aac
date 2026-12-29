@@ -25,7 +25,7 @@ enum StaffPermission: string
     {
         return match ($this) {
             self::PlayersView => 'Consult accounts and characters',
-            self::PlayersBan => 'Banir e desbanir',
+            self::PlayersBan => 'Ban and unban',
             self::PlayersSupport => 'Support actions in account (sessions, 2FA, e-mail, characters)',
             self::TicketsReply => 'Reply tickets',
             self::PollsManage => 'Create and close polls',

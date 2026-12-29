@@ -25,9 +25,9 @@
             @if ($winners->count() === 1)
                 <strong>{{ $winners->first() }}</strong>
                 @if ($open)
-                    It's in the front.{{ count($rounds) === 1 ? '' : ' after '.count($rounds).' rodadas' }}.
+                    is leading{{ count($rounds) === 1 ? '' : ' after '.count($rounds).' rounds' }}.
                 @else
-                    {{ count($rounds) === 1 ? 'won already in the first round' : 'won in '.count($rounds).'ª rodada' }}.
+                    {{ count($rounds) === 1 ? 'won already in the first round' : 'won in round '.count($rounds) }}.
                 @endif
             @else
                 {{ $open ? 'Empatadas no momento:' : 'Tie between' }} <strong>{{ $winners->join(', ', ' e ') }}</strong>.

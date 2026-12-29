@@ -92,7 +92,7 @@ class PunishmentController extends Controller
 
         return $error
             ? back()->withInput()->with('status', $error)
-            : redirect()->route('admin.players.show', ['account' => $account->id, 'tab' => 'security'])->with('status', 'Banished account.');
+            : redirect()->route('admin.players.show', ['account' => $account->id, 'tab' => 'security'])->with('status', 'Account banned.');
     }
 
     public function unbanAccount(Request $request, Account $account): RedirectResponse
@@ -119,7 +119,7 @@ class PunishmentController extends Controller
         $this->authorizeBan();
         $note = $request->validate(['unban_reason' => ['required', 'string', 'min:3', 'max:255']])['unban_reason'];
 
-        return back()->with('status', Punishments::unbanIp($ip, $note, $request->user()) ? 'Banning the IP removed.' : 'This IP address is not banned.');
+        return back()->with('status', Punishments::unbanIp($ip, $note, $request->user()) ? 'IP ban removed.' : 'This IP address is not banned.');
     }
 
     public function namelock(Request $request, Account $account): RedirectResponse

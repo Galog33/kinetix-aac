@@ -61,8 +61,8 @@ class ReportQueueTest extends TestCase
         $this->report($this->account('eva'), 'Bot Master', 'bot', 'closed');
 
         $this->actingAs($this->staff())->get(route('admin.reports'))->assertOk()
-            ->assertSeeInOrder(['Bot Master', 'de 3 pessoas', 'Bot, macro ou programa não autorizado · 3', 'Ofensa, ameaça ou spam · 1', '1 denúncia(s) já encerrada(s)', 'Xingador'])
-            ->assertSee('Personagem não existe mais');
+            ->assertSeeInOrder(['Bot Master', 'from 3 people', 'Bot, macro or unauthorised program · 3', 'Offense, threat or spam · 1', '1 complaint(s) already closed', 'Xingador'])
+            ->assertSee('Character no longer exists');
 
         $this->get(route('admin.reports', ['violation' => 'bot']))->assertSee('Bot Master')->assertDontSee('Xingador');
     }
@@ -75,7 +75,7 @@ class ReportQueueTest extends TestCase
 
         $this->actingAs($this->staff())->get(route('admin.reports.show', ['name' => 'Bot Master']))->assertOk()
             ->assertSee('Vi ele caçando sozinho 5 horas')->assertSee("ticket #{$ticket->id}")
-            ->assertDontSee('Banir conta');
+            ->assertDontSee('Ban account');
 
         $moderator = $this->account('moderator');
         StaffMember::create(['account_id' => $moderator->id, 'role' => StaffRole::GameMaster]);
@@ -94,15 +94,15 @@ class ReportQueueTest extends TestCase
 
         $this->post(route('admin.reports.resolve'), ['name' => 'Bot Master', 'outcome' => 'punished'])
             ->assertRedirect(route('admin.reports'))
-            ->assertSessionHas('status', 'Caso de Bot Master encerrado: 2 denúncia(s) respondida(s) e fechada(s).');
+            ->assertSessionHas('status', 'Case of Bot Master closed: 2 complaint(s) answered and closed.');
 
         foreach ([$first, $second] as $ticket) {
             $this->assertSame('closed', $ticket->fresh()->status);
-            $this->assertSame('Obrigado pela denúncia! A equipe analisou o caso de Bot Master e tomou as medidas cabíveis. Por privacidade, não informamos qual foi a punição.',
+            $this->assertSame('Thanks for the complaint! The staff analyzed the case of Bot Master and took the appropriate measures. For privacy, we did not inform what the punishment was.',
                 $ticket->messages()->where('from_staff', true)->sole()->body);
         }
         $this->assertSame('open', $other->fresh()->status);
-        $this->assertSame('Houve violação', StaffAuditLog::where('action', 'report.resolve')->sole()->reason);
+        $this->assertSame('There\'s been a rape.', StaffAuditLog::where('action', 'report.resolve')->sole()->reason);
     }
 
     public function test_resolving_with_a_custom_message_and_invalid_outcome(): void
@@ -121,7 +121,7 @@ class ReportQueueTest extends TestCase
         $ticket = $this->report($this->account('ana'), 'Bot Master');
         $this->report($this->account('bia'), 'Bot Master');
 
-        $this->actingAs($this->staff())->get(route('admin.tickets.show', $ticket))->assertOk()->assertSee('Ver 2 denúncias na fila');
+        $this->actingAs($this->staff())->get(route('admin.tickets.show', $ticket))->assertOk()->assertSee('View 2 reports in the queue');
 
         $this->actingAs($this->account('player'))->get(route('admin.reports'))->assertForbidden();
     }

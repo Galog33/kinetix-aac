@@ -47,7 +47,7 @@ class StaffAuditLog extends Model
         'players.namelock' => 'Blocked character name',
         'players.unnamelock' => 'Name lock removed',
         'requirement.create' => 'Pending created in the account',
-        'requirement.cancel' => 'Pendence cancelled',
+        'requirement.cancel' => 'Requirement cancelled',
         'fraud.resolved' => 'Alerta de fraude resolvido',
         'fraud.dismissed' => 'Fraud alert marked as false positive',
         'news.create' => 'News created',
@@ -76,9 +76,9 @@ class StaffAuditLog extends Model
         'issue.resolve' => 'Problema conhecido resolvido',
         'issue.delete' => 'Known problem excluded',
         'crash.delete' => 'Deleted client error report',
-        'reply.create' => 'Can not open message',
-        'reply.update' => 'Can not open message',
-        'reply.delete' => 'Can not open message',
+        'reply.create' => 'Canned replies',
+        'reply.update' => 'Canned replies',
+        'reply.delete' => 'Canned replies',
         'schedule.create' => 'Scheduled Event',
         'schedule.update' => 'Edited agenda event',
         'schedule.end' => 'Agenda event closed',
@@ -161,7 +161,7 @@ class StaffAuditLog extends Model
     public const GROUPS = [
         'staff' => 'Team', 'account' => 'Accounts', 'players' => 'Players', 'items' => 'Items', 'coins' => 'Coins', 'order' => 'Payments', 'audit' => 'Auditoria',
         'code' => 'Codes', 'ticket' => 'Tickets', 'news' => 'News', 'changelog' => 'Changelog', 'poll' => 'Polls',
-        'partner' => 'Parceiros', 'requirement' => 'Pendencies', 'fraud' => 'Antifraude', 'report' => 'Complaint', 'crash' => 'Client Errors', 'note' => 'Notas internas', 'notice' => 'Site Notices', 'schedule' => 'Agenda', 'reply' => 'Can not open message', 'names' => 'Forbidden Names', 'house' => 'Casas', 'guild' => 'Guilds', 'business' => 'Business reports',
+        'partner' => 'Parceiros', 'requirement' => 'Pendencies', 'fraud' => 'Antifraude', 'report' => 'Complaint', 'crash' => 'Client Errors', 'note' => 'Notas internas', 'notice' => 'Site Notices', 'schedule' => 'Agenda', 'reply' => 'Canned replies', 'names' => 'Forbidden Names', 'house' => 'Casas', 'guild' => 'Guilds', 'business' => 'Business reports',
     ];
 
     /** Ações que mexem em dinheiro, acesso ou punição: aparecem destacadas no log. */

@@ -11,7 +11,7 @@
             <x-back-link :href="route('guilds')">Back to Guilds</x-back-link>
             <x-button variant="secondary" size="sm" icon="swords" :href="route('guilds.wars', $guild->name)">Wars{{ $activeWars ? " ({$activeWars})" : '' }}</x-button>
             @auth<x-button variant="secondary" size="sm" icon="user-plus" :href="route('guilds.applications', $guild->name)">Candidaturas</x-button>@endauth
-            @if ($canViewEvents)<x-button variant="secondary" size="sm" icon="scroll-text" :href="route('guilds.events', $guild->name)">Registration</x-button>@endif
+            @if ($canViewEvents)<x-button variant="secondary" size="sm" icon="scroll-text" :href="route('guilds.events', $guild->name)">Activity log</x-button>@endif
             @if ($canManage)<x-button size="sm" icon="settings" :href="route('guilds.manage', $guild->name)">Manage</x-button>@endif
         </div>
 

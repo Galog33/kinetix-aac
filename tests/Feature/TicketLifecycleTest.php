@@ -90,7 +90,7 @@ class TicketLifecycleTest extends TestCase
     {
         $account = $this->account();
 
-        $this->actingAs($account)->get('/account/tickets/create')->assertSee('Contestação de Punição');
+        $this->actingAs($account)->get('/account/tickets/create')->assertSee('Punishment Contestation');
         $this->post('/account/tickets', ['category' => 'appeal', 'subject' => 'Ban injusto', 'body' => 'Não usei bot, peço revisão.'])->assertRedirect();
         $this->assertSame('appeal', Ticket::sole()->category);
     }
@@ -104,7 +104,7 @@ class TicketLifecycleTest extends TestCase
         Ticket::factory()->create(['account_id' => $account->id, 'status' => 'closed']);
         $new = ['category' => 'bug', 'subject' => 'Mais um', 'body' => 'Mensagem longa'];
 
-        $this->actingAs($account)->get('/account/tickets/create')->assertSee('Você já tem 2 tickets em andamento');
+        $this->actingAs($account)->get('/account/tickets/create')->assertSee('You already have 2 tickets in progress');
         $this->post('/account/tickets', $new)->assertSessionHasErrors('category');
         $this->assertSame(3, Ticket::count());
 
@@ -161,7 +161,7 @@ class TicketLifecycleTest extends TestCase
         $recent = Ticket::factory()->create(['account_id' => $account->id, 'status' => 'answered', 'last_reply_at' => now()->subDays(2)]);
         $waiting = Ticket::factory()->create(['account_id' => $account->id, 'status' => 'open', 'last_reply_at' => now()->subDays(30)]);
 
-        $this->actingAs($account)->get("/account/tickets/{$recent->id}")->assertSee('depois disso o ticket fecha sozinho');
+        $this->actingAs($account)->get("/account/tickets/{$recent->id}")->assertSee('after that the ticket closes itself');
 
         $this->artisan('ot:close-idle-tickets')->assertSuccessful();
 
@@ -197,10 +197,10 @@ class TicketLifecycleTest extends TestCase
 
         $ticket = Ticket::sole();
         $this->assertSame(['violation' => 'bot', 'occurred_at' => '2026-12-09 22:15'], $ticket->details);
-        $this->get("/account/tickets/{$ticket->id}")->assertSee('Bot, macro ou programa não autorizado')->assertSee('09/12/2026 22:15');
+        $this->get("/account/tickets/{$ticket->id}")->assertSee('Bot, macro or unauthorised program')->assertSee('09/12/2026 22:15');
 
         $this->actingAs($this->staff())->get("/admin/tickets/{$ticket->id}")->assertOk()
-            ->assertSee('Detalhes do ticket')->assertSee('Bot, macro ou programa não autorizado')->assertSee('Bot Suspeito');
+            ->assertSee('Ticket details')->assertSee('Bot, macro or unauthorised program')->assertSee('Bot Suspeito');
     }
 
     public function test_map_error_requires_location_and_bug_keeps_it_optional(): void
@@ -237,10 +237,10 @@ class TicketLifecycleTest extends TestCase
         $account = $this->account();
         DB::connection('canary')->table('account_bans')->insert(['account_id' => $account->id, 'reason' => 'Uso de bot', 'banned_at' => time(), 'expires_at' => 0, 'banned_by' => 0]);
 
-        $this->actingAs($account)->get('/account/tickets/create?category=appeal')->assertSee('Punição em vigor')->assertSee('Uso de bot');
+        $this->actingAs($account)->get('/account/tickets/create?category=appeal')->assertSee('Existing penalty')->assertSee('Uso de bot');
         $this->post('/account/tickets', ['category' => 'appeal', 'subject' => 'Ban injusto', 'body' => 'Não usei bot, peço revisão.'])->assertRedirect();
 
-        $this->actingAs($this->staff('gm', StaffRole::GameMaster))->get('/admin/tickets/'.Ticket::sole()->id)->assertSee('Punições da conta')->assertSee('Uso de bot');
+        $this->actingAs($this->staff('gm', StaffRole::GameMaster))->get('/admin/tickets/'.Ticket::sole()->id)->assertSee('Account punishments')->assertSee('Uso de bot');
     }
 
     public function test_staff_changes_the_category_with_audit(): void
@@ -284,7 +284,7 @@ class TicketLifecycleTest extends TestCase
         $this->assertSame([$payment->id], Ticket::where('status', 'open')->late()->pluck('id')->all());
         $this->assertSame([$payment->id, $normal->id, $low->id], Ticket::queueOrder()->pluck('id')->all());
 
-        $this->actingAs($this->staff('admin', StaffRole::Admin))->get('/admin/tickets')->assertSeeInOrder(['Coins', $normal->subject, $low->subject])->assertSee('Fora do prazo');
+        $this->actingAs($this->staff('admin', StaffRole::Admin))->get('/admin/tickets')->assertSeeInOrder(['Coins', $normal->subject, $low->subject])->assertSee('Out of date');
     }
 
     public function test_staff_changes_priority_and_category_brings_its_default(): void
@@ -328,11 +328,11 @@ class TicketLifecycleTest extends TestCase
         $account = $this->account();
         $ticket = Ticket::factory()->create(['account_id' => $account->id, 'status' => 'closed']);
 
-        $this->actingAs($account)->get("/account/tickets/{$ticket->id}")->assertDontSee('Como foi o atendimento?');
+        $this->actingAs($account)->get("/account/tickets/{$ticket->id}")->assertDontSee('How was the service?');
         $this->post("/account/tickets/{$ticket->id}/rate", ['rating' => 5])->assertForbidden();
 
         $ticket->messages()->create(['from_staff' => true, 'author' => 'god', 'body' => 'Resolvido.']);
-        $this->get("/account/tickets/{$ticket->id}")->assertSee('Como foi o atendimento?');
+        $this->get("/account/tickets/{$ticket->id}")->assertSee('How was the service?');
         $this->post("/account/tickets/{$ticket->id}/rate", ['rating' => 6])->assertSessionHasErrors('rating');
         $this->post("/account/tickets/{$ticket->id}/rate", ['rating' => 4, 'rating_comment' => 'Rápido!'])->assertRedirect();
 
@@ -340,10 +340,10 @@ class TicketLifecycleTest extends TestCase
         $this->assertSame(4, $ticket->rating);
         $this->assertSame('Rápido!', $ticket->rating_comment);
         $this->post("/account/tickets/{$ticket->id}/rate", ['rating' => 1])->assertForbidden();
-        $this->get("/account/tickets/{$ticket->id}")->assertSee('Sua avaliação do atendimento');
+        $this->get("/account/tickets/{$ticket->id}")->assertSee('Your evaluation of the care');
 
-        $this->actingAs($this->staff())->get('/admin/tickets')->assertSee('4,0 / 5');
-        $this->get("/admin/tickets/{$ticket->id}")->assertSee('Avaliação do jogador')->assertSee('Rápido!');
+        $this->actingAs($this->staff())->get('/admin/tickets')->assertSee('4.0 / 5');
+        $this->get("/admin/tickets/{$ticket->id}")->assertSee('Player Rating')->assertSee('Rápido!');
     }
 
     public function test_guest_opens_a_recovery_request_and_follows_it_by_the_secret_link(): void
@@ -367,7 +367,7 @@ class TicketLifecycleTest extends TestCase
         $this->assertStringNotContainsString('novo@example.com', $mails[1]->getTextBody());
 
         // O link secreto abre e responde; token errado parece não existir.
-        $this->get($ticket->playerUrl())->assertOk()->assertSee('Guarde o link desta página');
+        $this->get($ticket->playerUrl())->assertOk()->assertSee('Save the link of this page');
         $this->get("/support/ticket/{$ticket->id}/".Str::random(48))->assertNotFound();
         $this->post(route('support.guest.reply', ['ticket' => $ticket->id, 'token' => $ticket->access_token]), ['body' => 'Mais detalhes.'])->assertRedirect();
         $this->assertSame('Visitante', $ticket->messages()->reorder('id', 'desc')->first()->author);
@@ -378,7 +378,7 @@ class TicketLifecycleTest extends TestCase
 
         // A equipe vê as provas conferidas e a resposta vai para o contato do pedido.
         $staff = $this->staff();
-        $this->actingAs($staff)->get("/admin/tickets/{$ticket->id}")->assertSee('Provas de propriedade')->assertSee('3 de 5 conferem')->assertSee('novo@example.com');
+        $this->actingAs($staff)->get("/admin/tickets/{$ticket->id}")->assertSee('Provas de propriedade')->assertSee('3 of 5')->assertSee('novo@example.com');
         $this->post("/admin/tickets/{$ticket->id}/reply", ['body' => 'Conferido.', 'then' => 'closed']);
         $last = $this->sentMails()[2];
         $this->assertSame('novo@example.com', $last->getTo()[0]->getAddress());

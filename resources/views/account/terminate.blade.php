@@ -8,13 +8,13 @@
         <x-slot:actions><a href="{{ route('account.manage') }}" class="lg-back"><x-icon name="arrow-right" class="w-3 h-3 rotate-180" />Back</a></x-slot:actions>
 
         @if ($scheduled)
-            <x-alert type="warning" icon="hourglass" title="Scheduled exclusion" class="text-xs"><p>Your account will be deleted at <strong><x-date :value="$scheduled->delete_at" /></strong>. Até lá você continua jogando normalmente e pode cancelar a qualquer momento.</p></x-alert>
+            <x-alert type="warning" icon="hourglass" title="Scheduled exclusion" class="text-xs"><p>Your account will be deleted at <strong><x-date :value="$scheduled->delete_at" /></strong>. Until then you can continue playing normally and cancel at any time.</p></x-alert>
             <form method="POST" action="{{ route('account.terminate.cancel') }}" class="mt-3 flex justify-center">
                 @csrf
                 <x-button icon="refresh">Cancel Delete</x-button>
             </form>
         @else
-            <x-alert type="warning" icon="file-warning" title="Attention: this action is permanent" class="mb-3 text-xs"><p>After {{ $days }} {{ $days === 1 ? 'dia' : 'dias' }}, the account and all of her characters are deleted and cannot be recovered. Coins, VIP time and items are also lost without refund. During the wait you can cancel.</p></x-alert>
+            <x-alert type="warning" icon="file-warning" title="Attention: this action is permanent" class="mb-3 text-xs"><p>After {{ $days }} {{ $days === 1 ? 'day' : 'days' }}, the account and all of her characters are deleted and cannot be recovered. Coins, VIP time and items are also lost without refund. During the wait you can cancel.</p></x-alert>
 
             <p class="mb-1 text-xs font-semibold">Characters that will be excluded ({{ $characters->count() }})</p>
             @if ($characters->isEmpty())

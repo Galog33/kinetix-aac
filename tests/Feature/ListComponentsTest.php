@@ -45,7 +45,7 @@ class ListComponentsTest extends TestCase
 
         $this->assertStringContainsString('bazaar?level_min=100', $html);
         $this->assertStringContainsString('bazaar?vocation=2', $html);
-        $this->assertStringContainsString('Limpar filtros', $html);
+        $this->assertStringContainsString('Clear Filters', $html);
         $this->assertSame('', trim(Blade::render('<x-filter-chips :filters="[]" />')));
     }
 
@@ -54,10 +54,10 @@ class ListComponentsTest extends TestCase
         $f = Bazaar::filters(Request::create('/bazaar', 'GET', ['vocation' => 2, 'level_min' => 100, 'level_max' => 2000, 'skill' => 'sword', 'skill_min' => 80, 'search' => 'Bob']));
         $labels = array_column(Bazaar::activeFilters($f), 'label');
 
-        $this->assertContains('Vocação: Druid', $labels);
-        $this->assertContains('Nível: 100 a 2.000', $labels);
-        $this->assertContains('Sword Fighting: a partir de 80', $labels);
-        $this->assertContains('Nome: "Bob"', $labels);
+        $this->assertContains('Vocation: Druid', $labels);
+        $this->assertContains('Level: 100 to 2,000', $labels);
+        $this->assertContains('Sword Fighting: from 80', $labels);
+        $this->assertContains('Name: "Bob"', $labels);
         $this->assertSame([], Bazaar::activeFilters(Bazaar::filters(Request::create('/bazaar'))));
     }
 }

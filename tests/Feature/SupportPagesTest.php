@@ -34,20 +34,20 @@ class SupportPagesTest extends TestCase
 
     public function test_legal_pages(): void
     {
-        $this->get('/legal')->assertOk()->assertSee('Política de Cookies')->assertSee('/legal/rules', false)
-            ->assertSee('Contrato de Adesão Eletrônico')->assertSee('Regras do Live Partners');
+        $this->get('/legal')->assertOk()->assertSee('Cookie Policy')->assertSee('/legal/rules', false)
+            ->assertSee('Electronic Adherence Agreement')->assertSee('Live Partners Rules');
         foreach (LegalController::DOCUMENTS as $slug) {
-            $this->get("/legal/{$slug}")->assertOk()->assertSee('Voltar');
+            $this->get("/legal/{$slug}")->assertOk()->assertSee('Back');
         }
-        $this->get('/legal/rules')->assertSee('1 - Nomes')->assertSee('<details class="rt-disclosure">', false)->assertSee('A) Abuso de bug')->assertSee('6 - Equipe e Questões Legais');
-        $this->get('/legal/agreement')->assertSee('1 - Introdução')->assertSee('<strong>1.1.</strong>', false);
-        $this->get('/legal/live-partners')->assertSee('Obrigatório')->assertSee('Não permitido');
+        $this->get('/legal/rules')->assertSee('1 - Names')->assertSee('<details class="rt-disclosure">', false)->assertSee('A) Exploiting bugs')->assertSee('6 - Staff and Legal Issues');
+        $this->get('/legal/agreement')->assertSee('1 - Introduction')->assertSee('<strong>1.1.</strong>', false);
+        $this->get('/legal/live-partners')->assertSee('Mandatory')->assertSee('Not allowed');
         $this->get('/legal/nope')->assertNotFound();
     }
 
     public function test_support_menu_only_for_logged_users(): void
     {
-        $this->get('/legal')->assertDontSee('Contatar Suporte');
+        $this->get('/legal')->assertDontSee('Contact Support');
         $this->get('/support')->assertRedirect('/login');
     }
 
@@ -60,7 +60,7 @@ class SupportPagesTest extends TestCase
         }
 
         $this->get('/killstats')->assertOk()
-            ->assertSeeInOrder(['Jogadores', 'A Dragon', '1', '2', 'Total', '2', '3'])
+            ->assertSeeInOrder(['Players', 'A Dragon', '1', '2', 'Total', '2', '3'])
             ->assertDontSee('A Rat')->assertDontSee('Bad Guy');
     }
 }

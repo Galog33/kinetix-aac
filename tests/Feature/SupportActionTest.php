@@ -77,7 +77,7 @@ class SupportActionTest extends TestCase
         $this->actingAs($this->staff());
 
         $this->post($this->url('password'), ['support_reason' => 'Esqueceu a senha'])
-            ->assertSessionHas('status', 'Link de troca de senha enviado para o e-mail da conta. As sessões abertas foram encerradas.');
+            ->assertSessionHas('status', 'Password exchange link sent to the account email. Open sessions are closed.');
 
         Notification::assertSentTo($this->target, ResetPassword::class);
     }
@@ -90,13 +90,13 @@ class SupportActionTest extends TestCase
         $this->actingAs($this->staff());
 
         $this->post($this->url('two-factor'), ['support_reason' => 'Perdeu o celular, confirmou pela Recovery Key'])
-            ->assertSessionHas('status', 'Verificação em duas etapas desligada. O jogador foi avisado por e-mail.');
+            ->assertSessionHas('status', 'Two-step check off. The player was warned by email.');
         $this->assertNull(TwoFactor::method($this->target->id));
         $this->post($this->url('two-factor'), ['support_reason' => 'De novo'])
-            ->assertSessionHas('status', 'A verificação em duas etapas já está desligada nesta conta.');
+            ->assertSessionHas('status', 'Two-step verification is already off in this account.');
 
         $this->post($this->url('email'), ['support_reason' => 'Perdeu o e-mail', 'email' => 'taken@example.com'])
-            ->assertSessionHasErrors(['email' => 'Este e-mail já está em uso por outra conta.']);
+            ->assertSessionHasErrors(['email' => 'This email is already in use on another account.']);
         $this->post($this->url('email'), ['support_reason' => 'Perdeu o e-mail', 'email' => 'novo@example.com']);
         $this->assertSame('novo@example.com', $this->target->fresh()->email);
         $this->assertSame(['from' => 'target@example.com', 'to' => 'novo@example.com'], StaffAuditLog::where('action', 'account.email_change')->sole()->data);
@@ -111,7 +111,7 @@ class SupportActionTest extends TestCase
         $this->actingAs($this->staff());
 
         $this->get(route('admin.players.show', ['account' => $this->target->id, 'tab' => 'support']))->assertOk()
-            ->assertSee('Cancelar exclusão da conta')->assertSee('Exclusão em');
+            ->assertSee('Cancel account deletion')->assertSee('Exclusion in');
 
         $this->post($this->url('temple', true), ['support_reason' => 'Preso', 'town_id' => 2])
             ->assertSessionHas('status', 'Preso Na Parede vai aparecer no templo no próximo login.');

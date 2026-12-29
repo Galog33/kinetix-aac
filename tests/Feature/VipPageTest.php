@@ -15,10 +15,10 @@ class VipPageTest extends TestCase
     {
         config(['ot.client.canary_config' => null]);
         $this->get('/vip')->assertOk()
-            ->assertSee('Benefícios VIP')->assertSee('Informações de Loyalty')
+            ->assertSee('VIP Benefits')->assertSee('Loyalty Information')
             ->assertSee('Scout of Tibia')->assertSee('Enlightened of Tibia')
-            ->assertSee('Cada dia de existência da conta concede 1 ponto')
-            ->assertDontSee('Seus pontos');
+            ->assertSee('Each day of existence of the account grants 1 point')
+            ->assertDontSee('Your points');
     }
 
     public function test_loyalty_points_title_and_bonus_follow_canary_rules(): void
@@ -38,7 +38,7 @@ class VipPageTest extends TestCase
     {
         config(['ot.client.canary_config' => null]);
         $acc = Account::create(['name' => 'leal', 'email' => 'leal@example.com', 'password' => sha1('x'), 'creation' => time() - 120 * 86400]);
-        $this->actingAs($acc)->get('/vip')->assertSee('Seus pontos')->assertSee('Sentinel of Tibia')->assertSee('faltam 80 pontos');
+        $this->actingAs($acc)->get('/vip')->assertSee('Your points')->assertSee('Sentinel of Tibia')->assertSee('faltam 80 pontos');
     }
 
     public function test_reads_loyalty_settings_from_config_lua(): void
@@ -50,7 +50,7 @@ class VipPageTest extends TestCase
         $this->assertSame(3, $rules['per_creation_day']);
         $this->assertSame(0.5, $rules['multiplier']);
         file_put_contents($path, "loyaltyEnabled = false\n");
-        $this->get('/vip')->assertDontSee('Informações de Loyalty');
+        $this->get('/vip')->assertDontSee('Loyalty Information');
         @unlink($path);
     }
 }

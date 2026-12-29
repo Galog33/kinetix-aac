@@ -76,7 +76,7 @@ class PollController extends Controller
 
         return view('admin.polls.form', [
             'poll' => new Poll($source ? [
-                'title' => mb_substr('Copy '.$source->title, 0, 120),
+                'title' => mb_substr('Copy of '.$source->title, 0, 120),
                 'description' => $source->description,
                 'min_level' => $source->min_level,
                 'type' => $source->type,
@@ -104,7 +104,7 @@ class PollController extends Controller
         });
         $this->audit('poll.create', $poll, ['options' => $request->optionTexts()]);
 
-        return redirect()->route('admin.polls.show', $poll)->with('status', 'Maid poll.');
+        return redirect()->route('admin.polls.show', $poll)->with('status', 'Poll created.');
     }
 
     public function edit(Poll $poll): View

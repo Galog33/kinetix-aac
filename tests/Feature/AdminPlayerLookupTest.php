@@ -61,7 +61,7 @@ class AdminPlayerLookupTest extends TestCase
         $this->get('/admin/players?q=Findme')->assertOk()->assertSee('targetacc')->assertSee('Sir Findme')->assertDontSee('someoneelse');
         $this->get('/admin/players?q=someoneelse@example')->assertOk()->assertSee('someoneelse')->assertDontSee('targetacc');
         $this->get("/admin/players?q={$other->id}")->assertOk()->assertSee('someoneelse');
-        $this->get('/admin/players?q=ninguem')->assertOk()->assertSee('Nenhuma conta encontrada.');
+        $this->get('/admin/players?q=ninguem')->assertOk()->assertSee('No accounts found.');
     }
 
     public function test_search_treats_wildcards_as_text(): void
@@ -69,7 +69,7 @@ class AdminPlayerLookupTest extends TestCase
         $this->account('plainname');
         $this->actingAs($this->staff());
 
-        $this->get('/admin/players?q=%25')->assertOk()->assertSee('Nenhuma conta encontrada.');
+        $this->get('/admin/players?q=%25')->assertOk()->assertSee('No accounts found.');
     }
 
     public function test_list_filters_by_online_banned_and_new_and_searches_by_ip(): void
@@ -82,11 +82,11 @@ class AdminPlayerLookupTest extends TestCase
         $this->character($fresh, 'Big Level', ['level' => 900]);
         $this->actingAs($this->staff());
 
-        $this->get('/admin/players')->assertOk()->assertSee('Contas criadas por dia')->assertSee('Online agora');
+        $this->get('/admin/players')->assertOk()->assertSee('Accounts created per day')->assertSee('Online now');
         $this->get('/admin/players?filter=online')->assertOk()->assertSee('onlineacc')->assertDontSee('bannedacc')->assertDontSee('freshacc');
         $this->get('/admin/players?filter=banned')->assertOk()->assertSee('bannedacc')->assertDontSee('onlineacc');
         $this->get('/admin/players?filter=new')->assertOk()->assertSee('freshacc')->assertDontSee('bannedacc');
-        $this->get('/admin/players?q=10.0.0.5')->assertOk()->assertSee('onlineacc')->assertSee('entrou por último no jogo pelo IP')->assertDontSee('freshacc');
+        $this->get('/admin/players?q=10.0.0.5')->assertOk()->assertSee('onlineacc')->assertSee('last entered the game by IP')->assertDontSee('freshacc');
         $this->get('/admin/players?sort=level')->assertOk()->assertSeeInOrder(['freshacc', 'onlineacc']);
     }
 
@@ -113,8 +113,8 @@ class AdminPlayerLookupTest extends TestCase
         $this->actingAs($this->staff());
         $page = fn (string $tab = '') => $this->get("/admin/players/{$target->id}".($tab ? "?tab={$tab}" : ''))->assertOk();
 
-        $page()->assertSee('Conta banida')->assertSee('Uso de bot')->assertSee('GM Joe')->assertSee('targetacc@example.com')->assertSee('R$ 10,00 pagos');
-        $page('characters')->assertSee('Sir Main')->assertSee('Elite Knight')->assertSee('10.0.0.5')->assertSee('15.000');
+        $page()->assertSee('Banned account')->assertSee('Uso de bot')->assertSee('GM Joe')->assertSee('targetacc@example.com')->assertSee('R$ 10,00 pagos');
+        $page('characters')->assertSee('Sir Main')->assertSee('Elite Knight')->assertSee('10.0.0.5')->assertSee('15,000');
         $page('security')->assertSee('Ofensa no chat')->assertSee('altacc')->assertSee('Alt Char');
         $page('payments')->assertSee('250 Coins')->assertSee('R$ 10,00')->assertSee('Pago');
         $page('tickets')->assertSee('Não consigo entrar');

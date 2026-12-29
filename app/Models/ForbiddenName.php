@@ -16,8 +16,8 @@ class ForbiddenName extends Model
 
     /** Formas de comparar: chave => [nome, explicação, exemplo]. */
     public const MATCHES = [
-        'word' => ['Palavra', 'It blocks when one of the words of the name is equal to the term.', '"gm" blocks "Gm Lucas", but not "Sigma".'],
-        'contains' => ['Contains', 'It blocks when the term appears anywhere in the name.', '"admin" bloqueia "Superadmin" e "Admin Lucas".'],
+        'word' => ['Word', 'It blocks when one of the words of the name is equal to the term.', '"gm" blocks "Gm Lucas", but not "Sigma".'],
+        'contains' => ['Contains', 'It blocks when the term appears anywhere in the name.', '"admin" blocks "Superadmin" and "Admin Lucas".'],
         'exact' => ['Exact name', 'It only blocks the entire name equal to the term.', 'Rook Sample only blocks Rook Sample.'],
     ];
 

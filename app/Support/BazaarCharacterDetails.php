@@ -20,7 +20,7 @@ class BazaarCharacterDetails
         'cosmetics' => ['Cosmetics', 'sparkles'],
         'blessings' => ['Blessings', 'shield-check'],
         'charms' => ['Charms', 'zap'],
-        'titles' => ['Securities', 'crown'],
+        'titles' => ['Titles', 'crown'],
         'bestiary' => ['Bestiary', 'book-open'],
         'mastery' => ['Mastery', 'crown'],
         'bosstiary' => ['Bosstiary', 'skull'],
@@ -83,7 +83,7 @@ class BazaarCharacterDetails
 
         return [
             'general' => [
-                'Pontos de Vida' => (int) $player->healthmax,
+                'Life Points' => (int) $player->healthmax,
                 'Mana' => (int) $player->manamax,
                 'Capacidade' => (int) $player->cap,
                 'Bênçãos' => count(array_filter($blessings, fn ($b) => $b['amount'] > 0)).'/'.count($blessings),
@@ -339,7 +339,7 @@ class BazaarCharacterDetails
         $effects = [];
         foreach ([
             'damage' => 'Bonus Damage Against Task Creatures',
-            'life-leech' => 'Roubo de Vida de Criaturas de Tarefa',
+            'life-leech' => 'Life Leech from Task Creatures',
             'more-loot' => 'Loot Task Creature Bonus',
             'double-bestiary' => 'Chance of Double Progress in Bestiary',
         ] as $key => $name) {
@@ -449,7 +449,7 @@ class BazaarCharacterDetails
 
     private const GEM_STATS = [
         'health' => ['Life Points', false], 'mana' => ['Mana', false], 'capacity' => ['Capacidade', false],
-        'dodge' => ['Esquiva', true], 'life_leech' => ['Roubo de Vida', true], 'mana_leech' => ['Roubo de Mana', true],
+        'dodge' => ['Esquiva', true], 'life_leech' => ['Roubo de Vida', true], 'mana_leech' => ['Mana Leech', true],
         'critical_damage' => ['Extra Critical Damage', true], 'mitigation' => ['Mitigation Multiplier', true],
     ];
 

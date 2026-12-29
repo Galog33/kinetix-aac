@@ -41,13 +41,13 @@ class SiteNoticeTest extends TestCase
 
         $this->post(route('admin.notices.store'), [
             'message' => 'Manutenção hoje às 6h.', 'type' => 'warning', 'link_url' => '/news', 'link_label' => 'Saiba mais', 'dismissible' => '1',
-        ])->assertRedirect(route('admin.notices'))->assertSessionHas('status', 'Aviso publicado no topo do site.');
+        ])->assertRedirect(route('admin.notices'))->assertSessionHas('status', 'Notice posted at the top of the site.');
         $this->post(route('admin.notices.store'), [
             'message' => 'Evento de XP amanhã.', 'type' => 'success', 'starts_at' => now()->addDay()->format('Y-m-d\TH:i'), 'dismissible' => '0',
-        ])->assertSessionHas('status', 'Aviso agendado. Ele aparece no site no horário de início.');
+        ])->assertSessionHas('status', 'He shows up on the site at the start time.');
 
         $this->get('/news')->assertOk()->assertSee('Manutenção hoje às 6h.')->assertSee('Saiba mais')->assertDontSee('Evento de XP amanhã.');
-        $this->get(route('admin.notices'))->assertOk()->assertSee('No ar')->assertSee('Agendado');
+        $this->get(route('admin.notices'))->assertOk()->assertSee('No ar')->assertSee('Scheduled');
         $this->assertSame(2, StaffAuditLog::where('action', 'notice.create')->count());
 
         $this->travel(2)->days();
@@ -91,7 +91,7 @@ class SiteNoticeTest extends TestCase
 
         $this->actingAs($this->staff(StaffRole::Support))->post(route('admin.notices.end', $notice))->assertForbidden();
 
-        $this->actingAs($this->staff(StaffRole::Admin, 'boss'))->post(route('admin.notices.end', $notice))->assertSessionHas('status', 'Aviso encerrado. Ele saiu do site.');
+        $this->actingAs($this->staff(StaffRole::Admin, 'boss'))->post(route('admin.notices.end', $notice))->assertSessionHas('status', 'Notice ended and removed from the website.');
 
         $this->get('/news')->assertDontSee('Servidor instável');
         $this->get(route('admin.notices'))->assertSee('Encerrados');

@@ -65,7 +65,7 @@
     </div>
 
     @if (($counts['uncredited'] ?? 0) > 0 && $filter !== 'uncredited')
-        <x-alert type="warning" icon="clock" title="{{ $counts['uncredited'] }} {{ $counts['uncredited'] === 1 ? 'Order paid has not yet been credited' : 'claims paid have not yet been credited' }}">
+        <x-alert type="warning" icon="clock" title="{{ $counts['uncredited'] }} {{ $counts['uncredited'] === 1 ? 'paid order has not yet been credited' : 'paid orders have not yet been credited' }}">
             It's usually VIP waiting for the account to come out of the game. <a href="{{ route('admin.payments', ['status' => 'uncredited']) }}" class="rt-link">Ver pedidos</a>
         </x-alert>
     @endif

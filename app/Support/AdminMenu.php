@@ -60,7 +60,7 @@ class AdminMenu
         'Suporte' => [
             ['Tickets', 'life-buoy', 'admin.tickets', StaffPermission::TicketsReply, 'tickets'],
             ['Complaints queue', 'flag', 'admin.reports', StaffPermission::TicketsReply, 'reports'],
-            ['Can not open message', 'message-square-text', 'admin.ticket-replies', StaffPermission::TicketsReply, null],
+            ['Canned replies', 'message-square-text', 'admin.ticket-replies', StaffPermission::TicketsReply, null],
             ['Problemas conhecidos', 'triangle-alert', 'admin.known-issues', StaffPermission::TicketsReply, 'issues'],
             ['Client Errors', 'bug', 'admin.crash-reports', StaffPermission::TicketsReply, null],
             ['Support performance', 'timer', 'admin.support.performance', StaffPermission::AuditView, null],

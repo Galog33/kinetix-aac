@@ -40,7 +40,7 @@
                             </td>
                             <td class="text-right">
                                 <x-badge :variant="$group->reports >= $hot ? 'danger' : 'neutral'" :soft="$group->reports < $hot">{{ $group->reports }}</x-badge>
-                                <span class="block text-[10px] text-muted">of {{ $group->reporters }} {{ $group->reporters === 1 ? 'pessoa' : 'pessoas' }}</span>
+                                <span class="block text-[10px] text-muted">from {{ $group->reporters }} {{ $group->reporters === 1 ? 'person' : 'people' }}</span>
                             </td>
                             <td class="max-w-xs whitespace-normal">
                                 @foreach ($group->violations as $key => $total)

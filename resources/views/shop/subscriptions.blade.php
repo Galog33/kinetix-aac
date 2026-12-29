@@ -17,7 +17,7 @@
 
         @if ($active)
             <x-card class="mb-3">
-                <p class="text-xs font-bold">Your signature: {{ $plan['name'] ?? $current->product_id }}</p>
+                <p class="text-xs font-bold">Your subscription: {{ $plan['name'] ?? $current->product_id }}</p>
                 <p class="mt-1 text-[11px]">
                     Situation: <strong>{{ $current->status === 'past_due' ? 'Payment pending' : 'Active' }}</strong>
                     @if ($current->current_period_end) · {{ $current->cancel_at_period_end ? 'Termina em' : 'Next recovery in' }} <x-date :value="$current->current_period_end" format="date" />@endif

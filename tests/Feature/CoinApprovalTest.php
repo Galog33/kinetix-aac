@@ -69,9 +69,9 @@ class CoinApprovalTest extends TestCase
         $approval = CoinApproval::sole();
         $this->assertSame([5000, 'pending', $ana->id], [$approval->amount, $approval->status, $approval->requested_by]);
         $this->post(route('admin.coins.approvals.approve', $approval))->assertForbidden();
-        $this->get(route('admin.coins.approvals'))->assertOk()->assertSee('Você pediu. Outra pessoa da equipe precisa aprovar.');
+        $this->get(route('admin.coins.approvals'))->assertOk()->assertSee('Someone else on the staff needs to approve.');
 
-        $this->actingAs($bob)->get(route('admin.dashboard'))->assertSee('Ajustes de coins esperando aprovação');
+        $this->actingAs($bob)->get(route('admin.dashboard'))->assertSee('Coins adjustments waiting for approval');
         $this->post(route('admin.coins.approvals.approve', $approval))->assertSessionHas('status', '5.000 coins dadas para player. Pedido aprovado.');
         $this->post(route('admin.coins.approvals.approve', $approval))->assertSessionHasErrors('approval');
 
@@ -95,13 +95,13 @@ class CoinApprovalTest extends TestCase
 
         $this->actingAs($bob)->post(route('admin.coins.approvals.cancel', $second))->assertForbidden();
         $this->post(route('admin.coins.approvals.reject', $first), ['note' => 'Sem ticket que justifique'])->assertSessionHas('status');
-        $this->actingAs($ana)->post(route('admin.coins.approvals.cancel', $second))->assertSessionHas('status', 'Pedido cancelado. Nada mudou na conta.');
+        $this->actingAs($ana)->post(route('admin.coins.approvals.cancel', $second))->assertSessionHas('status', 'Order cancelled, nothing changed in the account.');
 
         $this->assertSame(100, $this->balance($player));
         $this->assertSame(['rejected', 'Sem ticket que justifique'], [$first->fresh()->status, $first->fresh()->decision_note]);
         $this->assertSame('cancelled', $second->fresh()->status);
         $this->assertSame(['coins.reject', 'coins.cancel'], StaffAuditLog::whereIn('action', ['coins.reject', 'coins.cancel'])->orderBy('id')->pluck('action')->all());
-        $page = $this->get(route('admin.coins.approvals'))->assertOk()->assertSee('Recusado')->assertSee('Recusa: Sem ticket que justifique');
+        $page = $this->get(route('admin.coins.approvals'))->assertOk()->assertSee('Denied')->assertSee('Recusa: Sem ticket que justifique');
         $this->assertSame(1, substr_count($page->getContent(), 'aria-current="page"'), 'Só "Aprovações de coins" fica marcado no menu, não "Coins".');
     }
 
@@ -125,7 +125,7 @@ class CoinApprovalTest extends TestCase
         $this->actingAs($this->staff('ana'));
         $this->adjust('add', 1000);
 
-        $this->get(route('admin.coins.approvals'))->assertSee('Ninguém além de você tem permissão para dar coins');
+        $this->get(route('admin.coins.approvals'))->assertSee('No one but you is allowed to give coins');
         $this->actingAs($this->staff('cm', StaffRole::CommunityManager))
             ->post(route('admin.coins.approvals.approve', CoinApproval::sole()))->assertForbidden();
     }
@@ -154,7 +154,7 @@ class CoinApprovalTest extends TestCase
         DiscordAlerts::check();
 
         Http::assertSentCount(1);
-        Http::assertSent(fn (Request $r) => str_contains($r['embeds'][0]['title'], 'Ajustes de coins esperando aprovação')
+        Http::assertSent(fn (Request $r) => str_contains($r['embeds'][0]['title'], 'Coins adjustments waiting for approval')
             && str_contains($r['embeds'][0]['description'], 'Dar 1.000 coins · player · pedido por ana'));
     }
 }

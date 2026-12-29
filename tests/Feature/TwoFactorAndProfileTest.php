@@ -43,10 +43,10 @@ class TwoFactorAndProfileTest extends TestCase
     {
         $acc = $this->account();
         $this->actingAs($acc)->post('/account/2fa/start', ['method' => 'app']);
-        $this->get('/account/manage')->assertSee('Comprar Recovery Key');
+        $this->get('/account/manage')->assertSee('Buy Recovery Key');
 
         $key = $this->giveRecoveryKey($acc);
-        $this->get('/account/manage')->assertSee('Digite sua Recovery Key para configurar');
+        $this->get('/account/manage')->assertSee('Enter your Recovery Key to configure');
         $this->post('/account/2fa/app/key', ['key' => ['AAAAA', 'BBBBB', 'CCCCC', 'DDDDD']])->assertSessionHasErrors('twofa');
         $this->post('/account/2fa/app/key', ['key' => explode('-', $key)]);
         $secret = session('2fa_secret');
@@ -54,7 +54,7 @@ class TwoFactorAndProfileTest extends TestCase
         $this->post('/account/2fa/app/confirm', ['code' => '000000'])->assertSessionHasErrors('twofa');
         $this->post('/account/2fa/app/confirm', ['code' => Totp::code($secret, intdiv(time(), 30) - 1)]);
         $this->assertSame('app', TwoFactor::method($acc->id));
-        $this->get('/account/manage')->assertSee('2FA Ativado');
+        $this->get('/account/manage')->assertSee('2FA Activated');
 
         // Login no site pede o código.
         auth()->logout();
@@ -82,9 +82,9 @@ class TwoFactorAndProfileTest extends TestCase
         $acc = $this->account();
         // O código real vai por e-mail; aqui gravamos um código conhecido no lugar dele.
         $this->actingAs($acc)->post('/account/2fa/start', ['method' => 'email']);
-        $this->get('/account/manage')->assertSee('Ativar 2FA por E-mail')->assertSee('Solicitar');
+        $this->get('/account/manage')->assertSee('Enable 2FA by Email')->assertSee('Solicitar');
         $this->post('/account/2fa/email/request');
-        $this->get('/account/manage')->assertSee('Digite o código de 6 dígitos');
+        $this->get('/account/manage')->assertSee('Enter the 6-digit code');
         Cache::put("2fa:enable:{$acc->id}", ['hash' => hash('sha256', '123456'), 'tries' => 0], 600);
         $this->post('/account/2fa/email/confirm', ['code' => '654321'])->assertSessionHasErrors('twofa');
         $this->post('/account/2fa/email/confirm', ['code' => '123456']);
@@ -99,12 +99,12 @@ class TwoFactorAndProfileTest extends TestCase
     public function test_personal_info_editable_every_30_days(): void
     {
         $acc = $this->account();
-        $this->actingAs($acc)->get('/account/manage')->assertSee('Informações Pessoais')->assertSee('Preencha seus dados');
+        $this->actingAs($acc)->get('/account/manage')->assertSee('Personal Information')->assertSee('Fill out your data');
         $this->post('/account/profile', ['full_name' => 'Joao 123', 'country' => 'Brazil'])->assertSessionHasErrors('full_name');
         $this->post('/account/profile', ['full_name' => 'Joao', 'country' => 'Brazil', 'birth_date' => now()->addDay()->toDateString()])->assertSessionHasErrors('birth_date');
         $this->post('/account/profile', ['full_name' => 'joão da silva', 'country' => 'Brazil', 'phone' => '+55 (31) 99999-0000', 'birth_date' => '1995-12-15'])->assertSessionHasNoErrors();
-        $this->get('/account/manage')->assertSee('Data de Nascimento')->assertSee('15 de dezembro de 1995');
-        $this->get('/account/manage')->assertSee('JOÃO DA SILVA')->assertSee('+5531999990000')->assertSee('Próxima edição disponível em');
+        $this->get('/account/manage')->assertSee('Date of Birth')->assertSee('December 15, 1995');
+        $this->get('/account/manage')->assertSee('JOÃO DA SILVA')->assertSee('+5531999990000')->assertSee('Next edition available at');
         $this->post('/account/profile', ['full_name' => 'Outro Nome', 'country' => 'Brazil'])->assertSessionHasErrors('profile');
     }
 }

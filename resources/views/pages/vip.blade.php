@@ -10,7 +10,7 @@
         foreach (config('ot.loyalty.bonus') as [$min, $p]) { if ($points >= $min) { $pct = $p; } }
         return $pct * $rules['multiplier'];
     };
-    $fmtPct = fn ($v) => $v > 0 ? '+'.rtrim(rtrim(App\Support\DisplayNumber::format($v, 1), '0'), ',').'%' : '0';
+    $fmtPct = fn ($v) => $v > 0 ? '+'.rtrim(rtrim(App\Support\DisplayNumber::format($v, 1), '0'), '.').'%' : '0';
 @endphp
 
 @section('content')
@@ -49,13 +49,13 @@
         <x-panel title="Loyalty Information" icon="award">
             <ul class="mb-3 list-disc space-y-1 pl-5 text-xs">
                 @if ($rules['per_creation_day'] > 0)
-                    <li>Each day of existence of the account grants {{ $rules['per_creation_day'] }} {{ $rules['per_creation_day'] === 1 ? 'ponto' : 'pontos' }} de loyalty.</li>
+                    <li>Each day of existence of the account grants {{ $rules['per_creation_day'] }} {{ $rules['per_creation_day'] === 1 ? 'point' : 'points' }} de loyalty.</li>
                 @endif
                 @if ($rules['per_premium_purchased'] > 0)
-                    <li>Each day of VIP purchased grants {{ $rules['per_premium_purchased'] }} {{ $rules['per_premium_purchased'] === 1 ? 'ponto' : 'pontos' }} of loyalty, so the purchase is credited.</li>
+                    <li>Each day of VIP purchased grants {{ $rules['per_premium_purchased'] }} {{ $rules['per_premium_purchased'] === 1 ? 'point' : 'points' }} of loyalty, so the purchase is credited.</li>
                 @endif
                 @if ($rules['per_premium_spent'] > 0)
-                    <li>Each day of VIP used grants {{ $rules['per_premium_spent'] }} {{ $rules['per_premium_spent'] === 1 ? 'ponto' : 'pontos' }} de loyalty.</li>
+                    <li>Each day of VIP used grants {{ $rules['per_premium_spent'] }} {{ $rules['per_premium_spent'] === 1 ? 'point' : 'points' }} de loyalty.</li>
                 @endif
                 <li>The points define the title and bonus in the skills, as shown in the table below.</li>
                 <li>The bonus applies to all the account characters and cannot be transferred.</li>

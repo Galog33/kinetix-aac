@@ -48,14 +48,14 @@ class AccountNoteTest extends TestCase
 
         $this->post(route('admin.players.notes.store', $target), ['body' => 'x'])->assertSessionHasErrors('body');
         $this->post(route('admin.players.notes.store', $target), ['body' => 'Avisado sobre linguagem no ticket #12.', 'pinned' => 1])
-            ->assertSessionHas('status', 'Nota salva. O jogador não vê.');
+            ->assertSessionHas('status', 'Note saved. The player cannot see it.');
 
         $note = AccountNote::sole();
         $this->assertTrue($note->pinned);
         $this->assertSame($author->id, $note->created_by);
 
         $this->get(route('admin.players.show', ['account' => $target->id, 'tab' => 'characters']))->assertOk()
-            ->assertSee('Notas fixadas da equipe')->assertSee('Avisado sobre linguagem no ticket #12.');
+            ->assertSee('Fixed staff notes')->assertSee('Avisado sobre linguagem no ticket #12.');
 
         $this->post(route('admin.notes.pin', $note))->assertSessionHas('status', 'Nota desafixada.');
         $this->assertFalse($note->fresh()->pinned);
@@ -99,7 +99,7 @@ class AccountNoteTest extends TestCase
         AccountFreeze::create(['account_id' => $target->id, 'level' => 'economy', 'reason' => 'Chargeback', 'player_message' => 'x', 'review_at' => today()]);
 
         $this->actingAs($staff)->get(route('admin.players.show', $target))->assertOk()
-            ->assertSeeInOrder(['Histórico disciplinar', 'Conta congelada (Só economia)', 'Advertência · lida pelo jogador', 'Não xingue no chat de troca.', 'Banimento · até', 'Uso de bot']);
+            ->assertSeeInOrder(['Disciplinary History', 'Frozen account (Economics only)', 'Warning · read by the player', 'Não xingue no chat de troca.', 'Ban · until', 'Uso de bot']);
     }
 
     public function test_ticket_shows_pinned_notes_and_counts_of_the_account(): void
@@ -112,7 +112,7 @@ class AccountNoteTest extends TestCase
         ]);
 
         $this->actingAs($this->staff())->get(route('admin.tickets.show', $ticket))->assertOk()
-            ->assertSee('Contexto da conta')->assertSee('Já tentou golpe de recuperação antes.')
-            ->assertDontSee('Nota comum, não fixada.')->assertSee('2 nota(s) da equipe');
+            ->assertSee('Account context')->assertSee('Já tentou golpe de recuperação antes.')
+            ->assertDontSee('Nota comum, não fixada.')->assertSee('2 staff note(s)');
     }
 }

@@ -58,6 +58,6 @@ class AccountRequirementController extends Controller
         }
         AccountRequirements::cancel($requirement, $request->user());
 
-        return back()->with('status', 'Pendence cancelled.');
+        return back()->with('status', 'Requirement cancelled.');
     }
 }

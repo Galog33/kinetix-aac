@@ -29,14 +29,14 @@
                     <div class="flex-1 min-w-0">
                         <p class="text-xs font-semibold">{{ $label }}</p>
                         @if ($conn)
-                            <p class="flex items-center gap-1 text-[10px] text-success"><x-icon name="circle-check" class="w-3 h-3" />Connected{{ $conn->provider_name ? ' como '.$conn->provider_name : '' }}</p>
+                            <p class="flex items-center gap-1 text-[10px] text-success"><x-icon name="circle-check" class="w-3 h-3" />Connected{{ $conn->provider_name ? ' as '.$conn->provider_name : '' }}</p>
                         @else
                             <p class="flex items-center gap-1 text-[10px] text-muted"><x-icon name="circle-x" class="w-3 h-3" />Not Connected</p>
                         @endif
                     </div>
                     @if ($conn)
                         <form method="POST" action="{{ route('account.connections.destroy', $provider) }}">@csrf @method('DELETE')
-                            <x-button variant="danger" size="sm" class="w-[100px]">Untying</x-button>
+                            <x-button variant="danger" size="sm" class="w-[100px]">Unlink</x-button>
                         </form>
                     @elseif (\App\Models\AccountConnection::configured($provider))
                         <x-button size="sm" :href="route('connections.redirect', $provider)" class="w-[100px]">Link Account</x-button>

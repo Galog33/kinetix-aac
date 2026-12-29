@@ -11,7 +11,7 @@
         <p class="mb-3 text-xs">Please describe your problem in detail. Our support staff will respond as soon as possible.</p>
 
         @if ($atLimit)
-            <x-alert type="warning" class="mb-3">You already have. {{ $maxOpen }} Tickets in progress. Wait for the answer or close one of them before opening another.</x-alert>
+            <x-alert type="warning" class="mb-3">You already have {{ $maxOpen }} tickets in progress. Wait for the answer or close one of them before opening another.</x-alert>
         @endif
 
         <form method="POST" action="{{ route('account.tickets.store') }}" enctype="multipart/form-data" class="space-y-4" data-ticket-form>

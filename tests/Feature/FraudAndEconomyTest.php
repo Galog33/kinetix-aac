@@ -90,10 +90,10 @@ class FraudAndEconomyTest extends TestCase
         ]);
 
         $this->actingAs($this->staff())->get(route('admin.economy'))->assertOk()
-            ->assertSee('1.000')->assertSee('75%')
+            ->assertSee('1,000')->assertSee('75%')
             ->assertSee('Magnificent Bed')
-            ->assertSee('Rico Demais')->assertSee('987.654')
-            ->assertSee('Item #3043')->assertSee('10.000');
+            ->assertSee('Rico Demais')->assertSee('987,654')
+            ->assertSee('Item #3043')->assertSee('10,000');
     }
 
     public function test_economy_and_fraud_pages_require_payment_permission(): void
@@ -207,10 +207,10 @@ class FraudAndEconomyTest extends TestCase
         $this->actingAs($this->staff());
 
         $this->post(route('admin.fraud.close', $alert), ['status' => 'dismissed'])
-            ->assertSessionHasErrors(['note' => 'O campo observação é obrigatório.']);
+            ->assertSessionHasErrors(['note' => 'The note field is required.']);
 
         $this->post(route('admin.fraud.close', $alert), ['status' => 'dismissed', 'note' => 'Crédito feito à mão pelo suporte'])
-            ->assertSessionHas('status', 'Alerta marcado como falso positivo.');
+            ->assertSessionHas('status', 'Alert marked false positive.');
         $this->assertSame('dismissed', $alert->fresh()->status);
         $this->assertSame('Crédito feito à mão pelo suporte', StaffAuditLog::where('action', 'fraud.dismissed')->sole()->reason);
         $this->get(route('admin.fraud', ['status' => 'dismissed']))->assertOk()->assertSee('Pedido #1 sem crédito');

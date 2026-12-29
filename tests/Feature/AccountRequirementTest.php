@@ -79,9 +79,9 @@ class AccountRequirementTest extends TestCase
         $payload = ['type' => 'rename_character', 'due_days' => 3, 'message' => 'Escolha outro nome, por favor.'];
 
         $this->post(route('admin.players.requirements.store', $target->id), $payload)
-            ->assertSessionHasErrors(['player_id' => 'Escolha o personagem que precisa trocar de nome.']);
+            ->assertSessionHasErrors(['player_id' => 'Choose the character who needs to change his name.']);
         $this->post(route('admin.players.requirements.store', $target->id), $payload + ['player_id' => $otherCharacter])
-            ->assertSessionHasErrors(['player_id' => 'O valor escolhido em personagem é inválido.']);
+            ->assertSessionHasErrors(['player_id' => 'The selected player id is invalid.']);
         $this->assertSame(0, AccountRequirement::count());
     }
 
@@ -106,7 +106,7 @@ class AccountRequirementTest extends TestCase
 
         $this->assertSame('Sir Gentil', DB::connection('canary')->table('players')->where('id', $playerId)->value('name'));
         $this->assertSame('done', $requirement->fresh()->status);
-        $this->assertSame('Nome trocado: Xx Matador Xx → Sir Gentil', $requirement->fresh()->resolution);
+        $this->assertSame('Changed name: Xx Matador Xx → Sir Gentil', $requirement->fresh()->resolution);
     }
 
     public function test_rename_refuses_invalid_names_and_online_characters(): void
@@ -117,11 +117,11 @@ class AccountRequirementTest extends TestCase
         $this->actingAs($target);
 
         $this->post(route('account.requirements.rename.update', $requirement), ['name' => 'sir gentil'])
-            ->assertSessionHasErrors(['name' => 'Cada palavra do nome deve começar com letra maiúscula.']);
+            ->assertSessionHasErrors(['name' => 'Every word of the name should start with a capital letter.']);
 
         DB::connection('canary')->table('players_online')->insert(['player_id' => $playerId]);
         $this->post(route('account.requirements.rename.update', $requirement), ['name' => 'Sir Gentil'])
-            ->assertSessionHasErrors(['name' => 'Saia do jogo com este personagem antes de trocar o nome.']);
+            ->assertSessionHasErrors(['name' => 'Get out of the game with this character before changing the name.']);
 
         $this->assertSame('Xx Matador Xx', DB::connection('canary')->table('players')->where('id', $playerId)->value('name'));
         $this->assertTrue($requirement->fresh()->isPending());
@@ -140,7 +140,7 @@ class AccountRequirementTest extends TestCase
         $target = $this->account('target');
         $requirement = $this->requirement($target);
 
-        $this->actingAs($target)->get(route('account'))->assertOk()->assertSee('Você tem 1 pendência na conta');
+        $this->actingAs($target)->get(route('account'))->assertOk()->assertSee('You have 1 to-do in the account');
         $this->post(route('account.requirements.acknowledge', $requirement))->assertRedirect(route('account.requirements'));
 
         $this->assertSame('done', $requirement->fresh()->status);
@@ -182,7 +182,7 @@ class AccountRequirementTest extends TestCase
         $requirement = $this->requirement($target, ['type' => 'rename_character', 'player_id' => $playerId, 'player_name' => 'Xx Matador Xx', 'due_at' => now()->subHour()]);
         $this->artisan('ot:expire-requirements');
 
-        $this->actingAs($this->staff())->post(route('admin.requirements.cancel', $requirement))->assertSessionHas('status', 'Pendência cancelada.');
+        $this->actingAs($this->staff())->post(route('admin.requirements.cancel', $requirement))->assertSessionHas('status', 'Requirement cancelled.');
 
         $this->assertSame('cancelled', $requirement->fresh()->status);
         $this->assertSame(0, DB::connection('canary')->table('player_namelocks')->count());
@@ -205,7 +205,7 @@ class AccountRequirementTest extends TestCase
         $this->requirement($target, ['due_at' => now()->subDay()]);
 
         $this->actingAs($this->staff())->get(route('admin.requirements', ['filter' => 'overdue']))->assertOk()->assertSee('target')->assertSee('Vencida');
-        $this->get(route('admin.dashboard'))->assertOk()->assertSee('Pendências na conta com o prazo vencido');
-        $this->get(route('admin.players.show', ['account' => $target->id, 'tab' => 'requirements']))->assertOk()->assertSee('Nova pendência');
+        $this->get(route('admin.dashboard'))->assertOk()->assertSee('Dependencies on the account with the due date');
+        $this->get(route('admin.players.show', ['account' => $target->id, 'tab' => 'requirements']))->assertOk()->assertSee('New to-do');
     }
 }

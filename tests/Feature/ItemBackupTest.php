@@ -246,7 +246,7 @@ class ItemBackupTest extends TestCase
         $this->item('player_depotitems', 101, 3366, player: $this->player($this->owner, 'Irmao'));
 
         $this->actingAs($this->staff())->get(route('admin.players.items.show', [$this->owner->id, $this->character->id, $copy->id]))
-            ->assertSee('Também: Irmao');
+            ->assertSee('Also: Irmao');
     }
 
     public function test_copies_from_a_previous_owner_or_another_character_are_not_available(): void

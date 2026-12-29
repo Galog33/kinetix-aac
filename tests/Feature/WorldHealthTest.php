@@ -104,7 +104,7 @@ class WorldHealthTest extends TestCase
         $this->snapshot(15, true, 42);
 
         $this->actingAs($this->staff())->get(route('admin.worlds'))->assertOk()
-            ->assertSee('Online por hora (24 h)')->assertSee('Pico da semana')
-            ->assertSeeInOrder(['Quedas (30 dias)', '11:42', '11:47', '5 min']);
+            ->assertSee('Online per hour (24 h)')->assertSee('Pico da semana')
+            ->assertSeeInOrder(['Falls (30 days)', '11:42', '11:47', '5 min']);
     }
 }

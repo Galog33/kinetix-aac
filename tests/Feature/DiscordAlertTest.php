@@ -96,8 +96,8 @@ class DiscordAlertTest extends TestCase
         $this->artisan('ot:discord-alerts')->assertSuccessful();
 
         Http::assertSentCount(3);
-        Http::assertSent(fn (Request $r) => $r['embeds'][0]['title'] === 'Pedidos pagos sem crédito (1)' && str_contains($r['embeds'][0]['description'], "Pedido #{$late->id}"));
-        Http::assertSent(fn (Request $r) => $r['embeds'][0]['title'] === 'Tickets fora do prazo (1)' && str_contains($r['embeds'][0]['description'], 'Coins não chegaram'));
+        Http::assertSent(fn (Request $r) => $r['embeds'][0]['title'] === 'Applications paid without credit (1)' && str_contains($r['embeds'][0]['description'], "Pedido #{$late->id}"));
+        Http::assertSent(fn (Request $r) => $r['embeds'][0]['title'] === 'Tickets out of date (1)' && str_contains($r['embeds'][0]['description'], 'Coins não chegaram'));
         Http::assertSent(fn (Request $r) => $r['embeds'][0]['title'] === 'Alertas graves de fraude (1)' && str_contains($r['embeds'][0]['description'], 'Chargeback aberto'));
 
         $this->artisan('ot:discord-alerts')->assertSuccessful();
@@ -125,8 +125,8 @@ class DiscordAlertTest extends TestCase
         $this->actingAs($support)->get(route('admin.alerts'))->assertForbidden();
 
         $this->actingAs($admin)->get(route('admin.alerts'))->assertOk()->assertSee('Alertas ligados');
-        $this->post(route('admin.alerts.test'))->assertSessionHas('status', 'Mensagem de teste enviada. Confira o canal no Discord.');
+        $this->post(route('admin.alerts.test'))->assertSessionHas('status', 'Test message sent. Check out the channel on Discord.');
         Http::assertSent(fn (Request $r) => $r['embeds'][0]['title'] === 'Teste de alertas' && str_contains($r['embeds'][0]['description'], 'admin'));
-        $this->get(route('admin.alerts'))->assertSee('Teste enviado por admin');
+        $this->get(route('admin.alerts'))->assertSee('Test sent by admin');
     }
 }

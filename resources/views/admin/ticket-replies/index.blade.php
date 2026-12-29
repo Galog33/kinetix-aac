@@ -1,14 +1,14 @@
 @extends('layouts.admin')
 
-@section('title', 'Can not open message')
+@section('title', 'Canned replies')
 
 @section('header')
-    <x-admin.page-header title="Can not open message" :crumbs="['Suporte' => null]"
+    <x-admin.page-header title="Canned replies" :crumbs="['Suporte' => null]"
         description="Answers saved to use in tickets. In the ticket, one click puts the text in the answer box, and you can edit before sending." />
 @endsection
 
 @section('content')
-    <x-admin.card :title="$editing ? 'Can not open message' : 'Can not open message'" :icon="$editing ? 'pencil' : 'plus'">
+    <x-admin.card :title="$editing ? 'Canned replies' : 'Canned replies'" :icon="$editing ? 'pencil' : 'plus'">
         <form method="POST" action="{{ $editing ? route('admin.ticket-replies.update', $editing) : route('admin.ticket-replies.store') }}" class="space-y-3">
             @csrf
             @if ($editing) @method('PUT') @endif
@@ -30,7 +30,7 @@
                 @if ($editing)
                     <x-button variant="secondary" size="sm" :href="route('admin.ticket-replies')">Cancel</x-button>
                 @endif
-                <x-button size="sm" icon="save">{{ $editing ? 'Save' : 'Can not open message' }}</x-button>
+                <x-button size="sm" icon="save">{{ $editing ? 'Save' : 'Canned replies' }}</x-button>
             </div>
         </form>
     </x-admin.card>

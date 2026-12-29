@@ -30,7 +30,7 @@
                     <p class="mt-2 text-[11px] text-muted">Showing the first {{ count($suggestions) }}. Enter more of the name to narrow the results.</p>
                 @endif
             @else
-                <x-admin.empty icon="package-x">No items with "{{ $search }}"in the name.</x-admin.empty>
+                <x-admin.empty icon="package-x">No items with "{{ $search }}" in the name.</x-admin.empty>
             @endif
         </x-admin.card>
     @endif

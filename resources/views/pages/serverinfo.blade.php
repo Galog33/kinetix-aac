@@ -9,7 +9,7 @@
 
 @section('content')
     @unless ($configured)
-        <x-alert type="error">The server config.mua is not configured (OT_CANARY_CONFIG). The values below may be incomplete.</x-alert>
+        <x-alert type="error">The server config.lua is not configured (OT_CANARY_CONFIG). The values below may be incomplete.</x-alert>
     @endunless
 
     <x-panel title="General Information" icon="book-open">
@@ -111,13 +111,13 @@
                 <x-table>
                     <thead><tr><th>Category</th><th class="text-right">Duration</th></tr></thead>
                     <tbody>
-                        @if ($frags['fragHours'])<tr><td>Frag</td><td class="text-right">{{ rtrim(rtrim(App\Support\DisplayNumber::format($frags['fragHours'], 1), '0'), ',') }} hours</td></tr>@endif
+                        @if ($frags['fragHours'])<tr><td>Frag</td><td class="text-right">{{ rtrim(rtrim(App\Support\DisplayNumber::format($frags['fragHours'], 1), '0'), '.') }} hours</td></tr>@endif
                         @if ($frags['red'])<tr><td>Red Skull</td><td class="text-right">{{ $frags['red'] }} days</td></tr>@endif
                         @if ($frags['black'])<tr><td>Black Skull</td><td class="text-right">{{ $frags['black'] }} days</td></tr>@endif
                     </tbody>
                 </x-table>
                 <x-table>
-                    <thead><tr><th>Required Kills</th><th class="text-center">Journal</th><th class="text-center">Semanal</th><th class="text-center">Mensal</th></tr></thead>
+                    <thead><tr><th>Required Kills</th><th class="text-center">Daily</th><th class="text-center">Weekly</th><th class="text-center">Monthly</th></tr></thead>
                     <tbody>
                         <tr><td>Red Skull</td><td class="text-center">{{ $frags['day'] }}</td><td class="text-center">{{ $frags['week'] }}</td><td class="text-center">{{ $frags['month'] }}</td></tr>
                         <tr><td>Black Skull</td><td class="text-center">{{ $frags['day'] * 2 }}</td><td class="text-center">{{ $frags['week'] * 2 }}</td><td class="text-center">{{ $frags['month'] * 2 }}</td></tr>

@@ -47,8 +47,8 @@ class ShopTest extends TestCase
     {
         $this->get('/shop')->assertRedirect('/login');
         $acc = $this->account();
-        $this->actingAs($acc)->get('/shop')->assertOk()->assertSee('R$ 10,00')->assertSee('Escolher');
-        $this->get('/shop/coins-250')->assertOk()->assertSee('Ir para o pagamento');
+        $this->actingAs($acc)->get('/shop')->assertOk()->assertSee('R$ 10,00')->assertSee('Choose');
+        $this->get('/shop/coins-250')->assertOk()->assertSee('Go to payment');
         $this->get('/shop/nope')->assertNotFound();
         $this->post('/shop/coins-250', [])->assertSessionHasErrors('terms');
         $this->assertSame(0, ShopOrder::count());
@@ -60,7 +60,7 @@ class ShopTest extends TestCase
         $order = $this->checkout($acc, 'coins-1500');
         Http::assertSent(fn (HttpRequest $r) => $r['line_items[0][price_data][unit_amount]'] == 5500 && $r['mode'] === 'payment' && $r->hasHeader('Idempotency-Key'));
         $this->assertSame(1575, $order->coins);
-        $this->get("/shop/orders/{$order->id}")->assertSee('Aguardando confirmação');
+        $this->get("/shop/orders/{$order->id}")->assertSee('Waiting for confirmation');
 
         $event = ['id' => 'evt_1', 'type' => 'checkout.session.completed', 'data' => ['object' => [
             'id' => 'cs_test_coins-1500', 'mode' => 'payment', 'payment_status' => 'paid', 'amount_total' => 5500, 'currency' => 'brl',
@@ -75,7 +75,7 @@ class ShopTest extends TestCase
         $this->assertSame('paid', $order->fresh()->status);
         $this->assertSame(1575, (int) DB::connection('canary')->table('accounts')->where('id', $acc->id)->value('coins_transferable'));
         $this->assertSame(1, DB::connection('canary')->table('coins_transactions')->count());
-        $this->get("/shop/orders/{$order->id}")->assertSee('já foi creditado');
+        $this->get("/shop/orders/{$order->id}")->assertSee('already been credited');
     }
 
     public function test_wrong_amount_is_not_credited(): void
@@ -120,7 +120,7 @@ class ShopTest extends TestCase
             'amount_total' => 2190, 'currency' => 'brl', 'metadata' => ['order_id' => (string) $order->id],
         ]]])->assertOk();
         $this->assertSame(250, (int) DB::connection('canary')->table('accounts')->where('id', $acc->id)->value('coins_transferable'));
-        $this->get('/shop/subscriptions')->assertSee('Sua assinatura: VIP Mensal + Coins')->assertSee('Cancelar renovação');
+        $this->get('/shop/subscriptions')->assertSee('Your subscription: VIP Mensal + Coins')->assertSee('Cancel renewal');
         $this->get('/shop/sub-vip-month')->assertRedirect('/shop/subscriptions');
 
         $renewal = ['type' => 'invoice.paid', 'data' => ['object' => ['id' => 'in_2', 'subscription' => 'sub_123', 'billing_reason' => 'subscription_cycle', 'amount_paid' => 2190, 'currency' => 'brl']]];

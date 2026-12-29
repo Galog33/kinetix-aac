@@ -118,8 +118,8 @@ class ScheduledEvent extends Model
             // A versão muda a cada edição e quando o evento começa: quem fechou o aviso volta a ver.
             'key' => "e{$this->id}-{$this->updated_at?->timestamp}".($started ? '1' : '0'),
             'message' => match (true) {
-                $this->isMaintenance() && $started => "Maintenance in progress: {$title} . Expected turn: {$end} .",
-                $this->isMaintenance() => "Maintenance checked for {$start} : {$title} . Expected turn: {$end} .",
+                $this->isMaintenance() && $started => "Maintenance in progress: {$title}. Expected return: {$end}.",
+                $this->isMaintenance() => "Maintenance scheduled for {$start}: {$title}. Expected return: {$end}.",
                 $started => "Happening now: {$title}. Go to {$end}.",
                 default => "{$title} : from {$start} to {$end} .",
             },
@@ -132,6 +132,6 @@ class ScheduledEvent extends Model
     /** "13/12 às 06:00", ou só "07:00" quando é no mesmo dia de $sameDayAs. */
     private static function moment(Carbon $date, ?Carbon $sameDayAs = null): string
     {
-        return $date->format($sameDayAs && $date->isSameDay($sameDayAs) ? 'H:i' : 'd/m\à\s H:i');
+        return $date->format($sameDayAs && $date->isSameDay($sameDayAs) ? 'H:i' : 'd/m \a\t H:i');
     }
 }

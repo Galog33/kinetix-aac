@@ -36,9 +36,9 @@ class HighscoreTest extends TestCase
         $this->players();
 
         $html = $this->get('/highscores')->assertOk()
-            ->assertSee('Total: 3 personagens')
+            ->assertSee('Total: 3 characters')
             ->assertSeeInOrder(['Beta Druid', 'Gamma Paladin', 'Alpha Knight'])
-            ->assertSee('500.000')
+            ->assertSee('500,000')
             ->assertDontSee('Deleted One')->assertDontSee('Game Master')->assertDontSee('Rook Sample')
             ->getContent();
         $this->assertStringContainsString('rank-gold', $html);
@@ -50,7 +50,7 @@ class HighscoreTest extends TestCase
 
         $this->get('/highscores?category=sword')->assertSeeInOrder(['Alpha Knight', 'Beta Druid']);
         $this->get('/highscores?category=magic&vocation=3')->assertSee('Beta Druid')->assertDontSee('Alpha Knight');
-        $this->get('/highscores?vocation=5')->assertSee('Total: 1 personagens')->assertSee('Alpha Knight');
+        $this->get('/highscores?vocation=5')->assertSee('Total: 1 characters')->assertSee('Alpha Knight');
         // Categoria inválida volta para Experiência.
         $this->get('/highscores?category=nada')->assertOk()->assertSeeInOrder(['Beta Druid', 'Gamma Paladin']);
     }
@@ -60,8 +60,8 @@ class HighscoreTest extends TestCase
         config(['ot.account_creation.world_pvp_type' => 'Open PvP']);
         $this->players();
 
-        $this->get('/highscores?type[]=open')->assertSee('Total: 3 personagens');
-        $this->get('/highscores?type[]=retro')->assertSee('Nenhum personagem encontrado');
-        $this->get('/highscores?page=9')->assertOk()->assertSee('Nenhum personagem encontrado');
+        $this->get('/highscores?type[]=open')->assertSee('Total: 3 characters');
+        $this->get('/highscores?type[]=retro')->assertSee('No characters found');
+        $this->get('/highscores?page=9')->assertOk()->assertSee('No characters found');
     }
 }

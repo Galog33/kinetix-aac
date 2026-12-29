@@ -32,10 +32,10 @@ class AccountHistory
 
         $punishments = AccountLookup::punishments($accountId);
         if ($ban = $punishments['ban']) {
-            $add('ban', $ban->banned_at, 'gavel', 'danger', 'Ban in force · '.($ban->until ? 'until '.$ban->until->format('d/m/Y') : 'permanente'), $ban->reason, $ban->by);
+            $add('ban', $ban->banned_at, 'gavel', 'danger', 'Ban in force · '.($ban->until ? 'until '.$ban->until->format('d/m/Y') : 'permanent'), $ban->reason, $ban->by);
         }
         $punishments['history']->each(fn ($b) => $add('ban', $b->banned_at, 'gavel', 'danger',
-            'Banning · '.($b->until ? 'until '.$b->until->format('d/m/Y') : 'permanente'), $b->reason, $b->by));
+            'Ban · '.($b->until ? 'until '.$b->until->format('d/m/Y') : 'permanent'), $b->reason, $b->by));
 
         AccountFreeze::with('frozenBy')->where('account_id', $accountId)->get()
             ->each(fn (AccountFreeze $f) => $add('freeze', $f->created_at, 'snowflake', 'info',

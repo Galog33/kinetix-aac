@@ -40,10 +40,10 @@
             @if ($test !== '')
                 @if ($testMatch)
                     <x-alert type="error" icon="ban" class="mt-3">
-                        "{{ $test }}"is blocked by"{{ $testMatch['term'] }}" ({{ $matches[$testMatch['match']][0] ?? $testMatch['match'] }}){{ $testMatch['reason'] ? ': '.$testMatch['reason'] : '' }}.
+                        "{{ $test }}" is blocked by "{{ $testMatch['term'] }}" ({{ $matches[$testMatch['match']][0] ?? $testMatch['match'] }}){{ $testMatch['reason'] ? ': '.$testMatch['reason'] : '' }}.
                     </x-alert>
                 @else
-                    <x-alert icon="circle-check" class="mt-3">"{{ $test }}"does not match any term on the list.</x-alert>
+                    <x-alert icon="circle-check" class="mt-3">"{{ $test }}" does not match any term on the list.</x-alert>
                 @endif
             @endif
             <p class="mt-3 text-[11px] text-muted">The test looks at this list. The name still needs to follow the other rules (letters, up to 3 words, not in use).</p>

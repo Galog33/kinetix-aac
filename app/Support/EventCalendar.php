@@ -23,7 +23,7 @@ class EventCalendar
         'global' => 'Global',
         'boss' => 'Boss',
         'pvp' => 'PvP/Castle',
-        'maintenance' => 'Maintainer',
+        'maintenance' => 'Maintenance',
     ];
 
     /**

@@ -24,7 +24,7 @@ class ServerReport extends CanaryModel
     /** Como cada tipo de denúncia aparece para a equipe. */
     public const TYPES = [
         self::TYPE_NAME => 'Character name',
-        self::TYPE_STATEMENT => 'Fala no chat',
+        self::TYPE_STATEMENT => 'Chat statement',
         self::TYPE_BOT => 'Bot or unauthorised program',
         self::TYPE_HIRELING => 'Hireling name',
         self::TYPE_TEXT => 'Text written (letter, book or sign)',
@@ -37,7 +37,7 @@ class ServerReport extends CanaryModel
         2 => 'Advertising name',
         3 => 'Inappropriate name',
         4 => 'Name that violates the rules',
-        5 => 'Fala ofensiva',
+        5 => 'Offensive statement',
         6 => 'Spam',
         7 => 'Propaganda in speech',
         8 => 'Improper speech in public channel',

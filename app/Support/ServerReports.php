@@ -62,13 +62,13 @@ class ServerReports
                 default => self::REASONS[$report->reason] ?? 'other',
             };
             $what = [
-                ServerReport::TYPE_NAME => 'Name reported', ServerReport::TYPE_STATEMENT => 'Fala denunciada', ServerReport::TYPE_BOT => 'Bot denunciado',
-                ServerReport::TYPE_HIRELING => 'Hireling denunciado', ServerReport::TYPE_TEXT => 'Reported text',
+                ServerReport::TYPE_NAME => 'Name reported', ServerReport::TYPE_STATEMENT => 'Statement reported', ServerReport::TYPE_BOT => 'Bot reported',
+                ServerReport::TYPE_HIRELING => 'Hireling reported', ServerReport::TYPE_TEXT => 'Reported text',
             ][$report->report_type] ?? 'Complaint';
 
             return $base + [
                 'category' => 'report', 'priority' => Ticket::defaultPriority('report'),
-                'subject' => Str::limit("{$what} no jogo: {$report->target_name}", 78, ''),
+                'subject' => Str::limit("{$what} in game: {$report->target_name}", 78, ''),
                 'reported_name' => Str::limit((string) $report->target_name, 30, ''),
                 'details' => array_filter([
                     'game_report' => ServerReport::TYPES[$report->report_type] ?? null,
@@ -81,7 +81,7 @@ class ServerReports
 
         $category = $report->bug_category === ServerReport::BUG_MAP ? 'map' : 'bug';
         $type = ServerReport::BUG_TYPES[$report->bug_category] ?? 'Other';
-        $title = $category === 'map' && $report->position ? "Erro no mapa ({$report->position})" : $type;
+        $title = $category === 'map' && $report->position ? "Map error ({$report->position})" : $type;
 
         return $base + [
             'category' => $category, 'priority' => Ticket::defaultPriority($category),
@@ -102,9 +102,9 @@ class ServerReports
         if ($report->kind === 'player') {
             $said = trim((string) $report->statement);
             if ($report->report_type === ServerReport::TYPE_STATEMENT) {
-                $parts[] = $said !== '' ? "Fala denunciada: \"{$said}\"" : 'The server no longer found the speech reported.';
+                $parts[] = $said !== '' ? "Statement reported: \"{$said}\"" : 'The server no longer found the speech reported.';
             } elseif ($report->report_type === ServerReport::TYPE_TEXT) {
-                $parts[] = $said !== '' ? "Reported text (letter, book or board): \n {$said}" : 'The server no longer found the reported text.';
+                $parts[] = $said !== '' ? "Reported text (letter, book or board):\n{$said}" : 'The server no longer found the reported text.';
             }
             if (trim((string) $report->translation) !== '') {
                 $parts[] = 'Player translation: '.trim($report->translation);

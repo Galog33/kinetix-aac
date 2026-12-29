@@ -49,7 +49,7 @@ class SaveStaffPermissionsRequest extends FormRequest
             $permission = is_string($name) ? StaffPermission::tryFrom($name) : null;
             $required = $permission?->requires();
             if ($required && ! in_array($required->value, (array) $value, true)) {
-                $fail("\"{$permission->label()}\" precisa também de \"{$required->label()}\".");
+                $fail("\"{$permission->label()}\" also requires \"{$required->label()}\".");
             }
         }
     }

@@ -21,7 +21,7 @@ class GuildEvent extends Model
     /** Tipo => [ícone do Lucide, texto com {actor}, {target} e {detail}]. */
     public const TYPES = [
         'created' => ['flag', '{actor} founded the guild.'],
-        'invited' => ['mail', '{actor} convidou {target}.'],
+        'invited' => ['mail', '{actor} invited {target}.'],
         'invite_cancelled' => ['mail-x', '{actor} cancelled {target}\'s invitation.'],
         'invite_declined' => ['mail-x', '{target} declined the invitation.'],
         'joined' => ['user-plus', '{target} entered the guild.'],
@@ -30,7 +30,7 @@ class GuildEvent extends Model
         'applications_opened' => ['door-open', '{actor} abriu as candidaturas.'],
         'applications_closed' => ['door-closed', '{actor} fechou as candidaturas.'],
         'left' => ['log-out', '{target} came out of the guild.'],
-        'kicked' => ['user-minus', '{actor} expulsou {target}.'],
+        'kicked' => ['user-minus', '{actor} kicked {target}.'],
         'rank_changed' => ['arrow-up-down', '{actor} mudou o rank de {target} para {detail}.'],
         'rank_created' => ['plus', '{actor} criou o rank {detail}.'],
         'rank_deleted' => ['trash-2', '{actor} apagou o rank {detail}.'],
@@ -40,7 +40,7 @@ class GuildEvent extends Model
         'logo_removed' => ['image-off', '{actor} removeu o logo.'],
         'moderated' => ['shield-alert', 'The server staff {detail}.'],
         'leadership' => ['crown', '{actor} passed the lead to {target}.'],
-        'war_declared' => ['swords', '{actor} declared war against {target} ({detail}.'],
+        'war_declared' => ['swords', '{actor} declared war against {target} ({detail}).'],
         'war_declared_by' => ['swords', '{target} declared war against the guild ({detail}).'],
         'war_accepted' => ['swords', '{actor} accepted the war against {target}.'],
         'war_accepted_by' => ['swords', '{target} accepted the war.'],

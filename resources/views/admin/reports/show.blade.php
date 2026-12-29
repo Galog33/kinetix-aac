@@ -6,7 +6,7 @@
 
 @section('header')
     <x-admin.page-header :title="$name" :crumbs="['Suporte' => null, 'Complaints queue' => route('admin.reports')]"
-        description="{{ $tickets->count() }} denúncia(s) em aberto de {{ $reporters->count() }} {{ $reporters->count() === 1 ? 'pessoa' : 'pessoas' }}.">
+        description="{{ $tickets->count() }} open report(s) from {{ $reporters->count() }} {{ $reporters->count() === 1 ? 'person' : 'people' }}.">
         <x-slot:badges>
             @if (! $player)<x-badge variant="neutral" soft>Character no longer exists</x-badge>@endif
             @if ($player?->online)<x-badge variant="success" soft icon="wifi">Online</x-badge>@endif

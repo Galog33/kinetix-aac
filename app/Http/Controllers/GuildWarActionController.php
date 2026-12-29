@@ -59,7 +59,7 @@ class GuildWarActionController extends Controller
         }
 
         GuildWars::declare($guild, $enemy, (int) $data['frags'], (int) $data['days']);
-        $this->log('war_declared', $guild->id, $guild->name, $enemy->id, $enemy->name, "{$data['frags']} Frags, {$data['days']} days");
+        $this->log('war_declared', $guild->id, $guild->name, $enemy->id, $enemy->name, "{$data['frags']} frags, {$data['days']} days");
 
         return back()->with('status', "Guerra declarada contra {$enemy->name}. A liderança deles tem ".GuildWars::INVITE_HOURS.' hours to respond.');
     }

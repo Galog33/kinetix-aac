@@ -64,7 +64,7 @@ class AdminMarketTest extends TestCase
         $this->assertTrue($codes->every(fn ($c) => $c->vip_days === 7 && $c->max_uses === 2 && $c->note === 'Sorteio'));
         $this->assertDatabaseHas('staff_audit_logs', ['action' => 'code.create', 'reason' => 'Sorteio']);
 
-        $this->get('/admin/codes')->assertOk()->assertSee('Anote os códigos criados')->assertSee($codes->first()->code);
+        $this->get('/admin/codes')->assertOk()->assertSee('Write down the created codes')->assertSee($codes->first()->code);
     }
 
     public function test_prefix_batch_can_be_filtered_and_exported(): void
@@ -96,7 +96,7 @@ class AdminMarketTest extends TestCase
             ->assertSessionHasNoErrors();
         $this->assertSame('BEMVINDO2026', GameCode::first()->code);
         $this->post('/admin/codes', ['vip_days' => 1, 'coins' => 0, 'count' => 1, 'max_uses' => 1, 'format' => 'custom', 'custom_code' => 'bemvindo-2026'])
-            ->assertSessionHasErrors(['custom_code' => 'Já existe um código igual a este.']);
+            ->assertSessionHasErrors(['custom_code' => 'There\'s already a code like this.']);
 
         $player = $this->account('player');
         $this->actingAs($player)->post('/account/game-code', ['code' => 'bemvindo-2026'])->assertSessionHasNoErrors();
@@ -110,12 +110,12 @@ class AdminMarketTest extends TestCase
 
         $this->post("/admin/codes/{$code->id}", ['max_uses' => 2, 'expires_at' => '', 'note' => ''])->assertSessionHasErrors('max_uses');
         $this->post("/admin/codes/{$code->id}", ['max_uses' => 10, 'expires_at' => now()->addMonth()->format('Y-m-d'), 'note' => 'Evento'])
-            ->assertSessionHas('status', 'Código atualizado.');
+            ->assertSessionHas('status', 'Code updated.');
 
         $code->refresh();
         $this->assertSame(['active', 10, 'Evento'], [$code->status(), $code->max_uses, $code->note]);
         $this->assertDatabaseHas('staff_audit_logs', ['action' => 'code.update', 'target_id' => $code->id]);
-        $this->get("/admin/codes/{$code->id}")->assertOk()->assertSee('Resgates')->assertSee('Salvar');
+        $this->get("/admin/codes/{$code->id}")->assertOk()->assertSee('Resgates')->assertSee('Save');
     }
 
     public function test_code_needs_a_reward(): void
@@ -152,7 +152,7 @@ class AdminMarketTest extends TestCase
 
         $this->get('/admin/bazaar')->assertOk()->assertSee('Running Sorc')->assertDontSee('Sold Knight');
         $this->get('/admin/bazaar?status=finished')->assertOk()->assertSee('Sold Knight')->assertDontSee('Running Sorc');
-        $this->get("/admin/bazaar/{$active}")->assertOk()->assertSee('seller')->assertSee('bidder')->assertSee('1.200')->assertSee('Maior lance');
+        $this->get("/admin/bazaar/{$active}")->assertOk()->assertSee('seller')->assertSee('bidder')->assertSee('1,200')->assertSee('Maior lance');
         $this->get('/admin/bazaar/999999')->assertNotFound();
     }
 
@@ -171,7 +171,7 @@ class AdminMarketTest extends TestCase
         $this->actingAs($this->staff());
 
         $this->get('/admin/bazaar')->assertOk()
-            ->assertSee('Vendas do mês por vocação')->assertSee('Contas que negociam muito entre si')->assertSeeInOrder(['seller', 'buyer', '3']);
+            ->assertSee('Sales of the month by vocation')->assertSee('Accounts that negotiate a lot with each other')->assertSeeInOrder(['seller', 'buyer', '3']);
         $this->get('/admin/bazaar?vocation=4')->assertSee('Running Knight')->assertDontSee('Running Sorc');
         $this->get('/admin/bazaar?ending=1')->assertSee('Running Knight')->assertDontSee('Running Sorc');
         $this->get("/admin/bazaar/{$last}")->assertOk()->assertSee('já vendeu 3 personagens para buyer')->assertSee('880 coins');
@@ -200,7 +200,7 @@ class AdminMarketTest extends TestCase
         $this->assertSame('approved', $app->fresh()->status);
         $this->assertSame('Bem-vindo!', $app->fresh()->note);
         $this->assertDatabaseHas('staff_audit_logs', ['action' => 'partner.approve', 'target_label' => 'canal_legal']);
-        $this->get('/admin/partners')->assertOk()->assertSee('Nenhuma inscrição esperando avaliação.');
+        $this->get('/admin/partners')->assertOk()->assertSee('No registration waiting for an evaluation.');
     }
 
     public function test_rejecting_a_partner_requires_a_reason_and_records_who_decided(): void

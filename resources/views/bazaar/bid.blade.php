@@ -15,7 +15,7 @@
             <div class="mb-5 flex items-center gap-3">
                 <span class="grid size-12 shrink-0 place-items-center rounded-lg border border-line bg-surface text-link"><x-icon name="shield-check" class="w-6 h-6" /></span>
                 <div>
-                    <h1 class="text-2xl font-bold leading-tight text-link">Go over your thing.</h1>
+                    <h1 class="text-2xl font-bold leading-tight text-link">Review your bid</h1>
                     <p class="text-xs text-muted">Check out the character and his maximum bid before confirming.</p>
                 </div>
             </div>

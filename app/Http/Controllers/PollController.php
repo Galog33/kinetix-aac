@@ -93,7 +93,7 @@ class PollController extends Controller
             $coins = (int) substr($outcome, 7);
             CoinLedger::credit($account->id, $coins, 'coins', "Enquete: {$poll->title}");
 
-            return back()->with('status', 'Registered vote! '.number_format($coins, 0, ',', '.').' coins.');
+            return back()->with('status', 'Vote recorded! You earned '.number_format($coins, 0, '.', ',').' coins.');
         }
 
         return back()->with('status', $outcome === 'changed' ? 'Vote updated.' : 'Thank you for participating!');

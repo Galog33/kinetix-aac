@@ -60,7 +60,7 @@ class InteractionComponentsTest extends TestCase
 
         $this->assertMatchesRegularExpression('#href="/b"[^>]*aria-current="page"#', $html);
         $this->assertDoesNotMatchRegularExpression('#href="/a"[^>]*aria-current#', $html);
-        $this->assertStringContainsString('1.200', $html);
+        $this->assertStringContainsString('1,200', $html);
     }
 
     public function test_dropdown_item_with_action_renders_form_with_method(): void

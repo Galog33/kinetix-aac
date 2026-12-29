@@ -65,7 +65,7 @@ class AdminFinanceTest extends TestCase
 
         $this->get('/admin/payments')->assertOk()
             ->assertSee('Pedido creditado')->assertSee('Pedido pendente')
-            ->assertSee('1 pedido pago ainda não foi creditado');
+            ->assertSee('1 paid order has not yet been credited');
         $this->get('/admin/payments?status=uncredited')->assertOk()
             ->assertSee('Pedido sem crédito')->assertDontSee('Pedido creditado')->assertDontSee('Pedido pendente');
         $this->get('/admin/payments?search=buyer')->assertOk()->assertSee('Pedido pendente');
@@ -90,10 +90,10 @@ class AdminFinanceTest extends TestCase
         $from = now()->subDays(7)->format('Y-m-d');
 
         $this->actingAs($staff)->get("/admin/payments?from={$from}")->assertOk()
-            ->assertSee('Compra recente')->assertDontSee('Compra antiga')->assertSee('Receita por dia')->assertSee('O que vendeu no mês');
+            ->assertSee('Compra recente')->assertDontSee('Compra antiga')->assertSee('Revenue per day')->assertSee('What you sold in the month');
 
         $csv = $this->get("/admin/payments/export?from={$from}")->assertOk()->streamedContent();
-        $this->assertStringContainsString('buyer;"Compra recente";Coins;19,90;BRL;Pago;250;0;Sim', $csv);
+        $this->assertStringContainsString('buyer;"Compra recente";Coins;19,90;BRL;Pago;250;0;Yes', $csv);
         $this->assertStringNotContainsString('Compra antiga', $csv);
         $this->assertDatabaseHas('staff_audit_logs', ['action' => 'order.export', 'account_id' => $staff->id]);
     }
@@ -105,7 +105,7 @@ class AdminFinanceTest extends TestCase
         $order = $this->order($buyer, ['product_name' => 'VIP 30 dias', 'coins' => 0, 'vip_days' => 30, 'amount' => 2500]);
 
         $this->actingAs($this->staff())->get("/admin/payments/{$order->id}")->assertOk()
-            ->assertSeeInOrder(['Pedido criado', 'Pagamento confirmado', '30 dias de VIP creditados', 'Pendente'])
+            ->assertSeeInOrder(['Created request', 'Payment confirmed', '30 Credited VIP days', 'Pending'])
             ->assertSee("#{$first->id}")->assertSee('Primeira compra')->assertSee('R$ 35,00');
     }
 
@@ -122,13 +122,13 @@ class AdminFinanceTest extends TestCase
         $this->actingAs($this->staff());
 
         $this->get('/admin/coins')->assertOk()
-            ->assertSee('Em circulação')->assertSee('350')->assertSee('De onde vieram neste mês')->assertSee('Outros (jogo, servidor)');
+            ->assertSee('In circulation')->assertSee('350')->assertSee('Where they came from this month')->assertSee('Others (game, server)');
         $this->get('/admin/coins?large=1')->assertSee('Ajuste da equipe: evento')->assertDontSee('Loja do site: pedido #1');
         $this->get('/admin/coins?source=other')->assertSee('Comprou no Store do jogo')->assertDontSee('Ajuste da equipe: evento');
         $this->get('/admin/coins?from='.now()->subDays(7)->format('Y-m-d'))->assertSee('Loja do site: pedido #1')->assertDontSee('pedido antigo');
 
         $csv = $this->get('/admin/coins/export?source=shop')->assertOk()->streamedContent();
-        $this->assertStringContainsString('player;"Loja do site: pedido #1";Transferíveis;250;', $csv);
+        $this->assertStringContainsString('player;"Loja do site: pedido #1";Transferable;250;', $csv);
         $this->assertStringNotContainsString('Ajuste da equipe', $csv);
     }
 
@@ -175,11 +175,11 @@ class AdminFinanceTest extends TestCase
             ->assertSessionHasNoErrors();
 
         $this->assertSame(120, (int) $player->fresh()->coins_transferable);
-        $this->assertDatabaseHas('coins_transactions', ['account_id' => $player->id, 'type' => 1, 'coin_type' => 3, 'amount' => 50, 'description' => 'Ajuste da equipe: Bug no evento'], 'canary');
+        $this->assertDatabaseHas('coins_transactions', ['account_id' => $player->id, 'type' => 1, 'coin_type' => 3, 'amount' => 50, 'description' => 'Staff adjustment: Bug no evento'], 'canary');
         $this->assertDatabaseHas('coins_transactions', ['account_id' => $player->id, 'type' => 2, 'coin_type' => 3, 'amount' => 30], 'canary');
         $this->assertDatabaseHas('staff_audit_logs', ['action' => 'coins.adjust', 'target_id' => $player->id, 'reason' => 'Bug no evento']);
 
-        $this->get('/admin/coins')->assertOk()->assertSee('Ajuste da equipe: Bug no evento')->assertSee('+50');
+        $this->get('/admin/coins')->assertOk()->assertSee('Staff adjustment: Bug no evento')->assertSee('+50');
     }
 
     public function test_coins_cannot_go_below_zero_or_reach_unknown_accounts(): void
@@ -201,11 +201,11 @@ class AdminFinanceTest extends TestCase
         $this->order($this->account('buyer'));
 
         $this->actingAs($this->staff())->get('/admin')->assertOk()
-            ->assertSee('Precisa de atenção')
-            ->assertSeeInOrder(['Pedidos pagos sem crédito', '1'])
-            ->assertSee('Receita do mês');
+            ->assertSee('Needs attention')
+            ->assertSeeInOrder(['Applications paid without credit', '1'])
+            ->assertSee('Revenue of the month');
 
         $this->actingAs($this->staff(StaffRole::Support))->get('/admin')->assertOk()
-            ->assertDontSee('Receita do mês')->assertDontSee('Pedidos pagos sem crédito');
+            ->assertDontSee('Revenue of the month')->assertDontSee('Applications paid without credit');
     }
 }

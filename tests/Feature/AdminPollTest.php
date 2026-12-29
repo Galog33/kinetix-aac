@@ -91,7 +91,7 @@ class AdminPollTest extends TestCase
         $staff = $this->staff();
 
         $this->actingAs($staff)->post('/admin/polls', $this->payload())
-            ->assertRedirect()->assertSessionHas('status', 'Enquete criada.');
+            ->assertRedirect()->assertSessionHas('status', 'Poll created.');
 
         $poll = Poll::sole();
         $this->assertSame(['Manter 2%', 'Subir para 5%', 'Tirar a taxa'], $poll->options->pluck('text')->all());
@@ -106,13 +106,13 @@ class AdminPollTest extends TestCase
         $this->actingAs($this->staff());
 
         $this->post('/admin/polls', $this->payload(['options' => ['Só uma', '', '']]))
-            ->assertSessionHasErrors(['options' => 'Preencha pelo menos 2 opções.']);
+            ->assertSessionHasErrors(['options' => 'Fill out at least two options.']);
         $this->post('/admin/polls', $this->payload(['options' => ['Sim', 'sim']]))
-            ->assertSessionHasErrors(['options' => 'Há opções repetidas.']);
+            ->assertSessionHasErrors(['options' => 'There are repeated options.']);
         $this->post('/admin/polls', $this->payload(['options' => array_map('strval', range(1, 11))]))
-            ->assertSessionHasErrors(['options' => 'Use no máximo 10 opções.']);
+            ->assertSessionHasErrors(['options' => 'Use maximum 10 options.']);
         $this->post('/admin/polls', $this->payload(['starts_at' => '2026-12-20T10:00', 'ends_at' => '2026-12-19T10:00']))
-            ->assertSessionHasErrors(['ends_at' => 'O fim precisa ser depois do início.']);
+            ->assertSessionHasErrors(['ends_at' => 'The end must be after the beginning.']);
         $this->assertDatabaseCount('polls', 0);
     }
 
@@ -125,7 +125,7 @@ class AdminPollTest extends TestCase
         $this->actingAs($this->staff());
 
         $this->get("/admin/polls/{$poll->id}")->assertOk()
-            ->assertSee('2 (66,7%)')->assertSee('1 (33,3%)');
+            ->assertSee('2 (66.7%)')->assertSee('1 (33.3%)');
     }
 
     public function test_list_shows_the_leading_option_and_searches_by_title(): void
@@ -138,7 +138,7 @@ class AdminPollTest extends TestCase
         $this->actingAs($this->staff());
 
         $this->get('/admin/polls?search=arena')->assertOk()
-            ->assertSee('Nova arena')->assertDontSee('Outra coisa')->assertSee('3 votos')->assertSeeInOrder(['Na frente', 'Não', '66,7%']);
+            ->assertSee('Nova arena')->assertDontSee('Outra coisa')->assertSee('3 votos')->assertSeeInOrder(['On the front', 'Não', '66.7%']);
     }
 
     public function test_results_page_shows_votes_per_day_and_duplicate_prefills_a_new_poll(): void
@@ -147,9 +147,9 @@ class AdminPollTest extends TestCase
         $this->vote($poll, 0, 101);
         $this->actingAs($this->staff());
 
-        $this->get("/admin/polls/{$poll->id}")->assertOk()->assertSee('Votos por dia')->assertSee('Últimas 24 h');
+        $this->get("/admin/polls/{$poll->id}")->assertOk()->assertSee('Votos por dia')->assertSee('Last 24 h');
         $this->get("/admin/polls/create?from={$poll->id}")->assertOk()
-            ->assertSee('Cópia de '.$poll->title)->assertSee('value="Sim"', false)->assertSee('value="Não"', false)->assertSee('value="30"', false);
+            ->assertSee('Copy of '.$poll->title)->assertSee('value="Sim"', false)->assertSee('value="Não"', false)->assertSee('value="30"', false);
     }
 
     public function test_poll_saves_type_and_voting_rules_and_locks_the_type_after_votes(): void
@@ -169,7 +169,7 @@ class AdminPollTest extends TestCase
         $locked = $this->payload(['type' => 'ranked']);
         unset($locked['options']);
         $this->put("/admin/polls/{$poll->id}", $locked)
-            ->assertSessionHasErrors(['type' => 'A enquete já tem votos: o tipo de votação não pode mais mudar.']);
+            ->assertSessionHasErrors(['type' => 'The poll already has votes: the type of vote cannot change anymore.']);
     }
 
     public function test_options_are_replaced_before_votes_and_locked_after(): void
@@ -184,9 +184,9 @@ class AdminPollTest extends TestCase
         $this->assertContains('options', $changed);
 
         $this->vote($poll->fresh(), 0, 101);
-        $this->get("/admin/polls/{$poll->id}/edit")->assertOk()->assertSee('as opções não podem mais mudar');
+        $this->get("/admin/polls/{$poll->id}/edit")->assertOk()->assertSee("the options can't change anymore", false);
         $this->put("/admin/polls/{$poll->id}", $this->payload(['options' => ['X']]))
-            ->assertSessionHasErrors(['options' => 'A enquete já tem votos: as opções não podem mais mudar.']);
+            ->assertSessionHasErrors(['options' => 'The poll already has votes: the options can no longer change.']);
 
         $withoutOptions = $this->payload(['title' => 'Título corrigido']);
         unset($withoutOptions['options'], $withoutOptions['type']);

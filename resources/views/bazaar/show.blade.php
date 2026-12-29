@@ -240,7 +240,7 @@
                     <div class="bz-stats p-3">
                         <form method="GET" action="{{ $url }}" class="mb-2 flex flex-wrap items-center justify-between gap-2">
                             <input type="hidden" name="tab" value="bestiary">
-                            <span class="text-xs text-muted">Complete: <strong class="text-ink"><x-number :value="$details['bestiary']['completed']" /> / <x-number :value="$details['bestiary']['total']" /></strong></span>
+                            <span class="text-xs text-muted">Completed: <strong class="text-ink"><x-number :value="$details['bestiary']['completed']" /> / <x-number :value="$details['bestiary']['total']" /></strong></span>
                             <x-input name="q" :value="request('q')" placeholder="Seeking monster..." aria-label="Search monster" class="w-40" />
                         </form>
                         @if ($list->total() > 0)
@@ -377,7 +377,7 @@
                                             <td class="capitalize">{{ $w['name'] }}</td>
                                             <td class="text-right">{{ $w['level'] }}</td>
                                             <td class="text-right"><x-number :value="$w['experience']" /></td>
-                                            <td class="text-right">@if ($w['mastered'])<x-badge variant="gold" soft>Yeah.</x-badge>@else não @endif</td>
+                                            <td class="text-right">@if ($w['mastered'])<x-badge variant="gold" soft>Yes</x-badge>@else No @endif</td>
                                             <td class="text-right">{{ $w['perks'] }}</td>
                                         </tr>
                                     @endforeach
@@ -463,7 +463,7 @@
                         <p class="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
                             <span>Bounty Points: <strong class="text-ink"><x-number :value="$details['bounty']['points']" /></strong></span>
                             <span>Total Bounty Points: <strong class="text-ink"><x-number :value="$details['bounty']['earned']" /></strong></span>
-                            <span>Tokens de Reroll: <strong class="text-ink"><x-number :value="$details['bounty']['rerolls']" /></strong></span>
+                            <span>Reroll Tokens: <strong class="text-ink"><x-number :value="$details['bounty']['rerolls']" /></strong></span>
                         </p>
                         <x-table>
                             <thead><tr><th>Efeito</th><th class="w-16 text-right">Level</th><th class="w-20 text-right">Amount</th></tr></thead>

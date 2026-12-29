@@ -50,7 +50,7 @@
         <div class="overflow-x-auto">
             <table class="ev-table">
                 <thead>
-                    <tr>@foreach (['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sat', 'Dom'] as $i => $d)<th class="{{ $i >= 5 ? 'is-weekend' : '' }}">{{ $d }}</th>@endforeach</tr>
+                    <tr>@foreach (['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as $i => $d)<th class="{{ $i >= 5 ? 'is-weekend' : '' }}">{{ $d }}</th>@endforeach</tr>
                 </thead>
                 <tbody>
                     @foreach ($weeks as $week)

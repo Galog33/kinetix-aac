@@ -25,7 +25,7 @@ class AccountNoteController extends Controller
         ]);
         StaffAuditLog::record('note.create', ['type' => 'account', 'id' => $account->id, 'label' => $account->name], null, ['note' => $note->id]);
 
-        return $this->back($account, 'The player doesn\'t see it.');
+        return $this->back($account, 'Note saved. The player cannot see it.');
     }
 
     public function pin(AccountNote $note): RedirectResponse

@@ -81,11 +81,11 @@ class ScheduledEventTest extends TestCase
     {
         $this->event(['title' => 'Invasão', 'type' => 'boss', 'world_id' => 2, 'starts_at' => '2026-12-12 20:00', 'ends_at' => '2026-12-14 00:00']);
 
-        $html = $this->get(route('events', ['month' => '2026-12']))->assertOk()->assertSee('Próximos eventos')->assertSee('20:00 Invasão (Belaria)')->getContent();
+        $html = $this->get(route('events', ['month' => '2026-12']))->assertOk()->assertSee('Next Events')->assertSee('20:00 Invasão (Belaria)')->getContent();
         $this->assertSame(2, preg_match_all('/ev-item ev-boss/', $html));
 
         $this->travelTo(Carbon::parse('2026-12-20'));
-        $this->get(route('events'))->assertDontSee('Próximos eventos')->assertSee('Invasão');
+        $this->get(route('events'))->assertDontSee('Next Events')->assertSee('Invasão');
     }
 
     public function test_maintenance_notice_follows_the_schedule(): void
@@ -94,12 +94,12 @@ class ScheduledEventTest extends TestCase
         $this->assertSame([], ScheduledEvent::notices());
 
         $this->travelTo(Carbon::parse('2026-12-11 06:00'));
-        $this->get('/news')->assertSee('Manutenção marcada para 12/12 às 06:00: Atualização do mapa. Volta prevista: 07:00.');
+        $this->get('/news')->assertSee('Maintenance scheduled for 12/12 at 06:00: Atualização do mapa. Expected return: 07:00.');
         $before = ScheduledEvent::notices()[0]['key'];
         $this->withUnencryptedCookie(SiteNotice::DISMISS_COOKIE, $before)->get('/news')->assertDontSee('Manutenção marcada');
 
         $this->travelTo(Carbon::parse('2026-12-12 06:30'));
-        $this->withUnencryptedCookie(SiteNotice::DISMISS_COOKIE, $before)->get('/news')->assertSee('Manutenção em andamento: Atualização do mapa. Volta prevista: 07:00.');
+        $this->withUnencryptedCookie(SiteNotice::DISMISS_COOKIE, $before)->get('/news')->assertSee('Maintenance in progress: Atualização do mapa. Expected return: 07:00.');
         $this->assertFalse(ScheduledEvent::notices()[0]['dismissible']);
 
         $event->update(['ends_at' => now()]);

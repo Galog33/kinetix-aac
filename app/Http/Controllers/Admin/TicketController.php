@@ -131,7 +131,7 @@ class TicketController extends Controller
             $message = $ticket->messages()->create(['from_staff' => true, 'internal' => true, 'author' => $request->user()->name, 'body' => $data['body']]);
             $this->audit('ticket.note', $ticket, ['message_id' => $message->id]);
 
-            return redirect()->route('admin.tickets.show', $ticket)->with('status', 'The player doesn\'t see it.');
+            return redirect()->route('admin.tickets.show', $ticket)->with('status', 'Internal note saved. The player cannot see it.');
         }
 
         $message = $ticket->messages()->create(['from_staff' => true, 'author' => $request->user()->name, 'body' => $data['body']]);

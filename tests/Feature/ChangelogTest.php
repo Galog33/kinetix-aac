@@ -20,7 +20,7 @@ class ChangelogTest extends TestCase
         $this->get(route('changelog'))
             ->assertOk()
             ->assertSeeInOrder(['v14.7', 'v14.6'])
-            ->assertSee('Todas — 2 atualizações')
+            ->assertSee('All — 2 updates')
             ->assertDontSee('v15.0')
             ->assertDontSee('v15.1');
     }
@@ -33,8 +33,8 @@ class ChangelogTest extends TestCase
 
         $this->get(route('changelog'))
             ->assertOk()
-            ->assertSeeInOrder(['Último cliente', 'v4.070', 'Último servidor', 'v14.7'])
-            ->assertSee('Mais recente');
+            ->assertSeeInOrder(['Latest client', 'v4.070', 'Latest server', 'v14.7'])
+            ->assertSee('Latest');
     }
 
     public function test_filters_by_type(): void
@@ -44,7 +44,7 @@ class ChangelogTest extends TestCase
 
         $this->get(route('changelog', ['type' => 'client']))
             ->assertOk()
-            ->assertSee('Cliente — 1 atualização')
+            ->assertSee('Client — 1 update')
             ->assertDontSee('Alteração só do servidor');
     }
 
@@ -58,7 +58,7 @@ class ChangelogTest extends TestCase
             ->assertSee('Corrigimos a Daily Reward.')
             ->assertDontSee('Ajustes de mapa em Rookgaard.');
 
-        $this->get(route('changelog', ['search' => '100%']))->assertOk()->assertSee('Nenhuma atualização encontrada');
+        $this->get(route('changelog', ['search' => '100%']))->assertOk()->assertSee('No updates found');
     }
 
     public function test_long_lists_show_the_rest_behind_a_button(): void
@@ -67,8 +67,8 @@ class ChangelogTest extends TestCase
 
         $this->get(route('changelog'))
             ->assertOk()
-            ->assertSee('8 alterações')
-            ->assertSee('Ver todas as 8 alterações')
+            ->assertSee('8 changes')
+            ->assertSee('View all 8 changes')
             ->assertSee('Alteração número 8');
     }
 }

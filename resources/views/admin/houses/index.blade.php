@@ -76,7 +76,7 @@
                                 @if ($house->owner_name)
                                     <x-date :value="(int) $house->owner_lastlogin" format="relative" empty="Nunca" />
                                     @if ($house->days_until_lost !== null && $house->days_until_lost <= App\Support\Houses::INACTIVE_WARNING_DAYS)
-                                        <span class="block text-danger">Perde em {{ max(0, $house->days_until_lost) }} day(s)</span>
+                                        <span class="block text-danger">Lost in {{ max(0, $house->days_until_lost) }} day(s)</span>
                                     @endif
                                 @else
                                     —

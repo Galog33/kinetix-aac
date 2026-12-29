@@ -21,7 +21,7 @@
     @endforeach
     @if ($href)
         <a href="{{ $href }}" class="rt-link block text-[11px]">
-            {{ $context['notesTotal'] ? $context['notesTotal'].' staff score(s) and complete record history' : 'Full history on the record' }}
+            {{ $context['notesTotal'] ? $context['notesTotal'].' staff note(s) and complete account history' : 'Full history on the record' }}
         </a>
     @endif
 </div>

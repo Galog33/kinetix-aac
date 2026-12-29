@@ -84,10 +84,10 @@ class AccountFreezeTest extends TestCase
 
         $this->actingAs($this->staff())->post(route('admin.players.freeze', $target->id), [])
             ->assertSessionHasErrors([
-                'level' => 'O campo nível é obrigatório.',
-                'reason' => 'O campo motivo é obrigatório.',
-                'player_message' => 'O campo mensagem para o jogador é obrigatório.',
-                'review_days' => 'O campo prazo de revisão é obrigatório.',
+                'level' => 'The level field is required.',
+                'reason' => 'The reason field is required.',
+                'player_message' => 'The player message field is required.',
+                'review_days' => 'The review days field is required.',
             ]);
         $this->assertSame(0, AccountFreeze::count());
     }
@@ -107,7 +107,7 @@ class AccountFreezeTest extends TestCase
         $this->actingAs($this->staff());
         $this->post(route('admin.players.freeze', $target->id), $this->payload());
 
-        $this->post(route('admin.players.freeze', $target->id), $this->payload())->assertSessionHas('status', 'Esta conta já está congelada.');
+        $this->post(route('admin.players.freeze', $target->id), $this->payload())->assertSessionHas('status', 'This account is already frozen.');
         $this->assertSame(1, AccountFreeze::count());
     }
 
@@ -120,7 +120,7 @@ class AccountFreezeTest extends TestCase
 
         AccountFreeze::query()->update(['level' => 'full']);
         $this->clientLogin()->assertOk()->assertJsonPath('errorCode', 3)
-            ->assertJsonPath('errorMessage', 'Sua conta está em análise pela equipe e não pode entrar no jogo agora. Veja os detalhes em '.route('account').'.');
+            ->assertJsonPath('errorMessage', 'Your account is in review by the staff and cannot enter the game now. See details in '.route('account').'.');
     }
 
     public function test_frozen_account_cannot_change_email_and_sees_the_notice(): void
@@ -130,10 +130,10 @@ class AccountFreezeTest extends TestCase
 
         $this->actingAs($target)->post(route('account.email.update'), ['email' => 'novo@example.com', 'current_password' => 'segredo123'])
             ->assertRedirect(route('account'))
-            ->assertSessionHas('status', 'Sua conta está em análise pela equipe. Esta ação fica bloqueada até a análise terminar.');
+            ->assertSessionHas('status', 'Your account is under review by the staff. This action is blocked until the analysis is complete.');
         $this->assertSame('target@example.com', $target->fresh()->email);
 
-        $this->get(route('account'))->assertOk()->assertSee('Sua conta está em análise')->assertSee('Ver mensagem da equipe');
+        $this->get(route('account'))->assertOk()->assertSee('Your account is under review')->assertSee('View staff message');
     }
 
     public function test_lifting_releases_login_and_closes_the_ticket(): void
@@ -143,7 +143,7 @@ class AccountFreezeTest extends TestCase
         $freeze = AccountFreeze::sole();
 
         $this->post(route('admin.freezes.lift', $freeze), ['lift_reason' => 'Pagamento confirmado pelo banco'])
-            ->assertSessionHas('status', 'Conta liberada. O jogador foi avisado no ticket.');
+            ->assertSessionHas('status', 'Account released. The player was notified in the ticket.');
 
         $this->assertFalse($freeze->fresh()->isActive());
         $this->assertSame('closed', $freeze->ticket->fresh()->status);
@@ -157,7 +157,7 @@ class AccountFreezeTest extends TestCase
         $this->actingAs($this->staff())->post(route('admin.players.freeze', $target->id), $this->payload());
 
         $this->post(route('admin.freezes.lift', AccountFreeze::sole()), [])
-            ->assertSessionHasErrors(['lift_reason' => 'O campo motivo da liberação é obrigatório.']);
+            ->assertSessionHasErrors(['lift_reason' => 'The lift reason field is required.']);
         $this->assertTrue(AccountFreeze::sole()->isActive());
     }
 
@@ -179,7 +179,7 @@ class AccountFreezeTest extends TestCase
         $this->travel(2)->days();
 
         $this->get(route('admin.freezes', ['filter' => 'due']))->assertOk()->assertSee('target')->assertSee('Compra com cartão contestado');
-        $this->get(route('admin.dashboard'))->assertOk()->assertSee('Contas congeladas com a revisão vencida');
-        $this->get(route('admin.players.show', $target->id))->assertOk()->assertSee('Liberar conta');
+        $this->get(route('admin.dashboard'))->assertOk()->assertSee('Frozen accounts with expiry review');
+        $this->get(route('admin.players.show', $target->id))->assertOk()->assertSee('Release account');
     }
 }

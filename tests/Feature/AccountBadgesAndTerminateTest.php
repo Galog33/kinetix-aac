@@ -38,8 +38,8 @@ class AccountBadgesAndTerminateTest extends TestCase
     {
         $acc = $this->account(400);
         $this->player($acc, 'Hero Solo', 600, 4);
-        $this->actingAs($acc)->get('/account/manage')->assertSee('Badges da Conta')->assertSee('Global Player (Grade 1)');
-        $this->get('/account/badges')->assertOk()->assertSee('Tournament Champion')->assertSee('Bloqueada');
+        $this->actingAs($acc)->get('/account/manage')->assertSee('Account Badges')->assertSee('Global Player (Grade 1)');
+        $this->get('/account/badges')->assertOk()->assertSee('Tournament Champion')->assertSee('Blocked');
 
         $this->post('/account/badges', ['visible' => [1]])->assertRedirect('/account/manage');
         $this->assertSame([1], AccountBadges::visible($acc));
@@ -52,11 +52,11 @@ class AccountBadgesAndTerminateTest extends TestCase
         $acc = $this->account();
         $id = $this->player($acc, 'Vai Sumir', 50, 4);
 
-        $this->actingAs($acc)->get('/account/terminate')->assertOk()->assertSee('Vai Sumir')->assertSee('30 dias');
+        $this->actingAs($acc)->get('/account/terminate')->assertOk()->assertSee('Vai Sumir')->assertSee('30 days');
         $this->post('/account/terminate', ['password' => 'errada', 'confirm' => '1'])->assertSessionHasErrors('password');
         $this->post('/account/terminate', ['password' => 'segredo123'])->assertSessionHasErrors('confirm');
         $this->post('/account/terminate', ['password' => 'segredo123', 'confirm' => '1'])->assertRedirect('/account/terminate');
-        $this->get('/account/manage')->assertSee('Exclusão agendada para');
+        $this->get('/account/manage')->assertSee('Scheduled deletion for');
 
         $this->post('/account/terminate/cancel')->assertRedirect('/account/manage');
         $this->assertSame(0, AccountDeletion::count());

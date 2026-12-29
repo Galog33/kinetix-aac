@@ -55,7 +55,7 @@
                         @csrf
                         <input type="hidden" name="reply_id" id="ticket-reply-id" value="{{ old('reply_id') }}">
                         <div class="flex flex-wrap items-center gap-1.5">
-                            <span class="text-[11px] font-semibold text-muted">Can not open message</span>
+                            <span class="text-[11px] font-semibold text-muted">Canned replies</span>
                             @foreach ($replies['shortcuts'] as $reply)
                                 <x-ticket.reply-button :reply="$reply" :text="$reply->textFor($ticket, $account?->name)" target="#ticket-reply-body" />
                             @endforeach
@@ -110,7 +110,7 @@
                         <tr><th>Denunciado</th><td><x-character.link :name="$ticket->reported_name" class="font-semibold" external /> @if (in_array($ticket->reported_name, $online, true))<x-badge variant="success" soft>Online now</x-badge>@endif
                             @if ($reportCount > 0)
                                 <x-button variant="secondary" size="sm" icon="flag" class="mt-1"
-                                    :href="route('admin.reports.show', ['name' => $ticket->reported_name])">Ver {{ $reportCount }} {{ $reportCount === 1 ? 'complaint' : 'denunciations' }} in line</x-button>
+                                    :href="route('admin.reports.show', ['name' => $ticket->reported_name])">View {{ $reportCount }} {{ $reportCount === 1 ? 'report' : 'reports' }} in the queue</x-button>
                             @endif
                             @if ($reportedPlayer)
                                 @can('players.ban')

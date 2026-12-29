@@ -67,7 +67,7 @@ class BusinessReportTest extends TestCase
         $this->assertSame('VIP 30 dias', $page->viewData('products')->first()->name);
         $this->assertSame('veteran', $page->viewData('topBuyers')->first()->name);
 
-        $page->assertSee('R$ 75,00')->assertSee('+275% vs. anterior')->assertSee('Vendas em USD (fora do total)');
+        $page->assertSee('R$ 75,00')->assertSee('+275% vs. previous')->assertSee('Sales in USD (fora do total)');
     }
 
     public function test_export_writes_one_row_per_day_and_is_audited(): void

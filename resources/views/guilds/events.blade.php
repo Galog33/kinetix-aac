@@ -1,9 +1,9 @@
 @extends('layouts.app')
 
-@section('title', 'Registration — '.$guild->name)
+@section('title', 'Activity log — '.$guild->name)
 
 @section('content')
-    <x-panel :title="'Registration — '.$guild->name" icon="scroll-text">
+    <x-panel :title="'Activity log — '.$guild->name" icon="scroll-text">
         <div class="mb-3">
             <x-back-link :href="route('guilds.show', $guild->name)">Back to the Guild</x-back-link>
         </div>

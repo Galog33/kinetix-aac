@@ -32,7 +32,7 @@
                 <x-alert type="warning" class="mb-3">Your previous application was refused{{ $application->note ? ': '.$application->note : '.' }} You can send it again.</x-alert>
             @endif
             @if ($characters->isEmpty())
-                <x-alert type="info">You still don't have a character with level {{ $minLevel }}. Volte quando tiver!</x-alert>
+                <x-alert type="info">You still do not have a character with level {{ $minLevel }}. Volte quando tiver!</x-alert>
             @else
                 <form method="POST" action="{{ route('account.tutor.apply') }}" class="space-y-3">
                     @csrf

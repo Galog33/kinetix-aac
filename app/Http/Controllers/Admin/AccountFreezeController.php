@@ -72,7 +72,7 @@ class AccountFreezeController extends Controller
 
         AccountFreezes::lift($freeze, $data['lift_reason'], $request->user());
 
-        return back()->with('status', 'The player was notified in the ticket.');
+        return back()->with('status', 'Account released. The player was notified in the ticket.');
     }
 
     private function authorizeBan(): void

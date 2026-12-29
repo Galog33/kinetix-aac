@@ -50,7 +50,7 @@ class SiteNoticeController extends Controller
         $notice->update(['ends_at' => now()]);
         $this->audit('notice.end', $notice);
 
-        return redirect()->route('admin.notices')->with('status', 'He\'s gone off the site.');
+        return redirect()->route('admin.notices')->with('status', 'Notice ended and removed from the website.');
     }
 
     public function destroy(SiteNotice $notice): RedirectResponse
