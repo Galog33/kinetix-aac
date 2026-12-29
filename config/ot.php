@@ -231,13 +231,16 @@ return [
     // Vários mundos: uma entrada por processo do Canary; 'id' é o número enviado ao client (e o futuro world_id):
     //   ['id' => 1, 'slug' => 'auroria', 'name' => 'Auroria', 'game_host' => '10.0.0.2', 'game_port' => 7172,
     //    'location' => 'BRA', 'region' => 'South America', 'pvp_type' => null, 'canary_config' => '/srv/auroria/config.lua',
-    //    'created_at' => '2026-12-01', 'creation_timestamp' => 0, 'database' => null],
+    //    'created_at' => '2026-12-01', 'creation_timestamp' => 0, 'database' => null,
+    //    'kinetix_config' => null],
     'worlds' => [
         // Data de criação do mundo único (Y-m-d). Vazio = data da primeira conta criada.
         'created_at' => env('OT_WORLD_CREATED_AT'),
         // Banco do mundo no Kinetix, no mesmo MySQL das contas (o usuário CANARY_DB_USERNAME precisa poder ler).
         // Vazio = mundo do Canary. As páginas leem por App\Support\GameWorld; guildas, casas e economia do painel ainda não.
         'database' => env('OT_WORLD_DATABASE'),
+        // Caminho do config.toml do mundo no Kinetix: tipo de PvP e rates da página do mundo.
+        'kinetix_config' => env('OT_KINETIX_CONFIG'),
         'list' => [],
     ],
 

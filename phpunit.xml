@@ -35,5 +35,6 @@
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
         <env name="OT_WORLD_DATABASE" value="" force="true"/>
+        <env name="OT_KINETIX_CONFIG" value="" force="true"/>
     </php>
 </phpunit>

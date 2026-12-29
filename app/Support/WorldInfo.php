@@ -23,6 +23,7 @@ class WorldInfo
             'online' => GameWorld::online()->count(),
             'record' => GameWorld::onlineRecord(),
             'pvp' => CanaryWorld::pvpTypeName($world),
+            'rates' => KinetixConfig::rates($world),
             'location' => self::LOCATIONS[$location] ?? $location,
             'created' => $created ? Carbon::parse($created)->locale('pt_BR') : null,
             'up' => self::serverUp($world),

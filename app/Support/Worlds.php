@@ -66,6 +66,7 @@ class Worlds
             'created_at' => config('ot.worlds.created_at'),
             'creation_timestamp' => $creation['world_creation'] ?? 0,
             'database' => config('ot.worlds.database'),
+            'kinetix_config' => config('ot.worlds.kinetix_config'),
         ]);
     }
 }
