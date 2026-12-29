@@ -6,6 +6,18 @@ Site oficial de um servidor de Tibia baseado no **[Canary](https://github.com/op
 
 ---
 
+## Independent fork
+
+This repository is the online source code backup for our independent Kinetix development. The default development branch is `website-main`, the local remote for this fork is `online-source-code-backup-website`, and the original project by [Lucas Giovanni](https://github.com/lucasgiovannibr/kinetix-aac) is available as `upstream`.
+
+```sh
+git clone --branch website-main --origin online-source-code-backup-website https://github.com/Galog33/kinetix-aac.git
+cd kinetix-aac
+git remote add upstream https://github.com/lucasgiovannibr/kinetix-aac.git
+```
+
+We develop locally and publish explicit source code checkpoints with `git push online-source-code-backup-website website-main`. Upstream updates are integrated deliberately. The existing `main` branch preserves a separate upstream snapshot.
+
 ## Funcionalidades
 
 | Área | O que tem |
