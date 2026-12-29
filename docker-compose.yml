@@ -1,4 +1,7 @@
 # Banco MySQL compartilhado entre o Canary e o site (mesmas credenciais do config.lua e do .env).
+# Fixo: o nome vem da pasta quando falta, e outro nome criaria um banco vazio.
+name: website
+
 services:
   mysql:
     image: mysql:8.0
