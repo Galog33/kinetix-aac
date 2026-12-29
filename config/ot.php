@@ -236,7 +236,7 @@ return [
         // Data de criação do mundo único (Y-m-d). Vazio = data da primeira conta criada.
         'created_at' => env('OT_WORLD_CREATED_AT'),
         // Banco do mundo no Kinetix, no mesmo MySQL das contas (o usuário CANARY_DB_USERNAME precisa poder ler).
-        // Vazio = mundo do Canary. Hoje só o Char Bazaar lê daqui.
+        // Vazio = mundo do Canary. As páginas leem por App\Support\GameWorld; guildas, casas e economia do painel ainda não.
         'database' => env('OT_WORLD_DATABASE'),
         'list' => [],
     ],

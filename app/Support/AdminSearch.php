@@ -84,7 +84,7 @@ class AdminSearch
         $like = '%'.addcslashes($term, '%_\\').'%';
         $vocations = (array) config('ot.vocations');
 
-        return DB::connection('canary')->table('players')->where('deletion', 0)->where('name', 'like', $like)
+        return GameWorld::characters()->where('deletion', 0)->where('name', 'like', $like)
             ->orderByRaw('CASE WHEN name = ? THEN 0 ELSE 1 END', [$term])->orderByDesc('level')
             ->limit(self::PER_GROUP)->get(['name', 'level', 'vocation', 'account_id'])
             ->map(fn ($p) => [

@@ -9,7 +9,7 @@ use App\Models\CharacterDeletion;
 use App\Models\CharacterOption;
 use App\Models\Ticket;
 use App\Support\AccountBadges;
-use App\Support\CanaryKv;
+use App\Support\GameWorld;
 use App\Support\Guilds;
 use App\Support\Loyalty;
 use App\Support\TwoFactor;
@@ -24,7 +24,7 @@ class AccountController extends Controller
         /** @var Account $account */
         $account = $request->user();
 
-        $players = $account->players()->where('deletion', 0)->orderBy('name')->get();
+        $players = $account->players()->played()->where('deletion', 0)->orderBy('name')->get();
         CharacterOption::ensureMain($account->id, $players->pluck('id')->all());
         $online = PlayerOnline::whereIn('player_id', $players->pluck('id'))->pluck('player_id')->all();
         $options = CharacterOption::whereIn('player_id', $players->pluck('id'))->get()->keyBy('player_id');
@@ -72,7 +72,7 @@ class AccountController extends Controller
     private function cosmeticTokens(Account $account): int
     {
         return $account->players()->pluck('id')
-            ->sum(fn ($id) => (int) CanaryKv::get("player.{$id}.daily-reward.cosmetic-tokens"));
+            ->sum(fn ($id) => (int) GameWorld::data($id, 'daily-reward.cosmetic-tokens'));
     }
 
     /**

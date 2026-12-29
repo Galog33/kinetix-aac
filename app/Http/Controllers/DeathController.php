@@ -2,10 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\GameWorld;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
-/** Últimas Mortes (player_deaths do Canary), com filtros de guilda, nível e tipo. */
+/** Últimas Mortes (GameWorld::deaths), com filtros de guilda, nível e tipo. */
 class DeathController extends Controller
 {
     public function index(Request $request)
@@ -15,7 +16,7 @@ class DeathController extends Controller
         $minLevel = max(0, (int) $request->query('level', 0));
         $type = in_array($t = $request->query('type'), ['pvp', 'pve'], true) ? $t : '';
 
-        $deaths = $db->table('player_deaths')
+        $deaths = GameWorld::deaths()
             ->join('players', 'players.id', '=', 'player_deaths.player_id')
             ->where('players.deletion', 0)
             ->when($guild, fn ($q) => $q->join('guild_membership', 'guild_membership.player_id', '=', 'players.id')->where('guild_membership.guild_id', $guild))

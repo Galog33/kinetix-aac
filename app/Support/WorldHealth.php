@@ -5,7 +5,6 @@ namespace App\Support;
 use App\Models\WorldSnapshot;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Histórico de online e saúde dos mundos, montado dos retratos que ot:snapshot-worlds grava a cada 5 minutos.
@@ -28,7 +27,7 @@ class WorldHealth
     public static function record(): Collection
     {
         $now = now()->startOfMinute();
-        $online = DB::connection('canary')->table('players_online')->count();
+        $online = GameWorld::online()->count();
 
         $snapshots = Worlds::all()->map(function (World $world) use ($now, $online) {
             $up = WorldInfo::probe($world);

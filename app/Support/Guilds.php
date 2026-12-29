@@ -48,7 +48,7 @@ class Guilds
     public static function members(int $guildId): Collection
     {
         $rows = static::db()->table('guild_membership')
-            ->join('players', 'players.id', '=', 'guild_membership.player_id')
+            ->tap(fn ($q) => GameWorld::joinCharacters($q, 'guild_membership.player_id'))
             ->join('guild_ranks', 'guild_ranks.id', '=', 'guild_membership.rank_id')
             ->where('guild_membership.guild_id', $guildId)
             ->where('players.deletion', 0)
@@ -94,7 +94,7 @@ class Guilds
     public static function accountRankLevel(int $guildId, int $accountId): int
     {
         return (int) static::db()->table('guild_membership')
-            ->join('players', 'players.id', '=', 'guild_membership.player_id')
+            ->tap(fn ($q) => GameWorld::joinCharacters($q, 'guild_membership.player_id'))
             ->join('guild_ranks', 'guild_ranks.id', '=', 'guild_membership.rank_id')
             ->where('guild_membership.guild_id', $guildId)->where('players.account_id', $accountId)
             ->max('guild_ranks.level');
@@ -104,7 +104,7 @@ class Guilds
     public static function actorName(int $guildId, int $accountId): ?string
     {
         return static::db()->table('guild_membership')
-            ->join('players', 'players.id', '=', 'guild_membership.player_id')
+            ->tap(fn ($q) => GameWorld::joinCharacters($q, 'guild_membership.player_id'))
             ->join('guild_ranks', 'guild_ranks.id', '=', 'guild_membership.rank_id')
             ->where('guild_membership.guild_id', $guildId)->where('players.account_id', $accountId)
             ->orderByDesc('guild_ranks.level')->value('players.name');
@@ -113,7 +113,7 @@ class Guilds
     /** Personagens da conta que podem fundar ou entrar numa guilda: vivos e sem guilda. */
     public static function freeCharacters(int $accountId): Collection
     {
-        return static::db()->table('players')
+        return GameWorld::characters()
             ->leftJoin('guild_membership', 'guild_membership.player_id', '=', 'players.id')
             ->where('players.account_id', $accountId)->where('players.deletion', 0)
             ->whereNull('guild_membership.player_id')
@@ -294,7 +294,7 @@ class Guilds
     public static function invites(int $guildId): Collection
     {
         return static::db()->table('guild_invites')
-            ->join('players', 'players.id', '=', 'guild_invites.player_id')
+            ->tap(fn ($q) => GameWorld::joinCharacters($q, 'guild_invites.player_id'))
             ->where('guild_invites.guild_id', $guildId)->where('players.deletion', 0)
             ->orderBy('guild_invites.date')->orderBy('players.name')
             ->get(['players.id', 'players.name', 'players.level', 'players.account_id', 'guild_invites.date'])
@@ -309,7 +309,7 @@ class Guilds
     public static function invitesForAccount(int $accountId): Collection
     {
         return static::db()->table('guild_invites')
-            ->join('players', 'players.id', '=', 'guild_invites.player_id')
+            ->tap(fn ($q) => GameWorld::joinCharacters($q, 'guild_invites.player_id'))
             ->join('guilds', 'guilds.id', '=', 'guild_invites.guild_id')
             ->where('players.account_id', $accountId)->where('players.deletion', 0)
             ->orderByDesc('guild_invites.date')

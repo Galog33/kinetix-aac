@@ -43,7 +43,7 @@ class AccountBadges
     public static function unlocked(Account $account): array
     {
         $loyalty = Loyalty::points($account);
-        $players = DB::connection('canary')->table('players')
+        $players = GameWorld::characters()
             ->where('account_id', $account->id)->where('deletion', 0)->get(['level', 'vocation']);
         $levels = (int) $players->sum('level');
 

@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\GuildEvent;
 use App\Models\GuildProfile;
 use App\Models\StaffAuditLog;
+use App\Support\GameWorld;
 use App\Support\GuildLogo;
 use App\Support\GuildModeration;
 use App\Support\Guilds;
@@ -137,7 +138,7 @@ class GuildModerationController extends Controller
         $row = GuildModeration::find($guild) ?? abort(404);
         $reason = $this->reason($request);
 
-        $online = Guilds::db()->table('guild_membership')->join('players_online', 'players_online.player_id', '=', 'guild_membership.player_id')
+        $online = Guilds::db()->table('guild_membership')->joinSub(GameWorld::online(), 'players_online', 'players_online.player_id', '=', 'guild_membership.player_id')
             ->where('guild_membership.guild_id', $row->id)->count();
         if ($online > 0) {
             return back()->withErrors(['guild' => "Há {$online} membro(s) online. Dissolva quando todos estiverem offline, senão o jogo pode manter a guilda na memória."]);

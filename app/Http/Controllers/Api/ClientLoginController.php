@@ -6,8 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\AccountEvent;
 use App\Models\AccountFreeze;
 use App\Models\Canary\Account;
-use App\Models\Canary\BoostedBoss;
-use App\Models\Canary\BoostedCreature;
 use App\Models\Canary\Player;
 use App\Models\Canary\PlayerOnline;
 use App\Models\CharacterOption;
@@ -16,6 +14,7 @@ use App\Models\TempPassword;
 use App\Support\AccountLookup;
 use App\Support\CanaryWorld;
 use App\Support\Compendium;
+use App\Support\GameWorld;
 use App\Support\LoginConfirmation;
 use App\Support\LoginDetector;
 use App\Support\Punishments;
@@ -128,7 +127,7 @@ class ClientLoginController extends Controller
 
         AccountEvent::record($account->id, 'game_login', $this->clientInfo($request));
 
-        $players = Player::where('account_id', $account->id)
+        $players = Player::played()->where('account_id', $account->id)
             ->where('deletion', 0)
             ->orderBy('name')
             ->get();
@@ -434,6 +433,10 @@ class ClientLoginController extends Controller
      */
     private function dailyRewardTaken(array $playerIds): array
     {
+        if (GameWorld::database() !== null) {
+            return GameWorld::dailyRewardTaken($playerIds);
+        }
+
         $cfg = config('ot.client.daily_reward');
         $lastSave = DB::connection('canary')->table('global_storage')
             ->where('key', (string) $cfg['global_last_server_save'])->value('value');
@@ -462,10 +465,12 @@ class ClientLoginController extends Controller
 
     private function boostedCreature(): JsonResponse
     {
+        $today = GameWorld::boosted();
+
         return response()->json([
             'boostedcreature' => true,
-            'creatureraceid' => (int) (BoostedCreature::orderByDesc('date')->first()?->raceid ?? 0),
-            'bossraceid' => (int) (BoostedBoss::orderByDesc('date')->first()?->raceid ?? 0),
+            'creatureraceid' => $today['creature']['race'] ?? 0,
+            'bossraceid' => $today['boss']['race'] ?? 0,
         ]);
     }
 

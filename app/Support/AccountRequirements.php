@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\AccountRequirement;
 use App\Models\Canary\Account;
+use App\Models\Canary\PlayerOnline;
 use App\Models\StaffAuditLog;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -67,7 +68,7 @@ class AccountRequirements
     public static function rename(AccountRequirement $requirement, string $newName): ?string
     {
         $db = DB::connection('canary');
-        if ($db->table('players_online')->where('player_id', $requirement->player_id)->exists()) {
+        if (PlayerOnline::query()->where('player_id', $requirement->player_id)->exists()) {
             return 'Saia do jogo com este personagem antes de trocar o nome.';
         }
         if ($db->table('character_auctions')->where('player_id', $requirement->player_id)->whereIn('status', [1, 2])->exists()) {

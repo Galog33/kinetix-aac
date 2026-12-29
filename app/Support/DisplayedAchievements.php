@@ -19,7 +19,7 @@ class DisplayedAchievements
     {
         $unlocked = [];
         foreach (DB::connection('canary')->table('players')->where('account_id', $accountId)->pluck('id') as $playerId) {
-            foreach (array_keys(CanaryKv::scope("player.{$playerId}.achievements.unlocked")) as $name) {
+            foreach (array_keys(GameWorld::dataScope($playerId, 'achievements.unlocked')) as $name) {
                 $unlocked[(string) $name] = true;
             }
         }

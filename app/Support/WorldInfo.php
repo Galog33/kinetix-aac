@@ -20,8 +20,8 @@ class WorldInfo
 
         return [
             'name' => $world->name,
-            'online' => $db->table('players_online')->count(),
-            'record' => (int) $db->table('server_config')->where('config', 'players_record')->value('value'),
+            'online' => GameWorld::online()->count(),
+            'record' => GameWorld::onlineRecord(),
             'pvp' => CanaryWorld::pvpTypeName($world),
             'location' => self::LOCATIONS[$location] ?? $location,
             'created' => $created ? Carbon::parse($created)->locale('pt_BR') : null,

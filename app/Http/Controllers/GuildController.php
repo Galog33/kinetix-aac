@@ -8,6 +8,7 @@ use App\Models\GuildApplication;
 use App\Models\GuildEvent;
 use App\Models\GuildProfile;
 use App\Policies\GuildPolicy;
+use App\Support\GameWorld;
 use App\Support\GuildLogo;
 use App\Support\Guilds;
 use Illuminate\Http\Request;
@@ -162,7 +163,7 @@ class GuildController extends Controller
 
         $pending = GuildApplication::where('guild_id', $guild->id)->where('status', 'pending')->latest()->get();
         $mine = GuildApplication::where('guild_id', $guild->id)->where('account_id', $account->id)->latest()->limit(10)->get();
-        $players = Guilds::db()->table('players')->whereIn('id', $pending->pluck('player_id')->merge($mine->pluck('player_id')))
+        $players = GameWorld::characters()->whereIn('id', $pending->pluck('player_id')->merge($mine->pluck('player_id')))
             ->get(['id', 'name', 'level', 'vocation'])->keyBy('id');
 
         return view('guilds.applications', [

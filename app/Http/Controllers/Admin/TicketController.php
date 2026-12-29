@@ -15,6 +15,7 @@ use App\Models\TicketReply;
 use App\Support\AccountHistory;
 use App\Support\AccountLookup;
 use App\Support\DisplayDuration;
+use App\Support\GameWorld;
 use App\Support\Punishments;
 use App\Support\RecoveryClaim;
 use App\Support\ReportQueue;
@@ -90,7 +91,7 @@ class TicketController extends Controller
             'ticket' => $ticket,
             'account' => $account,
             'assignee' => $ticket->assigned_to ? Account::find($ticket->assigned_to) : null,
-            'characters' => DB::connection('canary')->table('players')->where('account_id', $ticket->account_id)->where('deletion', 0)
+            'characters' => GameWorld::characters()->where('account_id', $ticket->account_id)->where('deletion', 0)
                 ->orderByDesc('level')->limit(5)->get(['name', 'level', 'vocation']),
             'ticketCount' => $ticket->account_id ? Ticket::of($ticket->account_id)->count() : 1,
             'replies' => TicketReply::forTicket($ticket),
@@ -353,7 +354,7 @@ class TicketController extends Controller
             return [];
         }
 
-        return DB::connection('canary')->table('players')->join('players_online', 'players_online.player_id', '=', 'players.id')
+        return DB::connection('canary')->table('players')->joinSub(GameWorld::online(), 'players_online', 'players_online.player_id', '=', 'players.id')
             ->whereIn('players.name', $names)->pluck('players.name')->all();
     }
 

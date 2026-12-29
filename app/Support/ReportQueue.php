@@ -92,7 +92,7 @@ class ReportQueue
             'punishments' => $player ? AccountLookup::punishments($player->account_id) : null,
             'context' => $player ? AccountHistory::context($player->account_id) : null,
             'namelocked' => $player && DB::connection('canary')->table('player_namelocks')->where('player_id', $player->id)->exists(),
-            'characters' => $player ? DB::connection('canary')->table('players')->where('account_id', $player->account_id)
+            'characters' => $player ? GameWorld::characters()->where('account_id', $player->account_id)
                 ->where('deletion', 0)->orderByDesc('level')->get(['id', 'name', 'level']) : collect(),
             'closed' => Ticket::where('category', 'report')->where('status', 'closed')->whereRaw('lower(reported_name) = ?', [mb_strtolower($name)])
                 ->latest('id')->limit(10)->get(['id', 'subject', 'details', 'created_at', 'updated_at']),
@@ -143,8 +143,8 @@ class ReportQueue
             return collect();
         }
 
-        return DB::connection('canary')->table('players')
-            ->leftJoin('players_online', 'players_online.player_id', '=', 'players.id')
+        return GameWorld::characters()
+            ->leftJoinSub(GameWorld::online(), 'players_online', 'players_online.player_id', '=', 'players.id')
             ->whereIn('players.name', $names)->where('players.deletion', 0)
             ->get(['players.id', 'players.name', 'players.account_id', 'players.level', 'players_online.player_id as online'])
             ->keyBy(fn ($p) => mb_strtolower($p->name));

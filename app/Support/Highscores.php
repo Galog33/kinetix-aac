@@ -5,10 +5,9 @@ namespace App\Support;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 
 /**
- * Rankings a partir das tabelas do Canary. Só as categorias que o banco guarda; as do original que dependem de
+ * Rankings a partir dos dados do jogo (GameWorld). Só as categorias que o banco guarda; as do original que dependem de
  * sistemas próprios (Drome, Passe de Batalha, Prestígio, Exp Hoje…) ficam de fora.
  * Resultado em cache por alguns minutos, como o "Última atualização" do original.
  */
@@ -80,14 +79,20 @@ class Highscores
         }
 
         [, $column] = self::CATEGORIES[$category];
-        $q = DB::connection('canary')->table('players')
+        $isCharms = str_starts_with($column, 'player_charms.');
+        if ($isCharms && GameWorld::database() !== null) {
+            $column = 'players.charm_points';
+        }
+        $q = GameWorld::characters(skills: true)
             ->select('players.id', 'players.name', 'players.vocation', 'players.level')
             ->selectRaw("{$column} as value")
             ->where('players.deletion', 0)
             ->where('players.group_id', '<', (int) config('ot.highscores.max_group_id', 4))
             ->whereNotIn('players.name', (array) config('ot.highscores.hidden_names', []));
 
-        if (str_starts_with($column, 'player_charms.')) {
+        if ($isCharms && GameWorld::database() !== null) {
+            $q->whereNotNull('players.charm_points');
+        } elseif ($isCharms) {
             $q->join('player_charms', 'player_charms.player_id', '=', 'players.id');
         }
         if ($ids = self::VOCATIONS[$vocation][1] ?? null) {

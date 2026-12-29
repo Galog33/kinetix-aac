@@ -9,6 +9,7 @@ use App\Models\PollOption;
 use App\Models\PollVote;
 use App\Models\StaffAuditLog;
 use App\Support\Bazaar;
+use App\Support\GameWorld;
 use App\Support\PollOptionImage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -209,7 +210,7 @@ class PollController extends Controller
             return [];
         }
 
-        $mains = DB::connection('canary')->table('players')->whereIn('account_id', $votes->pluck('account_id')->unique())
+        $mains = GameWorld::characters()->whereIn('account_id', $votes->pluck('account_id')->unique())
             ->where('deletion', 0)->orderByDesc('level')->get(['account_id', 'level', 'vocation'])->unique('account_id')->keyBy('account_id');
 
         $labelOf = function (int $accountId) use ($mains, $by): string {

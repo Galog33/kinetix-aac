@@ -83,7 +83,7 @@ class ForbiddenNameController extends Controller
     private function existing(ForbiddenName $rule): Collection
     {
         $term = $rule->term;
-        $query = Player::query()->where('deletion', 0)->select(['id', 'name', 'account_id', 'level', 'vocation']);
+        $query = Player::played()->where('deletion', 0)->select(['id', 'name', 'account_id', 'level', 'vocation']);
         $rule->match === 'exact'
             ? $query->whereRaw('LOWER(name) = ?', [$term])
             : $query->whereRaw('LOWER(name) LIKE ?', ['%'.addcslashes($term, '%_\\').'%']);

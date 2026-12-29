@@ -18,7 +18,7 @@ class BazaarKinetixTest extends TestCase
 
     /** Só as colunas que o site lê (crates/kinetix-db/migrations do servidor). */
     private const TABLES = [
-        'characters' => 'id, vocation, sex, experience, charm_points default 0, charm_echoes default 0, charm_expansion default 0, prey_cards default 0, third_prey default 0, dust default 0, dust_limit default 100, wheel_scrolls default 0',
+        'characters' => 'id, vocation, sex, experience, town_id default 1, look default 128, look_head default 0, look_body default 0, look_legs default 0, look_feet default 0, look_addons default 0, charm_points default 0, charm_echoes default 0, charm_expansion default 0, prey_cards default 0, third_prey default 0, dust default 0, dust_limit default 100, wheel_scrolls default 0',
         'character_skills' => 'character_id, skill, level, tries',
         'character_blessings' => 'character_id, blessing, amount',
         'character_banks' => 'character_id, balance',

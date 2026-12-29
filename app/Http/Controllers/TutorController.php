@@ -17,7 +17,7 @@ class TutorController extends Controller
 
         return view('account.tutor', [
             'application' => TutorApplication::where('account_id', $account->id)->first(),
-            'characters' => $account->players()->where('deletion', 0)->where('level', '>=', TutorApplication::MIN_LEVEL)->orderByDesc('level')
+            'characters' => $account->players()->played()->where('deletion', 0)->where('level', '>=', TutorApplication::MIN_LEVEL)->orderByDesc('level')
                 ->get(['name', 'level'])->mapWithKeys(fn ($p) => [$p->name => "{$p->name} (level {$p->level})"]),
             'minLevel' => TutorApplication::MIN_LEVEL,
             'minDays' => TutorApplication::MIN_ACCOUNT_DAYS,

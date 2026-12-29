@@ -62,7 +62,7 @@
         <div class="boost-body"><div class="boost-content"><div class="boost-creaturesContainer">
             @foreach ([['boss', 'Boss', 'skull', 'bossFrame', 'bossIcon', 'bossLabel'], ['creature', 'Creature', 'swords', 'creatureFrameBlue', 'creatureIconBlue', 'creatureLabelBlue']] as [$key, $label, $ico, $frame, $icoCls, $lblCls])
                 @if (! $loop->first)<div class="boost-divider"></div>@endif
-                @php $name = $server[$key]['boostname'] ?? null; @endphp
+                @php $name = $server[$key]['name'] ?? null; @endphp
                 <div class="boost-creatureCard" title="Boosted {{ $label }}: {{ $name ?? '—' }}">
                     <div class="boost-creatureFrame boost-{{ $frame }}">
                         <div class="boost-creatureIcon boost-{{ $icoCls }}"><x-icon :name="$ico" class="w-3 h-3" /></div>

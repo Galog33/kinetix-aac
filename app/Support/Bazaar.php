@@ -42,17 +42,6 @@ class Bazaar
 
     private const BID = 'CASE WHEN character_auctions.current_bid > 0 THEN character_auctions.current_bid ELSE character_auctions.start_bid END';
 
-    /** Ranking de Boss Points em character_scores do Kinetix. */
-    public const BOSS_POINTS_RANKING = 14;
-
-    /**
-     * O Kinetix guarda só a experiência. Com x = nível - 2, a do nível é 50/3 × (x³ + 5x + 6): esta é a raiz
-     * dessa conta. A folga do fim cobre o arredondamento (certo até o nível 10.000, conferido no MySQL).
-     */
-    private const LEVEL = 'FLOOR('.self::CUBE_ROOT.' - 5 / (3 * '.self::CUBE_ROOT.') + 2 + 1E-10)';
-
-    private const CUBE_ROOT = 'POW(0.03E0 * own.experience - 3 + SQRT(POW(0.03E0 * own.experience - 3, 2) + 125E0 / 27), 1E0 / 3)';
-
     public static function query(): Builder
     {
         return DB::connection('canary')->table('character_auctions')
@@ -61,40 +50,17 @@ class Bazaar
             ->selectRaw(self::BID.' as bid_value');
     }
 
-    /** Liga os leilões aos personagens, com o nome `players`: os dados vêm do banco do mundo, se ele for do Kinetix. */
+    /** Liga os leilões aos personagens, com o nome `players`. */
     public static function joinCharacters(Builder $auctions): void
     {
-        $world = Worlds::default()->database;
-        $world === null
-            ? $auctions->join('players', 'players.id', '=', 'character_auctions.player_id')
-            : $auctions->joinSub(self::worldCharacters($world), 'players', 'players.id', '=', 'character_auctions.player_id');
-    }
-
-    /**
-     * Personagens de um mundo do Kinetix com as colunas de `players` que a busca usa. O que ainda não entrou no
-     * mundo fica como o site o criou.
-     */
-    private static function worldCharacters(string $database): Builder
-    {
-        $q = DB::connection('canary')->table('players as known')
-            ->leftJoin("{$database}.characters as own", 'own.id', '=', 'known.id')
-            ->leftJoin("{$database}.character_scores as bosses", fn ($join) => $join->on('bosses.character_id', '=', 'own.id')->where('bosses.ranking', self::BOSS_POINTS_RANKING))
-            ->select('known.id', 'known.name', 'own.charm_points')
-            ->selectRaw('CASE WHEN own.id IS NULL THEN known.level ELSE '.self::LEVEL.' END as level')
-            ->selectRaw('COALESCE(own.vocation, known.vocation) as vocation, COALESCE(own.sex, known.sex) as sex, COALESCE(bosses.points, 0) as boss_points');
-        foreach (['maglevel', 'skill_fist', 'skill_club', 'skill_sword', 'skill_axe', 'skill_dist', 'skill_shielding', 'skill_fishing'] as $skill => $column) {
-            $q->leftJoin("{$database}.character_skills as s{$skill}", fn ($join) => $join->on("s{$skill}.character_id", '=', 'own.id')->where("s{$skill}.skill", $skill))
-                ->selectRaw("COALESCE(s{$skill}.level, known.{$column}) as {$column}");
-        }
-
-        return $q;
+        GameWorld::joinCharacters($auctions, 'character_auctions.player_id', skills: true);
     }
 
     /** Dados do personagem de um leilão, do banco do mundo em que ele joga. */
     public static function character(int $playerId): BazaarCharacter
     {
         $player = DB::connection('canary')->table('players')->where('id', $playerId)->first();
-        $world = Worlds::default()->database;
+        $world = GameWorld::database();
 
         return ($world !== null ? KinetixBazaarCharacter::find($world, $player) : null) ?? new CanaryBazaarCharacter($player);
     }
@@ -105,7 +71,7 @@ class Bazaar
         $range = fn (Builder $q, string $column, ?int $min, ?int $max) => $q
             ->when($min, fn ($q, $v) => $q->where($column, '>=', $v))
             ->when($max, fn ($q, $v) => $q->where($column, '<=', $v));
-        $isKinetix = Worlds::default()->database !== null;
+        $isKinetix = GameWorld::database() !== null;
         $charms = fn (Builder $q) => $isKinetix ? $range($q, 'players.charm_points', $f['charm_min'], $f['charm_max']) : $q->whereIn('players.id', fn ($sub) => $range($sub->from('player_charms')->select('player_id'), 'max_charm_points', $f['charm_min'], $f['charm_max']));
 
         $otherWorld = ($f['world'] !== '' && $f['world'] !== Worlds::default()->name)
@@ -139,7 +105,7 @@ class Bazaar
             return $q->whereRaw('1 = 0');
         }
 
-        $world = Worlds::default()->database;
+        $world = GameWorld::database();
 
         return $q->where(fn ($q) => $q
             ->whereIn('players.id', fn ($sub) => $world === null

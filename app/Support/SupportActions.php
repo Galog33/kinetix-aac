@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\AccountDeletion;
 use App\Models\Canary\Account;
+use App\Models\Canary\PlayerOnline;
 use App\Models\CharacterDeletion;
 use App\Models\StaffAuditLog;
 use Illuminate\Support\Facades\DB;
@@ -142,7 +143,7 @@ class SupportActions
 
     private static function offlineError(object $player): ?string
     {
-        return DB::connection('canary')->table('players_online')->where('player_id', $player->id)->exists()
+        return PlayerOnline::query()->where('player_id', $player->id)->exists()
             ? "{$player->name} está dentro do jogo. Peça para sair (ou espere sair) e tente de novo."
             : null;
     }

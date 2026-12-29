@@ -6,6 +6,7 @@ use App\Models\AccountDeletion;
 use App\Models\AccountEvent;
 use App\Models\Canary\Account;
 use App\Support\AccountBadges;
+use App\Support\GameWorld;
 use App\Support\Guilds;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -47,7 +48,7 @@ class AccountExtrasController extends Controller
         return view('account.terminate', [
             'scheduled' => AccountDeletion::where('account_id', $request->user()->id)->first(),
             'days' => (int) config('ot.account_deletion_days'),
-            'characters' => DB::connection('canary')->table('players')->where('account_id', $request->user()->id)->where('deletion', 0)->orderBy('name')->get(['name', 'level']),
+            'characters' => GameWorld::characters()->where('account_id', $request->user()->id)->where('deletion', 0)->orderBy('name')->get(['name', 'level']),
         ]);
     }
 

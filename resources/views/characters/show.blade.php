@@ -42,8 +42,9 @@
                             <tr>
                                 <td class="whitespace-nowrap text-muted">{{ $date($d->time) }}</td>
                                 <td>
-                                    Morto no level <strong>{{ $d->level }}</strong> por
+                                    Morto no level <strong>{{ $d->level }}</strong>@if ($d->killed_by !== '') por
                                     @if ($d->is_player)<x-character.link :name="$d->killed_by" />@else{{ $d->killed_by }}@endif
+                                    @endif
                                     @if ($d->mostdamage_by && $d->mostdamage_by !== $d->killed_by)
                                         (maior dano por @if ($d->mostdamage_is_player)<x-character.link :name="$d->mostdamage_by" />@else{{ $d->mostdamage_by }}@endif)
                                     @endif

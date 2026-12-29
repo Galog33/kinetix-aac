@@ -17,6 +17,7 @@ use App\Models\Ticket;
 use App\Models\TwitchPartnerApplication;
 use App\Support\AccountLookup;
 use App\Support\CanaryWorld;
+use App\Support\GameWorld;
 use App\Support\ReportQueue;
 use App\Support\Shop;
 use App\Support\World;
@@ -63,8 +64,8 @@ class DashboardController extends Controller
             'revenueDaily' => $can(StaffPermission::PaymentsView) ? Shop::dailyRevenue($currency) : null,
             'currency' => $currency,
             'accountsDaily' => $can(StaffPermission::PlayersView) ? AccountLookup::overview()['daily'] : null,
-            'onlinePlayers' => DB::connection('canary')->table('players_online')
-                ->join('players', 'players.id', '=', 'players_online.player_id')
+            'onlinePlayers' => GameWorld::characters()
+                ->joinSub(GameWorld::online(), 'players_online', 'players_online.player_id', '=', 'players.id')
                 ->orderByDesc('players.level')->limit(8)
                 ->get(['players.name', 'players.level', 'players.vocation', 'players.account_id']),
             'worlds' => $worlds,
@@ -87,9 +88,9 @@ class DashboardController extends Controller
     private function kpis(\Closure $can): array
     {
         $db = DB::connection('canary');
-        $record = (int) $db->table('server_config')->where('config', 'players_record')->value('value');
+        $record = GameWorld::onlineRecord();
         $kpis = [
-            ['label' => 'Jogadores online', 'icon' => 'users', 'value' => $this->n($db->table('players_online')->count()),
+            ['label' => 'Jogadores online', 'icon' => 'users', 'value' => $this->n(GameWorld::online()->count()),
                 'hint' => 'Recorde: '.$this->n($record), 'href' => null, 'alert' => false],
             ['label' => 'Contas criadas no mês', 'icon' => 'user-plus', 'value' => $this->n($db->table('accounts')->where('creation', '>=', now()->startOfMonth()->timestamp)->count()),
                 'hint' => $this->n($db->table('accounts')->count()).' no total', 'href' => $can(StaffPermission::PlayersView) ? route('admin.players') : null, 'alert' => false],

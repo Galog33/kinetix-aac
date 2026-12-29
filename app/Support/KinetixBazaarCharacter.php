@@ -73,7 +73,7 @@ class KinetixBazaarCharacter implements BazaarCharacter
             'bounty_points_earned' => (int) ($this->data()['totals.bounty_points_earned'] ?? 0),
             'prey_wildcard' => (int) $this->character->prey_cards,
             'forge_dusts' => (int) $this->character->dust, 'forge_dust_level' => (int) $this->character->dust_limit,
-            'boss_points' => (int) $this->own('character_scores')->where('ranking', Bazaar::BOSS_POINTS_RANKING)->value('points'),
+            'boss_points' => (int) $this->own('character_scores')->where('ranking', GameWorld::BOSS_POINTS_RANKING)->value('points'),
         ];
         foreach (self::SKILLS as $number => $name) {
             $values["skill_{$name}"] = (int) ($skills[$number]->level ?? 10);

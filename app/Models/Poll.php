@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Canary\Account;
+use App\Support\GameWorld;
 use Database\Factories\PollFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -195,7 +196,7 @@ class Poll extends Model
         if ($this->min_account_days > 0 && (int) $account->creation > now()->subDays($this->min_account_days)->getTimestamp()) {
             return "A conta precisa ter pelo menos {$this->min_account_days} dias para votar nesta enquete.";
         }
-        if ($this->min_level > 0 && ! DB::connection('canary')->table('players')
+        if ($this->min_level > 0 && ! GameWorld::characters()
             ->where('account_id', $account->id)->where('deletion', 0)->where('level', '>=', $this->min_level)->exists()) {
             return "É preciso ter um personagem de level {$this->min_level} ou mais para votar.";
         }
