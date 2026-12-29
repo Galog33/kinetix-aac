@@ -24,6 +24,7 @@ class InfoPageController extends Controller
                     'pvp' => CanaryWorld::pvpTypeName($world),
                     'rates' => KinetixConfig::rates($world),
                     'saveTime' => KinetixConfig::saveTime($world),
+                    'houses' => KinetixConfig::houseRules($world),
                 ]),
                 'resting' => KinetixConfig::restingStamina(Worlds::default()),
                 // Open PvP e Retro Open PvP: os outros tipos não marcam quem mata.

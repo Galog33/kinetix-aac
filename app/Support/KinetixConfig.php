@@ -73,6 +73,21 @@ class KinetixConfig
     }
 
     /**
+     * O que o dono do servidor pede de quem tem casa: level para conseguir uma e dias sem entrar até perdê-la. 0 = não pede.
+     *
+     * @return array{level: int, daysAway: int}
+     */
+    public static function houseRules(World $world): array
+    {
+        $file = self::dataFile($world, 'settings.toml');
+
+        return [
+            'level' => (int) self::number($file, 'houseBuyLevel'),
+            'daysAway' => (int) self::number($file, 'houseLoseAfterInactivity'),
+        ];
+    }
+
+    /**
      * Minutos de descanso que devolvem um de stamina: até 39 horas e acima disso. Null se não devolver ou não for conhecido.
      *
      * @return ?array{common: int, bonus: int}

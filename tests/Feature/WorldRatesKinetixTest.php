@@ -122,7 +122,7 @@ class WorldRatesKinetixTest extends TestCase
     {
         $folder = sys_get_temp_dir().DIRECTORY_SEPARATOR.uniqid('kinetix-data');
         File::ensureDirectoryExists($folder.'/systems/daily-reward');
-        file_put_contents($folder.'/settings.toml', "# globalServerSaveTime = \"01:00:00\"\nglobalServerSaveTime = \"05:30:00\"\n");
+        file_put_contents($folder.'/settings.toml', "# globalServerSaveTime = \"01:00:00\"\nglobalServerSaveTime = \"05:30:00\"\nhouseBuyLevel = 150 # 0 = any\nhouseLoseAfterInactivity = 45\n");
         file_put_contents($folder.'/systems/daily-reward/daily-reward.toml', "[resting]\nstamina_minutes = 4\nbonus_stamina_minutes = 8\n");
         $absolute = $this->toml("[world]\n[data]\nfolder = \"".str_replace('\\', '/', $folder)."\"\n");
         $relative = $this->toml("[world]\n[data]\nfolder = \"".basename($folder)."\"\n");
@@ -132,8 +132,12 @@ class WorldRatesKinetixTest extends TestCase
                 config(['ot.worlds.kinetix_config' => $path]);
                 $this->get('/serverinfo')->assertOk()
                     ->assertSee('05:30')->assertDontSee('01:00')->assertSee('Red Skull')
+                    ->assertSee('level <strong>150</strong>', false)->assertSee('<strong>45 dias</strong>', false)
                     ->assertSeeInOrder(['Em área de descanso', 'A cada 4 min', 'A cada 8 min']);
             }
+
+            file_put_contents($folder.'/settings.toml', "houseBuyLevel = 0\nhouseLoseAfterInactivity = 0\n");
+            $this->get('/serverinfo')->assertOk()->assertDontSee('conseguir uma casa')->assertDontSee('você perde a casa');
         } finally {
             File::deleteDirectory($folder);
         }

@@ -28,6 +28,12 @@
             @if ($world['saveTime'])
                 <p class="mt-2 text-xs">Server save todos os dias às <strong>{{ $world['saveTime'] }}</strong> ({{ config('ot.server_info.timezone_label') }}).</p>
             @endif
+            @if ($world['houses']['level'] > 0)
+                <p class="mt-2 text-xs">Para conseguir uma casa neste mundo é preciso ter level <strong>{{ $world['houses']['level'] }}</strong>.</p>
+            @endif
+            @if ($world['houses']['daysAway'] > 0)
+                <p class="mt-2 text-xs">Se nenhum personagem da sua conta entrar neste mundo por <strong>{{ $world['houses']['daysAway'] }} {{ $world['houses']['daysAway'] === 1 ? 'dia' : 'dias' }}</strong>, você perde a casa. Os itens vão para o inbox, e guildhalls não são afetadas.</p>
+            @endif
         </x-panel>
     @endforeach
 
