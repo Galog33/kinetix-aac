@@ -19,6 +19,7 @@ use App\Support\AccountLookup;
 use App\Support\AccountTimeline;
 use App\Support\Bazaar;
 use App\Support\CoinLedger;
+use App\Support\GameWorld;
 use App\Support\Punishments;
 use App\Support\Shop;
 use App\Support\TwoFactor;
@@ -170,7 +171,8 @@ class PlayerController extends Controller
 
                 return $c;
             }),
-            'towns' => DB::connection('canary')->table('towns')->where('posx', '>', 0)->orderBy('name')->pluck('name', 'id')->all(),
+            // Só nas tabelas do Canary: no Kinetix, a posição do personagem é do servidor.
+            'towns' => GameWorld::database() !== null ? [] : DB::connection('canary')->table('towns')->where('posx', '>', 0)->orderBy('name')->pluck('name', 'id')->all(),
         ]];
     }
 

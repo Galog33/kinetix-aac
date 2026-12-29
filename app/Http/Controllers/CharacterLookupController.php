@@ -43,7 +43,7 @@ class CharacterLookupController extends Controller
             ->first(['guilds.name as guild', 'guild_ranks.name as rank', 'guild_membership.nick']);
 
         $house = GameWorld::houseOf($player->id);
-        $town = $db->table('towns')->where('id', $player->town_id)->value('name');
+        $town = GameWorld::towns()[$player->town_id] ?? null;
 
         $deaths = GameWorld::deaths()->where('player_id', $player->id)
             ->orderByDesc('time')->limit(10)->get();

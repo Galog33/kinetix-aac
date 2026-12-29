@@ -28,10 +28,20 @@
                 <tr><th>{{ __('Tamanho') }}</th><td><x-number :value="$house->size" /> sqm · {{ $house->beds }} {{ __('cama(s)') }}</td></tr>
                 <tr><th>{{ __('Aluguel') }}</th><td><x-gold :value="$house->rent" /> {{ $settings['rentPeriod'] }}</td></tr>
                 @if ($house->guild_name)
-                    <tr><th>{{ __('Guildhall de') }}</th><td><a href="{{ route('guilds.show', $house->guild_name) }}" class="rt-link" target="_blank" rel="noopener">{{ $house->guild_name }}</a></td></tr>
+                    <tr><th>{{ __('Guildhall de') }}</th><td>@if ($settings['guildPages'])<a href="{{ route('guilds.show', $house->guild_name) }}" class="rt-link" target="_blank" rel="noopener">{{ $house->guild_name }}</a>@else{{ $house->guild_name }}@endif</td></tr>
                 @endif
                 @if ((int) $house->bidder > 0)
                     <tr><th>{{ __('Leilão') }}</th><td>{{ __('Maior lance de') }} {{ $house->bidder_name }}: <x-gold :value="$house->highest_bid" /> · {{ __('termina') }} <x-date :value="(int) $house->bid_end_date" format="datetime" /></td></tr>
+                @endif
+                @if (($house->leaves_at ?? 0) > 0)
+                    <tr><th>{{ __('Mudança') }}</th><td>
+                        @if ($house->next_name)
+                            {{ $house->next_accepted ? __('Passa para') : __('Oferecida a') }} {{ $house->next_name }} {{ __('por') }} <x-gold :value="$house->next_price" /> ·
+                        @else
+                            {{ __('O dono sai da casa') }} ·
+                        @endif
+                        <x-date :value="(int) $house->leaves_at" format="datetime" />
+                    </td></tr>
                 @endif
                 <tr><th>{{ __('Número') }}</th><td>{{ $house->id }}</td></tr>
             </x-table>
@@ -61,7 +71,7 @@
         </x-admin.card>
     </div>
 
-    @if ($canManage && $settings['transferOnRestart'])
+    @if ($canManage && ! $settings['blocked'])
         <x-admin.card :title="__('Mudar de dono')" icon="arrow-right-left">
             @if ((int) $house->new_owner >= 0)
                 <form method="POST" action="{{ route('admin.houses.cancel', $house->id) }}" class="flex flex-wrap items-center justify-between gap-2"

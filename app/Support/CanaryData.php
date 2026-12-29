@@ -84,6 +84,21 @@ class CanaryData
         }, 'charged');
     }
 
+    /** @return array<int, true> recipientes de líquido: no Kinetix, a quantidade deles é o tipo do líquido */
+    public static function fluidContainers(): array
+    {
+        return self::cached('items/items.xml', function (\SimpleXMLElement $xml) {
+            $found = [];
+            foreach ($xml->xpath('//item[attribute[@key="primarytype" and @value="fluid containers"]]') as $item) {
+                foreach (range((int) ($item['id'] ?? $item['fromid']), (int) ($item['id'] ?? $item['toid'])) as $id) {
+                    $found[$id] = true;
+                }
+            }
+
+            return $found;
+        }, 'fluids');
+    }
+
     /**
      * Tabela de experiência de proficiência de cada arma (WeaponProficiency::getExperienceArray do servidor):
      * crossbow (munição bolt), knight (espada/machado/clava de knight) ou standard.
@@ -419,7 +434,9 @@ class CanaryData
     {
         [$file, $variant] = explode('#', $file, 2) + [1 => ''];
         $dir = self::dataPath();
-        $path = $dir ? $dir.'/'.$file : null;
+        // A lista de itens do Kinetix tem o mesmo formato, e é a que vale no mundo dele.
+        $own = $file === 'items/items.xml' ? KinetixConfig::dataPath(Worlds::default(), $file) : null;
+        $path = $own ?? ($dir ? $dir.'/'.$file : null);
         if (! $path || ! is_file($path)) {
             return [];
         }

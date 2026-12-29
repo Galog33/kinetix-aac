@@ -16,7 +16,7 @@ class ItemSearch
     /** Sugestões quando o nome digitado bate com vários itens. */
     public const SUGGESTIONS = 24;
 
-    /** Onde procurar: lugar => [tabela, coluna do item, coluna da quantidade, rótulo]. */
+    /** Onde procurar (tabelas do Canary; as do Kinetix estão em KinetixItems): lugar => [tabela, coluna do item, coluna da quantidade, rótulo]. */
     public const PLACES = [
         'equipment' => ['player_items', 'itemtype', 'count', 'Inventário'],
         'depot' => ['player_depotitems', 'itemtype', 'count', 'Depot'],
@@ -80,21 +80,12 @@ class ItemSearch
      */
     public static function holders(array $ids): array
     {
-        $canary = DB::connection('canary');
-        $amounts = [];
-
-        foreach (self::PLACES as $place => [$table, $itemColumn, $countColumn]) {
-            $rows = $canary->table($table)->whereIn($itemColumn, $ids)
-                ->selectRaw("player_id, SUM(CASE WHEN {$countColumn} > 0 THEN {$countColumn} ELSE 1 END) AS amount")
-                ->groupBy('player_id')->get();
-            foreach ($rows as $row) {
-                $amounts[(int) $row->player_id][$place] = (int) $row->amount;
-            }
-        }
+        $world = GameWorld::database();
+        $amounts = $world === null ? self::amounts($ids) : KinetixItems::amounts($world, $ids);
 
         $players = collect();
         foreach (array_chunk(array_keys($amounts), 1000) as $chunk) {
-            $players = $players->merge($canary->table('players')->whereIn('id', $chunk)->where('deletion', 0)
+            $players = $players->merge(GameWorld::characters()->whereIn('id', $chunk)->where('deletion', 0)
                 ->get(['id', 'name', 'level', 'vocation', 'account_id']));
         }
 
@@ -115,5 +106,26 @@ class ItemSearch
             'units' => (int) $holders->sum('total'),
             'places' => $places,
         ];
+    }
+
+    /**
+     * Unidades de cada personagem em cada lugar, nas tabelas do Canary.
+     *
+     * @param  list<int>  $ids
+     * @return array<int, array<string, int>> personagem => lugar => unidades
+     */
+    private static function amounts(array $ids): array
+    {
+        $amounts = [];
+        foreach (self::PLACES as $place => [$table, $itemColumn, $countColumn]) {
+            $rows = DB::connection('canary')->table($table)->whereIn($itemColumn, $ids)
+                ->selectRaw("player_id, SUM(CASE WHEN {$countColumn} > 0 THEN {$countColumn} ELSE 1 END) AS amount")
+                ->groupBy('player_id')->get();
+            foreach ($rows as $row) {
+                $amounts[(int) $row->player_id][$place] = (int) $row->amount;
+            }
+        }
+
+        return $amounts;
     }
 }

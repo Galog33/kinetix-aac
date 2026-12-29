@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use Illuminate\Support\Facades\Cache;
+
 /**
  * O que o jogador pode saber do config.toml de um mundo do Kinetix (`World::$kinetixConfig`): tipo de PvP e rates.
  *
@@ -101,12 +103,55 @@ class KinetixConfig
         return $common > 0 && $bonus > 0 ? ['common' => $common, 'bonus' => $bonus] : null;
     }
 
-    /** Texto de um arquivo da pasta de dados do mundo ([data] folder, relativa ao config.toml), ou vazio. */
+    /**
+     * Casas do mapa: número => o que não muda de cada uma. Vêm dos arquivos que os editores gravam ao lado do mapa
+     * (para world.otbm, world-house.xml). Vazio se o mundo não for do Kinetix ou o arquivo não puder ser lido.
+     *
+     * @return array<int, array{name: string, town_id: int, size: int, beds: int, rent: int, guildhall: bool}>
+     */
+    public static function houses(World $world): array
+    {
+        $maps = preg_match('/^\h*map\h*=\h*(\[.*?\]|["\'][^"\']*["\'])/ms', self::sections($world)['data'] ?? '', $m)
+            && preg_match_all('/["\']([^"\']+)["\']/', $m[1], $names) ? $names[1] : [];
+
+        $houses = [];
+        foreach ($maps as $map) {
+            $path = self::dataPath($world, 'world/'.preg_replace('/\.[^.\/\\\\]*$/', '', $map).'-house.xml');
+            $houses += $path === null ? [] : Cache::rememberForever('kinetix-houses.'.md5($path).'.'.filemtime($path), fn () => self::readHouses($path));
+        }
+
+        return $houses;
+    }
+
+    /** @return array<int, array{name: string, town_id: int, size: int, beds: int, rent: int, guildhall: bool}> */
+    private static function readHouses(string $path): array
+    {
+        $xml = @simplexml_load_string((string) file_get_contents($path));
+        $houses = [];
+        foreach ($xml === false ? [] : $xml->house as $house) {
+            $houses[(int) $house['houseid']] = [
+                'name' => (string) $house['name'], 'town_id' => (int) $house['townid'], 'size' => (int) $house['size'],
+                'beds' => (int) $house['beds'], 'rent' => (int) $house['rent'], 'guildhall' => in_array((string) $house['guildhall'], ['true', '1'], true),
+            ];
+        }
+
+        return $houses;
+    }
+
+    /** Texto de um arquivo da pasta de dados do mundo, ou vazio. */
     private static function dataFile(World $world, string $name): string
+    {
+        $path = self::dataPath($world, $name);
+
+        return $path === null ? '' : (string) file_get_contents($path);
+    }
+
+    /** Caminho de um arquivo da pasta de dados do mundo ([data] folder, relativa ao config.toml), ou null se não der para ler. */
+    public static function dataPath(World $world, string $name): ?string
     {
         $sections = self::sections($world);
         if (! isset($sections['world'])) {
-            return '';
+            return null;
         }
         $folder = preg_match('/^\h*folder\h*=\h*["\']([^"\']+)["\']/m', $sections['data'] ?? '', $m) ? $m[1] : 'data';
         if (! preg_match('#^([A-Za-z]:)?[/\\\\]#', $folder)) {
@@ -114,7 +159,7 @@ class KinetixConfig
         }
         $path = $folder.'/'.$name;
 
-        return is_file($path) && is_readable($path) ? (string) file_get_contents($path) : '';
+        return is_file($path) && is_readable($path) ? $path : null;
     }
 
     /** @return array<int, array{from: int, to: ?int, multiplier: float}> */

@@ -14,7 +14,8 @@ use Illuminate\View\View;
 
 /**
  * Casas do jogo: quem tem, aluguel, leilões e mudanças de dono. Ver pede players.view; despejar e transferir
- * pedem players.ban (tiram a casa de alguém). A mudança vale na próxima reinicialização do servidor.
+ * pedem players.ban (tiram a casa de alguém). A mudança vale na próxima reinicialização do servidor. Num mundo do
+ * Kinetix o painel só mostra.
  */
 class HouseController extends Controller
 {
@@ -34,7 +35,7 @@ class HouseController extends Controller
             'houses' => Houses::paginate($filters),
             'summary' => Houses::summary(),
             'settings' => $settings,
-            'towns' => Houses::db()->table('towns')->whereIn('id', Houses::db()->table('houses')->select('town_id'))->orderBy('name')->pluck('name', 'id')->all(),
+            'towns' => Houses::towns(),
             'filterOptions' => $settings['loseAfterDays'] > 0 ? Houses::FILTERS : array_diff_key(Houses::FILTERS, ['inactive' => 0]),
         ] + $filters);
     }
@@ -111,7 +112,8 @@ class HouseController extends Controller
     private function manageable(int $house): object
     {
         Gate::authorize(StaffPermission::PlayersBan->value, Worlds::default());
-        abort_unless(Houses::settings()['transferOnRestart'], 403, 'Ligue togglehouseTransferOnRestart no config.lua para mudar casas pelo painel.');
+        $blocked = Houses::settings()['blocked'];
+        abort_if($blocked !== null, 403, (string) $blocked);
 
         return Houses::find($house) ?? abort(404);
     }

@@ -8,7 +8,7 @@
 
 @section('header')
     <x-admin.page-header :title="__('Casas')" :crumbs="[__('Jogadores') => null]"
-        description="{{ __('Quem tem cada casa, aluguel, leilões e mudanças de dono marcadas. Despejar ou transferir vale na próxima reinicialização do servidor.') }}" />
+        :description="$settings['blocked'] ? __('Quem tem cada casa, aluguel, leilões e mudanças de dono marcadas.') : __('Quem tem cada casa, aluguel, leilões e mudanças de dono marcadas. Despejar ou transferir vale na próxima reinicialização do servidor.')" />
 @endsection
 
 @section('content')
@@ -16,14 +16,14 @@
         <x-admin.kpi :label="__('Alugadas')" icon="house" :hint="__('de :total casas', ['total' => App\Support\DisplayNumber::format($summary['total'])])"><x-number :value="$summary['rented']" /></x-admin.kpi>
         <x-admin.kpi label="{{ __('Em leilão') }}" icon="gavel" :href="route('admin.houses', ['filter' => 'auction'])"><x-number :value="$summary['auction']" /></x-admin.kpi>
         <x-admin.kpi :label="__('Aluguel atrasado')" icon="receipt" :href="route('admin.houses', ['filter' => 'warnings'])" :alert="$summary['warnings'] > 0"><x-number :value="$summary['warnings']" /></x-admin.kpi>
-        <x-admin.kpi label="{{ __('Mudanças marcadas') }}" icon="arrow-right-left" :href="route('admin.houses', ['filter' => 'pending'])" hint="{{ __('Na próxima reinicialização') }}"><x-number :value="$summary['pending']" /></x-admin.kpi>
+        <x-admin.kpi label="{{ __('Mudanças marcadas') }}" icon="arrow-right-left" :href="route('admin.houses', ['filter' => 'pending'])" :hint="$settings['blocked'] ? null : __('Na próxima reinicialização')"><x-number :value="$summary['pending']" /></x-admin.kpi>
     </div>
 
-    @unless ($settings['transferOnRestart'])
+    @if ($settings['blocked'])
         <x-alert type="warning" icon="triangle-alert" title="{{ __('Mudar casas pelo painel está desligado') }}">
-            {{ __('O config.lua do servidor está com togglehouseTransferOnRestart = false. Com isso, despejar e transferir só funcionam dentro do jogo.') }}
+            {{ $settings['blocked'] }}
         </x-alert>
-    @endunless
+    @endif
 
     <x-admin.card flush>
         <x-slot:toolbar>

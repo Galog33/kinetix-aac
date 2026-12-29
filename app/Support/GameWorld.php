@@ -110,11 +110,25 @@ class GameWorld
     public static function houseOf(int $player): ?string
     {
         $world = self::database();
-        $houses = DB::connection('canary')->table('houses');
+        $db = DB::connection('canary');
+        if ($world === null) {
+            return $db->table('houses')->where('owner', $player)->value('name');
+        }
+        $house = $db->table("{$world}.houses")->where('owner_id', $player)->orderBy('id')->value('id');
 
-        return $world === null
-            ? $houses->where('owner', $player)->value('name')
-            : $houses->join("{$world}.houses as own", 'own.id', '=', 'houses.id')->where('own.owner_id', $player)->value('houses.name');
+        return $house === null ? null : (KinetixHouses::plans()[(int) $house]['name'] ?? null);
+    }
+
+    /**
+     * Cidades do mapa. O servidor do Kinetix as anota ao abrir; as do Canary estão numa tabela.
+     *
+     * @return array<int, string> número => nome
+     */
+    public static function towns(): array
+    {
+        $own = self::database() === null ? null : self::worldData('map.towns');
+
+        return is_array($own) && $own ? $own : DB::connection('canary')->table('towns')->orderBy('name')->pluck('name', 'id')->all();
     }
 
     /** Maior número de jogadores online ao mesmo tempo. */
@@ -191,7 +205,8 @@ class GameWorld
         return $claimed->filter(fn (string $day) => (int) self::json($day) >= $today)->keys()->map(fn ($id) => (int) $id)->all();
     }
 
-    private static function worldData(string $name): mixed
+    /** Um dado que os scripts ou o servidor guardam do mundo do Kinetix. */
+    public static function worldData(string $name): mixed
     {
         return self::json(DB::connection('canary')->table(self::database().'.world_data')->where('name', $name)->value('value'));
     }

@@ -18,6 +18,7 @@ use Throwable;
  * vai para o log de auditoria e, quando mexe no acesso, avisa o jogador por e-mail.
  *
  * As que mexem no personagem só rodam com ele fora do jogo: o Canary regrava nome e posição ao salvar.
+ * O Kinetix pega o nome novo na próxima entrada; a posição, só ele muda.
  */
 class SupportActions
 {
@@ -116,6 +117,9 @@ class SupportActions
     /** Leva o personagem para o templo da cidade escolhida (personagem preso). */
     public static function moveToTemple(Account $account, object $player, int $townId, string $note, Account $staff): ?string
     {
+        if (GameWorld::database() !== null) {
+            return 'Neste mundo, só o servidor do jogo muda a posição de um personagem.';
+        }
         if ($error = self::offlineError($player)) {
             return $error;
         }

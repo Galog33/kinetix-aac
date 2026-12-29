@@ -2876,5 +2876,11 @@
   "Informações dos Mundos": "Information About the Worlds",
   "Filtros em uso": "Active filters",
   "Bestiário": "Bestiary",
-  "Proficiência de Arma": "Weapon Proficiency"
+  "Proficiência de Arma": "Weapon Proficiency",
+  "Neste mundo, só o servidor do jogo muda o dono de uma casa. Para dar ou tirar uma casa, entre nela e use o comando /owner.": "In this world, only the game server changes the owner of a house. To give or take a house, go inside it and use the /owner command.",
+  "Quem tem cada casa, aluguel, leilões e mudanças de dono marcadas.": "Who has each house, rent, auctions and scheduled ownership changes.",
+  "Mudança": "Change",
+  "Passa para": "Goes to",
+  "Oferecida a": "Offered to",
+  "O dono sai da casa": "The owner leaves the house"
 }
