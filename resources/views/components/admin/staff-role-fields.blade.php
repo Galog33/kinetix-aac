@@ -16,14 +16,14 @@
     $checkedWorlds = (array) old('worlds', $memberWorlds ?? []);
 @endphp
 <div {{ $attributes->class('space-y-3') }}>
-    <x-form-select name="role" label="Cargo" icon="shield-user" :options="$roles" :selected="$role" placeholder="Choose the post" mark="required" required />
+    <x-form-select name="role" :label="__('Cargo')" icon="shield-user" :options="$roles" :selected="$role" placeholder="{{ __('Escolha o cargo') }}" mark="required" required />
 
     @if ($multiWorld)
         <div>
-            <x-form.label>Worlds</x-form.label>
+            <x-form.label>{{ __('Mundos') }}</x-form.label>
             <div class="space-y-1.5">
-                <x-checkbox name="all_worlds" unchecked="0" :checked="$allWorlds" hint="Demarcate to limit your position to some worlds.">
-                    <strong>All the worlds</strong>
+                <x-checkbox name="all_worlds" unchecked="0" :checked="$allWorlds" hint="{{ __('Desmarque para limitar o cargo a alguns mundos.') }}">
+                    <strong>{{ __('Todos os mundos') }}</strong>
                 </x-checkbox>
                 <div class="grid grid-cols-2 gap-1.5 pl-5 sm:grid-cols-3">
                     @foreach ($worlds as $world)
@@ -32,11 +32,11 @@
                 </div>
             </div>
             <x-form.error name="worlds" />
-            <p class="rt-hint">The limit per world is to watch players and banish. The other permissions of the position are valid on the entire site.</p>
+            <p class="rt-hint">{{ __('O limite por mundo vale para ver jogadores e banir. As outras permissões do cargo valem no site todo.') }}</p>
         </div>
     @else
         <input type="hidden" name="all_worlds" value="1">
     @endif
 
-    <x-field name="reason" label="Reason" maxlength="255" mark="optional" hint="Fica no log de auditoria." />
+    <x-field name="reason" label="{{ __('Motivo') }}" maxlength="255" mark="optional" :hint="__('Fica no log de auditoria.')" />
 </div>

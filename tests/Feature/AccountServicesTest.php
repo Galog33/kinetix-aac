@@ -25,10 +25,10 @@ class AccountServicesTest extends TestCase
     {
         $acc = $this->account();
         $this->actingAs($acc)->get('/account/subscriptions')->assertOk()
-            ->assertSee('Time remaining from account')->assertSee('Sem tempo VIP ativo')->assertSee('You have no active signature.')->assertSee('Ver planos');
+            ->assertSee('Tempo restante da conta')->assertSee('Sem tempo VIP ativo')->assertSee('Você não tem nenhuma assinatura ativa.')->assertSee('Ver planos');
 
         DB::connection('canary')->table('accounts')->where('id', $acc->id)->update(['lastday' => time() + 10 * 86400]);
-        $this->actingAs($acc->fresh())->get('/account/subscriptions')->assertSee('10 VIP days');
+        $this->actingAs($acc->fresh())->get('/account/subscriptions')->assertSee('10 dias de VIP');
     }
 
     public function test_game_code_command_and_redeem(): void
@@ -44,7 +44,7 @@ class AccountServicesTest extends TestCase
         $row = DB::connection('canary')->table('accounts')->where('id', $acc->id)->first();
         $this->assertSame(100, (int) $row->coins_transferable);
         $this->assertGreaterThan(time() + 6 * 86400, (int) $row->lastday);
-        $this->get('/account/game-code')->assertSee($code)->assertSee('7 days of VIP + 100');
+        $this->get('/account/game-code')->assertSee($code)->assertSee('7 dias de VIP + 100');
 
         // Código de 1 uso não serve para outra conta.
         $other = Account::create(['name' => 'outra', 'email' => 'o@example.com', 'password' => sha1('x'), 'creation' => time()]);
@@ -55,19 +55,19 @@ class AccountServicesTest extends TestCase
     public function test_recovery_key_purchase_reveal_and_reset(): void
     {
         $acc = $this->account();
-        $this->actingAs($acc)->get('/account/recovery-key')->assertOk()->assertSee('Buy Recovery Key')->assertSee('/shop/recovery-key', false);
+        $this->actingAs($acc)->get('/account/recovery-key')->assertOk()->assertSee('Comprar Recovery Key')->assertSee('/shop/recovery-key', false);
 
         // Simula o pagamento confirmado pelo webhook.
         $order = ShopOrder::create(['account_id' => $acc->id, 'product_type' => 'recovery_key', 'product_id' => 'recovery-key', 'product_name' => 'Recovery Key', 'amount' => 990, 'currency' => 'brl']);
         Shop::markPaid($order);
         Shop::markPaid($order->fresh()); // repetido não troca a chave
 
-        $html = $this->get('/account/recovery-key')->assertSee('Write down your Recovery Key now')->getContent();
+        $html = $this->get('/account/recovery-key')->assertSee('Anote a sua Recovery Key agora')->getContent();
         preg_match('/<p class="rk-key"[^>]*>([A-Z0-9-]+)<\/p>/', $html, $m);
         $key = $m[1];
         $this->assertTrue(RecoveryKey::matches($acc->id, $key));
         $this->post('/account/recovery-key/confirm')->assertRedirect('/account/manage');
-        $this->get('/account/recovery-key')->assertDontSee($key)->assertSee('Active');
+        $this->get('/account/recovery-key')->assertDontSee($key)->assertSee('Ativa');
 
         auth()->logout();
         $this->post('/recover/key', ['account' => 'cliente', 'recovery_key' => 'ERRADA', 'password' => 'novasenha1', 'password_confirmation' => 'novasenha1'])->assertSessionHasErrors('recovery_key');

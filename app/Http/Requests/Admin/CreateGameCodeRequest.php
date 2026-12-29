@@ -35,8 +35,8 @@ class CreateGameCodeRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'prefix.regex' => 'The prefix must have 2 to 10 letters or numbers, without spaces.',
-            'custom_code.regex' => 'The code must be 4 to 32 letters, numbers or hyphens, without spaces.',
+            'prefix.regex' => 'O prefixo deve ter de 2 a 10 letras ou números, sem espaços.',
+            'custom_code.regex' => 'O código deve ter de 4 a 32 letras, números ou hífens, sem espaços.',
         ];
     }
 
@@ -44,13 +44,13 @@ class CreateGameCodeRequest extends FormRequest
     {
         return [function ($validator) {
             if ((int) $this->input('vip_days') <= 0 && (int) $this->input('coins') <= 0) {
-                $validator->errors()->add('coins', 'The code needs to give VIP days, coins or both.');
+                $validator->errors()->add('coins', 'O código precisa dar dias de VIP, coins ou os dois.');
             }
             if ($this->input('format') === 'custom' && (int) $this->input('count') !== 1) {
-                $validator->errors()->add('count', 'With custom code, create a code only (increase uses by code).');
+                $validator->errors()->add('count', 'Com código personalizado, crie um código só (aumente os usos por código).');
             }
             if ($this->input('format') === 'custom' && $this->filled('custom_code') && GameCode::matching((string) $this->input('custom_code'))->exists()) {
-                $validator->errors()->add('custom_code', 'There\'s already a code like this.');
+                $validator->errors()->add('custom_code', 'Já existe um código igual a este.');
             }
         }];
     }

@@ -77,7 +77,7 @@ class GameCode extends Model
 
     public function statusLabel(): string
     {
-        return ['active' => 'Active', 'used_up' => 'Esgotado', 'expired' => 'Expired'][$this->status()];
+        return ['active' => 'Ativo', 'used_up' => 'Esgotado', 'expired' => 'Expirado'][$this->status()];
     }
 
     public function statusVariant(): string
@@ -89,12 +89,12 @@ class GameCode extends Model
     {
         $parts = [];
         if ($this->vip_days) {
-            $parts[] = "{$this->vip_days} ".($this->vip_days === 1 ? 'day' : 'days').' of VIP';
+            $parts[] = "{$this->vip_days} ".($this->vip_days === 1 ? 'dia' : 'dias').' de VIP';
         }
         if ($this->coins) {
             $parts[] = number_format($this->coins, 0, ',', '.').' '.config('ot.shop.coins_name');
         }
 
-        return implode(' + ', $parts) ?: 'Nothing.';
+        return implode(' + ', $parts) ?: 'Nada';
     }
 }

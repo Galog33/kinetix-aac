@@ -47,7 +47,7 @@ class BazaarCancelTest extends TestCase
         $seller = $this->seller();
         $auction = $this->auction($seller, ['status' => 0, 'start_at' => time() + 3600]);
 
-        $this->actingAs($seller)->get("/bazaar/{$auction}")->assertOk()->assertSee('Cancel Auction')->assertSee('the fee is returned');
+        $this->actingAs($seller)->get("/bazaar/{$auction}")->assertOk()->assertSee('Cancelar Leilão')->assertSee('a taxa é devolvida');
         $this->actingAs($seller)->get('/bazaar/my-auctions')->assertOk()->assertSee("/bazaar/{$auction}/cancel", false);
         $this->actingAs($seller)->get('/bazaar')->assertOk()->assertDontSee("/bazaar/{$auction}/cancel", false);
         $this->actingAs($seller)->post("/bazaar/{$auction}/cancel")->assertRedirect('/bazaar/my-auctions')->assertSessionHas('status');
@@ -66,7 +66,7 @@ class BazaarCancelTest extends TestCase
         $seller = $this->seller();
         $auction = $this->auction($seller);
 
-        $this->actingAs($seller)->get("/bazaar/{$auction}")->assertOk()->assertSee('the fee is not returned');
+        $this->actingAs($seller)->get("/bazaar/{$auction}")->assertOk()->assertSee('a taxa não é devolvida');
         $this->actingAs($seller)->post("/bazaar/{$auction}/cancel")->assertRedirect('/bazaar/my-auctions');
 
         $this->assertSame(4, $this->auctionStatus($auction));
@@ -80,7 +80,7 @@ class BazaarCancelTest extends TestCase
         $bidder = $this->seller('bidder');
         foreach ([['current_bid' => 100, 'bid_limit' => 200, 'bidder_account_id' => $bidder->id], ['status' => 2], ['status' => 3], ['status' => 4]] as $extra) {
             $auction = $this->auction($seller, $extra);
-            $this->actingAs($seller)->get("/bazaar/{$auction}")->assertOk()->assertDontSee('Cancel Auction');
+            $this->actingAs($seller)->get("/bazaar/{$auction}")->assertOk()->assertDontSee('Cancelar Leilão');
             $this->actingAs($seller)->post("/bazaar/{$auction}/cancel")->assertRedirect("/bazaar/{$auction}")->assertSessionHasErrors('amount');
             $this->assertSame($extra['status'] ?? 1, $this->auctionStatus($auction));
             DB::connection('canary')->table('players')->where('name', 'Sorc For Sale')->update(['name' => "Sold {$auction}"]);
@@ -94,7 +94,7 @@ class BazaarCancelTest extends TestCase
 
         $this->post("/bazaar/{$auction}/cancel")->assertRedirect('/login');
         $other = $this->seller('other');
-        $this->actingAs($other)->get("/bazaar/{$auction}")->assertOk()->assertDontSee('Cancel Auction');
+        $this->actingAs($other)->get("/bazaar/{$auction}")->assertOk()->assertDontSee('Cancelar Leilão');
         $this->actingAs($other)->post("/bazaar/{$auction}/cancel")->assertNotFound();
         $this->assertSame(1, $this->auctionStatus($auction));
     }

@@ -2,19 +2,19 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Support\Facades\DB;
+use App\Support\GameWorld;
 
 /**
  * Estatísticas de Kills: jogadores mortos por cada criatura no último dia e na última semana.
- * O Canary não registra com data as criaturas mortas por jogadores, então só esse lado aparece.
+ * O jogo não registra com data as criaturas mortas por jogadores, então só esse lado aparece.
  */
 class KillStatsController extends Controller
 {
     public function index()
     {
         $now = time();
-        $rows = DB::connection('canary')->table('player_deaths')
-            ->where('time', '>=', $now - 7 * 86400)
+        $rows = GameWorld::deaths()
+            ->where('time', '>=', $now - 7 * 86400)->where('killed_by', '!=', '')
             ->selectRaw('CASE WHEN is_player = 1 THEN ? ELSE LOWER(killed_by) END as race', ['players'])
             ->selectRaw('SUM(CASE WHEN time >= ? THEN 1 ELSE 0 END) as day', [$now - 86400])
             ->selectRaw('COUNT(*) as week')

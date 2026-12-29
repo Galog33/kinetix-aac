@@ -52,8 +52,8 @@ class ForbiddenNameController extends Controller
             'match' => ['required', Rule::in(array_keys(ForbiddenName::MATCHES))],
             'reason' => ['nullable', 'string', 'max:120'],
         ], [
-            'term.regex' => 'Use only letters without accent, numbers and spaces (game names do not accept other characters).',
-            'term.unique' => 'This term is already in the list with this way of comparing.',
+            'term.regex' => 'Use só letras sem acento, números e espaços (nomes do jogo não aceitam outros caracteres).',
+            'term.unique' => 'Este termo já está na lista com esta forma de comparar.',
         ], ['term' => 'termo', 'match' => 'forma de comparar', 'reason' => 'motivo']);
 
         $rule = ForbiddenName::create($data + ['created_by' => $request->user()->id]);
@@ -61,7 +61,7 @@ class ForbiddenNameController extends Controller
         $existing = $this->existing($rule)->count();
 
         return redirect()->route('admin.names', $existing ? ['rule' => $rule->id] : [])->with('status', $existing
-            ? "\"{$rule->term}\" proibido para nomes novos. ".($existing >= self::EXISTING_LIMIT ? 'Muitos' : $existing).' character(s) already uses such a name: see below.'
+            ? "\"{$rule->term}\" proibido para nomes novos. ".($existing >= self::EXISTING_LIMIT ? 'Muitos' : $existing).' personagem(ns) já usa(m) um nome assim: veja abaixo.'
             : "\"{$rule->term}\" proibido para nomes novos.");
     }
 
@@ -83,7 +83,7 @@ class ForbiddenNameController extends Controller
     private function existing(ForbiddenName $rule): Collection
     {
         $term = $rule->term;
-        $query = Player::query()->where('deletion', 0)->select(['id', 'name', 'account_id', 'level', 'vocation']);
+        $query = Player::played()->where('deletion', 0)->select(['id', 'name', 'account_id', 'level', 'vocation']);
         $rule->match === 'exact'
             ? $query->whereRaw('LOWER(name) = ?', [$term])
             : $query->whereRaw('LOWER(name) LIKE ?', ['%'.addcslashes($term, '%_\\').'%']);

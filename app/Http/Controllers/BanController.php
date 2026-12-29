@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\CharacterOption;
+use App\Support\GameWorld;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -18,8 +19,8 @@ class BanController extends Controller
         $bans = (clone $active)->orderByDesc('banned_at')->paginate(50);
         $hidden = CharacterOption::where('hidden', true)->pluck('player_id')->all();
 
-        $bans->getCollection()->transform(function ($b) use ($db, $hidden) {
-            $b->name = $db->table('players')->where('account_id', $b->account_id)->where('deletion', 0)
+        $bans->getCollection()->transform(function ($b) use ($hidden) {
+            $b->name = GameWorld::characters()->where('account_id', $b->account_id)->where('deletion', 0)
                 ->whereNotIn('id', $hidden)->orderByDesc('level')->value('name');
             $b->permanent = $b->expires_at <= 0;
 

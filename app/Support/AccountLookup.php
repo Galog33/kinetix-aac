@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\AccountEvent;
 use App\Models\Canary\Account;
+use App\Models\Canary\PlayerOnline;
 use App\Models\ShopOrder;
 use App\Models\StaffMember;
 use App\Models\Ticket;
@@ -22,13 +23,13 @@ class AccountLookup
     public const ACCOUNT_TYPES = [1 => 'Normal', 2 => 'Tutor', 3 => 'Senior Tutor', 4 => 'Gamemaster', 5 => 'Community Manager', 6 => 'God'];
 
     /** `players.group_id` do Canary (data/XML/groups.xml). */
-    public const GROUPS = [1 => 'Player', 2 => 'Tutor', 3 => 'Senior Tutor', 4 => 'Gamemaster', 5 => 'Community Manager', 6 => 'God'];
+    public const GROUPS = [1 => 'Jogador', 2 => 'Tutor', 3 => 'Senior Tutor', 4 => 'Gamemaster', 5 => 'Community Manager', 6 => 'God'];
 
     /** Filtros rápidos da lista de contas. */
-    public const FILTERS = ['all' => 'All', 'online' => 'Online now', 'new' => 'New (7 days)', 'vip' => 'VIP', 'banned' => 'Banidas', 'staff' => 'Site staff'];
+    public const FILTERS = ['all' => 'Todas', 'online' => 'Online agora', 'new' => 'Novas (7 dias)', 'vip' => 'VIP', 'banned' => 'Banidas', 'staff' => 'Equipe do site'];
 
     /** Ordenações da lista de contas. */
-    public const SORTS = ['recent' => 'Latest', 'login' => 'Last login in the game', 'level' => 'Maior level', 'coins' => 'More coins'];
+    public const SORTS = ['recent' => 'Mais recentes', 'login' => 'Último login no jogo', 'level' => 'Maior level', 'coins' => 'Mais coins'];
 
     /** Uma conta pelo número, nome ou e-mail exatos (como no comando ot:staff e no painel da equipe). */
     public static function find(string $key): ?Account
@@ -66,7 +67,7 @@ class AccountLookup
                 ->orWhere('accounts.email', 'like', $like)
                 ->orWhereIn('accounts.id', fn ($sub) => $sub->from('players')->select('account_id')->where('name', 'like', $like))))
             ->when($filter === 'online', fn ($q) => $q->whereIn('accounts.id', fn ($sub) => $sub->from('players')->select('players.account_id')
-                ->join('players_online', 'players_online.player_id', '=', 'players.id')))
+                ->joinSub(GameWorld::online(), 'players_online', 'players_online.player_id', '=', 'players.id')))
             ->when($filter === 'new', fn ($q) => $q->where('accounts.creation', '>=', $now - 7 * 86400))
             ->when($filter === 'vip', fn ($q) => $q->where(fn ($q) => $q->where('accounts.premdays', '>', 0)->orWhere('accounts.lastday', '>', $now)))
             ->when($filter === 'banned', fn ($q) => $q->whereExists($activeBan))
@@ -74,11 +75,11 @@ class AccountLookup
             ->select('accounts.id', 'accounts.name', 'accounts.email', 'accounts.creation', 'accounts.premdays', 'accounts.lastday')
             ->selectRaw('accounts.coins + accounts.coins_transferable as total_coins')
             ->selectSub(fn ($q) => $q->from('players')->selectRaw('count(*)')->whereColumn('players.account_id', 'accounts.id')->where('deletion', 0), 'characters')
-            ->selectSub(fn ($q) => $q->from('players')->select('name')->whereColumn('players.account_id', 'accounts.id')->where('deletion', 0)->orderByDesc('level')->limit(1), 'main_character')
-            ->selectSub(fn ($q) => $q->from('players')->select('level')->whereColumn('players.account_id', 'accounts.id')->where('deletion', 0)->orderByDesc('level')->limit(1), 'main_level')
-            ->selectSub(fn ($q) => $q->from('players')->select('vocation')->whereColumn('players.account_id', 'accounts.id')->where('deletion', 0)->orderByDesc('level')->limit(1), 'main_vocation')
+            ->selectSub(fn ($q) => $q->fromSub(GameWorld::characters(), 'players')->select('name')->whereColumn('players.account_id', 'accounts.id')->where('deletion', 0)->orderByDesc('level')->limit(1), 'main_character')
+            ->selectSub(fn ($q) => $q->fromSub(GameWorld::characters(), 'players')->select('level')->whereColumn('players.account_id', 'accounts.id')->where('deletion', 0)->orderByDesc('level')->limit(1), 'main_level')
+            ->selectSub(fn ($q) => $q->fromSub(GameWorld::characters(), 'players')->select('vocation')->whereColumn('players.account_id', 'accounts.id')->where('deletion', 0)->orderByDesc('level')->limit(1), 'main_vocation')
             ->selectSub(fn ($q) => $q->from('players')->selectRaw('max(lastlogin)')->whereColumn('players.account_id', 'accounts.id'), 'last_login')
-            ->selectSub(fn ($q) => $q->from('players')->join('players_online', 'players_online.player_id', '=', 'players.id')
+            ->selectSub(fn ($q) => $q->from('players')->joinSub(GameWorld::online(), 'players_online', 'players_online.player_id', '=', 'players.id')
                 ->selectRaw('count(*)')->whereColumn('players.account_id', 'accounts.id'), 'online')
             ->selectSub(fn ($q) => $activeBan($q)->selectRaw('count(*)'), 'banned')
             ->when($sort === 'login', fn ($q) => $q->orderByDesc('last_login'))
@@ -106,7 +107,7 @@ class AccountLookup
         return [
             'total' => $db->table('accounts')->count(),
             'new7' => $db->table('accounts')->where('creation', '>=', $now - 7 * 86400)->count(),
-            'online' => $db->table('players_online')->join('players', 'players.id', '=', 'players_online.player_id')->distinct()->count('players.account_id'),
+            'online' => $db->table('players')->joinSub(GameWorld::online(), 'players_online', 'players_online.player_id', '=', 'players.id')->distinct()->count('players.account_id'),
             'banned' => $db->table('account_bans')->where(fn ($q) => $q->where('expires_at', '<=', 0)->orWhere('expires_at', '>', $now))->count(),
             'vip' => $db->table('accounts')->where(fn ($q) => $q->where('premdays', '>', 0)->orWhere('lastday', '>', $now))->count(),
             'daily' => collect(range(0, 29))->map(function (int $i) use ($start, $created) {
@@ -126,12 +127,12 @@ class AccountLookup
     {
         $db = DB::connection('canary');
 
-        $online = $db->table('players_online')->pluck('player_id')->flip();
-        $characters = $db->table('players')->where('account_id', $account->id)
+        $online = PlayerOnline::pluck('player_id')->flip();
+        $characters = GameWorld::characters()->where('account_id', $account->id)
             ->orderByDesc('level')
             ->get(['id', 'name', 'level', 'vocation', 'group_id', 'lastlogin', 'lastip', 'deletion', 'balance', 'town_id'])
             ->map(function ($p) use ($online) {
-                $p->vocation_name = config('ot.vocations')[$p->vocation] ?? 'Unknown';
+                $p->vocation_name = config('ot.vocations')[$p->vocation] ?? 'Desconhecida';
                 $p->group_name = self::GROUPS[(int) $p->group_id] ?? "Grupo {$p->group_id}";
                 $p->online = $online->has($p->id);
                 $p->ip = self::ip((int) $p->lastip);

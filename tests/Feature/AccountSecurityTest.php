@@ -27,7 +27,7 @@ class AccountSecurityTest extends TestCase
         foreach (['password', 'email', 'sessions', 'temp-password', 'connections'] as $page) {
             $this->get("/account/{$page}")->assertOk();
         }
-        $this->get('/account/connections')->assertSee('Google Account')->assertSee('Not Connected');
+        $this->get('/account/connections')->assertSee('Conta Google')->assertSee('Não Conectado');
     }
 
     public function test_change_email_requires_password_and_unique_address(): void
@@ -82,7 +82,7 @@ class AccountSecurityTest extends TestCase
         $account = $this->account();
         AccountConnection::create(['account_id' => $account->id, 'provider' => 'discord', 'provider_id' => '123', 'provider_name' => 'tester#1']);
 
-        $this->actingAs($account)->get('/account/connections')->assertSee('Connected as tester#1')->assertSee('Unlink');
+        $this->actingAs($account)->get('/account/connections')->assertSee('Conectado como tester#1')->assertSee('Desvincular');
         $this->delete('/account/connections/discord')->assertRedirect();
         $this->assertDatabaseMissing('account_connections', ['account_id' => $account->id]);
 

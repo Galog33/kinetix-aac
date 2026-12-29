@@ -56,7 +56,7 @@ class AdminChangelogTest extends TestCase
         Changelog::factory()->draft()->create(['version' => 'v14.8']);
         $this->actingAs($this->staff());
 
-        $this->get(route('admin.changelog'))->assertOk()->assertSee('v4.070')->assertSee('v14.8')->assertSee('Draft');
+        $this->get(route('admin.changelog'))->assertOk()->assertSee('v4.070')->assertSee('v14.8')->assertSee('Rascunho');
         $this->get(route('admin.changelog', ['type' => 'client']))->assertOk()->assertSee('v4.070')->assertDontSee('v14.8');
     }
 
@@ -90,7 +90,7 @@ class AdminChangelogTest extends TestCase
         Changelog::factory()->create(['type' => 'server', 'version' => 'v14.7']);
         $this->actingAs($this->staff());
 
-        $this->post(route('admin.changelog.store'), $this->payload())->assertSessionHasErrors(['version' => 'That version already exists in this category.']);
+        $this->post(route('admin.changelog.store'), $this->payload())->assertSessionHasErrors(['version' => 'Já existe essa versão nesta categoria.']);
         $this->post(route('admin.changelog.store'), $this->payload(['type' => 'client']))->assertSessionHasNoErrors();
         $this->assertSame(2, Changelog::count());
     }

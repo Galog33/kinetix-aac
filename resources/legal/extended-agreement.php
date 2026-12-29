@@ -2,44 +2,44 @@
 
 return [
     'title' => "Contrato Estendido {$server}",
-    'description' => 'Extended terms for paid services (VIP and Coins)',
+    'description' => 'Termos estendidos para serviços pagos (VIP e Coins)',
     'icon' => 'credit-card',
     'sections' => [
-        ['title' => 'Terms and Conditions for Paid Services', 'body' => '<p>Estes termos complementam o <a href="'.route('legal.show', 'agreement')."\" class=\"rt-link\">Contrato de Serviço</a> and define the conditions under which the administration of {$server} provides VIP time, Coins and subscriptions (the \"Paid Services\").</p>"],
+        ['title' => 'Termos e Condições para Serviços Pagos', 'body' => '<p>Estes termos complementam o <a href="'.route('legal.show', 'agreement')."\" class=\"rt-link\">Contrato de Serviço</a> e definem as condições em que a administração do {$server} fornece tempo VIP, Coins e assinaturas (os \"Serviços Pagos\").</p>"],
         ['title' => 'Objeto', 'clauses' => [
             'O tempo VIP libera, enquanto durar, os benefícios da conta VIP descritos na página <a href="'.route('vip').'" class="rt-link">VIP &amp; Loyalty</a>.',
-            'Coins are a virtual currency used only within the game and the site. They have no value in cash, no interest and cannot be exchanged back for money.',
-            'Subscriptions are charged every month and credit the benefit of the plan to each confirmed collection.',
+            'Coins são uma moeda virtual usada só dentro do jogo e do site. Não têm valor em dinheiro, não rendem juros e não podem ser trocados de volta por dinheiro.',
+            'Assinaturas são cobradas todo mês e creditam o benefício do plano a cada cobrança confirmada.',
         ]],
-        ['title' => 'Payment and Delivery', 'clauses' => [
-            'The Paid Services are paid in advance. Payments are processed by Stripe, and the card or PIX data never goes through our website.',
-            'Coins are credited as soon as payment is confirmed. VIP time is credited as soon as no account character is online.',
-            'If credit does not appear within 24 hours, open a ticket in the Payment category with the voucher.',
+        ['title' => 'Pagamento e Entrega', 'clauses' => [
+            'Os Serviços Pagos são pagos antecipadamente. Os pagamentos são processados pelo Stripe, e os dados do cartão ou do PIX nunca passam pelo nosso site.',
+            'Coins são creditados assim que o pagamento é confirmado. Tempo VIP é creditado assim que nenhum personagem da conta estiver online.',
+            'Se o crédito não aparecer em até 24 horas, abra um ticket na categoria Pagamento com o comprovante.',
         ]],
-        ['title' => 'Right of Dropout', 'clauses' => [
-            'You can give up the purchase in up to 7 days, without needing to justify, provided the Coins or VIP time purchased have not yet been used.',
-            'Confirmed withdrawal, the amount is returned by the same means of payment, within the payment processor\'s timeframe.',
-            'Coins spent and VIP time already started are not refunded, except in cases provided for in law.',
-            'Subscriptions may have the renewal cancelled at any time in the Shop; the period already paid continues to be valid until the end.',
+        ['title' => 'Direito de Desistência', 'clauses' => [
+            'Você pode desistir da compra em até 7 dias, sem precisar justificar, desde que os Coins ou o tempo VIP comprados ainda não tenham sido usados.',
+            'Confirmada a desistência, o valor é devolvido pelo mesmo meio de pagamento, no prazo do processador de pagamento.',
+            'Coins gastos e tempo VIP já iniciado não são reembolsados, salvo nos casos previstos em lei.',
+            'Assinaturas podem ter a renovação cancelada a qualquer momento na Loja; o período já pago continua valendo até o fim.',
         ]],
-        ['title' => 'End of Benefits', 'clauses' => [
-            'When the VIP time is up, the account is back free and the VIP benefits are no longer worth it.',
-            'Contesting an already credited payment (chargeback) without talking to the staff before can lead to the account blocking until the situation is resolved.',
+        ['title' => 'Fim dos Benefícios', 'clauses' => [
+            'Quando o tempo VIP acaba, a conta volta a ser gratuita e os benefícios VIP deixam de valer.',
+            'Contestar um pagamento já creditado (chargeback) sem falar antes com a equipe pode levar ao bloqueio da conta até a situação ser resolvida.',
         ]],
-        ['title' => 'Account Security', 'clauses' => [
-            'You are responsible for protecting your access data. Sharing the password is prohibited, and the staff never asks for your password.',
-            'The administration does not answer for Paid Services lost for account invasion caused by user carelessness.',
+        ['title' => 'Segurança da Conta', 'clauses' => [
+            'Você é responsável por proteger seus dados de acesso. Compartilhar a senha é proibido, e a equipe nunca pede a sua senha.',
+            'A administração não responde por Serviços Pagos perdidos por invasão da conta causada por descuido do usuário.',
         ]],
-        ['title' => 'Suspension and Exclusion', 'clauses' => [
-            'Contas punidas por violar as <a href="'.route('legal.show', 'rules').'" class="rt-link">Regras do Servidor</a> they are not entitled to reimbursement, nor to the VIP time that has ceased to be used during the punishment.',
-            'Before punishing for suspected use of prohibited programs, the staff can check the player within the game.',
+        ['title' => 'Suspensão e Exclusão', 'clauses' => [
+            'Contas punidas por violar as <a href="'.route('legal.show', 'rules').'" class="rt-link">Regras do Servidor</a> não têm direito a reembolso, nem do tempo VIP que deixou de ser usado durante a punição.',
+            'Antes de punir por suspeita de uso de programas proibidos, a equipe pode verificar o jogador dentro do jogo.',
         ]],
-        ['title' => 'Closure of the Service', 'clauses' => [
-            'If the server is closed, the notice will be published in advance and sales will be suspended from it.',
+        ['title' => 'Encerramento do Serviço', 'clauses' => [
+            'Se o servidor for encerrado, o aviso será publicado com antecedência e as vendas serão suspensas a partir dele.',
         ]],
-        ['title' => 'Final Provisions', 'clauses' => [
-            'These terms follow Brazilian laws, in particular the Civil Code and the Consumer Protection Code.',
-            'If any clause is considered invalid, the others continue to be valid.',
+        ['title' => 'Disposições Finais', 'clauses' => [
+            'Estes termos seguem as leis brasileiras, em especial o Código Civil e o Código de Defesa do Consumidor.',
+            'Se alguma cláusula for considerada inválida, as demais continuam valendo.',
             'Ao confirmar uma compra, você aceita estes termos eletronicamente, conforme o <a href="'.route('legal.show', 'membership').'" class="rt-link">Contrato de Adesão Eletrônico</a>.',
         ]],
     ],

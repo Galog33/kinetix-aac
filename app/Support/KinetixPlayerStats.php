@@ -27,11 +27,13 @@ class KinetixPlayerStats
 
     public static function refresh(): void
     {
-        if (! config('ot.kinetix_config')) {
+        // With OT_WORLD_DATABASE the site reads the game data live (GameWorld), so there is nothing to copy.
+        $world = Worlds::default();
+        if ($world->kinetixConfig === null || $world->database !== null) {
             return;
         }
 
-        $settings = KinetixConfig::read();
+        $settings = KinetixConfig::databaseNames($world);
         if ($settings === null) {
             return;
         }

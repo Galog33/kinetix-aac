@@ -76,13 +76,13 @@ class BazaarBidding
 
             $now = time();
             if ((int) $auction->status !== 1 || (int) $auction->start_at > $now || (int) $auction->end_at <= $now) {
-                self::fail('This auction isn\'t getting bids.');
+                self::fail('Este leilão não está recebendo lances.');
             }
             if ((int) $auction->seller_account_id === $accountId) {
-                self::fail('You can\'t bid on your own auction.');
+                self::fail('Você não pode dar lances no seu próprio leilão.');
             }
             if ($limit > (int) config('ot.bazaar.max_bid')) {
-                self::fail('Your bid goes beyond the maximum allowable amount.');
+                self::fail('Seu lance passa do valor máximo permitido.');
             }
 
             $state = [
@@ -91,11 +91,11 @@ class BazaarBidding
             ];
             $isLeader = $state['leader'] === $accountId && $state['current_bid'] > 0;
             if ($isLeader && $limit <= $state['bid_limit']) {
-                self::fail('You\'re already winning. '.self::coins($state['bid_limit']).'.');
+                self::fail('Você já está vencendo. Para subir seu limite, dê um lance maior que '.self::coins($state['bid_limit']).'.');
             }
             $minimum = self::minimumBid($state['start_bid'], $state['current_bid']);
             if (! $isLeader && $limit < $minimum) {
-                self::fail('Your thing was too low. '.self::coins($minimum).'.');
+                self::fail('Seu lance foi muito baixo. O lance mínimo é '.self::coins($minimum).'.');
             }
 
             $next = self::resolve($state, $accountId, $limit);
@@ -105,7 +105,7 @@ class BazaarBidding
 
             $balance = (int) $db->table('accounts')->where('id', $accountId)->lockForUpdate()->value('coins_transferable');
             if ($balance < $needed) {
-                self::fail('You need to '.self::coins($needed).' transferable to the booking of this bid (you have '.self::coins($balance).').');
+                self::fail('Você precisa de '.self::coins($needed).' transferíveis para a reserva deste lance (você tem '.self::coins($balance).').');
             }
 
             $name = (string) $db->table('players')->where('id', $auction->player_id)->value('name');

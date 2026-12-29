@@ -7,13 +7,13 @@
 
     Linha "Mín - Máx" dos filtros do Char Bazaar (Nível, Lance atual, Magic Level, Charm Points...).
 
-    <x-bazaar.range label="Nível" name="level" :min="$f['level_min']" :max="$f['level_max']" />
+    <x-bazaar.range :label="__('Nível')" name="level" :min="$f['level_min']" :max="$f['level_max']" />
 --}}
 <div {{ $attributes->class('bz-frow') }}>
     <label for="bz-{{ $name }}-min">{{ $label }}:</label>
     <div class="flex items-center gap-2">
-        <x-input id="bz-{{ $name }}-min" name="{{ $name }}_min" type="number" min="0" :value="$min" placeholder="Min" aria-label="{{ $label }} minimum" class="w-28" />
+        <x-input id="bz-{{ $name }}-min" name="{{ $name }}_min" type="number" min="0" :value="$min" placeholder="{{ __('Mín') }}" :aria-label="__(':label mínimo', ['label' => $label])" class="w-28" />
         <span>-</span>
-        <x-input name="{{ $name }}_max" type="number" min="0" :value="$max" placeholder="Max" aria-label="{{ $label }} maximum" class="w-28" />
+        <x-input name="{{ $name }}_max" type="number" min="0" :value="$max" placeholder="{{ __('Máx') }}" :aria-label="__(':label máximo', ['label' => $label])" class="w-28" />
     </div>
 </div>

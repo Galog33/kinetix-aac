@@ -15,12 +15,12 @@ class Changelog extends Model
 
     /** Categoria => [nome, ícone, explicação]. */
     public const TYPES = [
-        'client' => ['Client', 'monitor-down', 'Changes to the game client.'],
-        'server' => ['Server', 'server', 'Changes applied to the game world during a server save.'],
+        'client' => ['Cliente', 'monitor-down', 'Alterações no cliente do jogo que você baixa e instala.'],
+        'server' => ['Servidor', 'server', 'Alterações aplicadas ao mundo do jogo durante o server save.'],
     ];
 
     /** Situação no painel. */
-    public const STATUSES = ['draft' => 'Draft', 'scheduled' => 'Scheduled', 'published' => 'Published'];
+    public const STATUSES = ['draft' => 'Rascunho', 'scheduled' => 'Agendada', 'published' => 'Publicada'];
 
     protected $guarded = [];
 
@@ -69,7 +69,7 @@ class Changelog extends Model
     /** Data de publicação por extenso curto ("08 de dez. de 2026"). */
     public function dateLabel(): string
     {
-        return $this->published_at?->setTimezone(config('app.timezone'))->locale('en')->translatedFormat('M j, Y') ?? '—';
+        return $this->published_at?->setTimezone(config('app.timezone'))->locale('pt_BR')->translatedFormat('d \d\e M. \d\e Y') ?? '—';
     }
 
     public function status(): string

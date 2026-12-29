@@ -22,10 +22,14 @@ final readonly class World
         public ?string $canaryConfig,
         public ?string $createdAt,
         public int $creationTimestamp,
+        /** Banco do mundo no Kinetix (no mesmo MySQL das contas), ou null se o mundo é do Canary. */
+        public ?string $database = null,
+        /** Caminho do config.toml do mundo no Kinetix: PvP e rates (KinetixConfig). */
+        public ?string $kinetixConfig = null,
     ) {}
 
     /**
-     * @param  array{id?: int, slug?: string, name: string, game_host?: string, game_port?: int, location?: string, region?: string, pvp_type?: ?string, canary_config?: ?string, created_at?: ?string, creation_timestamp?: int}  $data
+     * @param  array{id?: int, slug?: string, name: string, game_host?: string, game_port?: int, location?: string, region?: string, pvp_type?: ?string, canary_config?: ?string, created_at?: ?string, creation_timestamp?: int, database?: ?string, kinetix_config?: ?string}  $data
      */
     public static function fromArray(array $data): self
     {
@@ -43,6 +47,8 @@ final readonly class World
             canaryConfig: ($data['canary_config'] ?? null) ?: null,
             createdAt: ($data['created_at'] ?? null) ?: null,
             creationTimestamp: (int) ($data['creation_timestamp'] ?? 0),
+            database: ($data['database'] ?? null) ?: null,
+            kinetixConfig: ($data['kinetix_config'] ?? null) ?: null,
         );
     }
 

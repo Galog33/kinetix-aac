@@ -1,31 +1,31 @@
 @extends('layouts.admin')
 
-@section('title', 'Economia')
+@section('title', __('Economia'))
 
 
 @section('header')
-    <x-admin.page-header title="Economia" :crumbs="['Financeiro' => null]"
-        description="Where the coins are born, where they are spent, how much gold there is and how the market is. Last 30 days, unless indicated." />
+    <x-admin.page-header :title="__('Economia')" :crumbs="[__('Financeiro') => null]"
+        description="{{ __('De onde as coins nascem, onde são gastas, quanto gold existe e como está o market. Últimos 30 dias, salvo indicação.') }}" />
 @endsection
 
 @section('content')
     <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <x-admin.kpi label="Coins created in the month" icon="sparkles"
-            :hint="$thisMonth['paidShare'] === null ? 'No coin created' : $thisMonth['paidShare'].'% came from payment'"
+        <x-admin.kpi label="{{ __('Coins criadas no mês') }}" icon="sparkles"
+            :hint="$thisMonth['paidShare'] === null ? __('Nenhuma coin criada') : __(':share% vieram de pagamento', ['share' => $thisMonth['paidShare']])"
             :alert="$thisMonth['paidShare'] !== null && $thisMonth['paidShare'] < 50"><x-number :value="$thisMonth['total']" /></x-admin.kpi>
-        <x-admin.kpi label="Spends on the game store" icon="shopping-bag" :hint="App\Support\DisplayNumber::format($store['purchases']).' compras'"><x-number :value="$store['total']" /></x-admin.kpi>
-        <x-admin.kpi label="Transferred between players" icon="repeat" :hint="App\Support\DisplayNumber::format($transfers['count']).' transfers'"><x-number :value="$transfers['total']" /></x-admin.kpi>
-        <x-admin.kpi label="Open fraud alerts" icon="shield-alert" :href="route('admin.fraud')" :alert="$openAlerts > 0"
-            :hint="$openAlerts ? 'Review the Anti-Fraud screen' : 'Nothing pending.'"><x-number :value="$openAlerts" /></x-admin.kpi>
+        <x-admin.kpi label="{{ __('Gastas na loja do jogo') }}" icon="shopping-bag" :hint="App\Support\DisplayNumber::format($store['purchases']).' '.__('compras')"><x-number :value="$store['total']" /></x-admin.kpi>
+        <x-admin.kpi label="{{ __('Transferidas entre jogadores') }}" icon="repeat" :hint="__(':number transferências', ['number' => App\Support\DisplayNumber::format($transfers['count'])])"><x-number :value="$transfers['total']" /></x-admin.kpi>
+        <x-admin.kpi label="{{ __('Alertas de fraude em aberto') }}" icon="shield-alert" :href="route('admin.fraud')" :alert="$openAlerts > 0"
+            :hint="$openAlerts ? __('Revise na tela de Antifraude') : __('Nada pendente')"><x-number :value="$openAlerts" /></x-admin.kpi>
     </div>
 
-    <x-admin.card title="Coins created per month" icon="sparkles" flush>
-        <x-slot:toolbar><span class="text-[11px] text-muted">Moving coins between accounts (Bazaar, transfers) does not create coins; only increases in the server total are included here.</span></x-slot:toolbar>
+    <x-admin.card title="{{ __('Coins criadas por mês') }}" icon="sparkles" flush>
+        <x-slot:toolbar><span class="text-[11px] text-muted">{{ __('Movimentar coins entre contas (Bazaar, transferências) não cria coins; aqui só entra o que aumenta o total do servidor.') }}</span></x-slot:toolbar>
         <x-table scroll class="min-w-max">
             <thead>
                 <tr>
-                    <th>Month</th><th class="text-right">Receita</th><th class="text-right">Vendidas</th><th class="text-right">Codes</th>
-                    <th class="text-right">Team</th><th class="text-right">Polls</th><th class="text-right">Other</th><th class="text-right">Total</th><th>Pagas</th>
+                    <th>{{ __('Mês') }}</th><th class="text-right">{{ __('Receita') }}</th><th class="text-right">{{ __('Vendidas') }}</th><th class="text-right">{{ __('Códigos') }}</th>
+                    <th class="text-right">{{ __('Equipe') }}</th><th class="text-right">{{ __('Enquetes') }}</th><th class="text-right">{{ __('Outras') }}</th><th class="text-right">Total</th><th>{{ __('Pagas') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -50,16 +50,16 @@
                 @endforeach
             </tbody>
         </x-table>
-        <x-slot:footer><p class="text-[11px] text-muted">"Others" are coins given by server command (ADD Coins) or scripts. Few coin paid in total is a sign of coins being created without cash entering.</p></x-slot:footer>
+        <x-slot:footer><p class="text-[11px] text-muted">{{ __('"Outras" são coins dadas por comando do servidor (ADD Coins) ou por scripts. Pouca coin paga no total é sinal de coins sendo criadas sem dinheiro entrando.') }}</p></x-slot:footer>
     </x-admin.card>
 
     <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
-        <x-admin.card title="What do you buy at the game store?" icon="shopping-bag" flush>
+        <x-admin.card title="{{ __('O que compram na loja do jogo') }}" icon="shopping-bag" flush>
             @if (! $store['top'])
-                <x-admin.empty icon="shopping-bag">No purchases at the game store in the last 30 days.</x-admin.empty>
+                <x-admin.empty icon="shopping-bag">{{ __('Nenhuma compra na loja do jogo nos últimos 30 dias.') }}</x-admin.empty>
             @else
                 <x-table>
-                    <thead><tr><th>Produto</th><th class="text-right">Shopping</th><th class="text-right">Coins</th></tr></thead>
+                    <thead><tr><th>{{ __('Produto') }}</th><th class="text-right">{{ __('Compras') }}</th><th class="text-right">Coins</th></tr></thead>
                     <tbody>
                         @foreach ($store['top'] as $item)
                             <tr><td>{{ $item['name'] }}</td><td class="text-right"><x-number :value="$item['count']" /></td><td class="text-right"><x-number :value="$item['coins']" /></td></tr>
@@ -69,12 +69,12 @@
             @endif
         </x-admin.card>
 
-        <x-admin.card title="Who else has been transferred?" icon="repeat" flush>
+        <x-admin.card title="{{ __('Quem mais recebeu coins transferidas') }}" icon="repeat" flush>
             @if (! $transfers['top'])
-                <x-admin.empty icon="repeat">No transfers between players in the last 30 days.</x-admin.empty>
+                <x-admin.empty icon="repeat">{{ __('Nenhuma transferência entre jogadores nos últimos 30 dias.') }}</x-admin.empty>
             @else
                 <x-table>
-                    <thead><tr><th>Account</th><th class="text-right">Transfers</th><th class="text-right">Coins</th></tr></thead>
+                    <thead><tr><th>{{ __('Conta') }}</th><th class="text-right">{{ __('Transferências') }}</th><th class="text-right">Coins</th></tr></thead>
                     <tbody>
                         @foreach ($transfers['top'] as $row)
                             <tr>
@@ -90,13 +90,13 @@
     </div>
 
     <div class="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_2fr]">
-        <x-admin.card title="Gold in the bank" icon="landmark" flush>
-            <x-slot:toolbar><span class="text-[11px] text-muted"><strong><x-gold :value="$gold['total']" compact /></strong> em <x-number :value="$gold['holders']" /> Gold in the backpack and in the depot doesn't go in.</span></x-slot:toolbar>
+        <x-admin.card title="{{ __('Gold no banco') }}" icon="landmark" flush>
+            <x-slot:toolbar><span class="text-[11px] text-muted"><strong><x-gold :value="$gold['total']" compact /></strong> {{ __('em') }} <x-number :value="$gold['holders']" /> {{ __('personagens. Gold na mochila e no depot não entra.') }}</span></x-slot:toolbar>
             @if (! $gold['top'])
-                <x-admin.empty icon="landmark">No golden characters on the bench.</x-admin.empty>
+                <x-admin.empty icon="landmark">{{ __('Nenhum personagem com gold no banco.') }}</x-admin.empty>
             @else
                 <x-table>
-                    <thead><tr><th>Character</th><th class="text-right">Bank</th></tr></thead>
+                    <thead><tr><th>{{ __('Personagem') }}</th><th class="text-right">{{ __('Banco') }}</th></tr></thead>
                     <tbody>
                         @foreach ($gold['top'] as $p)
                             <tr>
@@ -109,13 +109,13 @@
             @endif
         </x-admin.card>
 
-        <x-admin.card title="Market: more traded items" icon="scale" flush>
-            <x-slot:toolbar><span class="text-[11px] text-muted"><strong><x-number :value="$market['trades']" /></strong> moving sales <strong><x-gold :value="$market['volume']" compact /></strong>. Change: average price over the last seven days compared with the previous period.</span></x-slot:toolbar>
+        <x-admin.card title="{{ __('Market: itens mais negociados') }}" icon="scale" flush>
+            <x-slot:toolbar><span class="text-[11px] text-muted"><strong><x-number :value="$market['trades']" /></strong> {{ __('vendas movimentando') }} <strong><x-gold :value="$market['volume']" compact /></strong>. {{ __('Variação: preço médio dos últimos 7 dias contra o período anterior.') }}</span></x-slot:toolbar>
             @if (! $market['top'])
-                <x-admin.empty icon="scale">No market sale in the last 30 days.</x-admin.empty>
+                <x-admin.empty icon="scale">{{ __('Nenhuma venda no market nos últimos 30 dias.') }}</x-admin.empty>
             @else
                 <x-table scroll class="min-w-max">
-                    <thead><tr><th>Item</th><th class="text-right">Sales</th><th class="text-right">Gold movimentado</th><th class="text-right">Average price (7 days)</th><th>Difference</th></tr></thead>
+                    <thead><tr><th>Item</th><th class="text-right">{{ __('Vendas') }}</th><th class="text-right">{{ __('Gold movimentado') }}</th><th class="text-right">{{ __('Preço médio (7 dias)') }}</th><th>{{ __('Variação') }}</th></tr></thead>
                     <tbody>
                         @foreach ($market['top'] as $item)
                             <tr>

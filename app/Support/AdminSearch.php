@@ -35,28 +35,28 @@ class AdminSearch
         $groups = [];
 
         if ($canSeePlayers) {
-            $groups[] = ['label' => 'Accounts', 'items' => self::accounts($term)];
-            $groups[] = ['label' => 'Characters', 'items' => self::characters($term)];
+            $groups[] = ['label' => 'Contas', 'items' => self::accounts($term)];
+            $groups[] = ['label' => 'Personagens', 'items' => self::characters($term)];
         }
         if (Gate::forUser($staff)->allows(StaffPermission::TicketsReply->value)) {
             $groups[] = ['label' => 'Tickets', 'items' => self::tickets($term)];
         }
         if (ctype_digit($term) && Gate::forUser($staff)->allows(StaffPermission::PaymentsView->value)) {
-            $groups[] = ['label' => 'Payments', 'items' => self::orders((int) $term)];
+            $groups[] = ['label' => 'Pagamentos', 'items' => self::orders((int) $term)];
         }
 
         $groups = array_values(array_filter($groups, fn (array $group) => $group['items'] !== []));
 
         $more = [];
         if ($canSeePlayers) {
-            $more[] = ['label' => "All accounts with \"{$term}\"", 'hint' => 'Full account search', 'icon' => 'user-search', 'href' => route('admin.players', ['q' => $term])];
-            $more[] = ['label' => "Quem tem o item \"{$term}\"", 'hint' => 'Item Search', 'icon' => 'package-search', 'href' => route('admin.items', ['q' => $term])];
+            $more[] = ['label' => "Todas as contas com \"{$term}\"", 'hint' => 'Busca completa em Contas', 'icon' => 'user-search', 'href' => route('admin.players', ['q' => $term])];
+            $more[] = ['label' => "Quem tem o item \"{$term}\"", 'hint' => 'Busca de itens', 'icon' => 'package-search', 'href' => route('admin.items', ['q' => $term])];
         }
         if (Gate::forUser($staff)->allows(StaffPermission::TicketsReply->value)) {
-            $more[] = ['label' => "Tickets com \"{$term}\"", 'hint' => 'Complete Search in Tickets', 'icon' => 'life-buoy', 'href' => route('admin.tickets', ['search' => $term])];
+            $more[] = ['label' => "Tickets com \"{$term}\"", 'hint' => 'Busca completa em Tickets', 'icon' => 'life-buoy', 'href' => route('admin.tickets', ['search' => $term])];
         }
         if ($more) {
-            $groups[] = ['label' => 'Search in', 'items' => $more];
+            $groups[] = ['label' => 'Buscar em', 'items' => $more];
         }
 
         return $groups;
@@ -73,7 +73,7 @@ class AdminSearch
             ->orderByRaw('CASE WHEN id = ? THEN 0 ELSE 1 END', [ctype_digit($term) ? (int) $term : 0])
             ->orderByDesc('id')->limit(self::PER_GROUP)->get(['id', 'name', 'email'])
             ->map(fn ($a) => [
-                'label' => (string) $a->name, 'hint' => "Account {$a->id} · {$a->email}", 'icon' => 'user',
+                'label' => (string) $a->name, 'hint' => "Conta {$a->id} · {$a->email}", 'icon' => 'user',
                 'href' => route('admin.players.show', $a->id),
             ])->all();
     }
@@ -84,12 +84,12 @@ class AdminSearch
         $like = '%'.addcslashes($term, '%_\\').'%';
         $vocations = (array) config('ot.vocations');
 
-        return DB::connection('canary')->table('players')->where('deletion', 0)->where('name', 'like', $like)
+        return GameWorld::characters()->where('deletion', 0)->where('name', 'like', $like)
             ->orderByRaw('CASE WHEN name = ? THEN 0 ELSE 1 END', [$term])->orderByDesc('level')
             ->limit(self::PER_GROUP)->get(['name', 'level', 'vocation', 'account_id'])
             ->map(fn ($p) => [
                 'label' => (string) $p->name,
-                'hint' => implode(' · ', array_filter([$vocations[$p->vocation] ?? null, 'Level '.DisplayNumber::format($p->level), "Account {$p->account_id}"])),
+                'hint' => implode(' · ', array_filter([$vocations[$p->vocation] ?? null, 'Level '.DisplayNumber::format($p->level), "Conta {$p->account_id}"])),
                 'icon' => 'swords', 'href' => route('admin.players.show', ['account' => $p->account_id, 'tab' => 'characters']),
             ])->all();
     }
@@ -117,7 +117,7 @@ class AdminSearch
 
         return $order ? [[
             'label' => "Pedido #{$order->id} · {$order->product_name}",
-            'hint' => (ShopOrder::STATUSES[$order->status] ?? $order->status).' · '.Shop::money((int) $order->amount, $order->currency)." · Account {$order->account_id}",
+            'hint' => (ShopOrder::STATUSES[$order->status] ?? $order->status).' · '.Shop::money((int) $order->amount, $order->currency)." · Conta {$order->account_id}",
             'icon' => 'receipt', 'href' => route('admin.payments.show', $order),
         ]] : [];
     }

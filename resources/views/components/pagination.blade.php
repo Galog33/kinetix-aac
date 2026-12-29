@@ -1,18 +1,18 @@
-@props(['paginator', 'label' => 'registros'])
-{{-- Paginação numerada (Rankings, Bazar, Guildas...). Ex.: <x-pagination :paginator="$guilds" label="guildas" /> --}}
+@props(['paginator', 'label' => __('registros')])
+{{-- Paginação numerada (Rankings, Bazar, Guildas...). Ex.: <x-pagination :paginator="$guilds" :label="__('guildas')" /> --}}
 @if ($paginator->total() > 0)
     @php
         $cur = $paginator->currentPage(); $last = $paginator->lastPage();
         $from = max(1, min($cur - 2, $last - 4)); $to = min($last, $from + 4);
-        $links = [['chevrons-left', $cur > 1 ? 1 : null, 'First Page'], ['chevron-left', $cur > 1 ? $cur - 1 : null, 'Previous Page']];
+        $links = [['chevrons-left', $cur > 1 ? 1 : null, __('Primeira Página')], ['chevron-left', $cur > 1 ? $cur - 1 : null, __('Página Anterior')]];
         foreach (range($from, $to) as $n) { $links[] = [null, $n === $cur ? null : $n, (string) $n, $n === $cur]; }
-        $links[] = ['chevron-right', $cur < $last ? $cur + 1 : null, 'Next Page'];
-        $links[] = ['chevrons-right', $cur < $last ? $last : null, 'Last Page'];
+        $links[] = ['chevron-right', $cur < $last ? $cur + 1 : null, __('Próxima Página')];
+        $links[] = ['chevrons-right', $cur < $last ? $last : null, __('Última Página')];
     @endphp
     <div class="py-3 flex flex-col items-center gap-2">
-        <div class="text-[10px] text-muted">Showing <x-number :value="$paginator->firstItem()" />-<x-number :value="$paginator->lastItem()" /> of <x-number :value="$paginator->total()" /> {{ $label }}</div>
+        <div class="text-[10px] text-muted">{{ __('Mostrando') }} <x-number :value="$paginator->firstItem()" />-<x-number :value="$paginator->lastItem()" /> {{ __('de') }} <x-number :value="$paginator->total()" /> {{ $label }}</div>
         @if ($paginator->hasPages())
-            <nav class="flex flex-wrap items-center justify-center gap-1" aria-label="Pages">
+            <nav class="flex flex-wrap items-center justify-center gap-1" aria-label="{{ __('Páginas') }}">
                 @foreach ($links as $link)
                     @php
                         [$ico, $target, $text] = $link;

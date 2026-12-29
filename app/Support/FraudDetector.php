@@ -54,7 +54,7 @@ class FraudDetector
             $rows = $ledger[$order->id] ?? collect();
             if ($order->status === 'paid' && $order->coins_credited_at && $rows->isEmpty()) {
                 $new += (int) (bool) FraudAlert::raise('credit_missing', "order:{$order->id}", $order->account_id, 'danger',
-                    "Order #{$order->id} is marked as credited, but the coins are missing from the ledger",
+                    "Pedido #{$order->id} consta como creditado, mas as coins não aparecem no extrato",
                     ['Pedido' => "#{$order->id}", 'Coins' => $order->coins, 'Creditado em' => $order->coins_credited_at->format('d/m/Y H:i')]);
             }
             if ($rows->count() > 1) {
@@ -68,8 +68,8 @@ class FraudDetector
             $order = $orders[$orderId] ?? null;
             if (! $order || $order->status !== 'paid' || (int) $rows->first()->account_id !== (int) $order->account_id) {
                 $new += (int) (bool) FraudAlert::raise('credit_orphan', "order:{$orderId}", (int) $rows->first()->account_id, 'danger',
-                    "Coins credited as \"Request #{$orderId}\" without a paid request from that account",
-                    ['Referred order' => "#{$orderId}", 'Coins' => (int) $rows->sum('amount'), 'Order status' => $order?->status ?? 'does not exist']);
+                    "Coins creditadas como \"pedido #{$orderId}\" sem um pedido pago dessa conta",
+                    ['Pedido citado' => "#{$orderId}", 'Coins' => (int) $rows->sum('amount'), 'Situação do pedido' => $order?->status ?? 'não existe']);
             }
         }
 
@@ -90,9 +90,9 @@ class FraudDetector
                     return;
                 }
                 $new += (int) (bool) FraudAlert::raise('new_account_transfer', "account:{$accountId}", (int) $accountId, 'warning',
-                    "Account created less than {$cfg['new_account_days']} days received {$total} coins transferred",
-                    ['Coins received' => $total, 'Transfers' => $rows->count(), 'De' => self::senders($rows)->implode(', '),
-                        'Account created on' => Carbon::createFromTimestamp((int) $rows->first()->creation)->format('d/m/Y')]);
+                    "Conta criada há menos de {$cfg['new_account_days']} dias recebeu {$total} coins transferidas",
+                    ['Coins recebidas' => $total, 'Transferências' => $rows->count(), 'De' => self::senders($rows)->implode(', '),
+                        'Conta criada em' => Carbon::createFromTimestamp((int) $rows->first()->creation)->format('d/m/Y')]);
             });
 
         return $new;
@@ -111,8 +111,8 @@ class FraudDetector
                 }
                 // Um alerta por conta e semana: se o padrão continuar, a equipe vê de novo na semana seguinte.
                 $new += (int) (bool) FraudAlert::raise('transfer_funnel', "account:{$accountId}:".now()->format('o-W'), (int) $accountId, 'warning',
-                    "{$senders->count()} different characters sent coins to this account in {$cfg['funnel_days']} days",
-                    ['Coins received' => (int) $rows->sum('coin_amount'), 'De' => $senders->implode(', ')]);
+                    "{$senders->count()} personagens diferentes mandaram coins para esta conta em {$cfg['funnel_days']} dias",
+                    ['Coins recebidas' => (int) $rows->sum('coin_amount'), 'De' => $senders->implode(', ')]);
             });
 
         return $new;
@@ -136,7 +136,7 @@ class FraudDetector
                 }
                 $to = $sent->map(fn ($r) => substr($r->description, strlen('You transferred this amount to ')))->unique()->implode(', ');
                 $new += (int) (bool) FraudAlert::raise('buy_then_transfer', "order:{$order->id}", $order->account_id, 'warning',
-                    "Bought {$order->coins} coins (order #{$order->id}) and transferred {$coins} within {$cfg['buy_transfer_hours']} hours",
+                    "Comprou {$order->coins} coins (pedido #{$order->id}) e transferiu {$coins} em até {$cfg['buy_transfer_hours']} h",
                     ['Pedido' => "#{$order->id}", 'Pago em' => $order->paid_at->format('d/m/Y H:i'), 'Transferidas' => $coins, 'Para' => $to]);
             });
 
@@ -151,14 +151,14 @@ class FraudDetector
         StaffAuditLog::where('action', 'coins.adjust')->where('created_at', '>=', now()->subDays(self::LOOKBACK_DAYS))->with('actor')->get()
             ->each(function (StaffAuditLog $log) use ($limit, &$new) {
                 $amount = (int) ($log->data['amount'] ?? 0);
-                $details = ['Quem ajustou' => $log->actor?->name ?? '—', 'Coins' => $amount, 'Motivo' => $log->reason ?? '—', 'When' => $log->created_at->format('d/m/Y H:i')];
+                $details = ['Quem ajustou' => $log->actor?->name ?? '—', 'Coins' => $amount, 'Motivo' => $log->reason ?? '—', 'Quando' => $log->created_at->format('d/m/Y H:i')];
                 if (abs($amount) >= $limit) {
                     $new += (int) (bool) FraudAlert::raise('staff_large_adjust', "log:{$log->id}", $log->target_id, 'info',
                         "Ajuste de {$amount} coins feito por {$details['Quem ajustou']}", $details);
                 }
                 if ($amount > 0 && $log->account_id && $log->target_id && self::shareIp((int) $log->account_id, (int) $log->target_id)) {
                     $new += (int) (bool) FraudAlert::raise('staff_related_adjust', "log:{$log->id}", $log->target_id, 'danger',
-                        "{$details['Quem ajustou']} gave {$amount} coins to an account that uses the same IP as it", $details);
+                        "{$details['Quem ajustou']} deu {$amount} coins para uma conta que usa o mesmo IP que ele", $details);
                 }
             });
 
@@ -181,8 +181,8 @@ class FraudDetector
                     return;
                 }
                 $new += (int) (bool) FraudAlert::raise('bazaar_shared_ip', "auction:{$row->auction}:{$row->bidder}", (int) $row->bidder, 'warning',
-                    "Bid on {$row->name}, sold by an account using the same IP",
-                    ['Auction' => "#{$row->auction} ({$row->name})", 'Seller account' => "#{$row->seller}"]);
+                    "Deu lance no leilão de {$row->name}, vendido por uma conta do mesmo IP",
+                    ['Leilão' => "#{$row->auction} ({$row->name})", 'Conta do vendedor' => "#{$row->seller}"]);
             });
 
         return $new;

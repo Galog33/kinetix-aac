@@ -27,26 +27,26 @@ class GuildInviteController extends Controller
             ->first(['id', 'name']);
 
         if (! $player) {
-            return $fail('Character not found.');
+            return $fail('Personagem não encontrado.');
         }
         if (CharacterDeletion::where('player_id', $player->id)->exists()) {
-            return $fail("{$player->name} is scheduled for deletion.");
+            return $fail("{$player->name} está agendado para exclusão.");
         }
         $memberOf = Guilds::db()->table('guild_membership')->where('player_id', $player->id)->value('guild_id');
         if ($memberOf) {
-            return $fail((int) $memberOf === (int) $guild->id ? "{$player->name} is already a member of the guild." : "{$player->name} is already in another guild.");
+            return $fail((int) $memberOf === (int) $guild->id ? "{$player->name} já é membro da guilda." : "{$player->name} já está em outra guilda.");
         }
         if (Guilds::db()->table('guild_invites')->where('guild_id', $guild->id)->where('player_id', $player->id)->exists()) {
-            return $fail("{$player->name} has already been invited.");
+            return $fail("{$player->name} já foi convidado.");
         }
         if (Guilds::db()->table('character_auctions')->where('player_id', $player->id)->whereIn('status', [0, 1, 2])->exists()) {
-            return $fail("{$player->name} is being auctioned in the Char Bazaar.");
+            return $fail("{$player->name} está em leilão no Char Bazaar.");
         }
 
         Guilds::db()->table('guild_invites')->insert(['player_id' => $player->id, 'guild_id' => $guild->id, 'date' => time()]);
         GuildEvent::record($guild->id, 'invited', $player->name);
 
-        return back()->with('status', "{$player->name} was invited to the guild.");
+        return back()->with('status', "{$player->name} foi convidado para a guilda.");
     }
 
     public function destroy(string $name, int $player): RedirectResponse
@@ -56,7 +56,7 @@ class GuildInviteController extends Controller
         $this->invite($guild->id, $player)->delete() ?: abort(404);
         GuildEvent::record($guild->id, 'invite_cancelled', Guilds::db()->table('players')->where('id', $player)->value('name'));
 
-        return back()->with('status', 'Invitation cancelled.');
+        return back()->with('status', 'Convite cancelado.');
     }
 
     public function accept(Request $request, string $name, int $player): RedirectResponse
@@ -71,7 +71,7 @@ class GuildInviteController extends Controller
         Guilds::join($guild->id, $character->id);
         GuildEvent::record($guild->id, 'joined', $character->name, actor: $character->name);
 
-        return redirect()->route('guilds.show', $guild->name)->with('status', "{$character->name} is now a member of {$guild->name}.");
+        return redirect()->route('guilds.show', $guild->name)->with('status', "{$character->name} agora é membro de {$guild->name}.");
     }
 
     public function decline(Request $request, string $name, int $player): RedirectResponse

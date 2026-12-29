@@ -3,7 +3,8 @@
 namespace App\Support;
 
 /**
- * Tipo de PvP do mundo, lido do `worldType` do config.lua do Canary (OT_CANARY_CONFIG).
+ * Tipo de PvP do mundo, lido do config.toml se ele for do Kinetix (OT_KINETIX_CONFIG) ou do `worldType` do
+ * config.lua do Canary (OT_CANARY_CONFIG).
  *
  * Aceita os 5 nomes oficiais (open-pvp, optional-pvp, hardcore-pvp, retro-open-pvp, retro-hardcore-pvp) e os
  * nomes antigos do Canary (expert-pvp, retro-pvp, pvp, no-pvp, pvp-enforced). O client fala em
@@ -37,9 +38,6 @@ class CanaryWorld
     public static function pvpType(?World $world = null): int
     {
         $world ??= Worlds::default();
-        if ($world->id === Worlds::default()->id && ($native = KinetixConfig::read())) {
-            return array_search($native['pvp'], self::PVP_TYPES, true);
-        }
         if ($world->pvpType && ($number = array_search($world->pvpType, self::PVP_TYPES, true)) !== false) {
             return $number;
         }
@@ -52,10 +50,14 @@ class CanaryWorld
         return self::PVP_TYPES[self::pvpType($world)];
     }
 
-    /** Valor de `worldType` no config.lua do mundo, ou null se o arquivo não estiver configurado. */
+    /** `worldType` na configuração do mundo, ou null se o arquivo não estiver configurado. */
     public static function configWorldType(?World $world = null): ?string
     {
-        $path = ($world ?? Worlds::default())->canaryConfig;
+        $world ??= Worlds::default();
+        if ($world->kinetixConfig !== null) {
+            return KinetixConfig::worldType($world);
+        }
+        $path = $world->canaryConfig;
         if (! $path || ! is_file($path)) {
             return null;
         }

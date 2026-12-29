@@ -11,22 +11,22 @@
     <x-admin.coin-ledger :rows="$ledger" :show-account="false" />
 --}}
 @if (collect($rows instanceof Illuminate\Contracts\Pagination\Paginator ? $rows->items() : $rows)->isEmpty())
-    <x-admin.empty icon="coins">No movement of coins.</x-admin.empty>
+    <x-admin.empty icon="coins">{{ __('Nenhuma movimentação de coins.') }}</x-admin.empty>
 @else
     <x-table scroll {{ $attributes->class('min-w-max') }}>
         <thead>
             <tr>
-                <th>Date</th>
-                @if ($showAccount)<th>Account</th>@endif
-                <th>Description</th>
-                <th>Type</th>
-                <th class="text-right">Amount</th>
+                <th>{{ __('Data') }}</th>
+                @if ($showAccount)<th>{{ __('Conta') }}</th>@endif
+                <th>{{ __('Descrição') }}</th>
+                <th>{{ __('Tipo') }}</th>
+                <th class="text-right">{{ __('Valor') }}</th>
             </tr>
         </thead>
         <tbody>
             @foreach ($rows as $row)
                 @php($large = $row->amount >= App\Support\CoinLedger::LARGE)
-                <tr @class(['rt-admin-row-alert' => $large]) @if ($large) title="Large transaction (at least {{ App\Support\DisplayNumber::format(App\Support\CoinLedger::LARGE) }} coins)" @endif>
+                <tr @class(['rt-admin-row-alert' => $large]) @if ($large) title="{{ __('Movimentação alta (a partir de :large coins)', ['large' => App\Support\DisplayNumber::format(App\Support\CoinLedger::LARGE)]) }}" @endif>
                     <td class="whitespace-nowrap">{{ $row->timestamp ? Illuminate\Support\Carbon::parse($row->timestamp)->format('d/m/Y H:i') : '—' }}</td>
                     @if ($showAccount)
                         <td><a href="{{ route('admin.players.show', ['account' => $row->account_id, 'tab' => 'coins']) }}" class="rt-link">{{ $row->account_name ?? '#'.$row->account_id }}</a></td>

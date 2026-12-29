@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\GuildEvent;
 use App\Models\GuildProfile;
 use App\Models\StaffAuditLog;
+use App\Support\GameWorld;
 use App\Support\GuildLogo;
 use App\Support\GuildModeration;
 use App\Support\Guilds;
@@ -65,16 +66,16 @@ class GuildModerationController extends Controller
 
         $text = $field === 'motd' ? trim((string) $row->motd) : (string) $row->description;
         if ($text === '') {
-            return back()->with('status', 'There was no text to delete.');
+            return back()->with('status', 'Não havia texto para apagar.');
         }
         $field === 'motd'
             ? Guilds::db()->table('guilds')->where('id', $row->id)->update(['motd' => ''])
             : GuildProfile::where('guild_id', $row->id)->update(['description' => null]);
 
-        $what = $field === 'motd' ? 'deleted the message of the day' : 'deleted the description';
+        $what = $field === 'motd' ? 'apagou a mensagem do dia' : 'apagou a descrição';
         $this->record($row, "guild.clear_{$field}", $what, $reason, ['text' => mb_strimwidth($text, 0, 300, '…')]);
 
-        return back()->with('status', $field === 'motd' ? 'Message of the day erased.' : 'Description deleted.');
+        return back()->with('status', $field === 'motd' ? 'Mensagem do dia apagada.' : 'Descrição apagada.');
     }
 
     public function removeLogo(Request $request, int $guild): RedirectResponse
@@ -88,7 +89,7 @@ class GuildModerationController extends Controller
         GuildProfile::where('guild_id', $row->id)->update(['logo_path' => null]);
         $this->record($row, 'guild.remove_logo', 'removeu o logo', $reason);
 
-        return back()->with('status', 'The guild goes back to using the standard shield.');
+        return back()->with('status', 'Logo removido. A guilda volta a usar o escudo padrão.');
     }
 
     /** Trava ou libera o perfil: travado, líder e vice não mudam descrição, mensagem do dia nem logo. */
@@ -102,11 +103,11 @@ class GuildModerationController extends Controller
         GuildProfile::updateOrCreate(['guild_id' => $row->id], $locking
             ? ['locked_at' => now(), 'locked_reason' => $reason]
             : ['locked_at' => null, 'locked_reason' => null]);
-        $this->record($row, $locking ? 'guild.lock' : 'guild.unlock', $locking ? 'locked the guild profile' : 'released the guild profile', $reason);
+        $this->record($row, $locking ? 'guild.lock' : 'guild.unlock', $locking ? 'travou o perfil da guilda' : 'liberou o perfil da guilda', $reason);
 
         return back()->with('status', $locking
-            ? 'Leader and vice can\'t change description, message of the day and then until someone clears it.'
-            : 'Leader and vice president are back to editing.');
+            ? 'Perfil travado. Líder e vice não conseguem mudar descrição, mensagem do dia e logo até alguém liberar.'
+            : 'Perfil liberado. Líder e vice voltam a poder editar.');
     }
 
     /** Troca o nome (ofensivo, golpe...). Segue as regras de nome de guilda, inclusive os nomes proibidos. */
@@ -117,17 +118,17 @@ class GuildModerationController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:40'],
             'reason' => ['required', 'string', 'min:5', 'max:255'],
-        ], [], ['name' => 'new name', 'reason' => 'motivo']);
+        ], [], ['name' => 'nome novo', 'reason' => 'motivo']);
         $name = trim(preg_replace('/\s+/', ' ', $data['name']));
 
         if (strcasecmp($name, $row->name) !== 0 && ($error = Guilds::nameError($name))) {
             return back()->withInput()->withErrors(['name' => $error]);
         }
         Guilds::db()->table('guilds')->where('id', $row->id)->update(['name' => $name]);
-        $this->record($row, 'guild.rename', "renamed the guild from {$row->name} to {$name}", $data['reason'], ['old_name' => $row->name, 'new_name' => $name], $name);
+        $this->record($row, 'guild.rename', "trocou o nome da guilda de {$row->name} para {$name}", $data['reason'], ['old_name' => $row->name, 'new_name' => $name], $name);
 
         return redirect()->route('admin.guilds.show', $row->id)
-            ->with('status', "Guild renamed to {$name}. Within the game, the new name appears when the guild is reloaded (all members offline or restart).");
+            ->with('status', "Guilda renomeada para {$name}. Dentro do jogo, o nome novo aparece quando a guilda for recarregada (todos os membros offline ou reinicialização).");
     }
 
     /** Apaga a guilda (membros, ranks, convites, perfil e logo). Guerras antigas continuam no histórico. */
@@ -137,16 +138,16 @@ class GuildModerationController extends Controller
         $row = GuildModeration::find($guild) ?? abort(404);
         $reason = $this->reason($request);
 
-        $online = Guilds::db()->table('guild_membership')->join('players_online', 'players_online.player_id', '=', 'guild_membership.player_id')
+        $online = Guilds::db()->table('guild_membership')->joinSub(GameWorld::online(), 'players_online', 'players_online.player_id', '=', 'guild_membership.player_id')
             ->where('guild_membership.guild_id', $row->id)->count();
         if ($online > 0) {
-            return back()->withErrors(['guild' => "There is {$online} member(s) online. Dissolve when everyone is offline, otherwise the game can keep the guild in memory."]);
+            return back()->withErrors(['guild' => "Há {$online} membro(s) online. Dissolva quando todos estiverem offline, senão o jogo pode manter a guilda na memória."]);
         }
 
         Guilds::dissolve($row);
         StaffAuditLog::record('guild.dissolve', $this->target($row), $reason, ['members' => $row->members, 'leader' => $row->leader_name]);
 
-        return redirect()->route('admin.guilds')->with('status', "Guild {$row->name} dissolved.");
+        return redirect()->route('admin.guilds')->with('status', "Guilda {$row->name} dissolvida.");
     }
 
     private function allow(StaffPermission $permission): void
@@ -163,7 +164,7 @@ class GuildModerationController extends Controller
     private function record(object $guild, string $action, string $what, ?string $reason, array $data = [], ?string $label = null): void
     {
         StaffAuditLog::record($action, $this->target($guild, $label), $reason, $data);
-        GuildEvent::record($guild->id, 'moderated', detail: $what, actor: 'Team');
+        GuildEvent::record($guild->id, 'moderated', detail: $what, actor: 'Equipe');
     }
 
     /** @return array{type: string, id: int, label: string} */

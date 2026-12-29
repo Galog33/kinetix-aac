@@ -1,3 +1,6 @@
+// Portuguese or English text, following the language of the page (<html lang>).
+const tr = (pt, en) => (document.documentElement.lang.startsWith('en') ? en : pt);
+
 // Interações do layout (sem framework): menu em acordeão, gaveta mobile, lista de
 // atualizações, contagem regressiva, banner de cookies e ampliação de imagens.
 
@@ -154,7 +157,7 @@ document.addEventListener('click', (e) => {
     const close = document.createElement('button');
     close.type = 'button';
     close.className = 'zoom-close';
-    close.setAttribute('aria-label', 'Close');
+    close.setAttribute('aria-label', tr('Fechar', 'Close'));
     close.textContent = '×';
     close.addEventListener('click', () => dialog.close());
     dialog.append(close, full);
@@ -197,7 +200,7 @@ document.addEventListener('click', (e) => {
     if (!input) return;
     const show = input.type === 'password';
     input.type = show ? 'text' : 'password';
-    const text = show ? 'Hide Password' : 'Show Password';
+    const text = show ? tr('Ocultar senha', 'Hide Password') : tr('Mostrar senha', 'Show Password');
     button.setAttribute('aria-pressed', String(show));
     button.setAttribute('aria-label', text);
     button.dataset.tooltip = text;
@@ -207,11 +210,11 @@ document.addEventListener('click', (e) => {
 });
 
 const PASSWORD_LEVELS = [
-    ['Very short', 'danger'],
-    ['Fraca', 'danger'],
-    ['Reasonable', 'warning'],
-    ['Boa', 'success'],
-    ['Forte', 'success'],
+    [tr('Muito curta', 'Very short'), 'danger'],
+    [tr('Fraca', 'Weak'), 'danger'],
+    [tr('Razoável', 'Reasonable'), 'warning'],
+    [tr('Boa', 'Good'), 'success'],
+    [tr('Forte', 'Strong'), 'success'],
 ];
 function passwordScore(value) {
     if (value.length < 8) return 0;
@@ -291,7 +294,7 @@ document.querySelectorAll('[data-ticket-form]').forEach((form) => {
 
 // Escolha de arquivo (<x-file-input>): recusa tipo errado, arquivo grande e excesso, mostra nome/contagem e miniaturas.
 function formatKb(kb) {
-    return kb >= 1024 ? `${(kb / 1024).toLocaleString('en-US', { maximumFractionDigits: 1 })} MB` : `${kb} KB`;
+    return kb >= 1024 ? `${(kb / 1024).toLocaleString(tr('pt-BR', 'en-US'), { maximumFractionDigits: 1 })} MB` : `${kb} KB`;
 }
 function fileMatchesAccept(file, accept) {
     if (!accept) return true;
@@ -309,17 +312,17 @@ document.querySelectorAll('[data-file-input]').forEach((box) => {
         const chosen = [...input.files];
         const ok = chosen.filter((f) => fileMatchesAccept(f, input.accept) && (!maxKb || f.size <= maxKb * 1024)).slice(0, max);
         if (ok.length < chosen.length) {
-            const what = max > 1 ? `up to ${max} files` : 'a file';
-            const type = input.accept ? ' of the accepted type' : '';
-            const size = maxKb ? ` up to ${formatKb(maxKb)}${max > 1 ? ' each' : ''}` : '';
-            alertDialog({ title: 'File not accepted', message: `Choose ${what} ${type} ${size} .` });
+            const what = max > 1 ? tr(`até ${max} arquivos`, `up to ${max} files`) : tr('um arquivo', 'a file');
+            const type = input.accept ? tr(' do tipo aceito', ' of the accepted type') : '';
+            const size = maxKb ? tr(` de até ${formatKb(maxKb)}`, ` up to ${formatKb(maxKb)}`) + (max > 1 ? tr(' cada', ' each') : '') : '';
+            alertDialog({ title: tr('Arquivo não aceito', 'File not accepted'), message: tr(`Escolha ${what}${type}${size}.`, `Choose ${what}${type}${size}.`) });
         }
         const dt = new DataTransfer();
         ok.forEach((f) => dt.items.add(f));
         input.files = dt.files;
         status.textContent = box.dataset.fileMax
-            ? `${ok.length}/${max} files`
-            : (ok[0] ? `${ok[0].name} (${formatKb(Math.max(1, Math.round(ok[0].size / 1024)))})` : 'No file chosen');
+            ? tr(`${ok.length}/${max} arquivos`, `${ok.length}/${max} files`)
+            : (ok[0] ? `${ok[0].name} (${formatKb(Math.max(1, Math.round(ok[0].size / 1024)))})` : tr('Nenhum arquivo escolhido', 'No file chosen'));
         status.title = ok.map((f) => f.name).join(', ');
         preview?.replaceChildren(...ok.filter((f) => f.type.startsWith('image/')).map((f) => {
             const thumb = document.createElement('span');
@@ -403,7 +406,7 @@ document.querySelectorAll('[data-option-list]').forEach((list) => {
     const counter = list.querySelector('[data-option-count]');
     const min = Number(list.dataset.min || 0);
     const max = Number(list.dataset.max || 100);
-    const placeholder = list.dataset.placeholder || 'Option';
+    const placeholder = list.dataset.placeholder || tr('Opção', 'Option');
     const rows = () => [...items.querySelectorAll('[data-option-row]')];
 
     const refresh = () => {
@@ -592,13 +595,13 @@ $$('dialog.rt-modal[data-modal-autoopen]').forEach((d) => d.showModal());
 // await confirmDialog({ message }) devolve true/false; await alertDialog({ message }) só avisa.
 const dialog = document.querySelector('[data-dialog]');
 
-function openDialog({ message, title, confirmText = 'Confirm', cancelText = 'Cancel', variant = 'primary', tone = 'question', cancelable = true, typeToConfirm = null }) {
+function openDialog({ message, title, confirmText = tr('Confirmar', 'Confirm'), cancelText = tr('Cancelar', 'Cancel'), variant = 'primary', tone = 'question', cancelable = true, typeToConfirm = null }) {
     if (!dialog) {
-        console.error('<x-modal.dialogs /> is missing from this page layout.');
+        console.error(tr('<x-modal.dialogs /> não está no layout desta página.', '<x-modal.dialogs /> is missing from this page layout.'));
         return Promise.resolve(!cancelable);
     }
     if (dialog.open) dialog.close('cancel');
-    dialog.querySelector('.rt-modal-title').textContent = title ?? (cancelable ? 'Confirm action' : 'Warning');
+    dialog.querySelector('.rt-modal-title').textContent = title ?? (cancelable ? tr('Confirmar ação', 'Confirm action') : tr('Aviso', 'Warning'));
     dialog.querySelector('[data-dialog-message]').textContent = message;
     const toneBox = dialog.querySelector('[data-modal-tone]');
     toneBox.className = `rt-modal-tone rt-modal-tone-${tone}`;
@@ -656,7 +659,7 @@ function toast(message, { type = 'success', duration = type === 'error' ? 7000 :
     const close = document.createElement('button');
     close.type = 'button';
     close.className = 'rt-toast-x';
-    close.setAttribute('aria-label', 'Close Warning');
+    close.setAttribute('aria-label', tr('Fechar aviso', 'Close Warning'));
     close.append(toastBox.querySelector('[data-toast-close]').content.cloneNode(true));
     item.append(toastBox.querySelector(`[data-toast-icon="${type}"]`)?.content.cloneNode(true) ?? '', text, close);
 
@@ -770,7 +773,7 @@ function confirmOptions(source, button) {
     return {
         message: source.dataset.confirm,
         title: source.dataset.confirmTitle,
-        confirmText: source.dataset.confirmButton ?? (label && label.length <= 30 ? label : 'Confirm'),
+        confirmText: source.dataset.confirmButton ?? (label && label.length <= 30 ? label : tr('Confirmar', 'Confirm')),
         variant,
         tone: variant === 'danger' ? 'danger' : 'question',
         typeToConfirm: source.dataset.confirmType || null,
@@ -811,7 +814,7 @@ document.addEventListener('click', async (e) => {
     const fill = e.target.closest('[data-fill-target]');
     if (fill) {
         const field = document.querySelector(fill.dataset.fillTarget);
-        if (field && (field.value.trim() === '' || await confirmDialog({ message: 'Replace the text that is already written?', confirmText: 'Substituir' }))) {
+        if (field && (field.value.trim() === '' || await confirmDialog({ message: tr('Substituir o texto que já está escrito?', 'Replace the text that is already written?'), confirmText: tr('Substituir', 'Replace') }))) {
             field.value = fill.dataset.fillText;
             const idField = fill.dataset.fillIdTarget && document.querySelector(fill.dataset.fillIdTarget);
             if (idField) idField.value = fill.dataset.fillId;
@@ -839,8 +842,8 @@ document.addEventListener('click', async (e) => {
             navigator.clipboard.writeText(text).then(() => {
                 copy.classList.add('is-copied');
                 setTimeout(() => copy.classList.remove('is-copied'), 1500);
-                toast('Copy to clipboard.');
-            }, () => toast('Unable to copy. Select text and copy manually.', { type: 'error' }));
+                toast(tr('Copiado para a área de transferência.', 'Copy to clipboard.'));
+            }, () => toast(tr('Não foi possível copiar. Selecione o texto e copie manualmente.', 'Unable to copy. Select text and copy manually.'), { type: 'error' }));
         }
         return;
     }
@@ -887,7 +890,9 @@ document.querySelectorAll('[data-paginate]').forEach((box) => {
         });
         if (info) {
             const total = Number(info.dataset.total);
-            info.textContent = `Showing ${(current - 1) * perPage + 1} - ${Math.min(current * perPage, total)} of ${total.toLocaleString('en-US')} achievements`;
+            const range = `${(current - 1) * perPage + 1}-${Math.min(current * perPage, total)}`;
+            const count = total.toLocaleString(tr('pt-BR', 'en-US'));
+            info.textContent = tr(`Mostrando ${range} de ${count} conquistas`, `Showing ${range} of ${count} achievements`);
         }
     };
     box.addEventListener('click', (e) => {
@@ -941,17 +946,17 @@ document.addEventListener('change', async (e) => {
     if (key === '') { out.hidden = true; return; }
     out.hidden = false;
     out.className = '-mt-2 text-[11px] text-muted';
-    out.textContent = 'Looking for the account...';
+    out.textContent = tr('Procurando a conta...', 'Looking for the account...');
     try {
         const res = await fetch(`${input.dataset.coinLookup}?account=${encodeURIComponent(key)}`, { headers: { Accept: 'application/json' } });
         const data = await res.json();
-        const n = (v) => Number(v).toLocaleString('en-US');
+        const n = (v) => Number(v).toLocaleString(tr('pt-BR', 'en-US'));
         if (data.found) {
             out.className = '-mt-2 text-[11px] text-success';
-            out.textContent = `${data.name} account : ${n(data.coins_transferable)} transferable and ${n(data.coins)} transferable.`;
+            out.textContent = tr(`Conta ${data.name}: ${n(data.coins_transferable)} transferíveis e ${n(data.coins)} não transferíveis.`, `${data.name} account: ${n(data.coins_transferable)} transferable and ${n(data.coins)} transferable.`);
         } else {
             out.className = '-mt-2 text-[11px] text-danger';
-            out.textContent = 'No account with this number, name or e-mail.';
+            out.textContent = tr('Nenhuma conta com esse número, nome ou e-mail.', 'No account with this number, name or e-mail.');
         }
     } catch {
         out.hidden = true;
@@ -1050,7 +1055,7 @@ if (command) {
         const bare = term.replace(/^#/, '');
         if (bare.length < 2 && !/^\d+$/.test(bare)) {
             remote.replaceChildren();
-            showStatus(pageCount ? '' : 'No page with that name.');
+            showStatus(pageCount ? '' : tr('Nenhuma página com esse nome.', 'No page with that name.'));
             setActive(visibleItems()[0]);
             return;
         }
@@ -1066,11 +1071,11 @@ if (command) {
                 if (!response.ok) throw new Error(String(response.status));
                 const { groups } = await response.json();
                 renderRemote(groups);
-                showStatus(pageCount || groups.length ? '' : `Nothing found for "${term}".`);
+                showStatus(pageCount || groups.length ? '' : tr(`Nada encontrado para "${term}".`, `Nothing found for "${term}".`));
             } catch (error) {
                 if (error.name === 'AbortError') return;
                 remote.replaceChildren();
-                showStatus('Couldn\'t get it now.');
+                showStatus(tr('Não foi possível buscar agora. Tente de novo.', 'Couldn\'t get it now.'));
             }
             const active = command.querySelector('.rt-command-item.is-active');
             if (!active || active.closest('[data-command-pages]')) setActive(visibleItems()[0]);

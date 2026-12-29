@@ -6,8 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\AccountEvent;
 use App\Models\AccountFreeze;
 use App\Models\Canary\Account;
-use App\Models\Canary\BoostedBoss;
-use App\Models\Canary\BoostedCreature;
 use App\Models\Canary\Player;
 use App\Models\Canary\PlayerOnline;
 use App\Models\CharacterOption;
@@ -16,6 +14,7 @@ use App\Models\TempPassword;
 use App\Support\AccountLookup;
 use App\Support\CanaryWorld;
 use App\Support\Compendium;
+use App\Support\GameWorld;
 use App\Support\LoginConfirmation;
 use App\Support\LoginDetector;
 use App\Support\Punishments;
@@ -97,7 +96,7 @@ class ClientLoginController extends Controller
 
         if (! $account || ! $valid) {
             if ($account) {
-                AccountEvent::record($account->id, 'login_failed', 'Wrong password in the game client.');
+                AccountEvent::record($account->id, 'login_failed', 'Senha errada no client do jogo.');
             }
 
             return $this->error(3, 'Account email or password is not correct.');
@@ -117,18 +116,18 @@ class ClientLoginController extends Controller
 
         // Conta congelada para análise (só depois da senha e da 2FA, para não contar a estranhos que a conta existe).
         if (AccountFreeze::activeFor($account->id)?->blocksGame()) {
-            return $this->error(3, 'Your account is in review by the staff and cannot enter the game now. See details in '.route('account').'.');
+            return $this->error(3, 'Sua conta está em análise pela equipe e não pode entrar no jogo agora. Veja os detalhes em '.route('account').'.');
         }
 
         // IP banido pela equipe: o Canary também recusa na entrada do jogo, aqui o jogador já vê o motivo.
         $ip = (string) $request->ip();
         if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) && ($ipBan = Punishments::activeIpBan(AccountLookup::ipValue($ip)))) {
-            return $this->error(3, 'Your IP address is banned: '.($ipBan->reason ?: 'no reason to be informed').'.');
+            return $this->error(3, 'Seu IP está banido: '.($ipBan->reason ?: 'sem motivo informado').'.');
         }
 
         AccountEvent::record($account->id, 'game_login', $this->clientInfo($request));
 
-        $players = Player::where('account_id', $account->id)
+        $players = Player::played()->where('account_id', $account->id)
             ->where('deletion', 0)
             ->orderBy('name')
             ->get();
@@ -213,7 +212,7 @@ class ClientLoginController extends Controller
                 return $this->emailCodeError($account, 'Two-factor token required for authentication. A code was sent to your email.');
             }
             if (! TwoFactor::checkEmailCode($account, 'login', $code)) {
-                AccountEvent::record($account->id, 'code_failed', 'In the game client.');
+                AccountEvent::record($account->id, 'code_failed', 'No client do jogo.');
 
                 return $this->emailCodeError($account, 'Two-factor token is not correct.');
             }
@@ -227,7 +226,7 @@ class ClientLoginController extends Controller
                 return $this->error(6, 'Two-factor token required for authentication.');
             }
             if (! TwoFactor::check($account, $token)) {
-                AccountEvent::record($account->id, 'code_failed', 'In the game client.');
+                AccountEvent::record($account->id, 'code_failed', 'No client do jogo.');
 
                 return $this->error(6, 'Two-factor token is not correct.');
             }
@@ -248,7 +247,7 @@ class ClientLoginController extends Controller
                 return $this->deviceError($account, 'A device verification code was sent to your email.');
             }
             if (! TwoFactor::checkEmailCode($account, 'device', $code)) {
-                AccountEvent::record($account->id, 'code_failed', 'New device code in the game client.');
+                AccountEvent::record($account->id, 'code_failed', 'Código de aparelho novo no client do jogo.');
 
                 return $this->deviceError($account, 'The device verification code is not correct.');
             }
@@ -278,7 +277,7 @@ class ClientLoginController extends Controller
             if ($wrong === null) {
                 return null;
             }
-            AccountEvent::record($account->id, 'code_failed', 'Sign-in confirmation in the game client.');
+            AccountEvent::record($account->id, 'code_failed', 'Confirmação de login no client do jogo.');
             $message = $wrong;
         }
 
@@ -434,6 +433,10 @@ class ClientLoginController extends Controller
      */
     private function dailyRewardTaken(array $playerIds): array
     {
+        if (GameWorld::database() !== null) {
+            return GameWorld::dailyRewardTaken($playerIds);
+        }
+
         $cfg = config('ot.client.daily_reward');
         $lastSave = DB::connection('canary')->table('global_storage')
             ->where('key', (string) $cfg['global_last_server_save'])->value('value');
@@ -462,10 +465,12 @@ class ClientLoginController extends Controller
 
     private function boostedCreature(): JsonResponse
     {
+        $today = GameWorld::boosted();
+
         return response()->json([
             'boostedcreature' => true,
-            'creatureraceid' => (int) (BoostedCreature::orderByDesc('date')->first()?->raceid ?? 0),
-            'bossraceid' => (int) (BoostedBoss::orderByDesc('date')->first()?->raceid ?? 0),
+            'creatureraceid' => $today['creature']['race'] ?? 0,
+            'bossraceid' => $today['boss']['race'] ?? 0,
         ]);
     }
 

@@ -59,11 +59,11 @@ class AdminNewsTest extends TestCase
         News::factory()->create(['title' => 'Artigo Futuro', 'published_at' => now()->addDays(2)]);
         $this->actingAs($this->staff());
 
-        $this->get('/admin/news')->assertOk()->assertSee('Artigo Publicado')->assertSee('Aviso Rapido')->assertSee('Rascunho')->assertSee('Scheduled');
+        $this->get('/admin/news')->assertOk()->assertSee('Artigo Publicado')->assertSee('Aviso Rapido')->assertSee('Rascunho')->assertSee('Agendada');
         $this->get('/admin/news?status=draft')->assertOk()->assertSee('Artigo Rascunho')->assertDontSee('Artigo Publicado');
         $this->get('/admin/news?status=scheduled')->assertOk()->assertSee('Artigo Futuro')->assertDontSee('Artigo Rascunho');
         $this->get('/admin/news?type=ticker')->assertOk()->assertSee('Aviso Rapido')->assertDontSee('Artigo Publicado')
-            ->assertSee('New Update');
+            ->assertSee('Nova atualização');
     }
 
     public function test_compendium_tab_and_summary_search(): void
@@ -83,7 +83,7 @@ class AdminNewsTest extends TestCase
         $staff = $this->staff();
 
         $this->actingAs($staff)->post('/admin/news', $this->payload())
-            ->assertRedirect()->assertSessionHas('status', 'News created.');
+            ->assertRedirect()->assertSessionHas('status', 'Notícia criada.');
 
         $news = News::sole();
         $this->assertSame('nova-season-chegou', $news->slug);
@@ -108,9 +108,9 @@ class AdminNewsTest extends TestCase
         $this->actingAs($this->staff());
 
         $this->post('/admin/news', $this->payload(['body' => '']))
-            ->assertSessionHasErrors(['body' => 'Write the text of the news.']);
+            ->assertSessionHasErrors(['body' => 'Escreva o texto da notícia.']);
         $this->post('/admin/news', $this->payload(['type' => 'ticker', 'summary' => '', 'body' => '']))
-            ->assertSessionHasErrors(['summary' => 'Write the summary: it is the text that appears in the list.']);
+            ->assertSessionHasErrors(['summary' => 'Escreva o resumo: é o texto que aparece na lista.']);
         $this->post('/admin/news', $this->payload(['type' => 'ticker', 'body' => '']))->assertSessionHasNoErrors();
     }
 
@@ -120,7 +120,7 @@ class AdminNewsTest extends TestCase
         $this->actingAs($this->staff());
 
         $this->post('/admin/news', $this->payload())
-            ->assertSessionHasErrors(['slug' => 'There\'s already news with this address.']);
+            ->assertSessionHasErrors(['slug' => 'Já existe uma notícia com esse endereço. Escolha outro.']);
         $this->put("/admin/news/{$existing->id}", $this->payload(['slug' => 'nova-season-chegou']))->assertSessionHasNoErrors();
     }
 

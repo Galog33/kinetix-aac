@@ -19,18 +19,18 @@
 @endphp
 <div {{ $attributes->class('space-y-3') }}>
     @if (! $last)
-        <p class="text-xs text-muted">There are no votes yet.</p>
+        <p class="text-xs text-muted">{{ __('Ainda não há votos.') }}</p>
     @else
         <x-alert :type="$winners->count() === 1 ? 'success' : 'info'">
             @if ($winners->count() === 1)
                 <strong>{{ $winners->first() }}</strong>
                 @if ($open)
-                    is leading{{ count($rounds) === 1 ? '' : ' after '.count($rounds).' rounds' }}.
+                    {{ __('está na frente') }}{{ count($rounds) === 1 ? '' : ' '.__('depois de').' '.count($rounds).' '.__('rodadas') }}.
                 @else
-                    {{ count($rounds) === 1 ? 'won already in the first round' : 'won in round '.count($rounds) }}.
+                    {{ count($rounds) === 1 ? __('venceu já na 1ª rodada') : __('venceu na :roundª rodada', ['round' => count($rounds)]) }}.
                 @endif
             @else
-                {{ $open ? 'Empatadas no momento:' : 'Tie between' }} <strong>{{ $winners->join(', ', ' e ') }}</strong>.
+                {{ $open ? __('Empatadas no momento:') : __('Empate entre') }} <strong>{{ $winners->join(', ', ' e ') }}</strong>.
             @endif
         </x-alert>
 
@@ -38,19 +38,19 @@
 
         @if (count($rounds) > 1)
             <div>
-                <p class="mb-1 text-[11px] font-semibold">How was the survey?</p>
+                <p class="mb-1 text-[11px] font-semibold">{{ __('Como foi a apuração') }}</p>
                 <ol class="space-y-1 text-[11px]">
                     @foreach ($rounds as $i => $round)
                         <li>
-                            <span class="font-semibold">{{ $i + 1 }}ª rodada:</span>
+                            <span class="font-semibold">{{ __(':roundª rodada:', ['round' => $i + 1]) }}</span>
                             <span class="text-muted">{{ collect($round['counts'])->sortDesc()->map(fn ($votes, $id) => ($names[$id] ?? '?').' '.$votes)->join(' · ') }}</span>
                             @if ($round['eliminated'])
-                                — saiu {{ collect($round['eliminated'])->map(fn ($id) => $names[$id] ?? '?')->join(', ', ' e ') }}
+                                — {{ __('saiu') }} {{ collect($round['eliminated'])->map(fn ($id) => $names[$id] ?? '?')->join(', ', ' e ') }}
                             @endif
                         </li>
                     @endforeach
                 </ol>
-                <p class="mt-1 text-[10px] text-muted">Each round leaves the least-voted option, and whoever had it first starts counting to the next option on their list, until one goes over 50%.</p>
+                <p class="mt-1 text-[10px] text-muted">{{ __('A cada rodada sai a opção menos votada, e quem a tinha em 1º passa a contar para a próxima opção da sua lista, até alguma passar de 50%.') }}</p>
             </div>
         @endif
     @endif

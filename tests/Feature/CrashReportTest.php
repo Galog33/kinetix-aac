@@ -82,11 +82,11 @@ class CrashReportTest extends TestCase
 
         $staff = $this->account('staffer');
         StaffMember::create(['account_id' => $staff->id, 'role' => StaffRole::Support]);
-        $this->actingAs($staff)->get('/admin/crash-reports')->assertOk()->assertSee('Client Errors')->assertSee('Access violation');
+        $this->actingAs($staff)->get('/admin/crash-reports')->assertOk()->assertSee('Erros do client')->assertSee('Access violation');
         $this->get("/admin/crash-reports/{$report->id}")->assertOk()->assertSee('otclient.exe(draw)')->assertSee('Sir Test')->assertDontSee('<script>x</script>', false);
         $this->delete("/admin/crash-reports/{$report->id}")->assertRedirect('/admin/crash-reports');
         $this->assertSame(0, ClientCrashReport::count());
-        $this->get('/admin/crash-reports')->assertSee('No report of error.');
+        $this->get('/admin/crash-reports')->assertSee('Nenhum relatório de erro.');
     }
 
     public function test_old_reports_are_pruned(): void

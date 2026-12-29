@@ -38,7 +38,7 @@ class StoreRecoveryRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'created.required_without' => 'Inform the month of creation of the account or the number of a store request.',
+            'created.required_without' => 'Informe o mês de criação da conta ou o número de um pedido da loja.',
         ];
     }
 }

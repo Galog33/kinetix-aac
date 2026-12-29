@@ -57,7 +57,7 @@ class ForbiddenNameTest extends TestCase
         $account = $this->account('player');
         $this->actingAs($account);
 
-        $this->post('/account/characters', ['name' => 'Gm Lucas', 'sex' => 'male'])->assertSessionHasErrors(['name' => 'This name is not allowed. Pick another one.']);
+        $this->post('/account/characters', ['name' => 'Gm Lucas', 'sex' => 'male'])->assertSessionHasErrors(['name' => 'Este nome não é permitido. Escolha outro.']);
         $this->post('/account/characters', ['name' => 'Superadmin', 'sex' => 'male'])->assertSessionHasErrors('name');
         $this->post('/account/characters', ['name' => 'Rook  Sample', 'sex' => 'male'])->assertSessionHasErrors('name');
         $this->post('/account/characters', ['name' => 'Sigma Lucas', 'sex' => 'male'])->assertSessionHasNoErrors();
@@ -74,7 +74,7 @@ class ForbiddenNameTest extends TestCase
         $leader = $this->player($account, 'Sir Leader');
 
         $this->actingAs($account)->post('/guilds', ['name' => 'Admins United', 'leader' => $leader, 'password' => 'segredo123'])
-            ->assertSessionHasErrors(['name' => 'This name is not allowed. Pick another one.']);
+            ->assertSessionHasErrors(['name' => 'Este nome não é permitido. Escolha outro.']);
         $this->assertNull(Guilds::findByName('Admins United'));
     }
 
@@ -89,9 +89,9 @@ class ForbiddenNameTest extends TestCase
         $this->assertSame('gm', $rule->term);
         $this->assertSame(1, StaffAuditLog::where('action', 'names.add')->count());
 
-        $this->get(route('admin.names', ['rule' => $rule->id]))->assertOk()->assertSee('Gm Antigo')->assertSee('Ask for a name change');
-        $this->get(route('admin.names', ['test' => 'Lucas Gm']))->assertSeeText('"Lucas Gm" is blocked by "gm" (Word): Finge ser da equipe.');
-        $this->get(route('admin.names', ['test' => 'Sigma']))->assertSeeText('"Sigma" does not match any term on the list.');
+        $this->get(route('admin.names', ['rule' => $rule->id]))->assertOk()->assertSee('Gm Antigo')->assertSee('Pedir troca de nome');
+        $this->get(route('admin.names', ['test' => 'Lucas Gm']))->assertSeeText('"Lucas Gm" é bloqueado por "gm" (Palavra): Finge ser da equipe.');
+        $this->get(route('admin.names', ['test' => 'Sigma']))->assertSeeText('"Sigma" não bate com nenhum termo da lista.');
 
         $this->post(route('admin.names.store'), ['term' => 'gm', 'match' => 'word'])->assertSessionHasErrors('term');
         $this->post(route('admin.names.store'), ['term' => 'Gé', 'match' => 'word'])->assertSessionHasErrors('term');

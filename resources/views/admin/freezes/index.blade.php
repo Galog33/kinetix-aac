@@ -1,10 +1,10 @@
 @extends('layouts.admin')
 
-@section('title', 'Frozen accounts')
+@section('title', __('Contas congeladas'))
 
 @section('header')
-    <x-admin.page-header title="Frozen accounts" :crumbs="['Jogadores' => null]"
-        description="Accounts locked while the staff investigates. To freeze, open the account file, Security tab." />
+    <x-admin.page-header title="{{ __('Contas congeladas') }}" :crumbs="[__('Jogadores') => null]"
+        description="{{ __('Contas travadas enquanto a equipe investiga. Para congelar, abra a ficha da conta, aba Segurança.') }}" />
 @endsection
 
 @section('content')
@@ -18,16 +18,16 @@
         </x-slot:actions>
 
         @if ($freezes->isEmpty())
-            <x-admin.empty icon="snowflake">{{ $filter === 'lifted' ? 'No accounts released yet.' : 'No account under review.' }}</x-admin.empty>
+            <x-admin.empty icon="snowflake">{{ $filter === 'lifted' ? __('Nenhuma conta liberada ainda.') : __('Nenhuma conta em análise.') }}</x-admin.empty>
         @else
             <x-table scroll class="min-w-max">
                 <thead>
                     <tr>
-                        <th>Account</th>
-                        <th>Level</th>
-                        <th>Reason</th>
-                        <th>Congelada</th>
-                        <th>{{ $filter === 'lifted' ? 'Liberada' : 'Review until' }}</th>
+                        <th>{{ __('Conta') }}</th>
+                        <th>{{ __('Nível') }}</th>
+                        <th>{{ __('Motivo') }}</th>
+                        <th>{{ __('Congelada') }}</th>
+                        <th>{{ $filter === 'lifted' ? __('Liberada') : __('Revisar até') }}</th>
                         <th>Ticket</th>
                     </tr>
                 </thead>
@@ -39,7 +39,7 @@
                             <td class="max-w-xs whitespace-normal text-[11px]">{{ $freeze->reason }}</td>
                             <td class="whitespace-nowrap text-[11px]">
                                 <x-date :value="$freeze->created_at" />
-                                <span class="block text-muted">por {{ $freeze->frozenBy?->name ?? '—' }}</span>
+                                <span class="block text-muted">{{ __('por') }} {{ $freeze->frozenBy?->name ?? '—' }}</span>
                             </td>
                             <td class="whitespace-nowrap text-[11px]">
                                 @if ($freeze->isActive())
@@ -50,7 +50,7 @@
                                     @endif
                                 @else
                                     <x-date :value="$freeze->lifted_at" />
-                                    <span class="block text-muted">por {{ $freeze->liftedBy?->name ?? '—' }}</span>
+                                    <span class="block text-muted">{{ __('por') }} {{ $freeze->liftedBy?->name ?? '—' }}</span>
                                     @if ($freeze->lift_reason)<span class="block max-w-xs whitespace-normal text-muted">“{{ $freeze->lift_reason }}”</span>@endif
                                 @endif
                             </td>
@@ -72,9 +72,9 @@
         @endif
         <x-slot:footer>
             @if ($freezes->hasPages())
-                <x-pagination :paginator="$freezes" label="accounts" class="mb-2" />
+                <x-pagination :paginator="$freezes" label="{{ __('contas') }}" class="mb-2" />
             @endif
-            <p class="text-[11px] text-muted">Freeze does not drop who is already inside the game: the lock is worth from the next login.</p>
+            <p class="text-[11px] text-muted">{{ __('Congelar não derruba quem já está dentro do jogo: o bloqueio vale a partir do próximo login.') }}</p>
         </x-slot:footer>
     </x-admin.card>
 @endsection

@@ -25,10 +25,10 @@ class AccountFreezes
     {
         $freeze = DB::transaction(function () use ($account, $data, $staff) {
             $ticket = Ticket::create([
-                'account_id' => $account->id, 'category' => 'account', 'subject' => 'Your account is under review',
+                'account_id' => $account->id, 'category' => 'account', 'subject' => 'Sua conta está em análise',
                 'status' => 'answered', 'priority' => 'high', 'assigned_to' => $staff?->id, 'last_reply_at' => now(),
             ]);
-            $ticket->messages()->create(['from_staff' => true, 'author' => $staff->name ?? 'Team', 'body' => $data['player_message']]);
+            $ticket->messages()->create(['from_staff' => true, 'author' => $staff->name ?? 'Equipe', 'body' => $data['player_message']]);
 
             return AccountFreeze::create([
                 'account_id' => $account->id,
@@ -60,7 +60,7 @@ class AccountFreezes
 
         if ($ticket = $freeze->ticket) {
             $ticket->messages()->create(['from_staff' => true, 'author' => $staff->name,
-                'body' => 'Your account analysis is over and she\'s been released.']);
+                'body' => 'A análise da sua conta terminou e ela foi liberada. Obrigado pela paciência.']);
             $ticket->update(['status' => 'closed', 'last_reply_at' => now()]);
             TicketMail::replied($ticket);
         }

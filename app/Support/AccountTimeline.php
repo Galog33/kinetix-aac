@@ -29,8 +29,8 @@ class AccountTimeline
 {
     /** Assuntos do filtro. */
     public const GROUPS = [
-        'access' => 'Acessos', 'security' => 'Security', 'money' => 'Purchases and coins', 'characters' => 'Characters',
-        'punishments' => 'Punishments', 'support' => 'Atendimento', 'staff' => 'Other actions of the staff',
+        'access' => 'Acessos', 'security' => 'Segurança', 'money' => 'Compras e coins', 'characters' => 'Personagens',
+        'punishments' => 'Punições', 'support' => 'Atendimento', 'staff' => 'Outras ações da equipe',
     ];
 
     public const PER_PAGE = 30;
@@ -142,7 +142,7 @@ class AccountTimeline
         $known = AccountEvent::where('account_id', $this->account->id)->where('type', 'register')->exists();
 
         return $this->fixed('security', collect($known || $this->account->creation <= 0 ? [] : [
-            $this->item($this->gameDate($this->account->creation), 'user-plus', 'success', 'Account created'),
+            $this->item($this->gameDate($this->account->creation), 'user-plus', 'success', 'Conta criada'),
         ]));
     }
 
@@ -150,7 +150,7 @@ class AccountTimeline
     private function gameLogins(): array
     {
         return $this->source('access', $this->canary('players')->where('account_id', $this->account->id)->where('lastlogin', '>', 0), 'lastlogin',
-            fn (object $p) => $this->item($this->gameDate($p->lastlogin), 'swords', 'neutral', "Last game login with {$p->name}", ip: AccountLookup::ip((int) $p->lastip)), unix: true);
+            fn (object $p) => $this->item($this->gameDate($p->lastlogin), 'swords', 'neutral', "Última entrada no jogo com {$p->name}", ip: AccountLookup::ip((int) $p->lastip)), unix: true);
     }
 
     private function orders(): array
@@ -164,7 +164,7 @@ class AccountTimeline
     private function disputes(): array
     {
         return $this->source('money', ShopOrder::where('account_id', $this->account->id)->whereNotNull('disputed_at'), 'disputed_at',
-            fn (ShopOrder $o) => $this->item($o->disputed_at, 'credit-card', 'danger', "Card payment disputed: {$o->product_name}",
+            fn (ShopOrder $o) => $this->item($o->disputed_at, 'credit-card', 'danger', "Pagamento contestado no cartão: {$o->product_name}",
                 Shop::money((int) $o->amount, $o->currency), url: $this->orderUrl($o), link: "Pedido {$o->id}"));
     }
 
@@ -176,7 +176,7 @@ class AccountTimeline
 
         return $this->source('money', $query, 'timestamp', function (object $t) {
             $received = (int) $t->type === 1;
-            $kind = [2 => 'tournament coins', 3 => 'transferable coins'][(int) $t->coin_type] ?? 'coins';
+            $kind = [2 => 'tournament coins', 3 => 'coins transferíveis'][(int) $t->coin_type] ?? 'coins';
 
             return $this->item(Carbon::parse($t->timestamp, config('app.timezone')), 'coins', $received ? 'success' : 'neutral',
                 ($received ? 'Recebeu ' : 'Gastou ').DisplayNumber::format($t->amount)." {$kind}", $t->description);
@@ -186,14 +186,14 @@ class AccountTimeline
     private function deletedCharacters(): array
     {
         return $this->source('characters', $this->canary('players')->where('account_id', $this->account->id)->where('deletion', '>', 1), 'deletion',
-            fn (object $p) => $this->item($this->gameDate($p->deletion), 'user-x', 'danger', "Character deleted: {$p->name}", "Level {$p->level}"), unix: true);
+            fn (object $p) => $this->item($this->gameDate($p->deletion), 'user-x', 'danger', "Personagem excluído: {$p->name}", "Level {$p->level}"), unix: true);
     }
 
     private function listedAuctions(): array
     {
         return $this->source('characters', $this->auctions()->where('character_auctions.seller_account_id', $this->account->id), 'character_auctions.created_at',
             fn (object $a) => $this->item($this->gameDate($a->created_at), 'gavel', 'neutral', "Colocou {$a->name} no Char Bazaar",
-                'Initial launch: '.DisplayNumber::format($a->start_bid).' coins · '.(Bazaar::STATUS_LABELS[(int) $a->status] ?? '')), unix: true);
+                'Lance inicial: '.DisplayNumber::format($a->start_bid).' coins · '.(Bazaar::STATUS_LABELS[(int) $a->status] ?? '')), unix: true);
     }
 
     /** Vendas e compras concluídas (status 3 com comprador). */
@@ -207,7 +207,7 @@ class AccountTimeline
             $sold = (int) $a->seller_account_id === $id;
 
             return $this->item($this->gameDate($a->finished_at), 'handshake', 'gold', ($sold ? 'Vendeu' : 'Comprou')." {$a->name} no Char Bazaar", DisplayNumber::format($a->current_bid).' coins',
-                url: route('admin.players.show', $sold ? $a->bidder_account_id : $a->seller_account_id), link: $sold ? 'Account of who bought it' : 'Account of who sold');
+                url: route('admin.players.show', $sold ? $a->bidder_account_id : $a->seller_account_id), link: $sold ? 'Conta de quem comprou' : 'Conta de quem vendeu');
         }, unix: true);
     }
 
@@ -237,7 +237,7 @@ class AccountTimeline
     private function notes(): array
     {
         return $this->source('support', AccountNote::with('author')->where('account_id', $this->account->id), 'created_at',
-            fn (AccountNote $n) => $this->item($n->created_at, 'notebook-pen', 'neutral', 'Internal note of the staff', $n->body, $n->author?->name));
+            fn (AccountNote $n) => $this->item($n->created_at, 'notebook-pen', 'neutral', 'Nota interna da equipe', $n->body, $n->author?->name));
     }
 
     /** Advertências ficam em Punições, a não ser as canceladas (que o histórico disciplinar não conta). */
@@ -245,13 +245,13 @@ class AccountTimeline
     {
         return $this->source('support', $this->requirementQuery()->with('creator'), 'created_at',
             fn (AccountRequirement $r) => $this->item($r->created_at, $r->typeIcon(), $r->statusVariant(),
-                "Requirement requested: {$r->typeLabel()}".($r->player_name ? " ({$r->player_name})" : '').' · '.mb_strtolower($r->statusLabel()), $r->message, $r->creator?->name));
+                "Pendência pedida: {$r->typeLabel()}".($r->player_name ? " ({$r->player_name})" : '').' · '.mb_strtolower($r->statusLabel()), $r->message, $r->creator?->name));
     }
 
     private function resolvedRequirements(): array
     {
         return $this->source('support', $this->requirementQuery()->where('status', 'done')->whereNotNull('resolved_at'), 'resolved_at',
-            fn (AccountRequirement $r) => $this->item($r->resolved_at, 'circle-check', 'success', "Requirement resolved: {$r->typeLabel()}", $r->resolution));
+            fn (AccountRequirement $r) => $this->item($r->resolved_at, 'circle-check', 'success', "Pendência resolvida: {$r->typeLabel()}", $r->resolution));
     }
 
     /** Log da equipe sobre a conta, uma fonte por assunto. */

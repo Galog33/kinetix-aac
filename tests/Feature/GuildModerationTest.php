@@ -57,8 +57,8 @@ class GuildModerationTest extends TestCase
     {
         $this->actingAs($this->account('support', StaffRole::Support));
 
-        $this->get(route('admin.guilds'))->assertOk()->assertSee('To review')->assertSee('Bad Guild')->assertSee('Descrição ofensiva');
-        $this->get(route('admin.guilds.show', $this->guildId))->assertOk()->assertSee('Mensagem ofensiva')->assertDontSee('Dissolve guild');
+        $this->get(route('admin.guilds'))->assertOk()->assertSee('Para revisar')->assertSee('Bad Guild')->assertSee('Descrição ofensiva');
+        $this->get(route('admin.guilds.show', $this->guildId))->assertOk()->assertSee('Mensagem ofensiva')->assertDontSee('Dissolver guilda');
 
         $this->post(route('admin.guilds.clear', [$this->guildId, 'description']), ['reason' => 'x'])->assertSessionHasErrors('reason');
         $this->post(route('admin.guilds.clear', [$this->guildId, 'description']), ['reason' => 'Ofensa a jogador'])->assertSessionHas('status');
@@ -80,8 +80,8 @@ class GuildModerationTest extends TestCase
             ->post(route('admin.guilds.lock', $this->guildId), ['reason' => 'Repostou a ofensa'])->assertSessionHas('status');
 
         $this->actingAs($this->leader)->put('/guilds/Bad Guild/profile', ['motd' => 'De novo'])->assertForbidden();
-        $this->get('/guilds/Bad Guild/manage')->assertOk()->assertSee('Profile locked by the staff')->assertSee('Repostou a ofensa');
-        $this->get('/guilds/Bad Guild/events')->assertOk()->assertSee('The server staff locked the guild profile.');
+        $this->get('/guilds/Bad Guild/manage')->assertOk()->assertSee('Perfil travado pela equipe')->assertSee('Repostou a ofensa');
+        $this->get('/guilds/Bad Guild/events')->assertOk()->assertSee('A equipe do servidor travou o perfil da guilda.');
 
         $this->actingAs(Account::where('name', 'support')->sole())->post(route('admin.guilds.lock', $this->guildId))->assertSessionHas('status');
         $this->actingAs($this->leader)->put('/guilds/Bad Guild/profile', ['motd' => 'Paz'])->assertSessionHasNoErrors();

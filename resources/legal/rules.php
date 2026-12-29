@@ -3,52 +3,52 @@
 // Regras do servidor. Cada seção vira um painel; cada item [título, resumo, explicação] abre ao clicar.
 // $server = nome do servidor. Texto em HTML simples.
 return [
-    'title' => "{$server} Rules",
-    'description' => 'Game rules and player conduct guidelines',
+    'title' => "Regras do {$server}",
+    'description' => 'Regras do jogo e diretrizes de conduta dos jogadores',
     'icon' => 'shield',
-    'intro' => "The {$server} staff can intervene in any conduct that harms the game, whether within the game, on the site or on official community channels. Among these conducts are, without limiting to them, the offences below. Punishment depends on the severity and history of the account: warning, silencing, temporary banishment or definitive exclusion.",
+    'intro' => "A equipe do {$server} pode intervir em qualquer conduta que prejudique o jogo, seja dentro do jogo, no site ou nos canais oficiais da comunidade. Entre essas condutas estão, sem se limitar a elas, as infrações abaixo. A punição depende da gravidade e do histórico da conta: advertência, silenciamento, banimento temporário ou exclusão definitiva.",
     'sections' => [
-        ['title' => '1 - Names', 'items' => [
-            ['A) Name that mimics the staff', 'Don\'t use names that go by the staff or the administration.', 'Names with "GM", "CM", "Tutor", "Admin", "Support" or similar, or imitating a staff member\'s name, are not allowed. The character can be renamed or blocked without warning.'],
-            ['B) Offensive name', 'Offensive or disrespectful names are forbidden.', 'This includes swearing, insults, references to discrimination, crimes, drugs, sexual content and extremism. It also applies to guild names, rank and guild nicknames.'],
-            ['C) Inappropriate name', 'Names should match the environment of the game.', 'Senseless names formed only to bypass the filter, advertising of other servers or websites and names that mimic another player to deceive third parties can be renamed by the staff.'],
+        ['title' => '1 - Nomes', 'items' => [
+            ['A) Nome que imita a equipe', 'Não use nomes que se passem pela equipe ou pela administração.', 'Nomes com "GM", "CM", "Tutor", "Admin", "Suporte" ou parecidos, ou que imitem o nome de um membro da equipe, não são permitidos. O personagem pode ser renomeado ou bloqueado sem aviso.'],
+            ['B) Nome ofensivo', 'Nomes ofensivos ou desrespeitosos são proibidos.', 'Isso inclui palavrões, insultos, referências a discriminação, a crimes, a drogas, a conteúdo sexual e a extremismo. Vale também para nomes de guildas, ranks e apelidos de guilda.'],
+            ['C) Nome inadequado', 'Os nomes devem combinar com o ambiente do jogo.', 'Nomes sem sentido formados só para burlar o filtro, propaganda de outros servidores ou sites e nomes que imitem outro jogador para enganar terceiros podem ser renomeados pela equipe.'],
         ]],
-        ['title' => '2 - Cheating', 'items' => [
-            ['A) Exploiting bugs', 'It\'s forbidden to exploit game failures.', 'Using a failure purposely to gain advantage (items, money, experience, PvP or any other aspect) is prohibited. Anyone finding a fault should inform you by a ticket in the Bug category. In addition to the punishment, the staff can remove what was obtained with the failure.'],
-            ['B) Unauthorised programmes', 'Bots, macros and modified customers are prohibited.', 'Only the official client of the server is allowed and the functions it offers itself. Programs that play for you, read the memory of the game, or automate actions give ban.'],
-            ['C) Missing game', 'The character can\'t hunt alone while you\'re away.', 'Hunting, collecting or killing creatures without being present on the computer is prohibited, even using only client functions. Training in exercise weapons or in training areas is tolerated.'],
-            ['D) Staff checks', 'Respond to staff checks.', 'The staff can talk to your character to check if you are playing. Ignore verification or reply with debauchery can be treated as missing game.'],
-            ['E) Other person\'s account', 'It\'s forbidden to access someone else\'s account.', 'Trying to find passwords, fool players to get access data or enter third-party accounts gives definitive deletion. The staff never asks for your password.'],
-            ['F) Handling', 'Don\'t match results to fool the game.', 'It is forbidden to combine deaths, guild wars, rankings or auctions in Char Bazaar to inflate results or transfer values in disguise.'],
+        ['title' => '2 - Trapaças', 'items' => [
+            ['A) Abuso de bug', 'É proibido explorar falhas do jogo.', 'Usar de propósito uma falha para ganhar vantagem (itens, dinheiro, experiência, PvP ou qualquer outro aspecto) é proibido. Quem encontrar uma falha deve informá-la por um ticket na categoria Bug. Além da punição, a equipe pode remover o que foi obtido com a falha.'],
+            ['B) Programas não autorizados', 'Bots, macros e clientes modificados são proibidos.', 'Só é permitido o client oficial do servidor e as funções que ele próprio oferece. Programas que joguem por você, leiam a memória do jogo ou automatizem ações dão banimento.'],
+            ['C) Jogo ausente', 'O personagem não pode caçar sozinho enquanto você está longe.', 'Caçar, coletar ou matar criaturas sem estar presente no computador é proibido, mesmo usando apenas funções do client. Treino em exercise weapons ou em áreas de treino é tolerado.'],
+            ['D) Verificações da equipe', 'Responda às verificações da equipe.', 'A equipe pode falar com o seu personagem para conferir se você está jogando. Ignorar a verificação ou responder com deboche pode ser tratado como jogo ausente.'],
+            ['E) Conta de outra pessoa', 'É proibido acessar a conta de outra pessoa.', 'Tentar descobrir senhas, enganar jogadores para obter dados de acesso ou entrar em contas de terceiros dá exclusão definitiva. A equipe nunca pede a sua senha.'],
+            ['F) Manipulação', 'Não combine resultados para enganar o jogo.', 'É proibido combinar mortes, guerras de guilda, rankings ou leilões no Char Bazaar para inflar resultados ou transferir valores de forma disfarçada.'],
         ]],
-        ['title' => '3 - Messages and Statements', 'items' => [
-            ['A) Ofensas', 'Respect the other players.', 'Insults, harassment, threats, racism, machismo, homophobia, any other form of discrimination and apology extremism are prohibited in all channels of the game and the community.'],
-            ['B) Personal data', 'Do not disclose or request personal data.', 'Address, phone, documents, photos and access data of someone else can never be shared or requests.'],
-            ['C) Propaganda', 'Do not disclose other servers or products.', 'Disclosure of other servers, websites, stores or services without staff authorization is prohibited.'],
-            ['D) Spam', 'Don\'t get in the way of public channels.', 'Repeated, meaningless or excessive messages on public channels can result in silence.'],
-            ['E) False information', 'Don\'t spread lies about the server or the staff.', 'Announcing fake events, raffles or punishments, or passing through the staff to cheat players, is forbidden.'],
+        ['title' => '3 - Mensagens e Declarações', 'items' => [
+            ['A) Ofensas', 'Respeite os outros jogadores.', 'Insultos, assédio, ameaças, racismo, machismo, homofobia, qualquer outra forma de discriminação e apologia a extremismo são proibidos em todos os canais do jogo e da comunidade.'],
+            ['B) Dados pessoais', 'Não divulgue nem peça dados pessoais.', 'Endereço, telefone, documentos, fotos e dados de acesso de outra pessoa nunca podem ser compartilhados nem pedidos.'],
+            ['C) Propaganda', 'Não divulgue outros servidores ou produtos.', 'Divulgar outros servidores, sites, lojas ou serviços sem autorização da equipe é proibido.'],
+            ['D) Spam', 'Não atrapalhe os canais públicos.', 'Mensagens repetidas, sem sentido ou em excesso nos canais públicos podem resultar em silenciamento.'],
+            ['E) Falsas informações', 'Não espalhe mentiras sobre o servidor ou a equipe.', 'Anunciar eventos, sorteios ou punições falsas, ou se passar pela equipe para enganar jogadores, é proibido.'],
         ]],
-        ['title' => '4 - Sales', 'items' => [
-            ['A) Char Bazaar', 'Characters can only be negotiated by Char Bazaar.', 'The sale of characters must be made by Char Bazaar of the game. Negotiations on the outside have no guarantee, and the staff does not recover lost characters that way.'],
-            ['B) Announcements', 'To announce a character, he needs to be at Char Bazaar.', 'Announcing in the game the sale of a character that is not at auction at Char Bazaar is not allowed.'],
-            ['C) Sale for real money', 'Selling items, gold or accounts for real money outside the official system is prohibited.', 'Announcing or making such sales within the game or on official channels can lead to the punishment of those who sell and those who buy. Frauds in negotiations have zero tolerance.'],
-            ['D) Market', 'Use the market with common sense.', 'Mass purchases and sales of Coins in the market to move values in disguise can be investigated, and the account can be blocked during analysis.'],
+        ['title' => '4 - Vendas', 'items' => [
+            ['A) Char Bazaar', 'Personagens só podem ser negociados pelo Char Bazaar.', 'A venda de personagens deve ser feita pelo Char Bazaar do jogo. Negociações por fora não têm garantia, e a equipe não recupera personagens perdidos dessa forma.'],
+            ['B) Anúncios', 'Para anunciar um personagem, ele precisa estar no Char Bazaar.', 'Anunciar no jogo a venda de um personagem que não está em leilão no Char Bazaar não é permitido.'],
+            ['C) Venda por dinheiro real', 'Vender itens, gold ou contas por dinheiro real fora do sistema oficial é proibido.', 'Anunciar ou fazer esse tipo de venda dentro do jogo ou nos canais oficiais pode levar à punição de quem vende e de quem compra. Fraudes em negociações têm tolerância zero.'],
+            ['D) Market', 'Use o market com bom senso.', 'Compras e vendas em massa de Coins no market para movimentar valores de forma disfarçada podem ser investigadas, e a conta pode ser bloqueada durante a análise.'],
         ]],
-        ['title' => '5 - Conduct on Channels', 'items' => [
-            ['A) Help', 'Use the Help channel only for questions about the game.', 'Questions and answers about the game. Parallel conversations, announcements and provocations on this channel can result in silence.'],
-            ['B) Trade', 'Ads only on the trade channels, in moderation.', 'Repeating the same ad often followed is treated as spam.'],
-            ['C) General channels', 'Communicate respectfully.', 'General channels are for conversation between players, always with respect and no offense.'],
-            ['(d) Trade characters', 'Don\'t leave characters standing in the depots selling.', 'Characters used only for commerce cannot stand within the depots of cities, occupying the space of other players.'],
+        ['title' => '5 - Conduta nos Canais', 'items' => [
+            ['A) Help', 'Use o canal Help só para dúvidas sobre o jogo.', 'Perguntas e respostas sobre o jogo. Conversas paralelas, anúncios e provocações nesse canal podem resultar em silenciamento.'],
+            ['B) Trade', 'Anúncios só nos canais de comércio, com moderação.', 'Repetir o mesmo anúncio muitas vezes seguidas é tratado como spam.'],
+            ['C) Canais gerais', 'Converse com respeito.', 'Os canais gerais são para conversa entre jogadores, sempre com respeito e sem ofensas.'],
+            ['D) Personagens de comércio', 'Não deixe personagens parados nos depots vendendo.', 'Personagens usados só para comércio não podem ficar parados dentro dos depots das cidades, ocupando o espaço dos outros jogadores.'],
         ]],
-        ['title' => '6 - Staff and Legal Issues', 'items' => [
-            ['A) Pretend to be of the staff', 'It\'s forbidden if you pass the staff.', 'Pretending to be a staff member, in the name, message or attitude, to deceive other players leads to serious punishment.'],
-            ['B) False information', 'Don\'t spread lies about the server or the staff.', 'Sanctions, charges without proof and false announcements of events, raffles or punishments on behalf of the server are prohibited.'],
-            ['C) Server attacks', 'Don\'t attack or help attack the server services.', 'Attacks on the game, website or infrastructure (e.g. topple the server or invade systems) give definitive deletion and can be taken to the authorities.'],
-            ['D) Laws', 'Comply with the law.', 'Players must respect the laws of the country in everything they do in the game and in the community.'],
-            ['E) Staff guidelines', 'Follow the guidance of the staff.', 'During a check or service, follow what the staff asks. Staff members do not give items, levels or advantages; whoever offers this on behalf of the staff is trying to deceive you. Contests should be made by ticket, with education.'],
+        ['title' => '6 - Equipe e Questões Legais', 'items' => [
+            ['A) Fingir ser da equipe', 'É proibido se passar pela equipe.', 'Fingir ser membro da equipe, em nome, mensagem ou atitude, para enganar outros jogadores leva à punição grave.'],
+            ['B) Informações falsas', 'Não espalhe mentiras sobre o servidor ou a equipe.', 'Calúnias, acusações sem prova e anúncios falsos de eventos, sorteios ou punições em nome do servidor são proibidos.'],
+            ['C) Ataques ao servidor', 'Não ataque nem ajude a atacar os serviços do servidor.', 'Ataques ao jogo, ao site ou à infraestrutura (por exemplo, derrubar o servidor ou invadir sistemas) dão exclusão definitiva e podem ser levados às autoridades.'],
+            ['D) Leis', 'Cumpra as leis.', 'Os jogadores devem respeitar as leis do país em tudo o que fizerem no jogo e na comunidade.'],
+            ['E) Orientações da equipe', 'Siga as orientações da equipe.', 'Durante uma verificação ou atendimento, siga o que a equipe pedir. Membros da equipe não dão itens, níveis nem vantagens; quem oferecer isso em nome da equipe está tentando enganar você. Contestações devem ser feitas por ticket, com educação.'],
         ]],
     ],
-    'outro' => '<p>Any violation or attempted violation of these rules may result in temporary punishments for characters and accounts. In more serious cases, skills, attributes and items may be removed or changed, and characters and accounts may be deleted for good, without compensation. Punishment is proportional to the severity of the infringement and the player\'s history, and is decided by the staff, and may be applied without notice.</p>'
-        .'<p>These rules can change at any time. Changes are announced in the site news.</p>'
-        .'<p>If your account or one of your characters is penalized, the violation, reason and duration appear on your <a href="'.route('account').'" class="rt-link">account page</a>.</p>',
+    'outro' => '<p>Qualquer violação ou tentativa de violação destas regras pode resultar em punições temporárias para personagens e contas. Nos casos mais graves, skills, atributos e itens podem ser removidos ou alterados, e personagens e contas podem ser excluídos de vez, sem compensação. A punição é proporcional à gravidade da infração e ao histórico do jogador, e é decidida pela equipe, podendo ser aplicada sem aviso prévio.</p>'
+        .'<p>Estas regras podem mudar a qualquer momento. As mudanças são anunciadas nas notícias do site.</p>'
+        .'<p>Se a sua conta ou um dos seus personagens foi punido, o registro da infração, com o motivo e a duração, aparece na página da <a href="'.route('account').'" class="rt-link">sua conta</a>.</p>',
 ];

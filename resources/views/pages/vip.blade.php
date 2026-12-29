@@ -10,16 +10,16 @@
         foreach (config('ot.loyalty.bonus') as [$min, $p]) { if ($points >= $min) { $pct = $p; } }
         return $pct * $rules['multiplier'];
     };
-    $fmtPct = fn ($v) => $v > 0 ? '+'.rtrim(rtrim(App\Support\DisplayNumber::format($v, 1), '0'), '.').'%' : '0';
+    $fmtPct = fn ($v) => $v > 0 ? '+'.rtrim(rtrim(App\Support\DisplayNumber::format($v, 1), '0'), ',').'%' : '0';
 @endphp
 
 @section('content')
-    <x-panel title="VIP Benefits" icon="crown">
+    <x-panel title="{{ __('Benefícios VIP') }}" icon="crown">
         <x-table scroll>
                 <thead>
                     <tr>
-                        <th>Benefit</th>
-                        <th class="w-32 text-center"><span class="inline-flex items-center gap-1"><x-icon name="user" class="w-3 h-3" />Gratuita</span></th>
+                        <th>{{ __('Benefício') }}</th>
+                        <th class="w-32 text-center"><span class="inline-flex items-center gap-1"><x-icon name="user" class="w-3 h-3" />{{ __('Gratuita') }}</span></th>
                         <th class="vp-col-vip w-32 text-center"><span class="inline-flex items-center gap-1"><x-icon name="crown" class="w-3 h-3" />VIP</span></th>
                     </tr>
                 </thead>
@@ -38,42 +38,42 @@
             </x-table>
         <div class="mt-3 flex flex-wrap justify-center gap-2">
             @auth
-                <x-button icon="crown" :href="route('shop')">Buy VIP Time</x-button>
+                <x-button icon="crown" :href="route('shop')">{{ __('Comprar Tempo VIP') }}</x-button>
             @else
-                <x-button icon="log-in" :href="route('login')">Come in to buy VIP</x-button>
+                <x-button icon="log-in" :href="route('login')">{{ __('Entre para comprar VIP') }}</x-button>
             @endauth
         </div>
     </x-panel>
 
     @if ($rules['enabled'])
-        <x-panel title="Loyalty Information" icon="award">
+        <x-panel title="{{ __('Informações de Loyalty') }}" icon="award">
             <ul class="mb-3 list-disc space-y-1 pl-5 text-xs">
                 @if ($rules['per_creation_day'] > 0)
-                    <li>Each day of existence of the account grants {{ $rules['per_creation_day'] }} {{ $rules['per_creation_day'] === 1 ? 'point' : 'points' }} de loyalty.</li>
+                    <li>{{ __('Cada dia de existência da conta concede') }} {{ $rules['per_creation_day'] }} {{ $rules['per_creation_day'] === 1 ? __('ponto') : __('pontos') }} {{ __('de loyalty.') }}</li>
                 @endif
                 @if ($rules['per_premium_purchased'] > 0)
-                    <li>Each day of VIP purchased grants {{ $rules['per_premium_purchased'] }} {{ $rules['per_premium_purchased'] === 1 ? 'point' : 'points' }} of loyalty, so the purchase is credited.</li>
+                    <li>{{ __('Cada dia de VIP comprado concede') }} {{ $rules['per_premium_purchased'] }} {{ $rules['per_premium_purchased'] === 1 ? __('ponto') : __('pontos') }} {{ __('de loyalty, assim que a compra é creditada.') }}</li>
                 @endif
                 @if ($rules['per_premium_spent'] > 0)
-                    <li>Each day of VIP used grants {{ $rules['per_premium_spent'] }} {{ $rules['per_premium_spent'] === 1 ? 'point' : 'points' }} de loyalty.</li>
+                    <li>{{ __('Cada dia de VIP usado concede') }} {{ $rules['per_premium_spent'] }} {{ $rules['per_premium_spent'] === 1 ? __('ponto') : __('pontos') }} {{ __('de loyalty.') }}</li>
                 @endif
-                <li>The points define the title and bonus in the skills, as shown in the table below.</li>
-                <li>The bonus applies to all the account characters and cannot be transferred.</li>
-                <li>The title appears when someone looks at the character.</li>
-                <li>When entering the game, the log server shows the current bonus and how many points you have.</li>
+                <li>{{ __('Os pontos definem o título e o bônus nas skills, conforme a tabela abaixo.') }}</li>
+                <li>{{ __('O bônus vale para todos os personagens da conta e não pode ser transferido.') }}</li>
+                <li>{{ __('O título aparece quando alguém dá look no personagem.') }}</li>
+                <li>{{ __('Ao entrar no jogo, o server log mostra o bônus atual e quantos pontos você tem.') }}</li>
             </ul>
 
             @if ($mine)
                 <x-card class="mb-3 grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-[11px]">
-                    <div><p class="text-muted">Your points</p><p class="text-sm font-bold"><x-number :value="$mine['points']" /></p></div>
-                    <div><p class="text-muted">Title</p><p class="font-semibold">{{ $mine['title'] ?? 'None' }}</p></div>
-                    <div><p class="text-muted">Bonuses on the skills</p><p class="font-semibold">{{ $fmtPct($mine['bonus']) }}</p></div>
-                    <div><p class="text-muted">Next title</p><p class="font-semibold">{!! $mine['next'] ? e($mine['next']['name']).'<br><span class="font-normal text-muted">faltam '.e(App\Support\DisplayNumber::format($mine['next']['points'] - $mine['points'])).' pontos</span>' : '—' !!}</p></div>
+                    <div><p class="text-muted">{{ __('Seus pontos') }}</p><p class="text-sm font-bold"><x-number :value="$mine['points']" /></p></div>
+                    <div><p class="text-muted">{{ __('Título') }}</p><p class="font-semibold">{{ $mine['title'] ?? __('Nenhum') }}</p></div>
+                    <div><p class="text-muted">{{ __('Bônus nas skills') }}</p><p class="font-semibold">{{ $fmtPct($mine['bonus']) }}</p></div>
+                    <div><p class="text-muted">{{ __('Próximo título') }}</p><p class="font-semibold">{!! $mine['next'] ? e($mine['next']['name']).'<br><span class="font-normal text-muted">faltam '.e(App\Support\DisplayNumber::format($mine['next']['points'] - $mine['points'])).' pontos</span>' : '—' !!}</p></div>
                 </x-card>
             @endif
 
             <x-table scroll>
-                    <thead><tr><th>Title</th><th class="text-center">Points Required</th><th class="text-center">Bonuses on Skills</th></tr></thead>
+                    <thead><tr><th>{{ __('Título') }}</th><th class="text-center">{{ __('Pontos Necessários') }}</th><th class="text-center">{{ __('Bônus nas Skills') }}</th></tr></thead>
                     <tbody>
                         @foreach ($titles as [$title, $points])
                             <tr @class(['vp-current' => $mine && $mine['title'] === $title])>
@@ -87,7 +87,7 @@
 
             <div class="mt-3 overflow-x-auto">
                 <x-table>
-                    <thead><tr><th>Minimum Points</th><th class="text-center">Bonuses on Skills</th></tr></thead>
+                    <thead><tr><th>{{ __('Pontos Mínimos') }}</th><th class="text-center">{{ __('Bônus nas Skills') }}</th></tr></thead>
                     <tbody>
                         @foreach (config('ot.loyalty.bonus') as [$min, $pct])
                             <tr><td><x-number :value="$min" /></td><td class="text-center">{{ $fmtPct($pct * $rules['multiplier']) }}</td></tr>
@@ -96,7 +96,7 @@
                 </x-table>
             </div>
 
-            <p class="mt-3 text-[11px] text-muted">The bonus increases the progress of all skills and the magic level, for all vocations. It is a percentage of the accumulated workout, so the one who trained the most wins more levels with the same bonus.</p>
+            <p class="mt-3 text-[11px] text-muted">{{ __('O bônus aumenta o progresso de todas as skills e do magic level, para todas as vocações. Ele é uma porcentagem do treino acumulado, então quem treinou mais ganha mais níveis com o mesmo bônus.') }}</p>
         </x-panel>
     @endif
 @endsection

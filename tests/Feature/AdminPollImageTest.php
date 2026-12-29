@@ -90,7 +90,7 @@ class AdminPollImageTest extends TestCase
     {
         $this->post('/admin/polls', $this->payload([
             ['text' => '', 'image' => UploadedFile::fake()->image('a.png')], ['text' => 'A'], ['text' => 'B'],
-        ]))->assertSessionHasErrors(['options' => 'Every option with image or description needs a text.']);
+        ]))->assertSessionHasErrors(['options' => 'Toda opção com imagem ou descrição precisa de um texto.']);
 
         $this->post('/admin/polls', $this->payload([
             ['text' => 'A', 'image' => UploadedFile::fake()->create('a.pdf', 10, 'application/pdf')], ['text' => 'B'],

@@ -12,28 +12,28 @@ class InfoPagesTest extends TestCase
 
         $this->get('/serverinfo')->assertOk()
             ->assertSee('06:00')->assertSee('Open PvP')
-            ->assertSee('From Level')->assertSee('1.5x')->assertSee('∞')->assertSee('15x')
-            ->assertSee('Monthly')->assertSee('30 days')
-            ->assertSee('24 hours')->assertSee('45 days')
-            ->assertSee('in protection zone')
-            ->assertDontSee('is not configured');
+            ->assertSee('Do Level')->assertSee('1.5x')->assertSee('∞')->assertSee('15x')
+            ->assertSee('Mensal')->assertSee('30 dias')
+            ->assertSee('24 horas')->assertSee('45 dias')
+            ->assertSee('em zona de proteção')
+            ->assertDontSee('não está configurado');
     }
 
     public function test_server_info_without_config_still_renders(): void
     {
         config(['ot.client.canary_config' => null]);
-        $this->get('/serverinfo')->assertOk()->assertSee('is not configured');
+        $this->get('/serverinfo')->assertOk()->assertSee('não está configurado');
     }
 
     public function test_vip_guide_and_download_pages(): void
     {
-        $this->get('/vip')->assertOk()->assertSee('VIP Benefits')->assertSee('✓', false);
-        $this->get('/guide')->assertOk()->assertSee('Step 1: Download the Client')->assertSee('Get Coins')->assertSee('/download')->assertSee('Monk')->assertSee('Step 4: Explore the World')->assertSee('Thais')->assertSee('/legal/rules')->assertSee('/worlds');
+        $this->get('/vip')->assertOk()->assertSee('Benefícios VIP')->assertSee('✓', false);
+        $this->get('/guide')->assertOk()->assertSee('Passo 1: Baixar o Client')->assertSee('/download')->assertSee('Monk')->assertSee('Passo 4: Explorar o Mundo')->assertSee('Thais')->assertSee('/legal/rules')->assertSee('/worlds');
 
         config(['ot.download.client_url' => null]);
-        $this->get('/download')->assertOk()->assertSee('Unavailable')->assertSee('System Requirements');
+        $this->get('/download')->assertOk()->assertSee('Indisponível')->assertSee('Requisitos do Sistema');
 
         config(['ot.download.client_url' => 'https://example.com/client.zip']);
-        $this->get('/download')->assertSee('https://example.com/client.zip')->assertSee('Download for Windows');
+        $this->get('/download')->assertSee('https://example.com/client.zip')->assertSee('Baixar para Windows');
     }
 }

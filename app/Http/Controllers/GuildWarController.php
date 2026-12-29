@@ -34,7 +34,7 @@ class GuildWarController extends Controller
         $w = GuildWars::list(fn ($q) => $q->where('id', $war)->whereIn('status', [1, 4]))->first() ?? abort(404);
         $tz = config('app.timezone');
         $kills = Guilds::db()->table('guildwar_kills')->where('warid', $war)->orderByDesc('time')->get()
-            ->each(fn ($k) => $k->when = Carbon::createFromTimestamp($k->time)->setTimezone($tz)->locale('en')->translatedFormat('j \d\e M., H:i'));
+            ->each(fn ($k) => $k->when = Carbon::createFromTimestamp($k->time)->setTimezone($tz)->locale('pt_BR')->translatedFormat('j \d\e M., H:i'));
 
         return view('guild-wars.show', ['war' => $w, 'kills' => $kills]);
     }

@@ -17,8 +17,8 @@ class SiteNotice extends Model
 
     /** Tipos: chave => [nome, ícone, tipo do <x-alert>]. */
     public const TYPES = [
-        'info' => ['Information', 'info', 'info'],
-        'warning' => ['Warning', 'triangle-alert', 'warning'],
+        'info' => ['Informação', 'info', 'info'],
+        'warning' => ['Atenção', 'triangle-alert', 'warning'],
         'danger' => ['Urgente', 'octagon-alert', 'error'],
         'success' => ['Novidade', 'sparkles', 'success'],
     ];

@@ -19,10 +19,10 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class BazaarController extends Controller
 {
     /** Filtros rápidos => status do Canary. */
-    private const FILTERS = ['active' => ['Em andamento', [1]], 'waiting' => ['Waiting for start', [0]], 'processing' => ['Processando', [2]], 'finished' => ['Finalizados', [3]], 'cancelled' => ['Cancelados', [4, 5]]];
+    private const FILTERS = ['active' => ['Em andamento', [1]], 'waiting' => ['Aguardando início', [0]], 'processing' => ['Processando', [2]], 'finished' => ['Finalizados', [3]], 'cancelled' => ['Cancelados', [4, 5]]];
 
     /** Ordenações da lista. */
-    private const SORTS = ['end' => 'End', 'bid' => 'Maior lance', 'bids' => 'More bids', 'level' => 'Level'];
+    private const SORTS = ['end' => 'Término', 'bid' => 'Maior lance', 'bids' => 'Mais lances', 'level' => 'Level'];
 
     public function index(Request $request): View
     {
@@ -76,7 +76,7 @@ class BazaarController extends Controller
         return response()->streamDownload(function () use ($query, $tz, $vocations) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['Auction', 'Character', 'Level', 'Vocation', 'Vendedor', 'Maior lance', 'Lance', 'Lances', 'Start', 'End', 'Situation'], ';');
+            fputcsv($out, ['Leilão', 'Personagem', 'Level', 'Vocação', 'Vendedor', 'Maior lance', 'Lance', 'Lances', 'Início', 'Término', 'Situação'], ';');
             $date = fn ($ts) => $ts ? Carbon::createFromTimestamp((int) $ts)->setTimezone($tz)->format('d/m/Y H:i') : '';
             $query->chunk(500, function ($rows) use ($out, $date, $vocations) {
                 foreach ($rows as $a) {
@@ -113,10 +113,10 @@ class BazaarController extends Controller
             'auction' => $row,
             'bids' => $bids,
             'dates' => [
-                'Created' => $date($row->created_at), 'Start' => $date($row->start_at), 'End' => $date($row->end_at),
+                'Criado' => $date($row->created_at), 'Início' => $date($row->start_at), 'Término' => $date($row->end_at),
                 'Prazo de pagamento' => $date($row->payment_due_at), 'Finalizado' => $date($row->finished_at),
             ],
-            'vocation' => config('ot.vocations')[$row->vocation] ?? 'Unknown',
+            'vocation' => config('ot.vocations')[$row->vocation] ?? 'Desconhecida',
             'commission' => (int) floor($row->current_bid * $row->commission_percent / 100),
             'sellerOther' => Bazaar::query()->where('character_auctions.seller_account_id', $row->seller_account_id)
                 ->where('character_auctions.id', '!=', $row->id)->orderByDesc('character_auctions.id')->limit(5)->get(),
@@ -195,7 +195,7 @@ class BazaarController extends Controller
     private function salesByVocation(int $since): array
     {
         $rows = DB::connection('canary')->table('character_auctions')
-            ->join('players', 'players.id', '=', 'character_auctions.player_id')
+            ->tap(Bazaar::joinCharacters(...))
             ->where('character_auctions.status', 3)->where('character_auctions.bidder_account_id', '>', 0)
             ->where('character_auctions.finished_at', '>=', $since)
             ->get(['players.vocation', 'character_auctions.current_bid']);

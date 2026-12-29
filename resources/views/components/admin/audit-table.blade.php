@@ -14,16 +14,16 @@
     $canAudit = $viewer?->can('audit.view');
 @endphp
 @if (collect($logs)->isEmpty())
-    <p {{ $attributes->class('py-6 text-center text-xs text-muted') }}>No actions recorded.</p>
+    <p {{ $attributes->class('py-6 text-center text-xs text-muted') }}>{{ __('Nenhuma ação registrada.') }}</p>
 @else
     <x-table scroll {{ $attributes }}>
         <thead>
             <tr>
-                <th class="whitespace-nowrap">Date</th>
-                <th>Quem</th>
-                <th>Action</th>
-                <th>Alvo</th>
-                <th>Reason</th>
+                <th class="whitespace-nowrap">{{ __('Data') }}</th>
+                <th>{{ __('Quem') }}</th>
+                <th>{{ __('Ação') }}</th>
+                <th>{{ __('Alvo') }}</th>
+                <th>{{ __('Motivo') }}</th>
                 <th>IP</th>
             </tr>
         </thead>
@@ -33,7 +33,7 @@
                     <td class="whitespace-nowrap"><x-date :value="$log->created_at" /></td>
                     <td>
                         @if ($log->account_id && $canAudit)
-                            <a href="{{ route('admin.audit', ['actor' => $log->account_id]) }}" class="rt-link" title="View all actions by {{ $log->actor?->name }}">{{ $log->actor?->name ?? '#'.$log->account_id }}</a>
+                            <a href="{{ route('admin.audit', ['actor' => $log->account_id]) }}" class="rt-link" title="{{ __('Ver tudo o que :name fez', ['name' => $log->actor?->name]) }}">{{ $log->actor?->name ?? '#'.$log->account_id }}</a>
                         @else
                             {{ $log->actor?->name ?? 'Terminal' }}
                         @endif
@@ -43,7 +43,7 @@
                         @if ($log->world)<x-badge variant="info" soft class="ml-1">{{ $log->world }}</x-badge>@endif
                         @if ($details = $log->details())
                             <details class="rt-admin-details">
-                                <summary>Details</summary>
+                                <summary>{{ __('Detalhes') }}</summary>
                                 <dl>
                                     @foreach ($details as $label => $value)
                                         <dt>{{ $label }}</dt><dd>{{ $value }}</dd>
@@ -59,7 +59,7 @@
                             {{ $log->target_label ?? '—' }}
                         @endif
                         @if ($log->target_type && $log->target_id && $canAudit)
-                            <a href="{{ route('admin.audit', ['target' => $log->target_type.':'.$log->target_id]) }}" class="ml-1 text-muted hover:text-link" title="History of this target in log" aria-label="History of this target in log"><x-icon name="history" class="inline h-3 w-3" /></a>
+                            <a href="{{ route('admin.audit', ['target' => $log->target_type.':'.$log->target_id]) }}" class="ml-1 text-muted hover:text-link" title="{{ __('Histórico deste alvo no log') }}" aria-label="{{ __('Histórico deste alvo no log') }}"><x-icon name="history" class="inline h-3 w-3" /></a>
                         @endif
                     </td>
                     <td class="max-w-xs whitespace-normal">{{ $log->reason ?? '—' }}</td>

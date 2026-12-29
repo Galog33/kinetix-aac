@@ -54,8 +54,8 @@ class LoginDetector
             }
 
             return self::raise('account_takeover', "event:{$event->id}", $event->account_id, self::SENSITIVE[$event->type],
-                AccountEvent::TYPES[$event->type][0].' from a new network',
-                ['O que mudou' => $event->detail ?? AccountEvent::TYPES[$event->type][0], 'When' => $event->created_at->format('d/m/Y H:i')] + self::origin($event));
+                AccountEvent::TYPES[$event->type][0].' a partir de uma rede nova',
+                ['O que mudou' => $event->detail ?? AccountEvent::TYPES[$event->type][0], 'Quando' => $event->created_at->format('d/m/Y H:i')] + self::origin($event));
         });
     }
 
@@ -73,8 +73,8 @@ class LoginDetector
                 }
                 $coins = DisplayNumber::format(abs((int) $sent->coin_amount));
 
-                return self::raise('account_takeover', "transfer:{$sent->id}", (int) $sent->account_id, 'danger', "Transferred {$coins} coins after entering a new network",
-                    ['Para' => substr($sent->description, strlen('You transferred this amount to ')), 'When' => $at->format('d/m/Y H:i')] + self::origin($access));
+                return self::raise('account_takeover', "transfer:{$sent->id}", (int) $sent->account_id, 'danger', "Transferiu {$coins} coins depois de entrar por uma rede nova",
+                    ['Para' => substr($sent->description, strlen('You transferred this amount to ')), 'Quando' => $at->format('d/m/Y H:i')] + self::origin($access));
             });
     }
 
@@ -83,8 +83,8 @@ class LoginDetector
     {
         return self::recent(['code_failed'])->sum(fn (AccountEvent $event) => self::isNewNetwork($event->account_id, $event->ip, $event->created_at)
             ? self::raise('password_known', "account:{$event->account_id}:".self::network($event->ip), $event->account_id, 'warning',
-                'Someone hit the password on a new network, but stopped checking in two steps.',
-                ['When' => $event->created_at->format('d/m/Y H:i')] + self::origin($event))
+                'Alguém acertou a senha numa rede nova, mas parou na verificação em duas etapas',
+                ['Quando' => $event->created_at->format('d/m/Y H:i')] + self::origin($event))
             : 0);
     }
 
@@ -99,14 +99,14 @@ class LoginDetector
 
         foreach ($attackers as $attacker) {
             $new += self::raise('login_stuffing', "ip:{$attacker->ip}:".now()->format('Y-m-d'), null, 'warning',
-                "The same IP failed to sign into {$attacker->accounts} accounts within 24 hours", ['IP' => $attacker->ip, 'Accounts attempted' => (int) $attacker->accounts]);
+                "O mesmo IP errou o login de {$attacker->accounts} contas em 24 horas", ['IP' => $attacker->ip, 'Contas tentadas' => (int) $attacker->accounts]);
 
             // Quem já entrava por este IP antes das tentativas (lan house, família) não conta como invadido.
             $before = AccountEvent::successful()->where('ip', $attacker->ip)->where('created_at', '<', $attacker->first_at)->distinct()->pluck('account_id');
             $new += AccountEvent::successful()->where('ip', $attacker->ip)->where('created_at', '>=', $attacker->first_at)->whereNotIn('account_id', $before)
                 ->oldest('id')->get()->unique('account_id')
                 ->sum(fn (AccountEvent $event) => self::raise('login_stuffing', "entered:{$event->account_id}:{$attacker->ip}", $event->account_id, 'danger',
-                    'Accepted login from an IP that has missed the password of many accounts', ['When' => $event->created_at->format('d/m/Y H:i'), 'Accounts attempted' => (int) $attacker->accounts] + self::origin($event)));
+                    'Login aceito de um IP que errou a senha de muitas contas', ['Quando' => $event->created_at->format('d/m/Y H:i'), 'Contas tentadas' => (int) $attacker->accounts] + self::origin($event)));
         }
 
         return $new;
@@ -119,7 +119,7 @@ class LoginDetector
             ->groupBy('account_id')->havingRaw('COUNT(DISTINCT ip) >= ?', [(int) config('ot.fraud.attack_ips')])
             ->selectRaw('account_id, COUNT(DISTINCT ip) as ips')->toBase()->get()
             ->sum(fn (object $row) => self::raise('login_attack', "account:{$row->account_id}:".now()->format('Y-m-d'), (int) $row->account_id, 'warning',
-                "{$row->ips} different IP addresses failed to sign into this account within 24 hours", ['IPs' => (int) $row->ips]));
+                "{$row->ips} IPs diferentes erraram o login desta conta em 24 horas", ['IPs' => (int) $row->ips]));
     }
 
     /** Membro da equipe entrando por uma rede em que nunca tinha entrado. */
@@ -129,7 +129,7 @@ class LoginDetector
             ->unique(fn (AccountEvent $event) => $event->account_id.'|'.self::network($event->ip))
             ->sum(fn (AccountEvent $event) => self::isNewNetwork($event->account_id, $event->ip, $event->created_at)
                 ? self::raise('staff_new_network', "account:{$event->account_id}:".self::network($event->ip), $event->account_id, 'warning',
-                    'Staff member entered through a new network', ['When' => $event->created_at->format('d/m/Y H:i')] + self::origin($event))
+                    'Membro da equipe entrou por uma rede nova', ['Quando' => $event->created_at->format('d/m/Y H:i')] + self::origin($event))
                 : 0);
     }
 
@@ -144,8 +144,8 @@ class LoginDetector
                 }
 
                 return self::raise('new_country', "account:{$event->account_id}:{$event->country}", $event->account_id, 'warning',
-                    'He came from a new country: '.self::countryName($event->country),
-                    ['Previous countries' => $known->map(self::countryName(...))->implode(', '), 'When' => $event->created_at->format('d/m/Y H:i')] + self::origin($event));
+                    'Entrou de um país novo: '.self::countryName($event->country),
+                    ['Países anteriores' => $known->map(self::countryName(...))->implode(', '), 'Quando' => $event->created_at->format('d/m/Y H:i')] + self::origin($event));
             });
     }
 
@@ -160,7 +160,7 @@ class LoginDetector
             ->sum(function (object $row) use ($since) {
                 $ids = AccountEvent::successful()->where('ip', $row->ip)->where('created_at', '>=', $since)->distinct()->limit(20)->pluck('account_id');
 
-                return self::raise('shared_login_ip', "ip:{$row->ip}:".now()->format('o-W'), null, 'info', "{$row->accounts} accounts signed in from the same IP within ".self::LOOKBACK_DAYS.' days',
+                return self::raise('shared_login_ip', "ip:{$row->ip}:".now()->format('o-W'), null, 'info', "{$row->accounts} contas entraram pelo mesmo IP em ".self::LOOKBACK_DAYS.' dias',
                     ['IP' => $row->ip, 'Contas' => Account::whereIn('id', $ids)->orderBy('name')->pluck('name')->implode(', ').($row->accounts > $ids->count() ? '…' : '')]);
             });
     }
@@ -219,7 +219,7 @@ class LoginDetector
     public static function countryName(string $code): string
     {
         return match (true) {
-            $code === 'T1' => 'Tor network',
+            $code === 'T1' => 'rede Tor',
             class_exists(Locale::class) => Locale::getDisplayRegion("-{$code}", 'pt_BR') ?: $code,
             default => $code,
         };
@@ -228,7 +228,7 @@ class LoginDetector
     /** @return array<string, string> de onde veio o acesso, para os detalhes do alerta */
     private static function origin(AccountEvent $event): array
     {
-        return array_filter(['IP' => $event->ip, 'Country' => $event->country ? self::countryName($event->country) : null]);
+        return array_filter(['IP' => $event->ip, 'País' => $event->country ? self::countryName($event->country) : null]);
     }
 
     /**

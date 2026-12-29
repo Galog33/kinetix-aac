@@ -30,7 +30,7 @@ class CloseIdleTickets extends Command
                 $ticket->messages()->create([
                     'from_staff' => true,
                     'author' => 'Sistema',
-                    'body' => "Ticket closed automatically after {$days} days without a reply. Open a new ticket if you still need help.",
+                    'body' => "Ticket fechado automaticamente após {$days} dias sem resposta. Se ainda precisar de ajuda, abra um novo ticket.",
                 ]);
                 $ticket->update(['status' => 'closed']);
             });

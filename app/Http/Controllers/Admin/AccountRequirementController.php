@@ -20,7 +20,7 @@ use Illuminate\View\View;
  */
 class AccountRequirementController extends Controller
 {
-    public const FILTERS = ['pending' => 'Pending', 'overdue' => 'Vencidas', 'done' => 'Resolvidas', 'cancelled' => 'Canceladas'];
+    public const FILTERS = ['pending' => 'Pendentes', 'overdue' => 'Vencidas', 'done' => 'Resolvidas', 'cancelled' => 'Canceladas'];
 
     public function index(Request $request): View
     {
@@ -46,7 +46,7 @@ class AccountRequirementController extends Controller
         $requirement = AccountRequirements::create($account, $request->validated(), $request->user());
 
         return redirect()->route('admin.players.show', ['account' => $account->id, 'tab' => 'requirements'])
-            ->with('status', "Requirement created: {$requirement->typeLabel()}. The player was notified by email and in the account.");
+            ->with('status', "Pendência criada: {$requirement->typeLabel()}. O jogador foi avisado por e-mail e na conta.");
     }
 
     public function cancel(Request $request, AccountRequirement $requirement): RedirectResponse
@@ -54,10 +54,10 @@ class AccountRequirementController extends Controller
         Gate::authorize(StaffPermission::PlayersBan->value, Worlds::default());
 
         if (! $requirement->isPending()) {
-            return back()->with('status', 'This is over.');
+            return back()->with('status', 'Esta pendência já foi encerrada.');
         }
         AccountRequirements::cancel($requirement, $request->user());
 
-        return back()->with('status', 'Requirement cancelled.');
+        return back()->with('status', 'Pendência cancelada.');
     }
 }

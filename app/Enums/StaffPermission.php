@@ -24,19 +24,19 @@ enum StaffPermission: string
     public function label(): string
     {
         return match ($this) {
-            self::PlayersView => 'Consult accounts and characters',
-            self::PlayersBan => 'Ban and unban',
-            self::PlayersSupport => 'Support actions in account (sessions, 2FA, e-mail, characters)',
-            self::TicketsReply => 'Reply tickets',
-            self::PollsManage => 'Create and close polls',
-            self::NewsManage => 'Publish news',
-            self::PaymentsView => 'See payments and coins extract',
+            self::PlayersView => 'Consultar contas e personagens',
+            self::PlayersBan => 'Banir e desbanir',
+            self::PlayersSupport => 'Ações de suporte na conta (sessões, 2FA, e-mail, personagens)',
+            self::TicketsReply => 'Responder tickets',
+            self::PollsManage => 'Criar e encerrar enquetes',
+            self::NewsManage => 'Publicar notícias',
+            self::PaymentsView => 'Ver pagamentos e extrato de coins',
             self::CoinsManage => 'Dar e tirar coins',
-            self::CodesManage => 'Create rescue codes',
+            self::CodesManage => 'Criar códigos de resgate',
             self::BazaarView => 'Consultar o Char Bazaar',
             self::PartnersManage => 'Avaliar parceiros da Twitch e tutores',
             self::AuditView => 'Ver o log de auditoria',
-            self::StaffManage => 'Manage the staff',
+            self::StaffManage => 'Gerenciar a equipe',
         };
     }
 

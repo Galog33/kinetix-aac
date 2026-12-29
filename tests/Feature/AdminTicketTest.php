@@ -69,7 +69,7 @@ class AdminTicketTest extends TestCase
         $staff = $this->staff();
 
         $this->actingAs($staff)->post("/admin/tickets/{$ticket->id}/reply", ['body' => 'Já resolvemos, confira no jogo.', 'then' => 'answered'])
-            ->assertRedirect(route('admin.tickets.show', $ticket))->assertSessionHas('status', 'Answer sent.');
+            ->assertRedirect(route('admin.tickets.show', $ticket))->assertSessionHas('status', 'Resposta enviada.');
 
         $ticket->refresh();
         $this->assertSame('answered', $ticket->status);
@@ -99,9 +99,9 @@ class AdminTicketTest extends TestCase
         $this->actingAs($this->staff());
 
         $this->get("/admin/tickets/{$ticket->id}")->assertOk()
-            ->assertSee('To reply, reopen the ticket')->assertDontSee('Enviar resposta');
+            ->assertSee('Para responder, reabra o ticket')->assertDontSee('Enviar resposta');
         $this->post("/admin/tickets/{$ticket->id}/reply", ['body' => 'Oi de novo.', 'then' => 'answered'])
-            ->assertSessionHas('status', 'This ticket is closed. Reopen the ticket to respond.');
+            ->assertSessionHas('status', 'Este ticket está fechado. Reabra o ticket para responder.');
 
         $this->assertSame('closed', $ticket->fresh()->status);
         $this->assertDatabaseMissing('ticket_messages', ['ticket_id' => $ticket->id, 'body' => 'Oi de novo.']);
@@ -153,7 +153,7 @@ class AdminTicketTest extends TestCase
         $staff = $this->staff();
 
         $this->actingAs($staff)->post("/admin/tickets/{$ticket->id}/reply", ['body' => 'Conferir o log do pagamento.', 'then' => 'note'])
-            ->assertSessionHas('status', 'Internal note saved. The player cannot see it.');
+            ->assertSessionHas('status', 'Nota interna salva. O jogador não vê.');
 
         $this->assertSame('open', $ticket->refresh()->status);
         $this->assertNull($ticket->assigned_to);
@@ -170,7 +170,7 @@ class AdminTicketTest extends TestCase
         $other = Ticket::factory()->create(['subject' => 'Ainda solto']);
         $staff = $this->staff();
 
-        $this->actingAs($staff)->post("/admin/tickets/{$mine->id}/assign", ['to' => 'me'])->assertSessionHas('status', 'You took over this ticket.');
+        $this->actingAs($staff)->post("/admin/tickets/{$mine->id}/assign", ['to' => 'me'])->assertSessionHas('status', 'Você assumiu este ticket.');
         $this->assertSame($staff->id, $mine->refresh()->assigned_to);
         $this->assertDatabaseHas('staff_audit_logs', ['action' => 'ticket.assign', 'target_id' => $mine->id]);
 
@@ -190,6 +190,6 @@ class AdminTicketTest extends TestCase
         $ticket = Ticket::factory()->create(['account_id' => $player->id]);
 
         $this->actingAs($this->staff())->get("/admin/tickets/{$ticket->id}")->assertOk()
-            ->assertSee('Canned replies')->assertSee('Olá, Bobzinho!', false);
+            ->assertSee('Mensagens prontas')->assertSee('Olá, Bobzinho!', false);
     }
 }

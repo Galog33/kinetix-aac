@@ -18,7 +18,7 @@ use Illuminate\Support\Collection;
 class SupportStats
 {
     /** Períodos aceitos (dias). */
-    public const PERIODS = [7 => '7 days', 30 => '30 days', 90 => '90 days'];
+    public const PERIODS = [7 => '7 dias', 30 => '30 dias', 90 => '90 dias'];
 
     /** Nota baixa: a partir desta, o ticket entra em "Avaliações ruins". */
     public const LOW_RATING = 2;

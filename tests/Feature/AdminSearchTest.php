@@ -60,13 +60,13 @@ class AdminSearchTest extends TestCase
         $this->actingAs($this->staff(StaffRole::Admin));
 
         $results = $this->search('dragon');
-        $this->assertSame(['dragonslayer'], $results['Accounts']);
-        $this->assertSame(['Dragon Knight'], $results['Characters']);
+        $this->assertSame(['dragonslayer'], $results['Contas']);
+        $this->assertSame(['Dragon Knight'], $results['Personagens']);
         $this->assertSame(["#{$ticket->id} Perdi meu dragon item"], $results['Tickets']);
-        $this->assertContains('Quem tem o item "dragon"', $results['Search in']);
+        $this->assertContains('Quem tem o item "dragon"', $results['Buscar em']);
 
         $byNumber = $this->search("#{$order->id}");
-        $this->assertSame(["Pedido #{$order->id} · 250 Coins"], $byNumber['Payments']);
+        $this->assertSame(["Pedido #{$order->id} · 250 Coins"], $byNumber['Pagamentos']);
 
         $this->assertSame([], $this->search('d'));
     }
@@ -79,15 +79,15 @@ class AdminSearchTest extends TestCase
         $this->actingAs($this->staff(StaffRole::Support, ['outro-mundo']));
         $results = $this->search('dragon');
 
-        $this->assertArrayNotHasKey('Accounts', $results);
+        $this->assertArrayNotHasKey('Contas', $results);
         $this->assertArrayHasKey('Tickets', $results);
-        $this->assertArrayNotHasKey('Payments', $this->search('1'));
+        $this->assertArrayNotHasKey('Pagamentos', $this->search('1'));
     }
 
     public function test_panel_pages_carry_the_search_box_and_players_cannot_use_it(): void
     {
         $this->actingAs($this->staff())->get(route('admin.dashboard'))->assertOk()
-            ->assertSee('data-command-url="'.route('admin.search').'"', false)->assertSee('Item Search');
+            ->assertSee('data-command-url="'.route('admin.search').'"', false)->assertSee('Busca de itens');
 
         $this->actingAs($this->account('player'))->getJson(route('admin.search', ['q' => 'dragon']))->assertForbidden();
     }

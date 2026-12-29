@@ -32,7 +32,7 @@ class BazaarShowTest extends TestCase
         ]);
         $db->table('player_stash')->insert(['player_id' => $this->player, 'item_id' => 3043, 'item_count' => 5]);
         $db->table('player_items')->insert(['player_id' => $this->player, 'pid' => 1, 'sid' => 101, 'itemtype' => 3031, 'count' => 40, 'attributes' => '']);
-        // Mounts 1 e 3 (bits 0 e 2) e um outfit comprado com os dois addons.
+        // Montarias 1 e 3 (bits 0 e 2) e um outfit comprado com os dois addons.
         $db->table('player_storage')->insert([
             ['player_id' => $this->player, 'key' => 10_002_001, 'value' => 0b101],
             ['player_id' => $this->player, 'key' => 10_001_001, 'value' => (999 << 16) | 3],
@@ -56,10 +56,10 @@ class BazaarShowTest extends TestCase
         $id = $this->auction();
 
         $this->get(route('bazaar.show', $id))->assertOk()
-            ->assertSee('Knight For Sale')->assertSee('Auction Details')
-            ->assertSee('2,000')->assertSee('2/8')                 // vida e bênçãos
-            ->assertSee('Sword Fighting')->assertSee('Gold')
-            ->assertSee('50,040');                                  // 5 crystal + 40 gold
+            ->assertSee('Knight For Sale')->assertSee('Detalhes do Leilão')
+            ->assertSee('2.000')->assertSee('2/8')                 // vida e bênçãos
+            ->assertSee('Sword Fighting')->assertSee('Ouro')
+            ->assertSee('50.040');                                  // 5 crystal + 40 gold
         // Só as bênçãos que o personagem tem, com a quantidade.
         $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'blessings']))->assertOk()
             ->assertSeeInOrder(['1 x', 'Wisdom of Solitude', '2 x', 'Spark of the Phoenix'])->assertDontSee('Twist of Fate');
@@ -68,19 +68,19 @@ class BazaarShowTest extends TestCase
         $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'charms']))->assertOk()->assertSee('Wound');
         $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'titles']))->assertOk()->assertSee('Legend of the Club');
         $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'hirelings']))->assertOk()->assertSee('Bob');
-        $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'cosmetics']))->assertOk()->assertSee('Mounts: 2')->assertSee('Addons 1 and 2');
+        $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'cosmetics']))->assertOk()->assertSee('Montarias: 2')->assertSee('Addons 1 e 2');
         // Dano nível 11 = 2,5 + 11 × 0,5; bestiário nível 60 = 40 + 5 × 0,2; nível 0 ainda dá 2,5%.
         $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'bounty']))->assertOk()
-            ->assertSeeInOrder(['Bounty Points:', '114', 'Reroll Tokens:', '9'])
-            ->assertSeeInOrder(['Bonus Damage Against Task Creatures', '11', '8.00%'])
-            ->assertSeeInOrder(['Life Leech from Task Creatures', '0', '2.50%'])
-            ->assertSeeInOrder(['Chance of Double Progress in Bestiary', '60', '41.00%']);
+            ->assertSeeInOrder(['Pontos de Bounty:', '114', 'Tokens de Reroll:', '9'])
+            ->assertSeeInOrder(['Dano Bônus Contra Criaturas de Tarefa', '11', '8,00%'])
+            ->assertSeeInOrder(['Roubo de Vida de Criaturas de Tarefa', '0', '2,50%'])
+            ->assertSeeInOrder(['Chance de Progresso Duplo no Bestiário', '60', '41,00%']);
     }
 
     public function test_unknown_auction_is_404_and_unknown_tab_falls_back(): void
     {
         $this->get(route('bazaar.show', 999))->assertNotFound();
-        $this->get(route('bazaar.show', ['auction' => $this->auction(), 'tab' => 'nope']))->assertOk()->assertSee('Life Points');
+        $this->get(route('bazaar.show', ['auction' => $this->auction(), 'tab' => 'nope']))->assertOk()->assertSee('Pontos de Vida');
     }
 
     public function test_achievements_tab_searches_and_paginates(): void
@@ -91,7 +91,7 @@ class BazaarShowTest extends TestCase
         }
 
         $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'achievements']))->assertOk()
-            ->assertSee('Total achievements:')->assertSee('Feat 15')->assertDontSee('Feat 16');
+            ->assertSee('Total de conquistas:')->assertSee('Feat 15')->assertDontSee('Feat 16');
         $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'achievements', 'page' => 2]))->assertOk()->assertSee('Feat 16');
         $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'achievements', 'q' => 'feat 07']))->assertOk()
             ->assertSee('Feat 07')->assertDontSee('Feat 08');
@@ -119,7 +119,7 @@ class BazaarShowTest extends TestCase
         ]);
 
         $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'quests']))->assertOk()
-            ->assertSeeInOrder(['Done', 'In Service of Yalahar', 'In progress', 'Paradise Lost', 'Not started', 'Soul War']);
+            ->assertSeeInOrder(['Concluída', 'In Service of Yalahar', 'Em andamento', 'Paradise Lost', 'Não iniciada', 'Soul War']);
 
         File::deleteDirectory($root);
     }
@@ -143,7 +143,7 @@ class BazaarShowTest extends TestCase
 
         // Archfoe: 5/20/60 mortes; Nemesis: 1/3/5. Orshabaal sem mortes não aparece.
         $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'bosstiary']))->assertOk()
-            ->assertSee('Total bosses: <strong class="text-ink">2</strong>', false)
+            ->assertSee('Total de bosses: <strong class="text-ink">2</strong>', false)
             ->assertSeeInOrder(['2', '20 x', 'Abyssador', '1', '1 x', 'Ghazbaran'])
             ->assertDontSee('Orshabaal');
         $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'bosstiary', 'sort' => 'name', 'dir' => 'desc']))
@@ -185,8 +185,8 @@ class BazaarShowTest extends TestCase
         ]);
 
         $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'bestiary']))->assertOk()
-            ->assertSee('Completed: <strong class="text-ink">2 / 3</strong>', false)
-            ->assertSeeInOrder(['Rotworm', '1,492', 'Rat', '300'])
+            ->assertSee('Completo: <strong class="text-ink">2 / 3</strong>', false)
+            ->assertSeeInOrder(['Rotworm', '1.492', 'Rat', '300'])
             ->assertDontSee('Cave Rat');
         $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'bestiary', 'q' => 'rot']))
             ->assertSee('Rotworm')->assertDontSee('Rat');
@@ -205,7 +205,7 @@ class BazaarShowTest extends TestCase
 
         // 12 títulos (11 + o do leilão base, desbloqueado em 1); os mais recentes primeiro e 10 por padrão.
         $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'titles']))->assertOk()
-            ->assertSeeInOrder(['Title 11x', 'Title 10x', 'Title 2x', '(2 more entries)', '[show all]'])
+            ->assertSeeInOrder(['Title 11x', 'Title 10x', 'Title 2x', '(2 mais entradas)', '[mostrar todos]'])
             ->assertDontSee('Legend of the Club');
         $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'titles', 'all' => 1]))
             ->assertSeeInOrder(['Title 1x', 'Legend of the Club'])->assertDontSee('mais entradas');
@@ -230,7 +230,7 @@ class BazaarShowTest extends TestCase
         DB::connection('canary')->table('player_charms')->where('player_id', $this->player)->update(['charms' => $blob]);
 
         $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'charms']))->assertOk()
-            ->assertSeeInOrder(['3,000', 'Major', 'Enflame', '3', '600', 'Major', 'Wound', '2', '100', 'Minor', 'Gut', '1']);
+            ->assertSeeInOrder(['3.000', 'Major', 'Enflame', '3', '600', 'Major', 'Wound', '2', '100', 'Minor', 'Gut', '1']);
         $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'charms', 'sort' => 'cost', 'dir' => 'asc']))
             ->assertSeeInOrder(['Gut', 'Wound', 'Enflame']);
 
@@ -248,9 +248,9 @@ class BazaarShowTest extends TestCase
 
         // A store inbox (slot 11) e o que está dentro dela, mesmo em container, ficam na segunda grade.
         $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'items']))->assertOk()
-            ->assertSee('Total single items: <strong class="text-ink">2</strong>', false)
-            ->assertSee('Total inbox store items: <strong class="text-ink">2</strong>', false)
-            ->assertSeeInOrder(['Item #3031', '40', 'Total inbox store items', 'Item #2854', 'Item #3035', '99+'])
+            ->assertSee('Total de itens únicos: <strong class="text-ink">2</strong>', false)
+            ->assertSee('Total de itens da store inbox: <strong class="text-ink">2</strong>', false)
+            ->assertSeeInOrder(['Item #3031', '40', 'Total de itens da store inbox', 'Item #2854', 'Item #3035', '99+'])
             ->assertDontSee('Item #23396');
         $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'items', 'inbox_q' => '2854']))
             ->assertSee('Item #2854')->assertDontSee('Item #3035');
@@ -273,11 +273,11 @@ class BazaarShowTest extends TestCase
         $level = (int) $db->table('players')->where('id', $this->player)->value('level');
 
         $this->get(route('bazaar.show', ['auction' => $id]))->assertOk()
-            ->assertSeeInOrder(['Daily Reward Streak', '12', 'Permanent Weekly Task Expansion', 'yes',
-                'Permanent Prey Slots', '0', 'Hireling jobs', '2', 'Hireling outfits', '1',
-                'Wheel Points', '42/'.(max(0, $level - 50) + ($level >= 51 ? 5 : 0))]);
+            ->assertSeeInOrder(['Sequência de Recompensa Diária', '12', 'Expansão Permanente de Task Semanal', 'sim',
+                'Slots de Prey Permanentes', '0', 'Trabalhos de Hireling', '2', 'Outfits de Hireling', '1',
+                'Pontos de Wheel', '42/'.(max(0, $level - 50) + ($level >= 51 ? 5 : 0))]);
         $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'hirelings']))->assertOk()
-            ->assertSeeInOrder(['Hireling jobs: <strong class="text-ink">2</strong>', 'Banker', 'Cooking', 'Hireling outfits: 1', 'Banker Dress'], false);
+            ->assertSeeInOrder(['Trabalhos de Hireling: <strong class="text-ink">2</strong>', 'Banker', 'Cooking', 'Outfits de Hireling: 1', 'Banker Dress'], false);
     }
 
     /** ValueWrapper do Canary (protobuf) para int, bool, texto, lista ou mapa. */
@@ -315,7 +315,7 @@ class BazaarShowTest extends TestCase
 
         // Tabela padrão: 1.750 e 25.000 alcançados = nível 2.
         $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'proficiency']))->assertOk()
-            ->assertSeeInOrder(['Item #3288', '2', '30,000', 'Yes', '2', 'Item #3066', '0', '100', 'no', '0']);
+            ->assertSeeInOrder(['Item #3288', '2', '30.000', 'sim', '2', 'Item #3066', '0', '100', 'não', '0']);
         $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'proficiency', 'sort' => 'experience', 'dir' => 'asc']))->assertOk()
             ->assertSeeInOrder(['Item #3066', 'Item #3288']);
     }
@@ -334,8 +334,8 @@ class BazaarShowTest extends TestCase
 
         // Knight: vida 150 × 1,2 = 180; resistência 1% × 1,2; mitigação sem grau 20%; mana leech 0,8% × 1,5.
         $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'gems']))->assertOk()
-            ->assertSeeInOrder(['Active', '+180 Life Points +1,2% Energy Resistance', '+20% Mitigation Multiplier', '+1,2% Mana Leech'])
-            ->assertSeeInOrder(['Lesser', '+2% Fire Resistance', '—', '—']);
+            ->assertSeeInOrder(['Ativa', '+180 Pontos de Vida +1,2% Resistência a Energia', '+20% Multiplicador de Mitigação', '+1,2% Roubo de Mana'])
+            ->assertSeeInOrder(['Lesser', '+2% Resistência a Fogo', '—', '—']);
     }
 
     public function test_kv_values_are_decoded(): void

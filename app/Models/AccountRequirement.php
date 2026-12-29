@@ -15,15 +15,15 @@ class AccountRequirement extends Model
 {
     /** Tipo => [nome, ícone, o que acontece se o prazo vencer]. */
     public const TYPES = [
-        'rename_character' => ['Change character name', 'pencil-line', 'The character is blocked by namelock and does not enter the game until it changes.'],
-        'acknowledge_warning' => ['Warning', 'triangle-alert', 'It is registered as unconfirmed in the account history.'],
-        'enable_two_factor' => ['Enable two-step verification', 'shield-check', 'Nothing is blocked: it is recorded as unfulfilled.'],
+        'rename_character' => ['Trocar nome do personagem', 'pencil-line', 'O personagem é bloqueado por nome (namelock) e não entra no jogo até trocar.'],
+        'acknowledge_warning' => ['Advertência', 'triangle-alert', 'Fica registrada como não confirmada no histórico da conta.'],
+        'enable_two_factor' => ['Ativar verificação em duas etapas', 'shield-check', 'Nada é bloqueado: fica registrada como não cumprida.'],
     ];
 
     /** Prazos para o jogador resolver: dias => rótulo. */
-    public const DUE_DAYS = [1 => '1 day', 3 => '3 days', 7 => '7 days', 14 => '14 days', 30 => '30 days'];
+    public const DUE_DAYS = [1 => '1 dia', 3 => '3 dias', 7 => '7 dias', 14 => '14 dias', 30 => '30 dias'];
 
-    public const STATUSES = ['pending' => 'Pending', 'done' => 'Resolvida', 'cancelled' => 'Cancelled'];
+    public const STATUSES = ['pending' => 'Pendente', 'done' => 'Resolvida', 'cancelled' => 'Cancelada'];
 
     protected $guarded = [];
 

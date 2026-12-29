@@ -1,4 +1,4 @@
-@props(['steps', 'current' => null, 'label' => 'Steps'])
+@props(['steps', 'current' => null, 'label' => 'Etapas'])
 {{--
     Props:
     steps: lista de etapas; cada uma é o texto ou ['label' => ..., 'hint' => linha menor, 'icon' => ícone, 'state' => done|current|failed|pending]
@@ -20,7 +20,7 @@
         @endphp
         <li class="rt-step is-{{ $state }}" @if ($state === 'current') aria-current="step" @endif>
             <span class="rt-step-dot">@if ($icon)<x-icon :name="$icon" class="h-3.5 w-3.5" />@else{{ $n }}@endif</span>
-            <span class="rt-step-label">{{ $step['label'] }}@if ($state === 'done')<span class="sr-only"> (completed)</span>@elseif ($state === 'failed')<span class="sr-only"> (failure)</span>@endif</span>
+            <span class="rt-step-label">{{ $step['label'] }}@if ($state === 'done')<span class="sr-only"> (concluída)</span>@elseif ($state === 'failed')<span class="sr-only"> (falhou)</span>@endif</span>
             @if (! empty($step['hint']))<span class="rt-step-hint">{{ $step['hint'] }}</span>@endif
         </li>
     @endforeach

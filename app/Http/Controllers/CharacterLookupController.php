@@ -8,8 +8,8 @@ use App\Models\Canary\PlayerOnline;
 use App\Models\CharacterOption;
 use App\Support\AccountBadges;
 use App\Support\CanaryData;
-use App\Support\CanaryKv;
 use App\Support\DisplayedAchievements;
+use App\Support\GameWorld;
 use App\Support\Loyalty;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -25,7 +25,7 @@ class CharacterLookupController extends Controller
             return view('characters.show', ['name' => '', 'character' => null]);
         }
 
-        $player = Player::whereRaw('LOWER(name) = ?', [mb_strtolower($name)])
+        $player = Player::played()->whereRaw('LOWER(name) = ?', [mb_strtolower($name)])
             ->where('deletion', 0)
             ->whereNotIn('name', (array) config('ot.highscores.hidden_names', []))
             ->first();
@@ -42,15 +42,15 @@ class CharacterLookupController extends Controller
             ->where('guild_membership.player_id', $player->id)
             ->first(['guilds.name as guild', 'guild_ranks.name as rank', 'guild_membership.nick']);
 
-        $house = $db->table('houses')->where('owner', $player->id)->value('name');
-        $town = $db->table('towns')->where('id', $player->town_id)->value('name');
+        $house = GameWorld::houseOf($player->id);
+        $town = GameWorld::towns()[$player->town_id] ?? null;
 
-        $deaths = $db->table('player_deaths')->where('player_id', $player->id)
+        $deaths = GameWorld::deaths()->where('player_id', $player->id)
             ->orderByDesc('time')->limit(10)->get();
 
         // Outros personagens da conta: sem os ocultos (como no tibia.com), excluídos, modelos e da equipe.
         $hidden = CharacterOption::where('account_id', $player->account_id)->where('hidden', true)->pluck('player_id')->all();
-        $others = Player::where('account_id', $player->account_id)->where('deletion', 0)
+        $others = Player::played()->where('account_id', $player->account_id)->where('deletion', 0)
             ->where(fn ($q) => $q->where(fn ($q) => $q->whereNotIn('id', $hidden)
                 ->whereNotIn('name', (array) config('ot.highscores.hidden_names', []))
                 ->where('group_id', '<', (int) config('ot.highscores.max_group_id', 4)))
@@ -60,8 +60,8 @@ class CharacterLookupController extends Controller
 
         $vip = $account && ($account->premdays > 0 || $account->lastday > time());
 
-        // Título escolhido no jogo (kv titles.current-title = id), no nome do sexo do personagem.
-        $titleId = (int) CanaryKv::get("player.{$player->id}.titles.current-title");
+        // Título escolhido no jogo (titles.current-title = id), no nome do sexo do personagem.
+        $titleId = (int) GameWorld::data($player->id, 'titles.current-title');
         $titleNames = CanaryData::titles()[$titleId] ?? null;
         $title = $titleNames ? $titleNames[(int) $player->sex === 0 ? 'female' : 'male'] : null;
 
@@ -78,7 +78,7 @@ class CharacterLookupController extends Controller
             'title' => $title,
             'displayedAchievements' => $displayedAchievements,
             'hideAccount' => $hideAccount,
-            'achievementPoints' => (int) CanaryKv::get("player.{$player->id}.achievements.points"),
+            'achievementPoints' => (int) GameWorld::data($player->id, 'achievements.points'),
             'loyaltyTitle' => $account ? Loyalty::status(Loyalty::points($account))['title'] : null,
             'accountBadges' => $account ? array_map(fn ($id) => AccountBadges::BADGES[$id], AccountBadges::visible($account)) : [],
             'guild' => $guild,
@@ -88,7 +88,7 @@ class CharacterLookupController extends Controller
             'others' => $others,
             'online' => $online,
             'date' => fn ($ts) => Carbon::createFromTimestamp($ts)->setTimezone(config('app.timezone'))
-                ->locale('en')->translatedFormat('M j, Y, H:i'),
+                ->locale('pt_BR')->translatedFormat('j \d\e M. \d\e Y, H:i'),
         ]);
     }
 }

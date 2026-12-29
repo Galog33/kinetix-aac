@@ -21,6 +21,8 @@ use Illuminate\Validation\ValidationException;
  * Devolver SOMA itens à caixa de entrada; nada do que o personagem tem hoje é trocado. O Canary só lê a caixa no login e,
  * em todo save, apaga e regrava a tabela. Por isso os itens entram com um sid alto (FIRST_SID), que o jogo nunca usa: se
  * essas linhas ainda existem, ninguém carregou nem salvou por cima. checkWaiting() descobre o que aconteceu depois.
+ *
+ * Num mundo do Kinetix, as cópias e a comparação funcionam (KinetixItems), mas a devolução não: ver NOT_IN_KINETIX.
  */
 class ItemBackup
 {
@@ -41,6 +43,9 @@ class ItemBackup
     private const ATTR_COUNT = "\x0F";
 
     private const STORE_INBOX_SLOT = 11;
+
+    /** O site só lê o banco do Kinetix: gravar um item lá, com o servidor aberto, poderia duplicar ou sumir com ele. */
+    private const NOT_IN_KINETIX = 'Neste mundo, só o servidor do jogo entrega itens, e ele ainda não recebe pedidos do painel. Use a comparação para conferir o que falta e entregue dentro do jogo.';
 
     // ------------------------------------------------------------ cópias
 
@@ -96,6 +101,10 @@ class ItemBackup
      */
     private static function current(int $playerId): array
     {
+        if ($world = GameWorld::database()) {
+            return KinetixItems::of($world, $playerId);
+        }
+
         return self::db()->transaction(function (Connection $db) use ($playerId) {
             $rows = [];
             foreach (ItemSearch::PLACES as $place => [$table, $idColumn, $countColumn]) {
@@ -133,18 +142,19 @@ class ItemBackup
             }
         }
 
+        $piles = self::piles([...$then, ...$now]);
         $stacks = [];
         $pieces = [];
         $thenUnits = [];
         foreach ($then as $index => $row) {
-            $thenUnits[$row['id']] = ($thenUnits[$row['id']] ?? 0) + self::units($row);
-            self::isStack($row) ? $stacks[$row['id']][] = $row['place'] : $pieces[$index] = $row;
+            $thenUnits[$row['id']] = ($thenUnits[$row['id']] ?? 0) + self::units($row, $piles);
+            self::isStack($row, $piles) ? $stacks[$row['id']][] = $row['place'] : $pieces[$index] = $row;
         }
         $nowUnits = [];
         $pool = [];
         foreach ($now as $row) {
-            $nowUnits[$row['id']] = ($nowUnits[$row['id']] ?? 0) + self::units($row);
-            if (! self::isStack($row)) {
+            $nowUnits[$row['id']] = ($nowUnits[$row['id']] ?? 0) + self::units($row, $piles);
+            if (! self::isStack($row, $piles)) {
                 $pool[] = $row;
             }
         }
@@ -196,13 +206,23 @@ class ItemBackup
     {
         $others = self::db()->table('players')->where('account_id', $player->account_id)->where('id', '!=', $player->id)->where('deletion', 0)->pluck('name', 'id');
         $found = [];
+        if ($world = GameWorld::database()) {
+            foreach (KinetixItems::whoHas($world, $others->keys()->all(), $ids)['held'] as [$holder, $id]) {
+                $found[$id][] = $others[$holder];
+            }
+            foreach (KinetixItems::whoHas($world, [(int) $player->id, ...$others->keys()->all()], $ids)['selling'] as $id) {
+                $found[$id][] = 'à venda no market';
+            }
+
+            return array_map(fn (array $places) => array_values(array_unique($places)), $found);
+        }
         foreach (ItemSearch::PLACES as [$table, $idColumn]) {
             foreach (self::db()->table($table)->whereIn('player_id', $others->keys())->whereIn($idColumn, $ids)->distinct()->get(['player_id', "{$idColumn} as item"]) as $row) {
                 $found[(int) $row->item][] = $others[$row->player_id];
             }
         }
         foreach (self::db()->table('market_offers')->whereIn('player_id', [$player->id, ...$others->keys()])->where('sale', 1)->whereIn('itemtype', $ids)->distinct()->pluck('itemtype') as $id) {
-            $found[(int) $id][] = 'for sale at market';
+            $found[(int) $id][] = 'à venda no market';
         }
 
         return array_map(fn (array $places) => array_values(array_unique($places)), $found);
@@ -214,10 +234,11 @@ class ItemBackup
     public static function blocked(object $player): ?string
     {
         return match (true) {
-            (int) $player->deletion !== 0 => 'The character has been deleted.',
-            PlayerOnline::where('player_id', $player->id)->exists() => 'The character\'s in the game.',
-            AccountEvent::where('account_id', $player->account_id)->where('type', 'game_login')->where('created_at', '>=', now()->subMinutes(self::LOGIN_MARGIN_MINUTES))->exists() => 'The account entered by the client less than '.self::LOGIN_MARGIN_MINUTES.' Ask the player to leave and wait a while.',
-            self::db()->table('character_auctions')->where('player_id', $player->id)->whereIn('status', [0, 1, 2])->exists() => 'The character is at auction at Char Bazaar.',
+            GameWorld::database() !== null => self::NOT_IN_KINETIX,
+            (int) $player->deletion !== 0 => 'O personagem foi excluído.',
+            PlayerOnline::where('player_id', $player->id)->exists() => 'O personagem está no jogo. Ele precisa sair antes.',
+            AccountEvent::where('account_id', $player->account_id)->where('type', 'game_login')->where('created_at', '>=', now()->subMinutes(self::LOGIN_MARGIN_MINUTES))->exists() => 'A conta entrou pelo client há menos de '.self::LOGIN_MARGIN_MINUTES.' minutos e pode estar no jogo. Peça para o jogador sair e espere um pouco.',
+            self::db()->table('character_auctions')->where('player_id', $player->id)->whereIn('status', [0, 1, 2])->exists() => 'O personagem está em leilão no Char Bazaar.',
             default => null,
         };
     }
@@ -231,6 +252,10 @@ class ItemBackup
      */
     public static function restore(ItemSnapshot $snapshot, object $player, array $chosen, string $reason, int $staffId): ItemRestore
     {
+        if (GameWorld::database() !== null) {
+            self::fail(self::NOT_IN_KINETIX);
+        }
+
         return self::locked($player, function () use ($snapshot, $player, $chosen, $reason, $staffId) {
             $lines = array_column(self::missing($snapshot), null, 'key');
             $rows = [];
@@ -238,7 +263,7 @@ class ItemBackup
             foreach ($chosen as $key => $amount) {
                 $line = $lines[$key] ?? null;
                 if (! $line || $amount < 1 || $amount > $line['available']) {
-                    self::fail('The character\'s items have changed, or the amount goes beyond what\'s missing. Check out the list again.');
+                    self::fail('Os itens do personagem mudaram, ou a quantidade passa do que falta. Confira a lista de novo.');
                 }
                 $items[$line['id']] = ['id' => $line['id'], 'name' => $line['name'], 'count' => ($items[$line['id']]['count'] ?? 0) + $amount];
                 for ($left = $amount; $left > 0; $left -= self::STACK) {
@@ -248,7 +273,7 @@ class ItemBackup
                 }
             }
             if (! $rows || count($rows) > self::MAX_ROWS) {
-                self::fail($rows ? 'They\'re too many items at once. '.self::MAX_ROWS.' pilhas).' : 'Choose at least one item.');
+                self::fail($rows ? 'São itens demais de uma vez. Devolva em partes (até '.self::MAX_ROWS.' pilhas).' : 'Escolha pelo menos um item.');
             }
 
             self::capture($player, 'restore');
@@ -285,7 +310,7 @@ class ItemBackup
                 self::fail($blocked);
             }
             if ($restore->fresh()->status !== 'waiting' || self::deliveryRows($db, $restore)->count() !== $restore->last_sid - $restore->first_sid + 1) {
-                self::fail('The game has already loaded these items.');
+                self::fail('O jogo já carregou esses itens. Não dá mais para desfazer por aqui.');
             }
             $restore->update(['status' => 'undone', 'undone_by' => $staffId]);
             self::audit('items.undo', $restore);
@@ -299,6 +324,9 @@ class ItemBackup
      */
     public static function checkWaiting(?int $playerId = null): void
     {
+        if (GameWorld::database() !== null) {
+            return;
+        }
         foreach (ItemRestore::where('status', 'waiting')->when($playerId, fn ($q) => $q->where('player_id', $playerId))->get() as $restore) {
             if (self::deliveryRows(self::db(), $restore)->exists()) {
                 continue;
@@ -346,15 +374,37 @@ class ItemBackup
         return $rows;
     }
 
-    /** Item que junta em pilha: o Canary grava só a quantidade em attributes. */
-    private static function isStack(array $row): bool
+    /**
+     * Números dos itens que juntam em pilha num mundo do Kinetix, que não marca isso em cada item: os do stash e os que
+     * aparecem com mais de um. Nos itens com cargas e nos recipientes de líquido, o número é outra coisa.
+     *
+     * @param  list<array{place: string, id: int, count: int}>  $rows
+     * @return array<int, true>
+     */
+    private static function piles(array $rows): array
     {
-        return $row['place'] === 'stash' || (strlen($row['attributes']) === 2 && $row['attributes'][0] === self::ATTR_COUNT);
+        if (GameWorld::database() === null) {
+            return [];
+        }
+        $counted = array_filter($rows, fn (array $row) => $row['place'] === 'stash' || $row['count'] > 1);
+
+        return array_diff_key(array_fill_keys(array_column($counted, 'id'), true), CanaryData::chargedItems(), CanaryData::fluidContainers());
     }
 
-    private static function units(array $row): int
+    /**
+     * Item que junta em pilha: o Canary grava só a quantidade em attributes.
+     *
+     * @param  array<int, true>  $piles  ver piles()
+     */
+    private static function isStack(array $row, array $piles = []): bool
     {
-        return self::isStack($row) ? max(1, $row['count']) : 1;
+        return isset($piles[$row['id']]) || $row['place'] === 'stash' || (strlen($row['attributes']) === 2 && $row['attributes'][0] === self::ATTR_COUNT);
+    }
+
+    /** @param  array<int, true>  $piles */
+    private static function units(array $row, array $piles = []): int
+    {
+        return self::isStack($row, $piles) ? max(1, $row['count']) : 1;
     }
 
     private static function deliveryRows(Connection $db, ItemRestore $restore): Builder
@@ -367,7 +417,7 @@ class ItemBackup
         try {
             return Cache::lock("item-restore.{$player->id}", 30)->block(5, $work);
         } catch (LockTimeoutException) {
-            self::fail('Another return of this character is in progress. Try again.');
+            self::fail('Outra devolução deste personagem está em andamento. Tente de novo.');
         }
     }
 

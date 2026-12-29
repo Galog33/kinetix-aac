@@ -31,7 +31,7 @@ class LoginController extends Controller
                 ->first();
         } catch (QueryException) {
             throw ValidationException::withMessages([
-                'login' => 'Account server currently unavailable. Try again in moments.',
+                'login' => 'Servidor de contas indisponível no momento. Tente novamente em instantes.',
             ]);
         }
 
@@ -42,9 +42,9 @@ class LoginController extends Controller
 
         if (! $account || ! $valid) {
             if ($account) {
-                AccountEvent::record($account->id, 'login_failed', 'Wrong password on the site.');
+                AccountEvent::record($account->id, 'login_failed', 'Senha errada no site.');
             }
-            throw ValidationException::withMessages(['login' => 'Incorrect account or password.']);
+            throw ValidationException::withMessages(['login' => 'Conta ou senha incorretos.']);
         }
 
         // Conta com 2FA: guarda a conta na sessão e pede o código antes de entrar.
@@ -82,17 +82,17 @@ class LoginController extends Controller
     {
         $account = $this->pendingAccount($request);
         if (! $account) {
-            return redirect()->route('login')->withErrors(['login' => 'The time to enter the code is over.']);
+            return redirect()->route('login')->withErrors(['login' => 'O tempo para digitar o código acabou. Entre de novo.']);
         }
         if ($request->boolean('resend')) {
             TwoFactor::sendEmailCode($account, 'login');
 
-            return back()->with('status', 'We sent out a new code.');
+            return back()->with('status', 'Enviamos um novo código.');
         }
         if (! TwoFactor::check($account, (string) $request->input('code'))) {
             AccountEvent::record($account->id, 'code_failed', 'No site.');
 
-            return back()->withErrors(['code' => 'Code incorrect or expired.']);
+            return back()->withErrors(['code' => 'Código incorreto ou expirado.']);
         }
 
         $request->session()->forget('2fa_login');

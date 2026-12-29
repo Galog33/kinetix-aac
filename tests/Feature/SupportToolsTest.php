@@ -97,7 +97,7 @@ class SupportToolsTest extends TestCase
         $this->assertSame(1, $duplicate->messages()->count());
         $this->assertSame(['into' => $first->id], StaffAuditLog::where('action', 'ticket.merge')->sole()->data);
 
-        $this->actingAs($player)->get("/account/tickets/{$duplicate->id}")->assertSee('was merged into')->assertSee("ticket #{$first->id}");
+        $this->actingAs($player)->get("/account/tickets/{$duplicate->id}")->assertSee('foi juntado ao')->assertSee("ticket #{$first->id}");
     }
 
     public function test_reports_made_in_game_become_tickets(): void
@@ -115,16 +115,16 @@ class SupportToolsTest extends TestCase
 
         [$report, $map] = Ticket::orderBy('id')->get()->all();
         $this->assertSame(['report', 'Xingador', 'statement', 'game'], [$report->category, $report->reported_name, $report->details['violation'], $report->source]);
-        $this->assertStringContainsString('Statement reported: "seu noob"', $report->messages->first()->body);
+        $this->assertStringContainsString('Fala denunciada: "seu noob"', $report->messages->first()->body);
         $this->assertSame(['map', '100, 200, 7', $player->id], [$map->category, $map->details['location'], $map->account_id]);
         $this->assertSame([$report->id, $map->id, 0], ServerReport::orderBy('id')->pluck('ticket_id')->all());
 
-        $this->assertSame(['Chat statement', 'Offensive statement'], [$report->details['game_report'], $report->details['game_reason']]);
-        $this->assertSame(['Map error', '101, 200, 7'], [$map->details['bug_type'], $map->details['player_position']]);
-        $this->assertStringStartsWith('Map error (100, 200, 7): Parede invisível', $map->subject);
+        $this->assertSame(['Fala no chat', 'Fala ofensiva'], [$report->details['game_report'], $report->details['game_reason']]);
+        $this->assertSame(['Erro no mapa', '101, 200, 7'], [$map->details['bug_type'], $map->details['player_position']]);
+        $this->assertStringStartsWith('Erro no mapa (100, 200, 7): Parede invisível', $map->subject);
 
-        $this->actingAs($player)->get('/support')->assertSee('Statement reported in game: Xingador');
-        $this->actingAs($this->staff())->get("/admin/tickets/{$report->id}")->assertSee('Opened by game')->assertSee('Reason chosen in the game');
+        $this->actingAs($player)->get('/support')->assertSee('Fala denunciada no jogo: Xingador');
+        $this->actingAs($this->staff())->get("/admin/tickets/{$report->id}")->assertSee('Aberto pelo jogo')->assertSee('Motivo escolhido no jogo');
     }
 
     public function test_every_kind_of_in_game_report_keeps_its_details(): void
@@ -141,14 +141,14 @@ class SupportToolsTest extends TestCase
         ServerReports::import();
         [$name, $text, $statement, $hireling, $bot, $typo] = Ticket::orderBy('id')->get()->all();
 
-        $this->assertSame(['name', 'Improper name'], [$name->details['violation'], $name->details['game_reason']]);
-        $this->assertStringContainsString("Reported text (letter, book or board):\nCompre gold em site.com", $text->messages->first()->body);
-        $this->assertSame('Text written (letter, book or sign)', $text->details['game_report']);
-        $this->assertStringContainsString('The server no longer found the speech reported.', $statement->messages->first()->body);
-        $this->assertStringContainsString('Player translation: Ele me xingou', $statement->messages->first()->body);
-        $this->assertSame(['Hireling reported in game: Ajudante', 'name'], [$hireling->subject, $hireling->details['violation']]);
+        $this->assertSame(['name', 'Nome impróprio'], [$name->details['violation'], $name->details['game_reason']]);
+        $this->assertStringContainsString("Texto denunciado (carta, livro ou placa):\nCompre gold em site.com", $text->messages->first()->body);
+        $this->assertSame('Texto escrito (carta, livro ou placa)', $text->details['game_report']);
+        $this->assertStringContainsString('O servidor não encontrou mais a fala denunciada.', $statement->messages->first()->body);
+        $this->assertStringContainsString('Tradução do jogador: Ele me xingou', $statement->messages->first()->body);
+        $this->assertSame(['Hireling denunciado no jogo: Ajudante', 'name'], [$hireling->subject, $hireling->details['violation']]);
         $this->assertSame('bot', $bot->details['violation']);
-        $this->assertSame(['bug', 'Text error (digitation)'], [$typo->category, $typo->details['bug_type']]);
+        $this->assertSame(['bug', 'Erro de texto (digitação)'], [$typo->category, $typo->details['bug_type']]);
         $this->assertArrayNotHasKey('location', $typo->details);
     }
 
@@ -156,7 +156,7 @@ class SupportToolsTest extends TestCase
     {
         $young = $this->account('novato');
         $this->player($young, 'Baixinho', 20);
-        $this->actingAs($young)->get('/account/tutor')->assertOk()->assertSee('You still do not have a character with level');
+        $this->actingAs($young)->get('/account/tutor')->assertOk()->assertSee('Você ainda não tem um personagem com level');
 
         $veteran = $this->account('veterano', 60);
         $this->player($veteran, 'Mestre', 120);
@@ -166,7 +166,7 @@ class SupportToolsTest extends TestCase
         $this->actingAs($veteran)->post('/account/tutor', ['character_name' => 'Baixinho'] + $form)->assertSessionHasErrors('character_name');
         $this->post('/account/tutor', $form)->assertRedirect('/account/tutor');
         $this->post('/account/tutor', $form)->assertSessionHasErrors('character_name');
-        $this->get('/account/tutor')->assertSee('In analysis');
+        $this->get('/account/tutor')->assertSee('Em análise');
 
         $application = TutorApplication::sole();
         $this->actingAs($this->staff())->get('/admin/tutors')->assertForbidden();
@@ -174,7 +174,7 @@ class SupportToolsTest extends TestCase
         $this->post("/admin/tutors/{$application->id}", ['decision' => 'rejected'])->assertSessionHasErrors('note');
         $this->post("/admin/tutors/{$application->id}", ['decision' => 'rejected', 'note' => 'Falta experiência.']);
 
-        $this->actingAs($veteran)->get('/account/tutor')->assertSee('Falta experiência.')->assertSee('Send application');
+        $this->actingAs($veteran)->get('/account/tutor')->assertSee('Falta experiência.')->assertSee('Enviar candidatura');
         $this->post('/account/tutor', ['character_name' => 'Mestre'] + $form)->assertRedirect();
         $this->assertSame('pending', $application->fresh()->status);
 

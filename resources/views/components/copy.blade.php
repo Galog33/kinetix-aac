@@ -1,4 +1,4 @@
-@props(['value', 'label' => 'Copy'])
+@props(['value', 'label' => 'Copiar'])
 {{--
     Props:
     value: o texto que vai para a área de transferência (e que aparece, se o slot estiver vazio)

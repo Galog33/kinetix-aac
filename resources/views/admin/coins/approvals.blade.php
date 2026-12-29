@@ -1,20 +1,20 @@
 @extends('layouts.admin')
 
-@section('title', 'Coins approvals')
+@section('title', __('Aprovações de coins'))
 
 @section('header')
-    <x-admin.page-header title="Coins approvals" :crumbs="['Financeiro' => null, 'Coins' => route('admin.coins')]"
+    <x-admin.page-header title="{{ __('Aprovações de coins') }}" :crumbs="[__('Financeiro') => null, 'Coins' => route('admin.coins')]"
         :description="$threshold > 0
-            ? 'Ajustes manuais a partir de '.App\Support\DisplayNumber::format($threshold).' Coins (give or take) are only valid after another person on the staff approves. Whoever asked does not approve of the request itself.'
-            : 'The approval of coins settings is off (OT_ADMIN_COINS_APPROVAL=0): every adjustment is valid on time.'" />
+            ? __('Ajustes manuais a partir de :threshold coins (dar ou tirar) só valem depois que outra pessoa da equipe aprova. Quem pediu não aprova o próprio pedido.', ['threshold' => App\Support\DisplayNumber::format($threshold)])
+            : __('A aprovação de ajustes de coins está desligada (OT_ADMIN_COINS_APPROVAL=0): todo ajuste vale na hora.')" />
 @endsection
 
 @section('content')
     <x-alert error="approval" />
 
-    <x-admin.card title="Waiting for approval" icon="badge-check" flush>
+    <x-admin.card title="{{ __('Esperando aprovação') }}" icon="badge-check" flush>
         @if ($pending->isEmpty())
-            <x-admin.empty icon="badge-check">No adjustment waiting for approval.</x-admin.empty>
+            <x-admin.empty icon="badge-check">{{ __('Nenhum ajuste esperando aprovação.') }}</x-admin.empty>
         @else
             <ul class="divide-y divide-line">
                 @foreach ($pending as $approval)
@@ -23,43 +23,43 @@
                         <div class="flex flex-wrap items-start justify-between gap-2">
                             <div class="min-w-0">
                                 <a href="{{ route('admin.players.show', ['account' => $approval->account_id, 'tab' => 'coins']) }}" class="rt-link text-sm font-semibold">{{ $approval->account_name }}</a>
-                                <span class="text-muted">· account {{ $approval->account_id }}</span>
-                                <p class="mt-0.5 text-muted">Requested by <strong class="text-ink">{{ $approval->requester?->name ?? 'staff' }}</strong> · <x-date :value="$approval->created_at" format="relative" /></p>
+                                <span class="text-muted">{{ __('· conta') }} {{ $approval->account_id }}</span>
+                                <p class="mt-0.5 text-muted">{{ __('Pedido por') }} <strong class="text-ink">{{ $approval->requester?->name ?? __('equipe') }}</strong> · <x-date :value="$approval->created_at" format="relative" /></p>
                             </div>
                             <x-admin.coin-change :amount="$approval->amount" :type="$approval->coinTypeLabel()" class="text-base" />
                         </div>
-                        <p class="rounded bg-surface/40 px-2 py-1.5"><span class="text-muted">Reason:</span> {{ $approval->reason }}</p>
+                        <p class="rounded bg-surface/40 px-2 py-1.5"><span class="text-muted">{{ __('Motivo:') }}</span> {{ $approval->reason }}</p>
 
                         @if ($mine)
                             <div class="flex flex-wrap items-center gap-2">
                                 @if ($approverCounts[$approval->id] === 0)
-                                    <x-alert type="warning" class="w-full">No one but you is allowed to give coins, so no one can approve this request. Give permission to someone else on the staff or cancel the request.</x-alert>
+                                    <x-alert type="warning" class="w-full">{{ __('Ninguém além de você tem permissão para dar coins, então ninguém pode aprovar este pedido. Dê a permissão a outra pessoa da equipe ou cancele o pedido.') }}</x-alert>
                                 @else
-                                    <span class="text-muted">Someone else on the staff needs to approve.</span>
+                                    <span class="text-muted">{{ __('Você pediu. Outra pessoa da equipe precisa aprovar.') }}</span>
                                 @endif
-                                <form method="POST" action="{{ route('admin.coins.approvals.cancel', $approval) }}" class="ml-auto" data-confirm="Cancel this order? Nothing changes the account.">
+                                <form method="POST" action="{{ route('admin.coins.approvals.cancel', $approval) }}" class="ml-auto" data-confirm="{{ __('Cancelar este pedido? Nada muda na conta.') }}">
                                     @csrf
-                                    <x-button variant="secondary" size="sm" icon="x">Cancel request</x-button>
+                                    <x-button variant="secondary" size="sm" icon="x">{{ __('Cancelar pedido') }}</x-button>
                                 </form>
                             </div>
                         @elseif ($canDecide)
                             <div class="flex flex-wrap items-start gap-2">
                                 <form method="POST" action="{{ route('admin.coins.approvals.approve', $approval) }}"
-                                    data-confirm="{{ ($approval->amount > 0 ? 'Dar ' : 'Tirar ').App\Support\DisplayNumber::format(abs($approval->amount)).' coins '.($approval->amount > 0 ? 'para ' : 'de ').$approval->account_name.'It\'s worth it.' }}"
-                                    data-confirm-button="Aprovar" data-confirm-variant="success">
+                                    data-confirm="{{ __($approval->amount > 0 ? 'Dar :amount coins para :account? Vale na hora.' : 'Tirar :amount coins de :account? Vale na hora.', ['amount' => App\Support\DisplayNumber::format(abs($approval->amount)), 'account' => $approval->account_name]) }}"
+                                    data-confirm-button="{{ __('Aprovar') }}" data-confirm-variant="success">
                                     @csrf
-                                    <x-button variant="success" size="sm" icon="check">Aprovar</x-button>
+                                    <x-button variant="success" size="sm" icon="check">{{ __('Aprovar') }}</x-button>
                                 </form>
-                                <x-disclosure title="Recusar" class="min-w-0 flex-1">
+                                <x-disclosure :title="__('Recusar')" class="min-w-0 flex-1">
                                     <form method="POST" action="{{ route('admin.coins.approvals.reject', $approval) }}" class="space-y-2">
                                         @csrf
-                                        <x-field name="note" :id="'note-'.$approval->id" label="Why refuse?" maxlength="200" mark="optional" hint="Fica no log de auditoria." />
-                                        <x-button variant="danger" size="sm" icon="ban">Recusar pedido</x-button>
+                                        <x-field name="note" :id="'note-'.$approval->id" label="{{ __('Por que recusar?') }}" maxlength="200" mark="optional" :hint="__('Fica no log de auditoria.')" />
+                                        <x-button variant="danger" size="sm" icon="ban">{{ __('Recusar pedido') }}</x-button>
                                     </form>
                                 </x-disclosure>
                             </div>
                         @else
-                            <p class="text-muted">Only those who have the permission to give coins can approve or refuse.</p>
+                            <p class="text-muted">{{ __('Só quem tem a permissão de dar coins pode aprovar ou recusar.') }}</p>
                         @endif
                     </li>
                 @endforeach
@@ -67,13 +67,13 @@
         @endif
     </x-admin.card>
 
-    <x-admin.card title="Decididos" icon="history" flush>
+    <x-admin.card :title="__('Decididos')" icon="history" flush>
         @if ($history->isEmpty())
-            <x-admin.empty icon="history">No decided request yet.</x-admin.empty>
+            <x-admin.empty icon="history">{{ __('Nenhum pedido decidido ainda.') }}</x-admin.empty>
         @else
             <x-table scroll class="min-w-max">
                 <thead>
-                    <tr><th>When</th><th>Account</th><th class="text-right">Adjustment</th><th>Situation</th><th>Requested by</th><th>Decided by</th><th>Reason</th></tr>
+                    <tr><th>{{ __('Quando') }}</th><th>{{ __('Conta') }}</th><th class="text-right">{{ __('Ajuste') }}</th><th>{{ __('Situação') }}</th><th>{{ __('Pedido por') }}</th><th>{{ __('Decidido por') }}</th><th>{{ __('Motivo') }}</th></tr>
                 </thead>
                 <tbody>
                     @foreach ($history as $approval)
@@ -87,7 +87,7 @@
                             <td class="max-w-xs whitespace-normal text-muted">
                                 {{ $approval->reason }}
                                 @if ($approval->decision_note)
-                                    <span class="block text-danger">Recusa: {{ $approval->decision_note }}</span>
+                                    <span class="block text-danger">{{ __('Recusa:') }} {{ $approval->decision_note }}</span>
                                 @endif
                             </td>
                         </tr>
@@ -96,7 +96,7 @@
             </x-table>
         @endif
         @if ($history->hasPages())
-            <x-slot:footer><x-pagination :paginator="$history" label="pedidos" /></x-slot:footer>
+            <x-slot:footer><x-pagination :paginator="$history" :label="__('pedidos')" /></x-slot:footer>
         @endif
     </x-admin.card>
 @endsection

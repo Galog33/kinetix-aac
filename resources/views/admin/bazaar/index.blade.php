@@ -9,47 +9,47 @@
 @endphp
 
 @section('header')
-    <x-admin.page-header title="Char Bazaar" :crumbs="['Mercado' => null]" description="Character auctions. The bids are given in the game and on the site; here it is only query.">
+    <x-admin.page-header title="Char Bazaar" :crumbs="[__('Mercado') => null]" description="{{ __('Leilões de personagens. Os lances são dados no jogo e no site; aqui é só consulta.') }}">
         <x-slot:actions>
-            <x-button variant="secondary" size="sm" icon="download" :href="route('admin.bazaar.export', $keep)">Exportar CSV</x-button>
-            <x-button variant="secondary" size="sm" :href="route('bazaar')" icon="external-link" target="_blank">Ver no site</x-button>
+            <x-button variant="secondary" size="sm" icon="download" :href="route('admin.bazaar.export', $keep)">{{ __('Exportar CSV') }}</x-button>
+            <x-button variant="secondary" size="sm" :href="route('bazaar')" icon="external-link" target="_blank">{{ __('Ver no site') }}</x-button>
         </x-slot:actions>
         <x-slot:meta>
-            <x-admin.meta icon="lock">Coins reservadas em lances: <strong><x-number :value="$stats['reserved']" /></strong></x-admin.meta>
+            <x-admin.meta icon="lock">{{ __('Coins reservadas em lances:') }} <strong><x-number :value="$stats['reserved']" /></strong></x-admin.meta>
         </x-slot:meta>
     </x-admin.page-header>
 @endsection
 
 @section('content')
     <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <x-admin.kpi label="In progress" icon="gavel" :href="route('admin.bazaar', ['status' => 'active', 'ending' => 1])"
-            :hint="App\Support\DisplayNumber::format($stats['ending_soon']).' terminam em 24 h'"><x-number :value="$stats['active']" /></x-admin.kpi>
-        <x-admin.kpi label="Sold in the month" icon="badge-check" :href="route('admin.bazaar', ['status' => 'finished'])"
-            :hint="$change === null ? 'No basis last month' : ($change >= 0 ? '+' : '').$change.'% over the same period last month'"><x-number :value="$stats['sold_month']" /></x-admin.kpi>
-        <x-admin.kpi label="Volume of month" icon="trending-up" :hint="'Average price of '.App\Support\DisplayNumber::format($stats['average_month']).' coins'"><x-coin :size="20" /><x-number :value="$stats['volume_month']" /></x-admin.kpi>
-        <x-admin.kpi label="Coins withdrawn in the month" icon="flame" hint="Advertising fees + sales commission"><x-coin :size="20" /><x-number :value="$stats['sink_month']" /></x-admin.kpi>
+        <x-admin.kpi :label="__('Em andamento')" icon="gavel" :href="route('admin.bazaar', ['status' => 'active', 'ending' => 1])"
+            :hint="__(':number terminam em 24 h', ['number' => App\Support\DisplayNumber::format($stats['ending_soon'])])"><x-number :value="$stats['active']" /></x-admin.kpi>
+        <x-admin.kpi label="{{ __('Vendidos no mês') }}" icon="badge-check" :href="route('admin.bazaar', ['status' => 'finished'])"
+            :hint="$change === null ? __('Sem base no mês passado') : __(':change% sobre o mesmo período do mês passado', ['change' => ($change >= 0 ? '+' : '').$change])"><x-number :value="$stats['sold_month']" /></x-admin.kpi>
+        <x-admin.kpi label="{{ __('Volume do mês') }}" icon="trending-up" :hint="__('Preço médio de :price coins', ['price' => App\Support\DisplayNumber::format($stats['average_month'])])"><x-coin :size="20" /><x-number :value="$stats['volume_month']" /></x-admin.kpi>
+        <x-admin.kpi label="{{ __('Coins retiradas no mês') }}" icon="flame" hint="{{ __('Taxas de anúncio + comissão das vendas') }}"><x-coin :size="20" /><x-number :value="$stats['sink_month']" /></x-admin.kpi>
     </div>
 
     <div class="grid grid-cols-1 gap-4 xl:grid-cols-[2fr_1fr]">
-        <x-admin.card title="Sales per day" icon="chart-column">
-            <div class="rt-admin-daybars h-28" role="img" aria-label="Volume sold per day in the last 30 days">
+        <x-admin.card title="{{ __('Vendas por dia') }}" icon="chart-column">
+            <div class="rt-admin-daybars h-28" role="img" aria-label="{{ __('Volume vendido por dia nos últimos 30 dias') }}">
                 @foreach ($daily as $day)
-                    <span title="{{ $day['date']->format('d/m') }}: {{ $day['sold'] }} {{ $day['sold'] === 1 ? 'venda' : 'vendas' }}, {{ App\Support\DisplayNumber::format($day['volume']) }} coins" style="height: {{ max(4, round($day['volume'] / $maxDay * 100)) }}%" @class(['is-empty' => $day['sold'] === 0])></span>
+                    <span title="{{ __($day['sold'] === 1 ? ':date: :sold venda, :volume coins' : ':date: :sold vendas, :volume coins', ['date' => $day['date']->format('d/m'), 'sold' => $day['sold'], 'volume' => App\Support\DisplayNumber::format($day['volume'])]) }}" style="height: {{ max(4, round($day['volume'] / $maxDay * 100)) }}%" @class(['is-empty' => $day['sold'] === 0])></span>
                 @endforeach
             </div>
             <p class="mt-1 flex justify-between gap-2 text-[10px] text-muted">
                 <span><x-date :value="$daily[0]['date']" format="day" /></span>
-                <span class="text-center">Busy Coins on finished sales. Pass your mouse on a bar to see the day.</span>
+                <span class="text-center">{{ __('Coins movimentadas em vendas finalizadas. Passe o mouse numa barra para ver o dia.') }}</span>
                 <span><x-date :value="end($daily)['date']" format="day" /></span>
             </p>
         </x-admin.card>
 
-        <x-admin.card title="Sales of the month by vocation" icon="users" flush>
+        <x-admin.card :title="__('Vendas do mês por vocação')" icon="users" flush>
             @if (! $byVocation)
-                <x-admin.empty icon="users">No sale this month.</x-admin.empty>
+                <x-admin.empty icon="users">{{ __('Nenhuma venda neste mês.') }}</x-admin.empty>
             @else
                 <x-table>
-                    <thead><tr><th>Vocation</th><th class="text-right">Sales</th><th class="text-right">Average price</th></tr></thead>
+                    <thead><tr><th>{{ __('Vocação') }}</th><th class="text-right">{{ __('Vendas') }}</th><th class="text-right">{{ __('Preço médio') }}</th></tr></thead>
                     <tbody>
                         @foreach ($byVocation as $row)
                             <tr>
@@ -65,9 +65,9 @@
     </div>
 
     @if ($pairs->isNotEmpty())
-        <x-admin.card title="Accounts that negotiate a lot with each other" icon="repeat-2" flush>
+        <x-admin.card title="{{ __('Contas que negociam muito entre si') }}" icon="repeat-2" flush>
             <x-table scroll class="min-w-max">
-                <thead><tr><th>Vendedor</th><th>Comprador</th><th class="text-right">Sales (90 days)</th><th class="text-right">Coins</th></tr></thead>
+                <thead><tr><th>{{ __('Vendedor') }}</th><th>{{ __('Comprador') }}</th><th class="text-right">{{ __('Vendas (90 dias)') }}</th><th class="text-right">Coins</th></tr></thead>
                 <tbody>
                     @foreach ($pairs as $pair)
                         <tr>
@@ -80,13 +80,13 @@
                 </tbody>
             </x-table>
             <x-slot:footer>
-                <p class="text-[11px] text-muted">The same account buying multiple times from the same account may be normal (friends, guild), but it is also the most common way to pass coins or characters between accounts.</p>
+                <p class="text-[11px] text-muted">{{ __('A mesma conta comprando várias vezes da mesma conta pode ser normal (amigos, guild), mas também é o jeito mais comum de passar coins ou personagens entre contas. Vale conferir.') }}</p>
             </x-slot:footer>
         </x-admin.card>
     @endif
     @if ($stuck > 0)
-        <x-alert type="warning" icon="triangle-alert" title="{{ $stuck }} {{ $stuck === 1 ? 'auction is' : 'auctions are' }} processing for more than a day">
-            The server should have finished. Check if the server is running and its log. <a href="{{ route('admin.bazaar', ['status' => 'processing']) }}" class="rt-link">View auctions</a>
+        <x-alert type="warning" icon="triangle-alert" :title="__(':stuck :stuck2 em Processando há mais de um dia', ['stuck' => $stuck, 'stuck2' => $stuck === 1 ? __('leilão está') : __('leilões estão')])">
+            {{ __('O servidor deveria ter finalizado. Confira se o servidor está rodando e o log dele.') }} <a href="{{ route('admin.bazaar', ['status' => 'processing']) }}" class="rt-link">{{ __('Ver leilões') }}</a>
         </x-alert>
     @endif
 
@@ -96,30 +96,30 @@
                 @foreach ($filters as $key => $f)
                     <x-admin.chip :href="route('admin.bazaar', array_merge($keep, ['status' => $key, 'ending' => null]))" :active="$filter === $key && ! $ending" :count="$f['count']">{{ $f['label'] }}</x-admin.chip>
                     @if ($key === 'active')
-                        <x-admin.chip :href="route('admin.bazaar', array_merge($keep, ['status' => 'active', 'ending' => 1]))" :active="$ending" :count="$stats['ending_soon']">Terminam em 24 h</x-admin.chip>
+                        <x-admin.chip :href="route('admin.bazaar', array_merge($keep, ['status' => 'active', 'ending' => 1]))" :active="$ending" :count="$stats['ending_soon']">{{ __('Terminam em 24 h') }}</x-admin.chip>
                     @endif
                 @endforeach
             </div>
-            <x-search-bar :action="route('admin.bazaar')" :value="$search" placeholder="Character, seller or buyer" :keep="['status' => $filter, 'ending' => $ending]" :active="(string) $vocation !== ''">
-                <x-select name="vocation" :options="$vocations" :selected="$vocation" placeholder="All vocations" aria-label="Vocation" class="w-40" />
-                <x-select name="sort" :options="$sorts" :selected="$sort" aria-label="Sort By" class="w-36" />
+            <x-search-bar :action="route('admin.bazaar')" :value="$search" placeholder="{{ __('Personagem, vendedor ou comprador') }}" :keep="['status' => $filter, 'ending' => $ending]" :active="(string) $vocation !== ''">
+                <x-select name="vocation" :options="$vocations" :selected="$vocation" placeholder="{{ __('Todas as vocações') }}" aria-label="{{ __('Vocação') }}" class="w-40" />
+                <x-select name="sort" :options="$sorts" :selected="$sort" aria-label="{{ __('Ordenar por') }}" class="w-36" />
             </x-search-bar>
         </x-slot:actions>
 
         @if ($auctions->isEmpty())
-            <x-admin.empty icon="store">No auctions in this situation.</x-admin.empty>
+            <x-admin.empty icon="store">{{ __('Nenhum leilão nessa situação.') }}</x-admin.empty>
         @else
             <x-table scroll class="min-w-max">
                 <thead>
                     <tr>
                         <th>#</th>
-                        <th>Character</th>
-                        <th>Vendedor</th>
-                        <th>Maior lance</th>
-                        <th class="text-right">Lance</th>
-                        <th class="text-right">Lances</th>
-                        <th>End</th>
-                        <th>Situation</th>
+                        <th>{{ __('Personagem') }}</th>
+                        <th>{{ __('Vendedor') }}</th>
+                        <th>{{ __('Maior lance') }}</th>
+                        <th class="text-right">{{ __('Lance') }}</th>
+                        <th class="text-right">{{ __('Lances') }}</th>
+                        <th>{{ __('Término') }}</th>
+                        <th>{{ __('Situação') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -138,7 +138,7 @@
                             <td @class(['whitespace-nowrap', 'font-semibold text-danger' => (int) $a->status === 1 && $left > 0 && $left < 3600])>
                                 <x-date :value="$a->end_at" />
                                 @if ((int) $a->status === 1 && $left > 0)
-                                    <span class="block text-[10px] font-normal text-muted">termina <x-date :value="$a->end_at" format="relative" /></span>
+                                    <span class="block text-[10px] font-normal text-muted">{{ __('termina') }} <x-date :value="$a->end_at" format="relative" /></span>
                                 @endif
                             </td>
                             <td><x-bazaar.status :status="$a->status" /></td>
@@ -148,7 +148,7 @@
             </x-table>
         @endif
         @if ($auctions->hasPages())
-            <x-slot:footer><x-pagination :paginator="$auctions" label="auctions" /></x-slot:footer>
+            <x-slot:footer><x-pagination :paginator="$auctions" label="{{ __('leilões') }}" /></x-slot:footer>
         @endif
     </x-admin.card>
 @endsection

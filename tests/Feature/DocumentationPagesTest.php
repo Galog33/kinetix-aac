@@ -22,6 +22,7 @@ class DocumentationPagesTest extends TestCase
 
     public function test_documentation_menu_links_are_rendered_on_the_game_website(): void
     {
+        config(['app.locale' => 'en']);
         $this->get('/legal/rules')->assertOk()
             ->assertSee('Documentation')
             ->assertSee('/documentation/index.html')

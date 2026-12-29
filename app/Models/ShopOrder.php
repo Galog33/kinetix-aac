@@ -7,13 +7,13 @@ use Illuminate\Database\Eloquent\Model;
 
 class ShopOrder extends Model
 {
-    public const STATUSES = ['pending' => 'Waiting for payment', 'paid' => 'Pago', 'failed' => 'Failed', 'expired' => 'Expired'];
+    public const STATUSES = ['pending' => 'Aguardando pagamento', 'paid' => 'Pago', 'failed' => 'Falhou', 'expired' => 'Expirado'];
 
     /** Cor do selo de cada situação no painel. */
     public const STATUS_VARIANTS = ['pending' => 'warning', 'paid' => 'success', 'failed' => 'danger', 'expired' => 'neutral'];
 
     /** Tipos de produto (product_type). */
-    public const TYPES = ['coins' => 'Coins', 'vip' => 'VIP', 'subscription' => 'Assinatura', 'recovery_key' => 'Recovery Key', 'gamecode' => 'Redeal code'];
+    public const TYPES = ['coins' => 'Coins', 'vip' => 'VIP', 'subscription' => 'Assinatura', 'recovery_key' => 'Recovery Key', 'gamecode' => 'Código de resgate'];
 
     protected $guarded = [];
 

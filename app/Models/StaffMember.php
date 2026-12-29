@@ -118,6 +118,6 @@ class StaffMember extends Model
     /** Os mundos onde o membro atua, para exibir ("Todos" quando não há restrição). */
     public function worldsLabel(): string
     {
-        return $this->worlds === null ? 'All' : implode(', ', $this->worlds);
+        return $this->worlds === null ? 'Todos' : implode(', ', $this->worlds);
     }
 }

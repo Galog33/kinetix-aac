@@ -25,29 +25,29 @@ class Ticket extends Model
      * (candidatura a tutor e programa de parceiros da Twitch); os tickets antigos delas continuam com o nome em CATEGORIES.
      */
     public const CATEGORY_INFO = [
-        'bug' => ['Bug Report', 'Game errors, exploitable failures and technical problems.'],
-        'map' => ['Map Error', 'Problems found on the map (visual error, wrong spamn etc.).'],
-        'lag' => ['Lag', 'Connection issues, route to the server, and lag locks.'],
-        'report' => ['Complaint', 'Players using bots, cheats or breaking the rules.'],
-        'account' => ['Account', 'Access to account, email, recovery or characters.'],
-        'payment' => ['Donations', 'Delivery, payment and shipping of Coins or VIP time.'],
-        'suggestion' => ['Questions and Suggestions', 'Any questions or suggestions about the content of the game.'],
-        'appeal' => ['Punishment Contestation', 'Contest a ban or other punishment applied to your account.'],
-        'other' => ['Other', 'Issues that don\'t fit into the other categories.'],
+        'bug' => ['Bug Report', 'Erros do jogo, falhas exploráveis e problemas técnicos.'],
+        'map' => ['Erro no Mapa', 'Problemas encontrados no mapa (erro visual, spawn errado etc.).'],
+        'lag' => ['Lag', 'Problemas de conexão, rota até o servidor e travamentos por lag.'],
+        'report' => ['Denúncia', 'Jogadores usando bot, trapaças ou desrespeitando as regras.'],
+        'account' => ['Conta', 'Acesso à conta, e-mail, recuperação ou personagens.'],
+        'payment' => ['Doações', 'Entrega, pagamento e envio de Coins ou tempo VIP.'],
+        'suggestion' => ['Dúvidas e Sugestões', 'Qualquer dúvida ou sugestão sobre o conteúdo do jogo.'],
+        'appeal' => ['Contestação de Punição', 'Contestar um banimento ou outra punição aplicada à sua conta.'],
+        'other' => ['Outro', 'Assuntos que não se encaixam nas outras categorias.'],
     ];
 
     public const CATEGORIES = [
         'bug' => 'Bug Report',
-        'map' => 'Map Error',
+        'map' => 'Erro no Mapa',
         'lag' => 'Lag',
-        'report' => 'Complaint',
-        'account' => 'Account',
-        'payment' => 'Donations',
-        'suggestion' => 'Questions and Suggestions',
+        'report' => 'Denúncia',
+        'account' => 'Conta',
+        'payment' => 'Doações',
+        'suggestion' => 'Dúvidas e Sugestões',
         'tutor' => 'Candidatura a Tutor',
-        'stream' => 'Authorisation for Stream',
-        'appeal' => 'Punishment Contestation',
-        'other' => 'Other',
+        'stream' => 'Autorização para Stream',
+        'appeal' => 'Contestação de Punição',
+        'other' => 'Outro',
     ];
 
     /**
@@ -56,38 +56,38 @@ class Ticket extends Model
      * @var array<string, array{0: string, 1?: string, 2?: string, 3?: array<string, string>}>
      */
     public const CATEGORY_HELP = [
-        'report' => ['Did you see the infraction in the game? Use Ctrl+R on top of the character or speech: the denunciation arrives here as a ticket, with the speech registered by the server.'],
-        'lag' => ['Inform your city, your internet provider and time. If you can, attach the result of a ping or tracer to the server.'],
-        'account' => ['Forgot password or have Recovery Key? You recover the account by yourself without waiting for the staff.', 'password.request', 'Lost Account?'],
-        'payment' => ['Coins enter the account a few minutes after payment is confirmed. Bolet and transfer can take up to 3 business days.'],
-        'appeal' => ['Before contesting, reread the rules of the server: punishment is only reviewed if there has been no infraction.', 'legal.show', 'Server rules', ['slug' => 'rules']],
+        'report' => ['Viu a infração no jogo? Use o Ctrl+R em cima do personagem ou da fala: a denúncia chega aqui como ticket, com a fala registrada pelo servidor.'],
+        'lag' => ['Informe sua cidade, seu provedor de internet e o horário. Se puder, anexe o resultado de um ping ou tracert até o servidor.'],
+        'account' => ['Esqueceu a senha ou tem a Recovery Key? Você recupera a conta sozinho, sem esperar a equipe.', 'password.request', 'Perdeu a Conta?'],
+        'payment' => ['As Coins entram na conta alguns minutos depois que o pagamento é confirmado. Boleto e transferência podem levar até 3 dias úteis.'],
+        'appeal' => ['Antes de contestar, releia as regras do servidor: a punição só é revista se não houve infração.', 'legal.show', 'Regras do servidor', ['slug' => 'rules']],
     ];
 
     /** Tipos de violação de uma denúncia (seguem as regras do servidor). */
     public const VIOLATIONS = [
-        'name' => 'Offensive or inappropriate name',
-        'statement' => 'Offense, threat or spam',
-        'bot' => 'Bot, macro or unauthorised program',
-        'afk' => 'Missing game (hunting alone)',
+        'name' => 'Nome ofensivo ou impróprio',
+        'statement' => 'Ofensa, ameaça ou spam',
+        'bot' => 'Bot, macro ou programa não autorizado',
+        'afk' => 'Jogo ausente (caçando sozinho)',
         'bug_abuse' => 'Abuso de bug',
-        'scam' => 'Hit or access to someone else\'s account',
-        'staff' => 'Pretend to be on the staff',
-        'other' => 'Another violation',
+        'scam' => 'Golpe ou acesso à conta de outra pessoa',
+        'staff' => 'Fingir ser da equipe',
+        'other' => 'Outra violação',
     ];
 
     /** Rótulos dos campos guardados em details, na ordem em que aparecem. */
     public const DETAIL_LABELS = [
-        'game_report' => 'Complaint in the game',
-        'game_reason' => 'Reason chosen in the game',
-        'violation' => 'Violation',
-        'occurred_at' => '♪ When it happened ♪',
-        'bug_type' => 'Type of report in the game',
-        'location' => 'Place in the game',
-        'player_position' => 'Character Position',
-        'steps' => 'How to play',
-        'claimed_account' => 'Reported account',
-        'claimed_characters' => 'Characters informed',
-        'claimed_created' => 'Informed creation',
+        'game_report' => 'Denúncia feita no jogo',
+        'game_reason' => 'Motivo escolhido no jogo',
+        'violation' => 'Violação',
+        'occurred_at' => 'Quando aconteceu',
+        'bug_type' => 'Tipo de relatório no jogo',
+        'location' => 'Local no jogo',
+        'player_position' => 'Posição do personagem',
+        'steps' => 'Como reproduzir',
+        'claimed_account' => 'Conta informada',
+        'claimed_characters' => 'Personagens informados',
+        'claimed_created' => 'Criação informada',
         'claimed_order' => 'Pedido informado',
     ];
 
@@ -106,7 +106,7 @@ class Ticket extends Model
         'appeal' => StaffPermission::PlayersBan,
     ];
 
-    public const STATUSES = ['open' => 'Waiting staff.', 'answered' => 'Respondido', 'closed' => 'Deal'];
+    public const STATUSES = ['open' => 'Aguardando equipe', 'answered' => 'Respondido', 'closed' => 'Fechado'];
 
     /** Até quantas imagens cada mensagem pode levar. */
     public const MAX_FILES = 3;

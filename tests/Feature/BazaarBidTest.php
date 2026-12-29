@@ -75,7 +75,7 @@ class BazaarBidTest extends TestCase
         $y = $this->account('ybuyer', 500);
         $auction = $this->auction($seller);
 
-        $this->actingAs($x)->get("/bazaar/{$auction}/bid?amount=900")->assertOk()->assertSee('Review your bid')->assertSee('Confirm and send bid')->assertSee('900');
+        $this->actingAs($x)->get("/bazaar/{$auction}/bid?amount=900")->assertOk()->assertSee('Revise seu lance')->assertSee('Confirmar e enviar lance')->assertSee('900');
         $this->actingAs($x)->post("/bazaar/{$auction}/bid", ['amount' => 900])->assertRedirect('/bazaar/bids')->assertSessionHas('status');
         $this->assertSame([$x->id, 100, 900], $this->state($auction));
         $this->assertSame([410, 90], $this->coins($x));
@@ -107,7 +107,7 @@ class BazaarBidTest extends TestCase
         $buyer = $this->account('buyer', 60);
         $auction = $this->auction($seller, ['current_bid' => 300, 'bid_limit' => 400, 'bidder_account_id' => $seller->id + 100]);
 
-        $this->actingAs($seller)->post("/bazaar/{$auction}/bid", ['amount' => 500])->assertSessionHasErrors(['amount' => 'You can\'t bid on your own auction.']);
+        $this->actingAs($seller)->post("/bazaar/{$auction}/bid", ['amount' => 500])->assertSessionHasErrors(['amount' => 'Você não pode dar lances no seu próprio leilão.']);
         $this->actingAs($buyer)->post("/bazaar/{$auction}/bid", ['amount' => 300])->assertSessionHasErrors('amount');
         // 10% de 1000 = 100 de reserva, a conta só tem 60.
         $this->actingAs($buyer)->post("/bazaar/{$auction}/bid", ['amount' => 1000])->assertSessionHasErrors('amount');
@@ -115,11 +115,11 @@ class BazaarBidTest extends TestCase
 
         // Pela tela de confirmação, o lance sem saldo volta para a página do leilão com o aviso.
         $this->actingAs($buyer)->get("/bazaar/{$auction}/bid?amount=1000")
-            ->assertRedirect("/bazaar/{$auction}")->assertSessionHasErrors(['amount' => 'That\'s enough transferable coins to bid on.']);
-        $this->actingAs($buyer)->followingRedirects()->get("/bazaar/{$auction}/bid?amount=1000")->assertSee('That\'s enough transferable coins to bid on.');
+            ->assertRedirect("/bazaar/{$auction}")->assertSessionHasErrors(['amount' => 'Coins transferíveis insuficientes para dar este lance.']);
+        $this->actingAs($buyer)->followingRedirects()->get("/bazaar/{$auction}/bid?amount=1000")->assertSee('Coins transferíveis insuficientes para dar este lance.');
 
         $ended = $this->auction($seller, ['end_at' => time() - 60], 'Late Knight');
-        $this->actingAs($buyer)->post("/bazaar/{$ended}/bid", ['amount' => 100])->assertSessionHasErrors(['amount' => 'This auction isn\'t getting bids.']);
+        $this->actingAs($buyer)->post("/bazaar/{$ended}/bid", ['amount' => 100])->assertSessionHasErrors(['amount' => 'Este leilão não está recebendo lances.']);
         $this->get('/bazaar')->assertDontSee("/bazaar/{$ended}/bid");
         $this->get('/bazaar/history')->assertSee('Processando');
 

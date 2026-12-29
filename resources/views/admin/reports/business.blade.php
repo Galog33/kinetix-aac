@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Business reports')
+@section('title', __('Relatórios do negócio'))
 
 @php
     $money = fn (int $cents) => App\Support\Shop::money($cents);
@@ -9,68 +9,68 @@
 @endphp
 
 @section('header')
-    <x-admin.page-header title="Business reports" :crumbs="['Financeiro' => null]"
-        :description="'De '.App\Support\DisplayDate::format($start, 'date').' to date, compared to the previous period of the same size. '.strtoupper(config('ot.shop.currency')).', only paid requests.'">
-        <x-slot:tabs><x-admin.tabs :tabs="$periods" :current="$days" label="Reporting period" /></x-slot:tabs>
-        <x-slot:actions><x-button variant="secondary" size="sm" icon="download" :href="route('admin.business.export', ['days' => $days])">Exportar CSV</x-button></x-slot:actions>
+    <x-admin.page-header title="{{ __('Relatórios do negócio') }}" :crumbs="[__('Financeiro') => null]"
+        :description="__('De :date até hoje, comparado com o período anterior do mesmo tamanho. Valores em :currency, só pedidos pagos.', ['date' => App\Support\DisplayDate::format($start, 'date'), 'currency' => strtoupper(config('ot.shop.currency'))])">
+        <x-slot:tabs><x-admin.tabs :tabs="$periods" :current="$days" label="{{ __('Período do relatório') }}" /></x-slot:tabs>
+        <x-slot:actions><x-button variant="secondary" size="sm" icon="download" :href="route('admin.business.export', ['days' => $days])">{{ __('Exportar CSV') }}</x-button></x-slot:actions>
     </x-admin.page-header>
 @endsection
 
 @section('content')
     <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <x-admin.kpi label="Receita" icon="trending-up" :hint="$totals['revenue']['trend']">{{ $money($totals['revenue']['value']) }}</x-admin.kpi>
-        <x-admin.kpi label="Pedidos pagos" icon="receipt" :hint="'Medium '.$money($totals['average']['value'])"><x-number :value="$totals['orders']['value']" /></x-admin.kpi>
-        <x-admin.kpi label="Pagantes" icon="users" :hint="$money($totals['arppu']['value']).' por pagante'"><x-number :value="$totals['payers']['value']" /></x-admin.kpi>
-        <x-admin.kpi label="New accounts" icon="user-plus" :hint="$totals['newAccounts']['trend']"><x-number :value="$totals['newAccounts']['value']" /></x-admin.kpi>
+        <x-admin.kpi :label="__('Receita')" icon="trending-up" :hint="$totals['revenue']['trend']">{{ $money($totals['revenue']['value']) }}</x-admin.kpi>
+        <x-admin.kpi :label="__('Pedidos pagos')" icon="receipt" :hint="__('Média :value', ['value' => $money($totals['average']['value'])])"><x-number :value="$totals['orders']['value']" /></x-admin.kpi>
+        <x-admin.kpi :label="__('Pagantes')" icon="users" :hint="__(':value por pagante', ['value' => $money($totals['arppu']['value'])])"><x-number :value="$totals['payers']['value']" /></x-admin.kpi>
+        <x-admin.kpi label="{{ __('Contas novas') }}" icon="user-plus" :hint="$totals['newAccounts']['trend']"><x-number :value="$totals['newAccounts']['value']" /></x-admin.kpi>
     </div>
 
-    <x-admin.card :title="$days > App\Support\BusinessReport::DAILY_UP_TO ? 'Revenue per month' : 'Revenue per day'" icon="chart-column">
-        <x-admin.bars :bars="$revenueBars" label="Revenue paid during the period" money :from="$first['short'] ?? null" :to="$last['short'] ?? null" />
+    <x-admin.card :title="$days > App\Support\BusinessReport::DAILY_UP_TO ? __('Receita por mês') : __('Receita por dia')" icon="chart-column">
+        <x-admin.bars :bars="$revenueBars" label="{{ __('Receita paga no período') }}" money :from="$first['short'] ?? null" :to="$last['short'] ?? null" />
         <div class="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
-            @foreach (['revenue' => 'Receita', 'orders' => 'Pedidos', 'payers' => 'Pagantes', 'average' => 'Medium Ticket'] as $key => $label)
-                <p><span class="text-muted">{{ $label }} in the previous period:</span>
+            @foreach (['revenue' => __('Receita'), 'orders' => __('Pedidos'), 'payers' => __('Pagantes'), 'average' => __('Ticket médio')] as $key => $label)
+                <p><span class="text-muted">{{ $label }} {{ __('no período anterior:') }}</span>
                     <span class="font-semibold">{{ in_array($key, ['revenue', 'average'], true) ? $money($totals[$key]['previous']) : App\Support\DisplayNumber::format($totals[$key]['previous']) }}</span></p>
             @endforeach
         </div>
     </x-admin.card>
 
     <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
-        <x-admin.card title="Quem pagou" icon="wallet">
+        <x-admin.card :title="__('Quem pagou')" icon="wallet">
             @if ($payers['total'] === 0)
-                <x-admin.empty icon="wallet">No payments in the period.</x-admin.empty>
+                <x-admin.empty icon="wallet">{{ __('Nenhum pagamento no período.') }}</x-admin.empty>
             @else
                 <ul class="space-y-3 text-xs">
                     <li>
-                        <div class="mb-0.5 flex justify-between gap-2"><span class="font-semibold">First purchase <span class="font-normal text-muted">· {{ $payers['new'] }} account(s)</span></span><span>{{ $money($payers['newRevenue']) }}</span></div>
+                        <div class="mb-0.5 flex justify-between gap-2"><span class="font-semibold">{{ __('Primeira compra') }} <span class="font-normal text-muted">· {{ $payers['new'] }} {{ __('conta(s)') }}</span></span><span>{{ $money($payers['newRevenue']) }}</span></div>
                         <x-progress :value="$payers['new']" :max="$payers['total']" variant="success" />
                     </li>
                     <li>
-                        <div class="mb-0.5 flex justify-between gap-2"><span class="font-semibold">They already bought it. <span class="font-normal text-muted">· {{ $payers['returning'] }} account(s)</span></span><span>{{ $money($payers['returningRevenue']) }}</span></div>
+                        <div class="mb-0.5 flex justify-between gap-2"><span class="font-semibold">{{ __('Já tinham comprado') }} <span class="font-normal text-muted">· {{ $payers['returning'] }} {{ __('conta(s)') }}</span></span><span>{{ $money($payers['returningRevenue']) }}</span></div>
                         <x-progress :value="$payers['returning']" :max="$payers['total']" />
                     </li>
                 </ul>
             @endif
         </x-admin.card>
 
-        <x-admin.card title="New accounts" icon="user-plus">
-            <x-admin.bars :bars="$accountBars" label="Accounts created during the period" unit="contas" :from="$first['short'] ?? null" :to="$last['short'] ?? null" />
+        <x-admin.card title="{{ __('Contas novas') }}" icon="user-plus">
+            <x-admin.bars :bars="$accountBars" label="{{ __('Contas criadas no período') }}" :unit="__('contas')" :from="$first['short'] ?? null" :to="$last['short'] ?? null" />
             <p class="mt-2 text-xs">
                 @if ($conversion['rate'] === null)
-                    No account created during the period.
+                    {{ __('Nenhuma conta criada no período.') }}
                 @else
-                    <span class="font-semibold">{{ $conversion['paying'] }} of {{ App\Support\DisplayNumber::format($conversion['created']) }}</span> new accounts ({{ $conversion['rate'] }}They've already bought something.
+                    <span class="font-semibold">{{ $conversion['paying'] }} {{ __('de') }} {{ App\Support\DisplayNumber::format($conversion['created']) }}</span> {{ __('contas novas (') }}{{ $conversion['rate'] }}{{ __('%) já compraram algo.') }}
                 @endif
             </p>
         </x-admin.card>
     </div>
 
     <div class="grid grid-cols-1 gap-3 xl:grid-cols-[3fr_2fr]">
-        <x-admin.card title="What you sold" icon="chart-pie" flush>
+        <x-admin.card title="{{ __('O que vendeu') }}" icon="chart-pie" flush>
             @if ($products->isEmpty())
-                <x-admin.empty icon="chart-pie">No sale in the period.</x-admin.empty>
+                <x-admin.empty icon="chart-pie">{{ __('Nenhuma venda no período.') }}</x-admin.empty>
             @else
                 <x-table scroll>
-                    <thead><tr><th>Produto</th><th>Type</th><th>Pedidos</th><th>Receita</th><th class="w-40">Parte</th></tr></thead>
+                    <thead><tr><th>{{ __('Produto') }}</th><th>{{ __('Tipo') }}</th><th>{{ __('Pedidos') }}</th><th>{{ __('Receita') }}</th><th class="w-40">{{ __('Parte') }}</th></tr></thead>
                     <tbody>
                         @foreach ($products as $product)
                             <tr>
@@ -86,12 +86,12 @@
             @endif
         </x-admin.card>
 
-        <x-admin.card title="Who else bought it?" icon="crown" flush>
+        <x-admin.card title="{{ __('Quem mais comprou') }}" icon="crown" flush>
             @if ($topBuyers->isEmpty())
-                <x-admin.empty icon="crown">No sale in the period.</x-admin.empty>
+                <x-admin.empty icon="crown">{{ __('Nenhuma venda no período.') }}</x-admin.empty>
             @else
                 <x-table scroll>
-                    <thead><tr><th>Account</th><th>Pedidos</th><th>Total</th></tr></thead>
+                    <thead><tr><th>{{ __('Conta') }}</th><th>{{ __('Pedidos') }}</th><th>Total</th></tr></thead>
                     <tbody>
                         @foreach ($topBuyers as $buyer)
                             <tr>
@@ -107,30 +107,30 @@
     </div>
 
     <div class="grid grid-cols-1 gap-3 lg:grid-cols-3">
-        <x-admin.card title="Public" icon="activity" flush>
+        <x-admin.card title="{{ __('Público') }}" icon="activity" flush>
             <x-table variant="info">
-                <tr><th>Accounts that have played in the last 7 days</th><td><x-number :value="$audience['active7']" /></td></tr>
-                <tr><th>Accounts they've played in the last 30 days</th><td><x-number :value="$audience['active30']" /></td></tr>
-                <tr><th>Average online in the period</th><td>@if ($audience['averageOnline'] === null)—@else<x-number :value="$audience['averageOnline']" />@endif</td></tr>
-                <tr><th>Online Peak in the Period</th><td>@if ($audience['peakOnline'] === null)—@else<x-number :value="$audience['peakOnline']" />@endif</td></tr>
+                <tr><th>{{ __('Contas que jogaram nos últimos 7 dias') }}</th><td><x-number :value="$audience['active7']" /></td></tr>
+                <tr><th>{{ __('Contas que jogaram nos últimos 30 dias') }}</th><td><x-number :value="$audience['active30']" /></td></tr>
+                <tr><th>{{ __('Online médio no período') }}</th><td>@if ($audience['averageOnline'] === null)—@else<x-number :value="$audience['averageOnline']" />@endif</td></tr>
+                <tr><th>{{ __('Pico de online no período') }}</th><td>@if ($audience['peakOnline'] === null)—@else<x-number :value="$audience['peakOnline']" />@endif</td></tr>
             </x-table>
         </x-admin.card>
 
-        <x-admin.card title="Subscriptions" icon="repeat" flush>
+        <x-admin.card :title="__('Assinaturas')" icon="repeat" flush>
             <x-table variant="info">
-                <tr><th>Active now</th><td><x-number :value="$subscriptions['active']" /></td></tr>
-                <tr><th>They'll cancel at the end of the cycle.</th><td @class(['text-danger' => $subscriptions['cancelling'] > 0])><x-number :value="$subscriptions['cancelling']" /></td></tr>
-                <tr><th>Started in the period</th><td><x-number :value="$subscriptions['started']" /></td></tr>
+                <tr><th>{{ __('Ativas agora') }}</th><td><x-number :value="$subscriptions['active']" /></td></tr>
+                <tr><th>{{ __('Vão cancelar no fim do ciclo') }}</th><td @class(['text-danger' => $subscriptions['cancelling'] > 0])><x-number :value="$subscriptions['cancelling']" /></td></tr>
+                <tr><th>{{ __('Começaram no período') }}</th><td><x-number :value="$subscriptions['started']" /></td></tr>
             </x-table>
         </x-admin.card>
 
-        <x-admin.card title="Warning" icon="triangle-alert" flush>
+        <x-admin.card title="{{ __('Atenção') }}" icon="triangle-alert" flush>
             <x-table variant="info">
-                <tr><th>Disputed payments</th><td @class(['text-danger' => $exceptions['disputes'] > 0])><x-number :value="$exceptions['disputes']" />{{ $exceptions['disputedRevenue'] ? ' · '.$money($exceptions['disputedRevenue']) : '' }}</td></tr>
+                <tr><th>{{ __('Pagamentos contestados') }}</th><td @class(['text-danger' => $exceptions['disputes'] > 0])><x-number :value="$exceptions['disputes']" />{{ $exceptions['disputedRevenue'] ? ' · '.$money($exceptions['disputedRevenue']) : '' }}</td></tr>
                 @forelse ($exceptions['otherCurrencies'] as $currency => $cents)
-                    <tr><th>Sales in {{ strtoupper($currency) }} (excluded from total)</th><td>{{ App\Support\Shop::money($cents, $currency) }}</td></tr>
+                    <tr><th>{{ __('Vendas em') }} {{ strtoupper($currency) }} {{ __('(fora do total)') }}</th><td>{{ App\Support\Shop::money($cents, $currency) }}</td></tr>
                 @empty
-                    <tr><th>Sales in other currencies</th><td>None</td></tr>
+                    <tr><th>{{ __('Vendas em outras moedas') }}</th><td>{{ __('Nenhuma') }}</td></tr>
                 @endforelse
             </x-table>
         </x-admin.card>

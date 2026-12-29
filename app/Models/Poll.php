@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Canary\Account;
+use App\Support\GameWorld;
 use Database\Factories\PollFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -16,19 +17,19 @@ class Poll extends Model
     use HasFactory;
 
     /** Situação no painel (ver status()). */
-    public const STATUSES = ['scheduled' => 'Scheduled', 'open' => 'Open', 'closed' => 'Encerrada'];
+    public const STATUSES = ['scheduled' => 'Agendada', 'open' => 'Aberta', 'closed' => 'Encerrada'];
 
     /** Como se vota. */
-    public const TYPES = ['single' => 'Unique choice', 'multiple' => 'Multiple Choice', 'ranked' => 'Ranking', 'quiz' => 'Quiz'];
+    public const TYPES = ['single' => 'Escolha única', 'multiple' => 'Múltipla escolha', 'ranked' => 'Ranking', 'quiz' => 'Quiz'];
 
     /** Faixas de level para o resultado por segmento: [mínimo, rótulo]. */
     public const LEVEL_BANDS = [[400, '400+'], [200, '200 a 399'], [100, '100 a 199'], [50, '50 a 99'], [1, '1 a 49']];
 
     /** Quando o resultado aparece no site. */
     public const RESULTS = [
-        'always' => 'Always, from the beginning',
-        'after_vote' => 'After the person votes',
-        'after_close' => 'Only when the poll is over',
+        'always' => 'Sempre, desde o início',
+        'after_vote' => 'Depois que a pessoa vota',
+        'after_close' => 'Só quando a enquete termina',
     ];
 
     protected $guarded = [];
@@ -91,9 +92,9 @@ class Poll extends Model
     public function timeLabel(): string
     {
         return match ($this->status()) {
-            'scheduled' => 'Start. '.$this->starts_at->locale('en')->diffForHumans(),
-            'open' => 'Termina '.$this->ends_at->locale('en')->diffForHumans(),
-            default => 'Encerrou '.$this->ends_at->locale('en')->diffForHumans(),
+            'scheduled' => 'Começa '.$this->starts_at->locale('pt_BR')->diffForHumans(),
+            'open' => 'Termina '.$this->ends_at->locale('pt_BR')->diffForHumans(),
+            default => 'Encerrou '.$this->ends_at->locale('pt_BR')->diffForHumans(),
         };
     }
 
@@ -114,10 +115,10 @@ class Poll extends Model
     public function votingHint(): string
     {
         return match ($this->type) {
-            'multiple' => $this->max_choices ? "Choose up to {$this->max_choices} options." : 'Choose as many options as you want.',
-            'ranked' => 'Sort out your favorite options for the one you least want.',
-            'quiz' => 'Choose the answer you think is right. After you answer, you see the answer and the explanation.',
-            default => 'Choose an option.',
+            'multiple' => $this->max_choices ? "Escolha até {$this->max_choices} opções." : 'Escolha quantas opções quiser.',
+            'ranked' => 'Ordene as opções da sua preferida para a que você menos quer.',
+            'quiz' => 'Escolha a resposta que você acha certa. Depois de responder, você vê a resposta e a explicação.',
+            default => 'Escolha uma opção.',
         };
     }
 
@@ -180,9 +181,9 @@ class Poll extends Model
     public function rules(): array
     {
         return array_values(array_filter([
-            $this->min_level > 0 ? "character level {$this->min_level}+" : null,
-            $this->vip_only ? 'VIP account' : null,
-            $this->min_account_days > 0 ? "account at least {$this->min_account_days} days old" : null,
+            $this->min_level > 0 ? "personagem level {$this->min_level}+" : null,
+            $this->vip_only ? 'conta VIP' : null,
+            $this->min_account_days > 0 ? "conta com {$this->min_account_days} dias ou mais" : null,
         ]));
     }
 
@@ -190,14 +191,14 @@ class Poll extends Model
     public function ineligibilityReason(Account $account): ?string
     {
         if ($this->vip_only && $account->vip_days <= 0) {
-            return 'Only VIP accounts can vote for this poll.';
+            return 'Só contas VIP podem votar nesta enquete.';
         }
         if ($this->min_account_days > 0 && (int) $account->creation > now()->subDays($this->min_account_days)->getTimestamp()) {
-            return "The account must be at least {$this->min_account_days} days old to vote in this poll.";
+            return "A conta precisa ter pelo menos {$this->min_account_days} dias para votar nesta enquete.";
         }
-        if ($this->min_level > 0 && ! DB::connection('canary')->table('players')
+        if ($this->min_level > 0 && ! GameWorld::characters()
             ->where('account_id', $account->id)->where('deletion', 0)->where('level', '>=', $this->min_level)->exists()) {
-            return "You need a character of level {$this->min_level} or higher to vote.";
+            return "É preciso ter um personagem de level {$this->min_level} ou mais para votar.";
         }
 
         return null;

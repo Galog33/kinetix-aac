@@ -112,9 +112,9 @@ class AccountAuthTest extends TestCase
         $html = $this->actingAs($this->makeAccount())->get('/account')->assertOk()->getContent();
         $section = Str::between($html, 'menu-headerTitle">Conta</h3>', 'menu-headerTitle">');
 
-        $this->assertStringContainsString('My Account', $section);
-        $this->assertStringContainsString('Create Character', $section);
-        $this->assertStringNotContainsString('Lost Account?', $section);
+        $this->assertStringContainsString('Minha Conta', $section);
+        $this->assertStringContainsString('Criar Personagem', $section);
+        $this->assertStringNotContainsString('Perdeu a Conta?', $section);
     }
 
     public function test_change_password_requires_current_password(): void
@@ -182,10 +182,10 @@ class AccountAuthTest extends TestCase
         $this->actingAs($account->fresh())->get('/account')
             ->assertOk()
             ->assertSee('/account/twitch', false)
-            ->assertSee('My Complaints')
-            ->assertSee('Free Account')
-            ->assertSee('Your VIP time expired on')->assertSee('Usar Game Code')->assertSee('Sign up to earn the benefits')
-            ->assertSee('My Characters')
+            ->assertSee('Minhas Denúncias')
+            ->assertSee('Conta Gratuita')
+            ->assertSee('Seu Tempo VIP expirou em')->assertSee('Usar Game Code')->assertSee('Assine para ganhar os benefícios')
+            ->assertSee('Meus Personagens')
             ->assertSee('/account/manage');
     }
 
@@ -197,7 +197,7 @@ class AccountAuthTest extends TestCase
 
         $this->actingAs($account->fresh())->get('/account')
             ->assertOk()
-            ->assertSee('Coins: <strong>1,550</strong>', false);
+            ->assertSee('Coins: <strong>1.550</strong>', false);
     }
 
     public function test_manage_page_shows_account_data_and_punishments(): void
@@ -213,7 +213,7 @@ class AccountAuthTest extends TestCase
 
         $this->actingAs($account)->get('/account/manage')
             ->assertOk()
-            ->assertSee('General Information')
+            ->assertSee('Informações Gerais')
             ->assertSee('tester@example.com')
             ->assertSee('Uso de bot')
             ->assertSee('Encerrada')
@@ -233,7 +233,7 @@ class AccountAuthTest extends TestCase
         $this->assertDatabaseHas('account_web_logins', ['account_id' => $account->id]);
 
         $this->get('/account/manage')->assertOk()
-            ->assertSee('Last Login (Website)')
+            ->assertSee('Último Login (Website)')
             ->assertSee('Cosmetic Tokens')
             ->assertSee('<strong class="text-purple">7</strong>', false);
     }

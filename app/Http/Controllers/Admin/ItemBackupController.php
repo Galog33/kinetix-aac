@@ -66,7 +66,7 @@ class ItemBackupController extends Controller
         $this->authorizeRestore($account);
         $created = ItemBackup::capture($this->character($account, $player), 'manual')->wasRecentlyCreated;
 
-        return $this->back($account, $player, $created ? 'Copy made with items from the last save of the game.' : 'Items haven\'t changed since the last copy.');
+        return $this->back($account, $player, $created ? 'Cópia feita com os itens do último save do jogo.' : 'Os itens não mudaram desde a última cópia.');
     }
 
     public function restore(RestoreItemsRequest $request, Account $account, int $player, int $copy): RedirectResponse
@@ -77,7 +77,7 @@ class ItemBackupController extends Controller
         ItemBackup::checkWaiting($player);
         ItemBackup::restore($snapshot, $character, $request->chosen(), $request->validated('reason'), $request->user()->id);
 
-        return $this->back($account, $player, "Items placed in {$character->name}'s inbox. They appear at the next login.");
+        return $this->back($account, $player, "Itens colocados na caixa de entrada de {$character->name}. Eles aparecem no próximo login.");
     }
 
     public function undo(Request $request, Account $account, int $player, int $restore): RedirectResponse
@@ -85,7 +85,7 @@ class ItemBackupController extends Controller
         $this->authorizeRestore($account);
         ItemBackup::undo(ItemRestore::where('player_id', $player)->where('account_id', $account->id)->findOrFail($restore), $this->character($account, $player), $request->user()->id);
 
-        return $this->back($account, $player, 'The items came out of the inbox.');
+        return $this->back($account, $player, 'Devolução desfeita. Os itens saíram da caixa de entrada.');
     }
 
     /** Só as cópias de quando o personagem já era desta conta. */
@@ -102,7 +102,7 @@ class ItemBackupController extends Controller
     private function authorizeRestore(Account $account): void
     {
         Gate::authorize(StaffPermission::PlayersSupport->value, Worlds::default());
-        abort_unless($this->canRestore($account), 403, 'Staff accounts can\'t be altered around here.');
+        abort_unless($this->canRestore($account), 403, 'Contas da equipe não podem ser alteradas por aqui.');
     }
 
     private function character(Account $account, int $player): object

@@ -65,7 +65,7 @@ class StaffPanelTest extends TestCase
     {
         $this->actingAs($this->staff(StaffRole::Admin, twoFactor: false))->get('/admin')
             ->assertRedirect(route('account.manage'))
-            ->assertSessionHas('status', 'To enter the staff panel, enable two-step verification of your account.');
+            ->assertSessionHas('status', 'Para entrar no painel da equipe, ative a verificação em duas etapas da sua conta.');
     }
 
     public function test_two_factor_requirement_can_be_turned_off(): void
@@ -79,10 +79,10 @@ class StaffPanelTest extends TestCase
     {
         $this->actingAs($this->staff(StaffRole::GameMaster, ['auroria']))->get('/admin')->assertOk()
             ->assertSee('Gamemaster')
-            ->assertSee('Ban and unban')
-            ->assertDontSee('Publish news')
+            ->assertSee('Banir e desbanir')
+            ->assertDontSee('Publicar notícias')
             ->assertSeeInOrder(['Auroria', 'Online', 'Belaria', 'Offline'])
-            ->assertSeeInOrder(['Jogadores', 'Accounts', 'Bans', 'Support', 'Tickets'])
+            ->assertSeeInOrder(['Jogadores', 'Contas', 'Banimentos', 'Suporte', 'Tickets'])
             ->assertDontSee('Log de auditoria')
             ->assertDontSee('Enquetes');
     }
@@ -95,14 +95,14 @@ class StaffPanelTest extends TestCase
         DB::connection('canary')->table('players_online')->insert(['player_id' => $player]);
 
         $this->actingAs($gm)->get('/admin')->assertOk()
-            ->assertSee('Reply tickets')->assertDontSee('New post')->assertDontSee('Ajustar coins')
-            ->assertSee('open ticket with you')->assertSee('Unresponsive open tickets')
-            ->assertSee('In the game now')->assertSee('Online Hero')->assertSee('Level 321')
-            ->assertSee('Accounts created per day')->assertDontSee('Revenue per day');
+            ->assertSee('Responder tickets')->assertDontSee('Nova notícia')->assertDontSee('Ajustar coins')
+            ->assertSee('ticket aberto com você')->assertSee('Tickets abertos sem responsável')
+            ->assertSee('No jogo agora')->assertSee('Online Hero')->assertSee('Level 321')
+            ->assertSee('Contas criadas por dia')->assertDontSee('Receita por dia');
 
         $gm->staffMember->update(['role' => StaffRole::Admin]);
         $this->actingAs($gm->fresh())->get('/admin')->assertOk()
-            ->assertSee('New post')->assertSee('Ajustar coins')->assertSee('Revenue per day');
+            ->assertSee('Nova notícia')->assertSee('Ajustar coins')->assertSee('Receita por dia');
     }
 
     public function test_sidebar_marks_the_current_page(): void
@@ -121,8 +121,8 @@ class StaffPanelTest extends TestCase
 
     public function test_sidebar_links_the_panel_only_for_staff(): void
     {
-        $this->actingAs($this->account('player'))->get('/news')->assertOk()->assertDontSee('Staff Panel');
-        $this->actingAs($this->staff(StaffRole::Support))->get('/news')->assertOk()->assertSee('Staff Panel');
+        $this->actingAs($this->account('player'))->get('/news')->assertOk()->assertDontSee('Painel da Equipe');
+        $this->actingAs($this->staff(StaffRole::Support))->get('/news')->assertOk()->assertSee('Painel da Equipe');
     }
 
     /** @return array<string, array{StaffRole, ?list<string>, StaffPermission, ?string, bool}> */
@@ -157,13 +157,13 @@ class StaffPanelTest extends TestCase
         StaffAuditLog::record('players.ban', ['type' => 'player', 'id' => 5, 'label' => 'Bot Runner'], 'Uso de bot', world: Worlds::find('belaria'), actor: $admin);
 
         $this->actingAs($admin)->get('/admin/audit')->assertOk()
-            ->assertSee('Position in given staff')
+            ->assertSee('Cargo na equipe dado')
             ->assertSee('&lt;script&gt;', false)
             ->assertDontSee('<script>alert(1)</script>', false)
             ->assertSee('Bot Runner');
 
         $this->get('/admin/audit?action=players.ban')->assertOk()
-            ->assertSee('Bot Runner')->assertSee('belaria')->assertDontSee('New GM');
+            ->assertSee('Bot Runner')->assertSee('belaria')->assertDontSee('Novo GM');
     }
 
     public function test_audit_log_shows_details_and_filters_by_member_and_date(): void
@@ -177,7 +177,7 @@ class StaffPanelTest extends TestCase
         DB::table('staff_audit_logs')->where('id', $old->id)->update(['created_at' => now()->subDays(10)]);
 
         $this->actingAs($admin)->get('/admin/audit')->assertOk()
-            ->assertSee('Support → Gamemaster')->assertSee('Terminal');
+            ->assertSee('Suporte → Gamemaster')->assertSee('Terminal');
         $this->get("/admin/audit?actor={$admin->id}")->assertOk()
             ->assertSee('Promovido')->assertDontSee('Pelo terminal');
         $this->get('/admin/audit?actor=console')->assertOk()
@@ -198,10 +198,10 @@ class StaffPanelTest extends TestCase
 
         $this->get('/admin/audit')->assertOk()
             ->assertSee(route('admin.players.show', ['account' => 3]))->assertSee(route('admin.tickets.show', ['ticket' => 8]))
-            ->assertSee('Sensitive actions in 7 days');
+            ->assertSee('Ações sensíveis em 7 dias');
         $this->get('/admin/audit?group=ticket')->assertOk()->assertSee('Ticket #8')->assertDontSee('Conta espiada');
         $this->get('/admin/audit?target=account:3&views=0')->assertOk()
-            ->assertSee('Showing only the history of')->assertSee('Coins ajustadas')->assertDontSee('Ficha da conta aberta</span>', false)->assertDontSee('Ticket #8');
+            ->assertSee('Mostrando só o histórico de')->assertSee('Coins ajustadas')->assertDontSee('Ficha da conta aberta</span>', false)->assertDontSee('Ticket #8');
         $this->get('/admin/audit?search=Reembolso')->assertOk()->assertSee('Conta espiada')->assertDontSee('Ticket #8');
 
         $csv = $this->get('/admin/audit/export?group=coins')->assertOk()->streamedContent();

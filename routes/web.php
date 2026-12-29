@@ -70,6 +70,7 @@ use App\Http\Controllers\HighscoreController;
 use App\Http\Controllers\HintsController;
 use App\Http\Controllers\InfoPageController;
 use App\Http\Controllers\KillStatsController;
+use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\LegalController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\PollController;
@@ -89,6 +90,7 @@ use Illuminate\Support\Str;
 // somam no mesmo (por IP ou conta) e uma bloqueia a outra. Rotas que protegem a mesma coisa dividem o nome
 // de propósito: `account-password` (todas as que conferem a senha da conta logada), `2fa-confirm`, `2fa-email`.
 Route::redirect('/', '/news')->name('home');
+Route::post('/language', [LanguageController::class, 'update'])->name('language.update');
 
 // Mesmo web service de /api/login, para clients configurados com o caminho clássico login.php.
 Route::post('/login.php', [ClientLoginController::class, 'handle'])->middleware('throttle:60,1,client-login')->name('client.login');

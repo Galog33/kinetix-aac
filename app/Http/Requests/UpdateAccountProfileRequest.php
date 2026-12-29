@@ -32,8 +32,8 @@ class UpdateAccountProfileRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'full_name.regex' => 'Use only letters in the name.',
-            'phone.regex' => 'Invalid phone. Use format +55 31 99999-9999.',
+            'full_name.regex' => 'Use só letras no nome.',
+            'phone.regex' => 'Telefone inválido. Use o formato +55 31 99999-9999.',
         ];
     }
 }

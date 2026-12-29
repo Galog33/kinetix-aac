@@ -8,16 +8,16 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class TwitchPartnerApplication extends Model
 {
-    public const STATUSES = ['pending' => 'In analysis', 'approved' => 'Approved', 'rejected' => 'Denied'];
+    public const STATUSES = ['pending' => 'Em análise', 'approved' => 'Aprovado', 'rejected' => 'Recusado'];
 
     /** Mensagens prontas que a equipe pode mandar ao streamer (sugestões do campo Mensagem). */
     public const NOTES = [
-        'Welcome to the partner program!',
-        'Remember to keep the webcam in your lives.',
-        'Refused: Lives need to have webcam.',
-        'Denied: Lives must be exclusively from the server.',
-        'Refused: no recent lives on the channel. You can sign up again later.',
-        'Closed partnership: program rules are not being followed.',
+        'Bem-vindo ao programa de parceiros! Bora de live.',
+        'Aprovado! Lembre de manter a webcam nas lives.',
+        'Recusado: as lives precisam ter webcam.',
+        'Recusado: as lives precisam ser exclusivamente do servidor.',
+        'Recusado: não encontramos lives recentes no canal. Pode se inscrever de novo depois.',
+        'Parceria encerrada: as regras do programa não estão sendo seguidas.',
     ];
 
     protected $guarded = [];

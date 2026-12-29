@@ -4,13 +4,14 @@ namespace App\Support;
 
 use App\Models\ShopOrder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
  * Números da economia do servidor para o painel (só leitura): de onde as coins nascem (pagamento ou não),
  * onde são gastas na loja do jogo, transferências entre jogadores, gold no banco e o market.
  *
- * O Canary grava as transferências de coins entre jogadores só em `store_history` (o recebedor ganha as coins por
+ * O Canary e o Kinetix gravam as transferências de coins entre jogadores só em `store_history` (o recebedor ganha as coins por
  * UPDATE direto, sem linha em `coins_transactions`). Por isso transferências são lidas de `store_history`.
  */
 class Economy
@@ -22,6 +23,9 @@ class Economy
 
     /** Venda concluída no market: o Canary grava uma linha por lado; 255 (ACCEPTEDEX) é a de quem aceitou a oferta. */
     private const MARKET_TRADE_STATE = 255;
+
+    /** O mesmo em market_deals.ended do Kinetix, que também grava uma linha por lado: 3 é a de quem aceitou a oferta. */
+    private const DEAL_ACCEPTED = 3;
 
     /**
      * Coins que entraram na economia por mês: vendidas (pedido pago), códigos, equipe, enquetes e outras
@@ -111,7 +115,7 @@ class Economy
      */
     public static function gold(): array
     {
-        $players = DB::connection('canary')->table('players')->where('deletion', 0);
+        $players = GameWorld::characters()->where('deletion', 0);
 
         return [
             'total' => (int) (clone $players)->sum('balance'),
@@ -128,9 +132,7 @@ class Economy
      */
     public static function market(int $days = 30): array
     {
-        $rows = DB::connection('canary')->table('market_history')->where('state', self::MARKET_TRADE_STATE)
-            ->where('inserted', '>=', now()->subDays($days)->timestamp)
-            ->get(['itemtype', 'amount', 'price', 'inserted']);
+        $rows = self::sales(now()->subDays($days)->timestamp);
         $names = $rows->isEmpty() ? [] : CanaryData::itemNames();
         $recentFrom = now()->subDays(7)->timestamp;
         $avg = fn ($g) => $g->sum('amount') > 0 ? (int) round($g->sum(fn ($r) => $r->price * $r->amount) / $g->sum('amount')) : null;
@@ -152,5 +154,22 @@ class Economy
                 ];
             })->sortByDesc('volume')->take(10)->values()->all(),
         ];
+    }
+
+    /**
+     * Vendas concluídas no market desde `$since`, uma linha por venda. O Kinetix guarda as do último mês.
+     *
+     * @return Collection<int, object{itemtype: int, amount: int, price: int, inserted: int}>
+     */
+    private static function sales(int $since): Collection
+    {
+        $world = GameWorld::database();
+        $db = DB::connection('canary');
+
+        return $world === null
+            ? $db->table('market_history')->where('state', self::MARKET_TRADE_STATE)->where('inserted', '>=', $since)
+                ->get(['itemtype', 'amount', 'price', 'inserted'])
+            : $db->table("{$world}.market_deals")->where('ended', self::DEAL_ACCEPTED)->where('at', '>=', $since)
+                ->get(['type_id as itemtype', 'amount', 'price', 'at as inserted']);
     }
 }

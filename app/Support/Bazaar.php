@@ -15,15 +15,15 @@ use Illuminate\Support\Facades\DB;
  */
 class Bazaar
 {
-    public const STATUS_LABELS = [0 => 'Waiting for start', 1 => 'Em andamento', 2 => 'Processando', 3 => 'Finalizado', 4 => 'Cancelled', 5 => 'Cancelled'];
+    public const STATUS_LABELS = [0 => 'Aguardando início', 1 => 'Em andamento', 2 => 'Processando', 3 => 'Finalizado', 4 => 'Cancelado', 5 => 'Cancelado'];
 
-    public const HISTORY_FILTERS = ['finished' => ['Finalizado', [3]], 'processing' => ['Processando', [2]], 'cancelled' => ['Cancelled', [4, 5]]];
+    public const HISTORY_FILTERS = ['finished' => ['Finalizado', [3]], 'processing' => ['Processando', [2]], 'cancelled' => ['Cancelado', [4, 5]]];
 
     /** Status dos leilões observados: os do histórico e mais "Em andamento". */
     public const WATCHED_FILTERS = ['active' => ['Em andamento', [1]]] + self::HISTORY_FILTERS;
 
     /** Vocação base => ids do Canary (sem promoção e promovida). */
-    public const VOCATIONS = [1 => ['Sorcerer', [1, 5]], 2 => ['Druid', [2, 6]], 3 => ['Paladin', [3, 7]], 4 => ['Knight', [4, 8]], 9 => ['Monk', [9, 10]], 0 => ['No vocation', [0]]];
+    public const VOCATIONS = [1 => ['Sorcerer', [1, 5]], 2 => ['Druid', [2, 6]], 3 => ['Paladin', [3, 7]], 4 => ['Knight', [4, 8]], 9 => ['Monk', [9, 10]], 0 => ['Sem vocação', [0]]];
 
     /** Skills do filtro "Skills" => coluna em players. */
     public const SKILLS = [
@@ -38,16 +38,31 @@ class Bazaar
     /** Abas do formulário de filtros. */
     public const FILTER_TABS = ['general' => ['Geral', 'sliders-horizontal'], 'skills' => ['Skills', 'swords'], 'extras' => ['Extras', 'sparkles']];
 
-    public const SORTS = ['end' => 'End Date', 'start' => 'Start Date', 'bid' => 'Current Bid', 'level' => 'Level', 'name' => 'Name'];
+    public const SORTS = ['end' => 'Data de Término', 'start' => 'Data de Início', 'bid' => 'Lance Atual', 'level' => 'Nível', 'name' => 'Nome'];
 
     private const BID = 'CASE WHEN character_auctions.current_bid > 0 THEN character_auctions.current_bid ELSE character_auctions.start_bid END';
 
     public static function query(): Builder
     {
         return DB::connection('canary')->table('character_auctions')
-            ->join('players', 'players.id', '=', 'character_auctions.player_id')
+            ->tap(self::joinCharacters(...))
             ->select('character_auctions.*', 'players.name', 'players.level', 'players.vocation', 'players.sex')
             ->selectRaw(self::BID.' as bid_value');
+    }
+
+    /** Liga os leilões aos personagens, com o nome `players`. */
+    public static function joinCharacters(Builder $auctions): void
+    {
+        GameWorld::joinCharacters($auctions, 'character_auctions.player_id', skills: true);
+    }
+
+    /** Dados do personagem de um leilão, do banco do mundo em que ele joga. */
+    public static function character(int $playerId): BazaarCharacter
+    {
+        $player = DB::connection('canary')->table('players')->where('id', $playerId)->first();
+        $world = GameWorld::database();
+
+        return ($world !== null ? KinetixBazaarCharacter::find($world, $player) : null) ?? new CanaryBazaarCharacter($player);
     }
 
     /** Filtros comuns da busca (vocação, nível, lance, nome) e ordenação. */
@@ -56,7 +71,8 @@ class Bazaar
         $range = fn (Builder $q, string $column, ?int $min, ?int $max) => $q
             ->when($min, fn ($q, $v) => $q->where($column, '>=', $v))
             ->when($max, fn ($q, $v) => $q->where($column, '<=', $v));
-        $charms = fn (Builder $q) => $q->whereIn('players.id', fn ($sub) => $range($sub->from('player_charms')->select('player_id'), 'max_charm_points', $f['charm_min'], $f['charm_max']));
+        $isKinetix = GameWorld::database() !== null;
+        $charms = fn (Builder $q) => $isKinetix ? $range($q, 'players.charm_points', $f['charm_min'], $f['charm_max']) : $q->whereIn('players.id', fn ($sub) => $range($sub->from('player_charms')->select('player_id'), 'max_charm_points', $f['charm_min'], $f['charm_max']));
 
         $otherWorld = ($f['world'] !== '' && $f['world'] !== Worlds::default()->name)
             || ($f['pvp'] !== '' && $f['pvp'] !== CanaryWorld::pvpTypeName());
@@ -89,8 +105,12 @@ class Bazaar
             return $q->whereRaw('1 = 0');
         }
 
+        $world = GameWorld::database();
+
         return $q->where(fn ($q) => $q
-            ->whereIn('players.id', fn ($sub) => $sub->from('player_items')->whereIn('itemtype', $ids)->select('player_id'))
+            ->whereIn('players.id', fn ($sub) => $world === null
+                ? $sub->from('player_items')->whereIn('itemtype', $ids)->select('player_id')
+                : $sub->from("{$world}.items")->whereNotNull('character_id')->whereIn('type_id', $ids)->select('character_id'))
             ->orWhereIn('character_auctions.id', fn ($sub) => $sub->from('character_auction_highlights')->whereIn('kind', [0, 1])->whereIn('item_id', $ids)->select('auction_id')));
     }
 
@@ -134,9 +154,9 @@ class Bazaar
                 return null;
             }
             $text = match (true) {
-                $min !== null && $max !== null => DisplayNumber::format($min).' to '.DisplayNumber::format($max),
-                $min !== null => 'from '.DisplayNumber::format($min),
-                default => 'until '.DisplayNumber::format($max),
+                $min !== null && $max !== null => DisplayNumber::format($min).' a '.DisplayNumber::format($max),
+                $min !== null => 'a partir de '.DisplayNumber::format($min),
+                default => 'até '.DisplayNumber::format($max),
             };
 
             return ['label' => "{$label}: {$text}", 'params' => [$key.'_min', $key.'_max']];
@@ -150,18 +170,18 @@ class Bazaar
         }
 
         return array_values(array_filter([
-            $f['search'] !== '' ? ['label' => ($f['search_by'] === 'item' ? 'Item: ' : 'Name: ').'"'.$f['search'].'"', 'params' => ['search', 'search_by']] : null,
-            $f['world'] !== '' ? ['label' => 'World: '.$f['world'], 'params' => ['world']] : null,
+            $f['search'] !== '' ? ['label' => ($f['search_by'] === 'item' ? 'Item: ' : 'Nome: ').'"'.$f['search'].'"', 'params' => ['search', 'search_by']] : null,
+            $f['world'] !== '' ? ['label' => 'Mundo: '.$f['world'], 'params' => ['world']] : null,
             $f['pvp'] !== '' ? ['label' => 'PvP: '.$f['pvp'], 'params' => ['pvp']] : null,
-            $f['vocation'] !== null ? ['label' => 'Vocation: '.self::VOCATIONS[$f['vocation']][0], 'params' => ['vocation']] : null,
-            $range('Level', 'level'),
+            $f['vocation'] !== null ? ['label' => 'Vocação: '.self::VOCATIONS[$f['vocation']][0], 'params' => ['vocation']] : null,
+            $range('Nível', 'level'),
             $range('Lance', 'bid'),
             $skill,
             $range('Magic Level', 'ml'),
             $range('Charm Points', 'charm'),
             $range('Boss Points', 'boss'),
-            $f['status'] !== null ? ['label' => 'Situation: '.$statusFilters[$f['status']][0], 'params' => ['status']] : null,
-            $f['bought'] ? ['label' => 'Purchased only', 'params' => ['bought']] : null,
+            $f['status'] !== null ? ['label' => 'Situação: '.$statusFilters[$f['status']][0], 'params' => ['status']] : null,
+            $f['bought'] ? ['label' => 'Apenas comprados', 'params' => ['bought']] : null,
         ]));
     }
 
@@ -183,9 +203,9 @@ class Bazaar
 
         $page->getCollection()->transform(function ($a) use ($highlights, $items, $watched, $tz) {
             $a->vocation_name = config('ot.vocations')[$a->vocation] ?? '—';
-            $a->sex_name = (int) $a->sex === 1 ? 'Male' : 'Female';
-            $a->start = Carbon::createFromTimestamp($a->start_at)->setTimezone($tz)->locale('en');
-            $a->end = Carbon::createFromTimestamp($a->end_at)->setTimezone($tz)->locale('en');
+            $a->sex_name = (int) $a->sex === 1 ? 'Masculino' : 'Feminino';
+            $a->start = Carbon::createFromTimestamp($a->start_at)->setTimezone($tz)->locale('pt_BR');
+            $a->end = Carbon::createFromTimestamp($a->end_at)->setTimezone($tz)->locale('pt_BR');
             $a->highlights = ($highlights[$a->id] ?? collect())->pluck('text')->take(5)
                 ->map(fn ($text) => ['text' => $text, 'icon' => stripos($text, 'charm') !== false ? 'clover' : 'chart-column'])->all();
             $a->items = $items[$a->id] ?? [];

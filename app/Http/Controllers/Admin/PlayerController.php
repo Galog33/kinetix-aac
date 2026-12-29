@@ -19,6 +19,7 @@ use App\Support\AccountLookup;
 use App\Support\AccountTimeline;
 use App\Support\Bazaar;
 use App\Support\CoinLedger;
+use App\Support\GameWorld;
 use App\Support\Punishments;
 use App\Support\Shop;
 use App\Support\TwoFactor;
@@ -37,8 +38,8 @@ class PlayerController extends Controller
 {
     /** Abas da ficha da conta. */
     private const TABS = [
-        'overview' => 'Resumo', 'history' => 'History', 'characters' => 'Characters', 'payments' => 'Payments', 'coins' => 'Coins',
-        'bazaar' => 'Char Bazaar', 'tickets' => 'Tickets', 'requirements' => 'Pendencies', 'support' => 'Support', 'security' => 'Security',
+        'overview' => 'Resumo', 'history' => 'Histórico', 'characters' => 'Personagens', 'payments' => 'Pagamentos', 'coins' => 'Coins',
+        'bazaar' => 'Char Bazaar', 'tickets' => 'Tickets', 'requirements' => 'Pendências', 'support' => 'Suporte', 'security' => 'Segurança',
     ];
 
     public function index(Request $request): View
@@ -170,7 +171,8 @@ class PlayerController extends Controller
 
                 return $c;
             }),
-            'towns' => DB::connection('canary')->table('towns')->where('posx', '>', 0)->orderBy('name')->pluck('name', 'id')->all(),
+            // Só nas tabelas do Canary: no Kinetix, a posição do personagem é do servidor.
+            'towns' => GameWorld::database() !== null ? [] : DB::connection('canary')->table('towns')->where('posx', '>', 0)->orderBy('name')->pluck('name', 'id')->all(),
         ]];
     }
 
@@ -191,7 +193,7 @@ class PlayerController extends Controller
             'durations' => Punishments::DURATIONS,
             'suggestedDays' => Punishments::suggestedDays($details['banHistory']->count()),
             'reason' => array_key_exists($reason, Punishments::REASONS) ? $reason : null,
-            'details' => $ticket ? "Ticket complaint #{$ticket}" : null,
+            'details' => $ticket ? "Denúncia no ticket #{$ticket}" : null,
             'characters' => $details['characters']->where('deletion', 0)->pluck('name', 'id')->all(),
             'namelocks' => Punishments::namelocks($account->id),
             'ips' => $details['characters']->pluck('ip')->filter()->unique()->values()->all(),

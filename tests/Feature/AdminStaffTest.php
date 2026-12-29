@@ -58,8 +58,8 @@ class AdminStaffTest extends TestCase
         $this->actingAs($this->admin());
 
         $this->get('/admin/staff')->assertOk()
-            ->assertSeeInOrder(['chefe', 'Administrator', 'gm', 'Gamemaster', 'belaria'])
-            ->assertSee('Ban and unban');
+            ->assertSeeInOrder(['chefe', 'Administrador', 'gm', 'Gamemaster', 'belaria'])
+            ->assertSee('Banir e desbanir');
     }
 
     public function test_add_by_name_or_email_with_world_limit_and_audit(): void
@@ -86,11 +86,11 @@ class AdminStaffTest extends TestCase
         $this->actingAs($this->admin());
 
         $this->post('/admin/staff', ['account' => 'ninguem', 'role' => 'support', 'all_worlds' => '1'])
-            ->assertSessionHasErrors(['account' => 'Account not found. Use the exact account number, name or email.']);
+            ->assertSessionHasErrors(['account' => 'Conta não encontrada. Use o número, o nome ou o e-mail exatos da conta.']);
         $this->post('/admin/staff', ['account' => 'gm', 'role' => 'support', 'all_worlds' => '1'])
-            ->assertSessionHasErrors(['account' => 'Account gm is already a staff member. Edit its role in the list.']);
+            ->assertSessionHasErrors(['account' => 'A conta gm já faz parte da equipe. Edite o cargo dela na lista.']);
         $this->post('/admin/staff', ['account' => 'semmundo', 'role' => 'support', 'all_worlds' => '0'])
-            ->assertSessionHasErrors(['worlds' => 'Mark at least one world, or leave "All the worlds" marked.']);
+            ->assertSessionHasErrors(['worlds' => 'Marque pelo menos um mundo, ou deixe "Todos os mundos" marcado.']);
         $this->post('/admin/staff', ['account' => 'semmundo', 'role' => 'support', 'all_worlds' => '0', 'worlds' => ['narnia']])
             ->assertSessionHasErrors('worlds.0');
         $this->assertSame(2, StaffMember::count());
@@ -135,10 +135,10 @@ class AdminStaffTest extends TestCase
         $this->actingAs($admin);
 
         $this->get('/admin/staff')->assertOk()
-            ->assertSee('No 2-step check')->assertSee('Desligada')->assertSee('1 action in 30 days')
-            ->assertSee('Last changes in the staff');
+            ->assertSee('Sem verificação em 2 etapas')->assertSee('Desligada')->assertSee('1 ação em 30 dias')
+            ->assertSee('Últimas mudanças na equipe');
         $this->get("/admin/staff/{$gm->id}/edit")->assertOk()
-            ->assertSee('Last actions in the panel')->assertSee('Ticket #7')->assertSee('desligada')->assertSee('Ban and unban');
+            ->assertSee('Últimas ações no painel')->assertSee('Ticket #7')->assertSee('desligada')->assertSee('Banir e desbanir');
     }
 
     public function test_member_without_recent_actions_is_marked_inactive(): void
@@ -147,7 +147,7 @@ class AdminStaffTest extends TestCase
         $gm->forceFill(['created_at' => now()->subDays(60)])->save();
         $this->actingAs($this->admin());
 
-        $this->get('/admin/staff')->assertOk()->assertSeeInOrder(['gm', 'Nunca', 'Inactive']);
+        $this->get('/admin/staff')->assertOk()->assertSeeInOrder(['gm', 'Nunca', 'Inativo']);
     }
 
     /** @param  list<string>  $permissions */
@@ -172,7 +172,7 @@ class AdminStaffTest extends TestCase
             ['from' => ['extra' => [], 'removed' => []], 'to' => ['extra' => ['news.manage'], 'removed' => ['players.support']]],
             StaffAuditLog::where('action', 'staff.permissions')->sole()->data,
         );
-        $this->get("/admin/staff/{$gm->id}/edit")->assertOk()->assertSee('Other than the post')->assertSee('Tirada')->assertSee('— → Publish news');
+        $this->get("/admin/staff/{$gm->id}/edit")->assertOk()->assertSee('Além do cargo')->assertSee('Tirada')->assertSee('— → Publicar notícias');
 
         $account = Account::find($gm->account_id);
         $this->actingAs($account)->get('/admin/news')->assertOk();
@@ -198,7 +198,7 @@ class AdminStaffTest extends TestCase
 
         $this->savePermissions($gm, ['staff.manage'])->assertSessionHasErrors('permissions.0');
         $this->savePermissions($gm, ['players.ban'])
-            ->assertSessionHasErrors(['permissions' => '"Ban and unban" also requires "Consult accounts and characters".']);
+            ->assertSessionHasErrors(['permissions' => '"Banir e desbanir" precisa também de "Consultar contas e personagens".']);
         $this->savePermissions($gm, ['players.view'], 'support')->assertSessionHasErrors('current_role');
 
         $this->assertNull($gm->fresh()->permissions);

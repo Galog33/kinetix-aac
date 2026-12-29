@@ -7,9 +7,9 @@ use App\Models\AccountConnection;
 use App\Models\Canary\Account;
 use App\Models\StaffAuditLog;
 use App\Models\TwitchPartnerApplication;
+use App\Support\GameWorld;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -39,7 +39,7 @@ class PartnerController extends Controller
         return view('admin.partners.index', [
             'applications' => $applications,
             'accounts' => Account::whereIn('id', $ids)->get(['id', 'name', 'creation', 'lastday'])->keyBy('id'),
-            'mains' => DB::connection('canary')->table('players')->whereIn('account_id', $ids)->where('deletion', 0)
+            'mains' => GameWorld::characters()->whereIn('account_id', $ids)->where('deletion', 0)
                 ->orderByDesc('level')->get(['account_id', 'name', 'level', 'vocation'])->unique('account_id')->keyBy('account_id'),
             'linkedAt' => AccountConnection::where('provider', 'twitch')->whereIn('account_id', $ids)->pluck('created_at', 'account_id'),
             'rejections' => StaffAuditLog::where('action', 'partner.reject')->where('target_type', 'account')->whereIn('target_id', $ids)
@@ -66,7 +66,7 @@ class PartnerController extends Controller
         $data = $request->validate([
             'decision' => ['required', Rule::in(['approved', 'rejected'])],
             'note' => ['nullable', 'required_if:decision,rejected', 'string', 'max:255'],
-        ], ['note.required_if' => 'Write the reason for the refusal: the streamer sees this message in his account.'], ['note' => 'message']);
+        ], ['note.required_if' => 'Escreva o motivo da recusa: o streamer vê essa mensagem na conta dele.'], ['note' => 'mensagem']);
 
         $wasApproved = $application->status === 'approved';
         $application->update([
@@ -77,8 +77,8 @@ class PartnerController extends Controller
             ['type' => 'account', 'id' => $application->account_id, 'label' => $application->channel], $data['note'] ?? null);
 
         $message = match (true) {
-            $data['decision'] === 'approved' => "Channel {$application->channel} approved.",
-            $wasApproved => "Partnership for channel {$application->channel} ended.",
+            $data['decision'] === 'approved' => "Canal {$application->channel} aprovado.",
+            $wasApproved => "Parceria do canal {$application->channel} encerrada.",
             default => "Canal {$application->channel} recusado.",
         };
 

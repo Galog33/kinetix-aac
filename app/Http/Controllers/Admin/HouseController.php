@@ -14,7 +14,8 @@ use Illuminate\View\View;
 
 /**
  * Casas do jogo: quem tem, aluguel, leilões e mudanças de dono. Ver pede players.view; despejar e transferir
- * pedem players.ban (tiram a casa de alguém). A mudança vale na próxima reinicialização do servidor.
+ * pedem players.ban (tiram a casa de alguém). A mudança vale na próxima reinicialização do servidor. Num mundo do
+ * Kinetix o painel só mostra.
  */
 class HouseController extends Controller
 {
@@ -34,7 +35,7 @@ class HouseController extends Controller
             'houses' => Houses::paginate($filters),
             'summary' => Houses::summary(),
             'settings' => $settings,
-            'towns' => Houses::db()->table('towns')->whereIn('id', Houses::db()->table('houses')->select('town_id'))->orderBy('name')->pluck('name', 'id')->all(),
+            'towns' => Houses::towns(),
             'filterOptions' => $settings['loseAfterDays'] > 0 ? Houses::FILTERS : array_diff_key(Houses::FILTERS, ['inactive' => 0]),
         ] + $filters);
     }
@@ -67,7 +68,7 @@ class HouseController extends Controller
         }
         $this->audit('house.evict', $row, $reason, ['owner' => $row->owner_name]);
 
-        return redirect()->route('admin.houses.show', $house)->with('status', "Eviction scheduled. {$row->owner_name} loses the house at the next server restart and items go to the depot.");
+        return redirect()->route('admin.houses.show', $house)->with('status', "Despejo marcado. {$row->owner_name} perde a casa na próxima reinicialização do servidor, e os itens vão para o depot.");
     }
 
     /** Passa a casa para outro personagem na próxima reinicialização. */
@@ -80,7 +81,7 @@ class HouseController extends Controller
         $data = $request->validate([
             'character' => ['required', 'string', 'max:30'],
             'reason' => ['required', 'string', 'min:5', 'max:255'],
-        ], [], ['character' => 'character', 'reason' => 'reason']);
+        ], [], ['character' => 'personagem', 'reason' => 'motivo']);
 
         [$player, $error] = Houses::receiver($data['character'], $row);
         if ($error) {
@@ -91,7 +92,7 @@ class HouseController extends Controller
         }
         $this->audit('house.transfer', $row, $data['reason'], ['previous_owner' => $row->owner_name, 'new_owner' => $player->name]);
 
-        return redirect()->route('admin.houses.show', $house)->with('status', "Transfer scheduled: the house passes to {$player->name} at the next server restart.");
+        return redirect()->route('admin.houses.show', $house)->with('status', "Transferência marcada: a casa passa para {$player->name} na próxima reinicialização do servidor.");
     }
 
     /** Desmarca um despejo ou transferência que ainda não aconteceu. */
@@ -103,15 +104,16 @@ class HouseController extends Controller
         if (! Houses::setNewOwner($row, -1)) {
             return $this->changed($house);
         }
-        $this->audit('house.cancel', $row, null, ['cancelled' => (int) $row->new_owner === 0 ? 'despejo' : 'transfer to '.$row->new_owner_name]);
+        $this->audit('house.cancel', $row, null, ['cancelled' => (int) $row->new_owner === 0 ? 'despejo' : 'transferência para '.$row->new_owner_name]);
 
-        return redirect()->route('admin.houses.show', $house)->with('status', 'The house is still as it is.');
+        return redirect()->route('admin.houses.show', $house)->with('status', 'Mudança desmarcada. A casa continua como está.');
     }
 
     private function manageable(int $house): object
     {
         Gate::authorize(StaffPermission::PlayersBan->value, Worlds::default());
-        abort_unless(Houses::settings()['transferOnRestart'], 403, 'Connect togglehouseTransferOnRestart in the config.lua to change houses across the panel.');
+        $blocked = Houses::settings()['blocked'];
+        abort_if($blocked !== null, 403, (string) $blocked);
 
         return Houses::find($house) ?? abort(404);
     }
@@ -120,7 +122,7 @@ class HouseController extends Controller
     private function alreadyPending(object $house): ?RedirectResponse
     {
         return (int) $house->new_owner >= 0
-            ? redirect()->route('admin.houses.show', $house->id)->withErrors(['house' => 'This house is already marked for a change.'])
+            ? redirect()->route('admin.houses.show', $house->id)->withErrors(['house' => 'Esta casa já tem uma mudança marcada. Desmarque antes de marcar outra.'])
             : null;
     }
 
@@ -131,7 +133,7 @@ class HouseController extends Controller
 
     private function changed(int $house): RedirectResponse
     {
-        return redirect()->route('admin.houses.show', $house)->withErrors(['house' => 'The house changed while you were looking (another owner or other marked change). Check and try again.']);
+        return redirect()->route('admin.houses.show', $house)->withErrors(['house' => 'A casa mudou enquanto você olhava (outro dono ou outra mudança marcada). Confira e tente de novo.']);
     }
 
     private function audit(string $action, object $house, ?string $reason, array $data): void

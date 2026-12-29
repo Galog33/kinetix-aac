@@ -8,42 +8,42 @@
         <x-alert error="guild" class="mb-3" />
         <x-alert bag="member" class="mb-3" />
         <div class="mb-3 flex flex-wrap gap-2">
-            <x-back-link :href="route('guilds')">Back to Guilds</x-back-link>
-            <x-button variant="secondary" size="sm" icon="swords" :href="route('guilds.wars', $guild->name)">Wars{{ $activeWars ? " ({$activeWars})" : '' }}</x-button>
-            @auth<x-button variant="secondary" size="sm" icon="user-plus" :href="route('guilds.applications', $guild->name)">Candidaturas</x-button>@endauth
-            @if ($canViewEvents)<x-button variant="secondary" size="sm" icon="scroll-text" :href="route('guilds.events', $guild->name)">Activity log</x-button>@endif
-            @if ($canManage)<x-button size="sm" icon="settings" :href="route('guilds.manage', $guild->name)">Manage</x-button>@endif
+            <x-back-link :href="route('guilds')">{{ __('Voltar para Guildas') }}</x-back-link>
+            <x-button variant="secondary" size="sm" icon="swords" :href="route('guilds.wars', $guild->name)">{{ __('Guerras') }}{{ $activeWars ? " ({$activeWars})" : '' }}</x-button>
+            @auth<x-button variant="secondary" size="sm" icon="user-plus" :href="route('guilds.applications', $guild->name)">{{ __('Candidaturas') }}</x-button>@endauth
+            @if ($canViewEvents)<x-button variant="secondary" size="sm" icon="scroll-text" :href="route('guilds.events', $guild->name)">{{ __('Registro') }}</x-button>@endif
+            @if ($canManage)<x-button size="sm" icon="settings" :href="route('guilds.manage', $guild->name)">{{ __('Gerenciar') }}</x-button>@endif
         </div>
 
         <div class="flex flex-col sm:flex-row gap-4">
             <x-guild.logo :name="$guild->name" :src="$logo" size="gd-logo-lg" />
             <div class="min-w-0 flex-1">
                 <h3 class="text-base font-bold">{{ $guild->name }}</h3>
-                <p class="text-[11px] text-muted">World: {{ $gameWorld->name }} | Fundada em: {{ $founded }}</p>
+                <p class="text-[11px] text-muted">{{ __('Mundo:') }} {{ $gameWorld->name }} | {{ __('Fundada em:') }} {{ $founded }}</p>
                 @if (trim($guild->motd) !== '')<p class="mt-2 text-xs italic">"{{ $guild->motd }}"</p>@endif
             </div>
         </div>
 
         <div class="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2">
-            <x-stat label="Members">{{ $members->count() }}</x-stat>
-            <x-stat label="Guild Hall">{{ $hall ?? 'None' }}</x-stat>
-            <x-stat label="Leader">@if ($leader)<x-character.link :name="$leader->name" />@else — @endif</x-stat>
+            <x-stat label="{{ __('Membros') }}">{{ $members->count() }}</x-stat>
+            <x-stat :label="__('Guild Hall')">{{ $hall ?? __('Nenhuma') }}</x-stat>
+            <x-stat label="{{ __('Líder') }}">@if ($leader)<x-character.link :name="$leader->name" />@else — @endif</x-stat>
         </div>
 
         @if ($description)
             <x-card class="mt-3">
-                <p class="mb-1 text-[10px] text-muted">Description</p>
+                <p class="mb-1 text-[10px] text-muted">{{ __('Descrição') }}</p>
                 <p class="whitespace-pre-line break-words text-xs">{{ $description }}</p>
             </x-card>
         @endif
     </x-panel>
 
-    <x-panel :title="'Guild members ('.$members->count().')'" icon="users" class="gd-members">
+    <x-panel :title="__('Membros da Guilda (:count)', ['count' => $members->count()])" icon="users" class="gd-members">
         <div class="mb-2 flex justify-end">
-            <x-checkbox name="hide_offline" class="gd-hide-offline">Hide offline</x-checkbox>
+            <x-checkbox name="hide_offline" class="gd-hide-offline">{{ __('Ocultar offline') }}</x-checkbox>
         </div>
         <x-table scroll class="min-w-max">
-                <thead><tr><th>Rank</th><th>Name and Title</th><th>Vocation</th><th class="text-center">Level</th><th>Entrou em</th><th class="text-right">Status</th></tr></thead>
+                <thead><tr><th>Rank</th><th>{{ __('Nome e Título') }}</th><th>{{ __('Vocação') }}</th><th class="text-center">{{ __('Nível') }}</th><th>{{ __('Entrou em') }}</th><th class="text-right">Status</th></tr></thead>
                 <tbody>
                     @php
                         $lastRank = null;
@@ -66,20 +66,20 @@
 
         @if ($ownMembers->isNotEmpty())
             <div class="mt-3 space-y-2 border-t border-line pt-3">
-                <p class="text-xs font-semibold">Your characters in this guild</p>
+                <p class="text-xs font-semibold">{{ __('Seus personagens nesta guilda') }}</p>
                 @foreach ($ownMembers as $m)
                     <x-card compact class="flex flex-col gap-2 sm:flex-row sm:items-center">
                         <p class="text-xs sm:w-44"><strong>{{ $m->name }}</strong> <span class="text-muted">({{ $m->rank }})</span></p>
                         <form method="POST" action="{{ route('guilds.members.update', [$guild->name, $m->id]) }}" class="flex flex-1 flex-wrap items-center gap-2">
                             @csrf @method('PUT')
-                            <div class="w-40"><x-field name="nick" :id="'own-nick-'.$m->id" :value="$m->nick" maxlength="{{ $nickMax }}" placeholder="Title" aria-label="Title of {{ $m->name }}" /></div>
-                            <x-button variant="secondary" size="sm" icon="save">Save Title</x-button>
+                            <div class="w-40"><x-field name="nick" :id="'own-nick-'.$m->id" :value="$m->nick" maxlength="{{ $nickMax }}" placeholder="{{ __('Título') }}" :aria-label="__('Título de :name', ['name' => $m->name])" /></div>
+                            <x-button variant="secondary" size="sm" icon="save">{{ __('Salvar Título') }}</x-button>
                         </form>
                         @if ($m->rank_level < 3)
-                            <form method="POST" action="{{ route('guilds.leave', $guild->name) }}" data-confirm="Remove {{ $m->name }} from {{ $guild->name }}?">
+                            <form method="POST" action="{{ route('guilds.leave', $guild->name) }}" data-confirm="{{ __('Tirar :name da guilda :name2?', ['name' => $m->name, 'name2' => $guild->name]) }}">
                                 @csrf
                                 <input type="hidden" name="player" value="{{ $m->id }}">
-                                <x-button variant="danger" size="sm" icon="log-out">Quit the Guild</x-button>
+                                <x-button variant="danger" size="sm" icon="log-out">{{ __('Sair da Guilda') }}</x-button>
                             </form>
                         @endif
                     </x-card>
@@ -89,20 +89,20 @@
     </x-panel>
 
     @if ($canInvite || $invites->isNotEmpty())
-        <x-panel :title="'Convidados ('.$invites->count().')'" icon="mail">
+        <x-panel :title="__('Convidados (:count)', ['count' => $invites->count()])" icon="mail">
             @if ($canInvite)
                 <form method="POST" action="{{ route('guilds.invites.store', $guild->name) }}" class="mb-3 flex flex-col sm:flex-row sm:items-start gap-2">
                     @csrf
-                    <div class="flex-1"><x-field name="character_name" placeholder="Character name" maxlength="30" required aria-label="Character name to invite" /></div>
-                    <x-button icon="user-plus">Convidar</x-button>
+                    <div class="flex-1"><x-field name="character_name" placeholder="{{ __('Nome do personagem') }}" maxlength="30" required aria-label="{{ __('Nome do personagem a convidar') }}" /></div>
+                    <x-button icon="user-plus">{{ __('Convidar') }}</x-button>
                 </form>
             @endif
 
             @if ($invites->isEmpty())
-                <x-empty compact>No outstanding invitations.</x-empty>
+                <x-empty compact>{{ __('Nenhum convite pendente.') }}</x-empty>
             @else
                 <x-table>
-                    <thead><tr><th>Character</th><th>Convidado em</th><th class="text-right">Actions</th></tr></thead>
+                    <thead><tr><th>{{ __('Personagem') }}</th><th>{{ __('Convidado em') }}</th><th class="text-right">{{ __('Ações') }}</th></tr></thead>
                     <tbody>
                         @foreach ($invites as $invite)
                             <tr>
@@ -111,10 +111,10 @@
                                 <td class="text-right">
                                     <div class="flex justify-end gap-1.5">
                                         @if ($accountId && (int) $invite->account_id === (int) $accountId)
-                                            <form method="POST" action="{{ route('guilds.invites.accept', [$guild->name, $invite->id]) }}">@csrf<x-button variant="success" size="sm">Aceitar</x-button></form>
-                                            <form method="POST" action="{{ route('guilds.invites.decline', [$guild->name, $invite->id]) }}">@csrf<x-button variant="secondary" size="sm">Recusar</x-button></form>
+                                            <form method="POST" action="{{ route('guilds.invites.accept', [$guild->name, $invite->id]) }}">@csrf<x-button variant="success" size="sm">{{ __('Aceitar') }}</x-button></form>
+                                            <form method="POST" action="{{ route('guilds.invites.decline', [$guild->name, $invite->id]) }}">@csrf<x-button variant="secondary" size="sm">{{ __('Recusar') }}</x-button></form>
                                         @elseif ($canInvite)
-                                            <form method="POST" action="{{ route('guilds.invites.destroy', [$guild->name, $invite->id]) }}" data-confirm="Cancel the invitation for {{ $invite->name }}?">@csrf @method('DELETE')<x-button variant="danger" size="sm">Cancel</x-button></form>
+                                            <form method="POST" action="{{ route('guilds.invites.destroy', [$guild->name, $invite->id]) }}" data-confirm="{{ __('Cancelar o convite de :name?', ['name' => $invite->name]) }}">@csrf @method('DELETE')<x-button variant="danger" size="sm">{{ __('Cancelar') }}</x-button></form>
                                         @endif
                                     </div>
                                 </td>
@@ -123,7 +123,7 @@
                     </tbody>
                 </x-table>
                 @if ($invites->contains(fn ($i) => (int) $i->account_id === (int) $accountId))
-                    <p class="mt-2 text-[10px] text-muted">To accept, the character needs to be out of the game.</p>
+                    <p class="mt-2 text-[10px] text-muted">{{ __('Para aceitar, o personagem precisa estar fora do jogo.') }}</p>
                 @endif
             @endif
         </x-panel>

@@ -44,8 +44,8 @@ class BazaarCancellation
             abort_if(! $auction || (int) $auction->seller_account_id !== $accountId, 404);
             if (! self::allowed($auction)) {
                 throw ValidationException::withMessages(['amount' => (int) $auction->status === 1
-                    ? 'This auction has already received a bid and can no longer be cancelled.'
-                    : 'This auction can no longer be cancelled.']);
+                    ? 'Este leilão já recebeu um lance e não pode mais ser cancelado.'
+                    : 'Este leilão não pode mais ser cancelado.']);
             }
 
             $name = (string) $db->table('players')->where('id', $auction->player_id)->value('name');

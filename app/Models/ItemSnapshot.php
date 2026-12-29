@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 /** Cópia de todos os itens de um personagem num momento. Crie com App\Support\ItemBackup::capture(). */
 class ItemSnapshot extends Model
 {
-    public const REASONS = ['auto' => 'Automatic', 'manual' => 'Made by the staff', 'restore' => 'Before a return'];
+    public const REASONS = ['auto' => 'Automática', 'manual' => 'Feita pela equipe', 'restore' => 'Antes de uma devolução'];
 
     public $timestamps = false;
 

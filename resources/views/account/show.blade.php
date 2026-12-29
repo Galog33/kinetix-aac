@@ -1,11 +1,11 @@
 @extends('layouts.app')
 
-@section('title', 'My Account')
+@section('title', __('Minha Conta'))
 
 @php
     $world = $gameWorld->name;
     $mainId = $options->firstWhere('main', true)?->player_id;
-    $dateFmt = fn ($d) => $d->locale('en')->translatedFormat('M d, Y, H:i:s');
+    $dateFmt = fn ($d) => $d->locale('pt_BR')->translatedFormat('d \d\e M. \d\e Y, H:i:s');
 @endphp
 
 @section('content')
@@ -15,16 +15,16 @@
         <x-account.freeze-notice :freeze="$accountFreeze" />
         <x-account.requirements-notice :requirements="$pendingRequirements" />
         <x-card class="flex flex-col sm:flex-row sm:items-center gap-3">
-            <p class="flex-1 text-xs text-muted leading-relaxed">Link your Twitch account and, if you do live, sign your channel into the partner program.</p>
+            <p class="flex-1 text-xs text-muted leading-relaxed">{{ __('Vincule sua conta da Twitch e, se você faz lives, inscreva seu canal no programa de parceiros.') }}</p>
             <x-button size="sm" icon="twitch" :href="route('account.twitch')" class="shrink-0">Twitch</x-button>
         </x-card>
     </x-panel>
 
     {{-- Minhas Denúncias --}}
-    <x-panel title="My Complaints" icon="file-warning">
+    <x-panel title="{{ __('Minhas Denúncias') }}" icon="file-warning">
         @if ($reports->isEmpty())
             <x-empty icon="file-warning">
-                You haven't reported it yet.
+                {{ __('Você ainda não fez nenhuma denúncia.') }}
             </x-empty>
         @else
             <div class="space-y-1.5">
@@ -32,72 +32,72 @@
                     <x-card as="a" compact href="{{ route('account.tickets.show', $ticket) }}" class="flex items-center justify-between gap-3">
                         <span class="min-w-0">
                             <span class="block truncate text-xs font-semibold text-link">#{{ $ticket->id }} — {{ $ticket->subject }}</span>
-                            <span class="text-[10px] text-muted">{{ $ticket->reported_name ? 'Denunciado: '.$ticket->reported_name.' · ' : '' }}<x-date :value="$ticket->created_at" format="long" /></span>
+                            <span class="text-[10px] text-muted">{{ $ticket->reported_name ? __('Denunciado:').' '.$ticket->reported_name.' · ' : '' }}<x-date :value="$ticket->created_at" format="long" /></span>
                         </span>
                         <x-ticket.status :ticket="$ticket" />
                     </x-card>
                 @endforeach
             </div>
         @endif
-        <p class="mt-3 text-center"><a href="{{ route('account.tickets.create', ['category' => 'report']) }}" class="rt-link inline-flex items-center gap-1 text-[10px]">Make a complaint <x-icon name="arrow-right" class="w-3 h-3" /></a></p>
+        <p class="mt-3 text-center"><a href="{{ route('account.tickets.create', ['category' => 'report']) }}" class="rt-link inline-flex items-center gap-1 text-[10px]">{{ __('Fazer uma denúncia') }} <x-icon name="arrow-right" class="w-3 h-3" /></a></p>
     </x-panel>
 
     {{-- Suporte --}}
-    <x-panel title="Support" icon="headphones">
+    <x-panel title="{{ __('Suporte') }}" icon="headphones">
         <x-card class="flex flex-col sm:flex-row sm:items-center gap-3">
             <div class="flex-1">
-                <p class="flex items-center gap-1 text-xs font-semibold"><x-icon name="ticket" class="w-3 h-3" />My Tickets</p>
-                <p class="text-[10px] text-muted">View your support tickets or create a new one.@if ($openTickets) <strong>{{ $openTickets }} open.</strong>@endif</p>
+                <p class="flex items-center gap-1 text-xs font-semibold"><x-icon name="ticket" class="w-3 h-3" />{{ __('Meus Tickets') }}</p>
+                <p class="text-[10px] text-muted">{{ __('Visualize seus tickets de suporte ou crie um novo.') }}@if ($openTickets) <strong>{{ $openTickets }} {{ __('em andamento.') }}</strong>@endif</p>
             </div>
             <div class="flex gap-2 shrink-0">
-                <x-button variant="success" size="sm" :href="route('account.tickets.create')" class="w-[120px]">Open Ticket</x-button>
-                <x-button variant="secondary" size="sm" :href="route('support')" class="w-[120px]">Ver Tickets</x-button>
+                <x-button variant="success" size="sm" :href="route('account.tickets.create')" class="w-[120px]">{{ __('Abrir Ticket') }}</x-button>
+                <x-button variant="secondary" size="sm" :href="route('support')" class="w-[120px]">{{ __('Ver Tickets') }}</x-button>
             </div>
         </x-card>
     </x-panel>
 
     {{-- Status da Conta --}}
-    <x-panel title="Account Status" icon="crown">
+    <x-panel title="{{ __('Status da Conta') }}" icon="crown">
         <div class="flex flex-col md:flex-row gap-4">
             <div class="flex flex-1 items-start gap-3">
                 <div class="acc-badge {{ $vip['active'] ? 'acc-badge-vip' : 'acc-badge-free' }}"><x-icon name="crown" class="w-6 h-6" /></div>
                 <div class="min-w-0">
                     @if ($vip['active'])
-                        <p class="text-sm font-semibold text-success">VIP Account</p>
+                        <p class="text-sm font-semibold text-success">{{ __('Conta VIP') }}</p>
                         <p class="text-xs">
                             @if ($vip['ends_at']?->isFuture())
-                                Your VIP Time Ends on {{ $dateFmt($vip['ends_at']) }}
+                                {{ __('Seu Tempo VIP termina em') }} {{ $dateFmt($vip['ends_at']) }}
                             @else
-                                You got it. {{ $vip['days'] }} {{ $vip['days'] === 1 ? 'day' : 'days' }} of VIP.
+                                {{ __('Você tem') }} {{ $vip['days'] }} {{ $vip['days'] === 1 ? __('dia') : __('dias') }} {{ __('de VIP.') }}
                             @endif
                         </p>
                     @else
-                        <p class="text-sm font-semibold text-danger">Free Account</p>
+                        <p class="text-sm font-semibold text-danger">{{ __('Conta Gratuita') }}</p>
                         <p class="text-xs">
                             @if ($vip['ends_at'])
-                                Your VIP time expired on {{ $dateFmt($vip['ends_at']) }}
+                                {{ __('Seu Tempo VIP expirou em') }} {{ $dateFmt($vip['ends_at']) }}
                             @else
-                                You don't have VIP time yet.
+                                {{ __('Você ainda não tem Tempo VIP.') }}
                             @endif
                         </p>
-                        <p class="mt-1 text-xs">No active VIP time. Sign up to earn the benefits below, or redeem a game code if you have one.</p>
+                        <p class="mt-1 text-xs">{{ __('Sem tempo VIP ativo. Assine para ganhar os benefícios abaixo, ou resgate um game code se tiver um.') }}</p>
                     @endif
                     <p class="mt-1 flex items-center gap-1 text-[11px] text-muted"><x-coin />Coins: <strong><x-number :value="$account->totalCoins()" /></strong></p>
                 </div>
             </div>
             <div class="flex flex-col gap-1.5 md:w-[158px] shrink-0">
-                <x-button size="sm" icon="settings" :href="route('account.manage')">Manage Account</x-button>
-                <x-button size="sm" icon="crown" href="{{ route('vip') }}">Buy VIP Time</x-button>
-                <x-button size="sm" icon="coins" href="{{ route('shop') }}">Buy Coins</x-button>
-                <x-button size="sm" variant="success" icon="gift" :href="route('account.game-code')">Usar Game Code</x-button>
+                <x-button size="sm" icon="settings" :href="route('account.manage')">{{ __('Gerenciar Conta') }}</x-button>
+                <x-button size="sm" icon="crown" href="{{ route('vip') }}">{{ __('Comprar Tempo VIP') }}</x-button>
+                <x-button size="sm" icon="coins" href="{{ route('shop') }}">{{ __('Comprar Coins') }}</x-button>
+                <x-button size="sm" variant="success" icon="gift" :href="route('account.game-code')">{{ __('Usar Game Code') }}</x-button>
             </div>
         </div>
 
         <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-line pt-4">
             @foreach ([
-                ['zap', 'from-orange-400 to-orange-600', 'Each defeated monster grants 10% experience bonus'],
-                ['hourglass', 'from-blue-500 to-blue-700', 'Exercise weapons start automatically after the previous one is finished'],
-                ['sparkles', 'from-fuchsia-500 to-purple-700', 'Receive all 7 blessings when purchasing from the Inquisition NPC'],
+                ['zap', 'from-orange-400 to-orange-600', __('Cada monstro derrotado concede 10% de bônus de experiência')],
+                ['hourglass', 'from-blue-500 to-blue-700', __('Armas de exercício iniciam automaticamente após a anterior terminar')],
+                ['sparkles', 'from-fuchsia-500 to-purple-700', __('Receba todas as 7 bênçãos ao comprar do NPC da Inquisição')],
             ] as [$ico, $grad, $text])
                 <x-card class="flex items-center gap-2 p-2">
                     <span class="grid size-8 shrink-0 place-items-center rounded bg-gradient-to-b {{ $grad }} text-white shadow"><x-icon :name="$ico" class="w-4 h-4" /></span>
@@ -105,37 +105,37 @@
                 </x-card>
             @endforeach
         </div>
-        <p class="mt-3 text-center"><a href="{{ route('vip') }}" class="rt-link inline-flex items-center gap-1 text-[10px]">See all VIP benefits <x-icon name="arrow-right" class="w-3 h-3" /></a></p>
+        <p class="mt-3 text-center"><a href="{{ route('vip') }}" class="rt-link inline-flex items-center gap-1 text-[10px]">{{ __('Ver todos os benefícios VIP') }} <x-icon name="arrow-right" class="w-3 h-3" /></a></p>
     </x-panel>
 
     {{-- Meus Personagens --}}
     @if ($guildInvites->isNotEmpty())
-        <x-panel title="Guild Invitations" icon="mail">
+        <x-panel title="{{ __('Convites de Guilda') }}" icon="mail">
             <x-alert error="guild" class="mb-3" />
             <div class="space-y-2">
                 @foreach ($guildInvites as $invite)
                     <x-card compact class="flex flex-wrap items-center gap-2">
-                        <p class="min-w-0 flex-1 text-xs"><strong>{{ $invite->player_name }}</strong> was invited to <a href="{{ route('guilds.show', $invite->guild_name) }}" class="rt-link font-semibold">{{ $invite->guild_name }}</a> <span class="text-[10px] text-muted">on <x-date :value="$invite->invited_at" format="date" /></span></p>
+                        <p class="min-w-0 flex-1 text-xs"><strong>{{ $invite->player_name }}</strong> {{ __('foi convidado para') }} <a href="{{ route('guilds.show', $invite->guild_name) }}" class="rt-link font-semibold">{{ $invite->guild_name }}</a> <span class="text-[10px] text-muted">{{ __('em') }} <x-date :value="$invite->invited_at" format="date" /></span></p>
                         <div class="flex gap-1.5">
-                            <form method="POST" action="{{ route('guilds.invites.accept', [$invite->guild_name, $invite->player_id]) }}">@csrf<x-button variant="success" size="sm">Aceitar</x-button></form>
-                            <form method="POST" action="{{ route('guilds.invites.decline', [$invite->guild_name, $invite->player_id]) }}">@csrf<x-button variant="secondary" size="sm">Recusar</x-button></form>
+                            <form method="POST" action="{{ route('guilds.invites.accept', [$invite->guild_name, $invite->player_id]) }}">@csrf<x-button variant="success" size="sm">{{ __('Aceitar') }}</x-button></form>
+                            <form method="POST" action="{{ route('guilds.invites.decline', [$invite->guild_name, $invite->player_id]) }}">@csrf<x-button variant="secondary" size="sm">{{ __('Recusar') }}</x-button></form>
                         </div>
                     </x-card>
                 @endforeach
             </div>
-            <p class="mt-2 text-[10px] text-muted">To accept, the character needs to be out of the game.</p>
+            <p class="mt-2 text-[10px] text-muted">{{ __('Para aceitar, o personagem precisa estar fora do jogo.') }}</p>
         </x-panel>
     @endif
 
-    <x-panel title="My Characters" icon="users">
+    <x-panel title="{{ __('Meus Personagens') }}" icon="users">
         @if ($players->isEmpty())
-            <x-card class="text-xs">You don't have characters yet. Use the "Create Character" button below.</x-card>
+            <x-card class="text-xs">{{ __('Você ainda não tem personagens. Use o botão "Criar Personagem" abaixo.') }}</x-card>
         @else
             {{-- Personagem que representa a conta no ranking de loyalty (o principal, que aparece primeiro no client) --}}
             @php($mainPlayer = $players->firstWhere('id', $mainId))
             <x-card class="mb-3">
                 <div class="mb-2 flex items-center justify-between">
-                    <p class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider" style="font-family:var(--font-medieval)"><x-icon name="award" class="w-3.5 h-3.5" />Loyalty Ranking</p>
+                    <p class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider" style="font-family:var(--font-medieval)"><x-icon name="award" class="w-3.5 h-3.5" />{{ __('Ranking de Loyalty') }}</p>
                     <p class="text-sm font-bold" style="font-family:var(--font-medieval)"><x-number :value="$loyalty" /> <span class="text-[9px] uppercase text-muted">pts</span></p>
                 </div>
                 <form method="POST" data-main-select data-url="{{ route('account.characters.main', '__ID__') }}" class="acc-main-select">
@@ -145,13 +145,13 @@
                             <span class="flex items-center gap-1 text-xs font-semibold text-link">{{ $mainPlayer->name }} <x-icon name="lock" class="w-3 h-3 text-goldenrod" /></span>
                             <x-character.summary :vocation="$mainPlayer->vocation_name" :level="$mainPlayer->level" :world="$world" class="block text-[10px] text-muted" />
                         @else
-                            <span class="text-xs text-muted">Choose the character that appears in the ranking</span>
+                            <span class="text-xs text-muted">{{ __('Escolha o personagem que aparece no ranking') }}</span>
                         @endif
                     </span>
                     <x-icon name="chevron-down" class="w-4 h-4 shrink-0" />
-                    <select aria-label="Choose the character from the loyalty ranking" data-current="{{ $mainId }}">
+                    <select aria-label="{{ __('Escolher o personagem do ranking de loyalty') }}" data-current="{{ $mainId }}">
                         @foreach ($players as $player)
-                            <option value="{{ $player->id }}" @selected($player->id === $mainId)>{{ $player->name }} — {{ $player->vocation_name }} - Level {{ $player->level }} - on {{ $world }}</option>
+                            <option value="{{ $player->id }}" @selected($player->id === $mainId)>{{ $player->name }} — {{ $player->vocation_name }} - Level {{ $player->level }} - {{ __('on') }} {{ $world }}</option>
                         @endforeach
                     </select>
                 </form>
@@ -164,24 +164,24 @@
                         <div class="min-w-0 flex-1">
                             <p class="text-xs font-semibold">
                                 <x-character.link :name="$player->name" />
-                                @if ($option?->main)<span class="ml-1 text-[10px] font-normal text-success">(primary)</span>@endif
-                                @if ($option?->hidden)<span class="ml-1 text-[10px] font-normal text-muted">(hidden)</span>@endif
-                                @if ($del = $deletions[$player->id] ?? null)<a href="{{ route('account.characters.delete', $player->id) }}" class="ml-1 text-[10px] font-semibold text-danger hover:underline">(exclusion in <x-date :value="$del->delete_at" format="date" />)</a>@endif
+                                @if ($option?->main)<span class="ml-1 text-[10px] font-normal text-success">{{ __('(principal)') }}</span>@endif
+                                @if ($option?->hidden)<span class="ml-1 text-[10px] font-normal text-muted">{{ __('(oculto)') }}</span>@endif
+                                @if ($del = $deletions[$player->id] ?? null)<a href="{{ route('account.characters.delete', $player->id) }}" class="ml-1 text-[10px] font-semibold text-danger hover:underline">{{ __('(exclusão em') }} <x-date :value="$del->delete_at" format="date" />)</a>@endif
                                 <x-online-dot :online="in_array($player->id, $online)" class="ml-1" />
                             </p>
                             <x-character.summary :vocation="$player->vocation_name" :level="$player->level" :world="$world" class="block text-[10px] text-muted" />
                         </div>
                         <div class="flex items-center gap-1 text-muted">
                             @if ($option?->main)
-                                <span class="acc-action text-goldenrod" data-tooltip="Loyalty ranking character"><x-icon name="award" class="w-3.5 h-3.5" /></span>
+                                <span class="acc-action text-goldenrod" data-tooltip="{{ __('Personagem do ranking de loyalty') }}"><x-icon name="award" class="w-3.5 h-3.5" /></span>
                                 <span class="h-4 w-px bg-line"></span>
                             @endif
-                            <x-dropdown :label="'Actions of '.$player->name">
-                                <x-dropdown.item :href="route('account.characters.edit', $player->id)" icon="square-pen">Edit Character</x-dropdown.item>
+                            <x-dropdown :label="__('Ações de :name', ['name' => $player->name])">
+                                <x-dropdown.item :href="route('account.characters.edit', $player->id)" icon="square-pen">{{ __('Editar personagem') }}</x-dropdown.item>
                                 @unless ($option?->main)
-                                    <x-dropdown.item :action="route('account.characters.main', $player->id)" icon="award">Use in the loyalty ranking</x-dropdown.item>
+                                    <x-dropdown.item :action="route('account.characters.main', $player->id)" icon="award">{{ __('Usar no ranking de loyalty') }}</x-dropdown.item>
                                 @endunless
-                                <x-dropdown.item :href="route('account.characters.delete', $player->id)" icon="trash-2" danger>Delete character</x-dropdown.item>
+                                <x-dropdown.item :href="route('account.characters.delete', $player->id)" icon="trash-2" danger>{{ __('Excluir personagem') }}</x-dropdown.item>
                             </x-dropdown>
                         </div>
                     </x-card>
@@ -190,7 +190,7 @@
         @endif
 
         <div class="mt-3 flex justify-end border-t border-line pt-3">
-            <x-button size="sm" icon="user-plus" :href="route('account.characters.create')">Create Character</x-button>
+            <x-button size="sm" icon="user-plus" :href="route('account.characters.create')">{{ __('Criar Personagem') }}</x-button>
         </div>
     </x-panel>
 @endsection

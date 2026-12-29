@@ -1,26 +1,26 @@
 @extends('layouts.app')
 
-@section('title', 'Two Step Verification')
+@section('title', __('Verificação em Duas Etapas'))
 
 @section('content')
-    <x-panel title="Two Step Verification" icon="shield-check">
+    <x-panel title="{{ __('Verificação em Duas Etapas') }}" icon="shield-check">
         <x-status />
         <form method="POST" action="{{ url('/login/2fa') }}" class="text-center">
             @csrf
             <x-icon :name="$method === 'app' ? 'lock' : 'mail'" class="mx-auto mb-2 w-9 h-9 text-gold" />
             <p class="mx-auto mb-3 max-w-md text-xs">
-                @if ($method === 'app') Enter the six-digit code from your authenticator app.
-                @else We sent a six-digit code to <strong>{{ $email }}</strong>. It is valid for 10 minutes.
+                @if ($method === 'app') {{ __('Digite o código de 6 dígitos do seu aplicativo autenticador.') }}
+                @else {{ __('Enviamos um código de 6 dígitos para') }} <strong>{{ $email }}</strong>. {{ __('Ele vale por 10 minutos.') }}
                 @endif
             </p>
             <x-code-input autofocus />
             <x-form.error name="code" />
             <div class="mt-4 flex justify-center gap-2">
-                <x-button variant="secondary" :href="route('login')">Cancel</x-button>
-                @if ($method === 'email')<x-button variant="secondary" name="resend" value="1" formnovalidate>Reenviar</x-button>@endif
-                <x-button>Log In</x-button>
+                <x-button variant="secondary" :href="route('login')">{{ __('Cancelar') }}</x-button>
+                @if ($method === 'email')<x-button variant="secondary" name="resend" value="1" formnovalidate>{{ __('Reenviar') }}</x-button>@endif
+                <x-button>{{ __('Entrar') }}</x-button>
             </div>
-            <p class="mt-4 text-[11px] text-muted">Have you lost access? <a href="{{ route('password.request') }}" class="rt-link">Recovery Key</a> to change the password and remove the check.</p>
+            <p class="mt-4 text-[11px] text-muted">{{ __('Perdeu o acesso? Use a sua') }} <a href="{{ route('password.request') }}" class="rt-link">Recovery Key</a> {{ __('para trocar a senha e remover a verificação.') }}</p>
         </form>
     </x-panel>
 @endsection

@@ -27,7 +27,7 @@ class AccountRequirementController extends Controller
         $this->authorizeOwn($request, $requirement, 'acknowledge_warning');
         AccountRequirements::acknowledge($requirement);
 
-        return redirect()->route('account.requirements')->with('status', 'Warning confirmed.');
+        return redirect()->route('account.requirements')->with('status', 'Advertência confirmada. Obrigado!');
     }
 
     public function rename(Request $request, AccountRequirement $requirement): View
@@ -47,7 +47,7 @@ class AccountRequirementController extends Controller
             return back()->withInput()->withErrors(['name' => $error]);
         }
 
-        return redirect()->route('account.requirements')->with('status', "The character is now called {$name}.");
+        return redirect()->route('account.requirements')->with('status', "Pronto! O personagem agora se chama {$name}.");
     }
 
     /** Só a dona da conta, só pendências em aberto do tipo certo (o resto é 404, para não revelar pendências de outros). */

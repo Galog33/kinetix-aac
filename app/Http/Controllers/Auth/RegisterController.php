@@ -27,10 +27,10 @@ class RegisterController extends Controller
             'password' => ['required', 'string', 'min:8', 'max:64', 'confirmed'],
             'terms' => ['accepted'],
         ], [
-            'name.regex' => 'Use only letters and numbers in the account name.',
-            'name.unique' => 'This account name is already in use.',
-            'email.unique' => 'This e-mail is already registered.',
-            'terms.accepted' => 'You need to accept the terms.',
+            'name.regex' => 'Use apenas letras e números no nome da conta.',
+            'name.unique' => 'Este nome de conta já está em uso.',
+            'email.unique' => 'Este e-mail já está cadastrado.',
+            'terms.accepted' => 'Você precisa aceitar os termos.',
         ]);
 
         $account = Account::create([
@@ -40,7 +40,7 @@ class RegisterController extends Controller
             'creation' => time(),
         ]);
 
-        AccountEvent::record($account->id, 'register', 'By the website.');
+        AccountEvent::record($account->id, 'register', 'Pelo site.');
         Auth::login($account);
         $request->session()->regenerate();
 

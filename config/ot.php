@@ -8,9 +8,6 @@ return [
     'name' => env('OT_NAME', 'OT Server'),
     'client_version' => env('OT_CLIENT_VERSION', '15.25'),
 
-    // Native Kinetix installation (optional; paths are relative to the website).
-    'kinetix_config' => env('OT_KINETIX_CONFIG'),
-
     // Login do client (endpoint HTTP que o client 13+ consulta antes de entrar no jogo).
     'client' => [
         // Deve ser igual ao `authType` do config.lua do Canary: 'session' (recomendado) ou 'password'.
@@ -116,7 +113,7 @@ return [
     'server_info' => [
         'stages_lua' => env('OT_STAGES_LUA'),
         // Fuso do horário do server save mostrado na página.
-        'timezone_label' => env('OT_TIMEZONE_LABEL', 'UTC-3'),
+        'timezone_label' => env('OT_TIMEZONE_LABEL', 'UTC-3 | Horário de Brasília'),
     ],
 
     // Página de Download (/download). Sem OT_CLIENT_DOWNLOAD_URL o botão aparece como "Indisponível".
@@ -124,12 +121,12 @@ return [
         'client_url' => env('OT_CLIENT_DOWNLOAD_URL'),
         'client_size' => env('OT_CLIENT_DOWNLOAD_SIZE'),
         'requirements' => [
-            ['Operating system', 'Windows 10 64-bit', 'Windows 10 / 11 64-bit'],
-            ['Processor', 'Dual core 2 GHz', 'Quad core 3 GHz'],
-            ['Memory', '4 GB', '8 GB'],
-            ['Video card', 'Compatible with OpenGL 3.0 / DirectX 11', 'Dedicated GPU with 2 GB'],
-            ['Storage', '2 GB', '4 GB on SSD'],
-            ['Display', '1366 x 768', '1920 x 1080'],
+            ['Sistema operacional', 'Windows 10 64-bit', 'Windows 10 / 11 64-bit'],
+            ['Processador', 'Dual core 2 GHz', 'Quad core 3 GHz'],
+            ['Memória', '4 GB', '8 GB'],
+            ['Placa de vídeo', 'Compatível com OpenGL 3.0 / DirectX 11', 'Placa dedicada com 2 GB'],
+            ['Armazenamento', '2 GB', '4 GB em SSD'],
+            ['Tela', '1366 x 768', '1920 x 1080'],
         ],
     ],
 
@@ -137,22 +134,22 @@ return [
     // Um 4º item opcional vira dica (ícone ⓘ) ao lado do benefício.
     'vip' => [
         'benefits' => [
-            ['Exclusive areas and quests', false, true],
-            ['Vocation promotion', false, true, 'Made with the NPC promotion, inside the game.'],
-            ['VIP mounts and outfits', false, true],
-            ['Buy a house', false, true],
-            ['EXP Green Stamina Bonus (+50%)', false, true],
-            ['Stamina regeneration in a protection zone', false, (bool) env('OT_STAMINA_PZ_VIP', false)],
-            ['Loyalty points', 'Per account day', 'Per account day'],
+            ['Áreas e quests exclusivas', false, true],
+            ['Promoção de vocação', false, true, 'Feita com o NPC de promoção, dentro do jogo.'],
+            ['Montarias e outfits VIP', false, true],
+            ['Comprar casa', false, true],
+            ['EXP bônus com stamina verde (+50%)', false, true],
+            ['Regeneração de stamina em zona de proteção', false, (bool) env('OT_STAMINA_PZ_VIP', false)],
+            ['Pontos de loyalty', 'Por dia de conta', 'Por dia de conta'],
         ],
     ],
 
     // Guia para iniciantes (/guide): cidades do passo 4 [nome, descrição]. Vazio esconde o passo.
     'guide' => [
         'cities' => [
-            ['Thais', 'the main city, perfect for beginners'],
-            ['Carlin', 'city to the north with several areas of Hunt'],
-            ['Venore', 'center of commerce, with swamp creatures nearby'],
+            ['Thais', 'a cidade principal, perfeita para iniciantes'],
+            ['Carlin', 'cidade ao norte com várias áreas de hunt'],
+            ['Venore', 'centro de comércio, com criaturas de pântano por perto'],
         ],
     ],
 
@@ -223,8 +220,8 @@ return [
         'recovery_key' => ['id' => 'recovery-key', 'price' => 990],
         // Assinaturas: cobradas todo mês pelo Stripe; cada pagamento credita 'days' de VIP e 'coins'.
         'subscriptions' => [
-            ['id' => 'sub-vip-month', 'name' => 'Monthly VIP', 'days' => 30, 'coins' => 0, 'price' => 1290],
-            ['id' => 'sub-vip-plus', 'name' => 'Monthly VIP + Coins', 'days' => 30, 'coins' => 250, 'price' => 2190],
+            ['id' => 'sub-vip-month', 'name' => 'VIP Mensal', 'days' => 30, 'coins' => 0, 'price' => 1290],
+            ['id' => 'sub-vip-plus', 'name' => 'VIP Mensal + Coins', 'days' => 30, 'coins' => 250, 'price' => 2190],
         ],
     ],
 
@@ -234,10 +231,16 @@ return [
     // Vários mundos: uma entrada por processo do Canary; 'id' é o número enviado ao client (e o futuro world_id):
     //   ['id' => 1, 'slug' => 'auroria', 'name' => 'Auroria', 'game_host' => '10.0.0.2', 'game_port' => 7172,
     //    'location' => 'BRA', 'region' => 'South America', 'pvp_type' => null, 'canary_config' => '/srv/auroria/config.lua',
-    //    'created_at' => '2026-12-01', 'creation_timestamp' => 0],
+    //    'created_at' => '2026-12-01', 'creation_timestamp' => 0, 'database' => null,
+    //    'kinetix_config' => null],
     'worlds' => [
         // Data de criação do mundo único (Y-m-d). Vazio = data da primeira conta criada.
         'created_at' => env('OT_WORLD_CREATED_AT'),
+        // Banco do mundo no Kinetix, no mesmo MySQL das contas (o usuário CANARY_DB_USERNAME precisa poder ler).
+        // Vazio = mundo do Canary. As páginas leem por App\Support\GameWorld; guildas ainda não.
+        'database' => env('OT_WORLD_DATABASE'),
+        // Caminho do config.toml do mundo no Kinetix: tipo de PvP, rates, regras e casas do mapa.
+        'kinetix_config' => env('OT_KINETIX_CONFIG'),
         'list' => [[
             'id' => 1,
             'name' => env('OT_WORLD_NAME', 'Kinetix'),
@@ -245,16 +248,19 @@ return [
             'game_port' => (int) env('OT_GAME_PORT', 7172),
             'location' => env('OT_WORLD_LOCATION', 'DEU'),
             'region' => env('OT_WORLD_REGION', 'Europe'),
-            'pvp_type' => 'Open PvP',
+            // With a Kinetix config.toml the PvP type comes from it.
+            'pvp_type' => env('OT_KINETIX_CONFIG') ? null : 'Open PvP',
             'created_at' => env('OT_WORLD_CREATED_AT'),
+            'database' => env('OT_WORLD_DATABASE'),
+            'kinetix_config' => env('OT_KINETIX_CONFIG'),
         ]],
     ],
 
     // Twitch (/account/twitch): programa de parceiros para streamers.
     'twitch' => [
         'partner_enrollment_open' => (bool) env('OT_TWITCH_PARTNERS_OPEN', true),
-        'partner_closed_reason' => env('OT_TWITCH_PARTNERS_CLOSED_REASON', 'At the moment registrations are closed. New vacancies will be announced in the news.'),
-        'partner_requirements' => 'Use a webcam and stream exclusively from the server. There are no minimum followers or viewers.',
+        'partner_closed_reason' => env('OT_TWITCH_PARTNERS_CLOSED_REASON', 'No momento as inscrições estão encerradas. Novas vagas serão anunciadas nas notícias.'),
+        'partner_requirements' => 'Webcam nas lives e lives exclusivamente do servidor. Não há mínimo de seguidores nem de viewers.',
     ],
 
     // Antifraude (/admin/fraud): limites das regras de App\Support\FraudDetector (rodam por ot:detect-fraud).
@@ -320,7 +326,7 @@ return [
 
     // Vocações do Canary (data/XML/vocations.xml)
     'vocations' => [
-        0 => 'None',
+        0 => 'Nenhuma',
         1 => 'Sorcerer',
         2 => 'Druid',
         3 => 'Paladin',
@@ -336,55 +342,55 @@ return [
     // Menu lateral. 'href' interno vira rota; 'new'/'hot' mostram selo; 'auth' só aparece logado e 'guest' só deslogado. A seção da página atual abre sozinha
     // (também nas subpáginas do link); 'match' acrescenta outros caminhos que contam como aquele link.
     'menu' => [
-        'News' => [
-            ['label' => 'Latest News', 'href' => '/news'],
+        'Notícias' => [
+            ['label' => 'Últimas Notícias', 'href' => '/news'],
             ['label' => 'Changelog', 'href' => '/changelog'],
-            ['label' => 'Event Calendar', 'href' => '/events'],
+            ['label' => 'Calendário de Eventos', 'href' => '/events'],
         ],
-        'Account' => [
-            ['label' => 'Create Account', 'href' => '/register', 'guest' => true],
-            ['label' => 'Lost Account?', 'href' => '/recover', 'guest' => true],
-            ['label' => 'My Account', 'href' => '/account', 'auth' => true],
-            ['label' => 'Create Character', 'href' => '/account/characters/create', 'auth' => true],
+        'Documentação' => [
+            ['label' => 'Visão Geral do Projeto', 'href' => '/documentation/index.html'],
+            ['label' => 'Funcionalidades', 'href' => '/documentation/features.html'],
+            ['label' => 'Regras do Jogo', 'href' => '/documentation/rules.html'],
+            ['label' => 'Changelog do Projeto', 'href' => '/documentation/changelog.html'],
         ],
-        'Library' => [
-            ['label' => 'Server Info', 'href' => '/serverinfo'],
+        'Conta' => [
+            ['label' => 'Criar Conta', 'href' => '/register', 'guest' => true],
+            ['label' => 'Perdeu a Conta?', 'href' => '/recover', 'guest' => true],
+            ['label' => 'Minha Conta', 'href' => '/account', 'auth' => true],
+            ['label' => 'Criar Personagem', 'href' => '/account/characters/create', 'auth' => true],
+        ],
+        'Biblioteca' => [
+            ['label' => 'Info do Servidor', 'href' => '/serverinfo'],
             ['label' => 'VIP & Loyalty', 'href' => '/vip', 'badge' => 'hot'],
-            ['label' => 'Beginner Guide', 'href' => '/guide', 'badge' => 'new'],
+            ['label' => 'Guia para Iniciantes', 'href' => '/guide', 'badge' => 'new'],
         ],
-        'Documentation' => [
-            ['label' => 'Project Overview', 'href' => '/documentation/index.html'],
-            ['label' => 'Features', 'href' => '/documentation/features.html'],
-            ['label' => 'Game Rules', 'href' => '/documentation/rules.html'],
-            ['label' => 'Project Changelog', 'href' => '/documentation/changelog.html'],
-        ],
-        'Community' => [
-            ['label' => 'Characters', 'href' => '/characters'],
+        'Comunidade' => [
+            ['label' => 'Personagens', 'href' => '/characters'],
             ['label' => 'Rankings', 'href' => '/highscores'],
-            ['label' => 'Kill Statistics', 'href' => '/killstats'],
-            ['label' => 'Latest Deaths', 'href' => '/deaths'],
-            ['label' => 'Latest Transfers', 'href' => '/transfers'],
-            ['label' => 'Guilds', 'href' => '/guilds'],
-            ['label' => 'Guild Wars', 'href' => '/guild-wars'],
-            ['label' => 'Polls', 'href' => '/polls'],
-            ['label' => 'Bans', 'href' => '/bans'],
+            ['label' => 'Estatísticas de Kills', 'href' => '/killstats'],
+            ['label' => 'Últimas Mortes', 'href' => '/deaths'],
+            ['label' => 'Últimas Transferências', 'href' => '/transfers'],
+            ['label' => 'Guildas', 'href' => '/guilds'],
+            ['label' => 'Guerra de Guildas', 'href' => '/guild-wars'],
+            ['label' => 'Enquetes', 'href' => '/polls'],
+            ['label' => 'Banimentos', 'href' => '/bans'],
         ],
         'Custom' => [
-            ['label' => 'Drop System', 'href' => '#', 'external' => true],
-            ['label' => 'Linked Tasks', 'href' => '#', 'external' => true],
-            ['label' => 'Castle', 'href' => '#', 'external' => true],
+            ['label' => 'Sistema de Drops', 'href' => '#', 'external' => true],
+            ['label' => 'Tarefas Vinculadas', 'href' => '#', 'external' => true],
+            ['label' => 'Castelo', 'href' => '#', 'external' => true],
         ],
-        'Support' => [
-            ['label' => 'Team', 'href' => '/team'],
-            ['label' => 'Legal Documents', 'href' => '/legal'],
-            ['label' => 'Contact Support', 'href' => '/support', 'auth' => true, 'match' => ['/account/tickets']],
+        'Suporte' => [
+            ['label' => 'Equipe', 'href' => '/team'],
+            ['label' => 'Documentos Legais', 'href' => '/legal'],
+            ['label' => 'Contatar Suporte', 'href' => '/support', 'auth' => true, 'match' => ['/account/tickets']],
         ],
-        'Character Bazaar' => [
-            ['label' => 'Current Auctions', 'href' => '/bazaar'],
-            ['label' => 'Auction History', 'href' => '/bazaar/history'],
-            ['label' => 'My Auctions', 'href' => '/bazaar/my-auctions', 'auth' => true],
-            ['label' => 'My Bids', 'href' => '/bazaar/bids', 'auth' => true],
-            ['label' => 'Watched Auctions', 'href' => '/bazaar/watched', 'auth' => true],
+        'Bazar de Chars' => [
+            ['label' => 'Leilões Atuais', 'href' => '/bazaar'],
+            ['label' => 'Histórico de Leilões', 'href' => '/bazaar/history'],
+            ['label' => 'Meus Leilões', 'href' => '/bazaar/my-auctions', 'auth' => true],
+            ['label' => 'Meus Lances', 'href' => '/bazaar/bids', 'auth' => true],
+            ['label' => 'Leilões Observados', 'href' => '/bazaar/watched', 'auth' => true],
         ],
     ],
 ];

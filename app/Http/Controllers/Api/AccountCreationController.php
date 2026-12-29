@@ -167,8 +167,8 @@ class AccountCreationController extends Controller
 
             return $account->id;
         });
-        AccountEvent::record($accountId, 'register', 'For the game\'s client.');
-        AccountEvent::record($accountId, 'character_create', "{$name} (by client)");
+        AccountEvent::record($accountId, 'register', 'Pelo client do jogo.');
+        AccountEvent::record($accountId, 'character_create', "{$name} (pelo client)");
 
         return response()->json(['Success' => true]);
     }
@@ -194,7 +194,7 @@ class AccountCreationController extends Controller
         }
 
         $this->insertPlayer($account->id, $name, $this->isFemale($request), $request->boolean('PlayTutorial'));
-        AccountEvent::record($account->id, 'character_create', "{$name} (by client)");
+        AccountEvent::record($account->id, 'character_create', "{$name} (pelo client)");
 
         return response()->json(['Success' => true]);
     }

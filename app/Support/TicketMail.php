@@ -18,29 +18,29 @@ class TicketMail
     public static function replied(Ticket $ticket): void
     {
         $closing = $ticket->autoClosesAt();
-        $text = "Staff replied to ticket #{$ticket->id} ({$ticket->subject}).\n\n"
+        $text = "A equipe respondeu o seu ticket #{$ticket->id} ({$ticket->subject}).\n\n"
             .($ticket->isClosed()
-                ? "The ticket was closed. Tell us how the service was: the evaluation is at the end of the conversation. \n \n"
-                : 'Read the answer and continue the conversation through the site'.($closing ? ". Without a reply, the ticket will close automatically in {$closing->locale('en')->diffForHumans(syntax: true)}" : '').".\n\n")
+                ? "O ticket foi fechado. Conte para nós como foi o atendimento: a avaliação fica no fim da conversa.\n\n"
+                : 'Leia a resposta e continue a conversa pelo site'.($closing ? ". Sem resposta sua, o ticket fecha sozinho em {$closing->locale('pt_BR')->diffForHumans(syntax: true)}" : '').".\n\n")
             .$ticket->playerUrl();
 
-        self::send($ticket, "Reply to ticket #{$ticket->id}", $text);
+        self::send($ticket, "Resposta no ticket #{$ticket->id}", $text);
     }
 
     /** O ticket fechou sozinho por falta de resposta do jogador. */
     public static function autoClosed(Ticket $ticket, int $days): void
     {
         self::send($ticket, "Ticket #{$ticket->id} fechado",
-            "Your ticket #{$ticket->id} ({$ticket->subject}) was closed after {$days} days without a reply.\n\n"
-            ."If you still need help open a new ticket. \n \n".$ticket->playerUrl());
+            "O seu ticket #{$ticket->id} ({$ticket->subject}) foi fechado porque ficou {$days} dias sem resposta depois do retorno da equipe.\n\n"
+            ."Se ainda precisar de ajuda, abra um novo ticket.\n\n".$ticket->playerUrl());
     }
 
     /** Pedido de recuperação aberto: o visitante recebe o link para acompanhar. */
     public static function recoveryOpened(Ticket $ticket): void
     {
-        self::send($ticket, "Account recovery request #{$ticket->id}",
-            "We received your account recovery request (#{$ticket->id}). Staff will review the information and respond through this link:\n\n"
-            .$ticket->playerUrl()."\n \n Do not share this link: whoever has the link sees and answers the request.");
+        self::send($ticket, "Pedido de recuperação #{$ticket->id}",
+            "Recebemos o seu pedido de recuperação de conta (#{$ticket->id}). A equipe vai conferir as informações e responder por este link:\n\n"
+            .$ticket->playerUrl()."\n\nNão compartilhe este link: quem tiver o link vê e responde o pedido.");
     }
 
     /**
@@ -53,9 +53,9 @@ class TicketMail
             return;
         }
 
-        self::deliver($ticket, $ownerEmail, 'Request for recovery from your account',
-            "Someone opened a request to recover access to your account (#{$ticket->id}). Staff will only restore access after verifying ownership.\n\n"
-            ."If it was you, wait for the reply in the email that was informed in the order. If not, change your password, activate two-step verification and generate a Recovery Key: \n \n"
+        self::deliver($ticket, $ownerEmail, 'Pedido de recuperação da sua conta',
+            "Alguém abriu um pedido para recuperar o acesso à sua conta (#{$ticket->id}). A equipe só libera o acesso depois de conferir provas de propriedade.\n\n"
+            ."Se foi você, aguarde a resposta no e-mail informado no pedido. Se não foi, troque a sua senha, ative a verificação em duas etapas e gere uma Recovery Key:\n\n"
             .route('account.manage'));
     }
 
@@ -73,7 +73,7 @@ class TicketMail
     {
         $server = config('app.name');
         try {
-            Mail::raw($text."\n \n This is an automatic warning. Answer by site, not by email.", function ($m) use ($email, $server, $subject) {
+            Mail::raw($text."\n\nEste é um aviso automático. Responda pelo site, não por e-mail.", function ($m) use ($email, $server, $subject) {
                 $m->to($email)->subject("{$server} - {$subject}");
             });
         } catch (Throwable $e) {

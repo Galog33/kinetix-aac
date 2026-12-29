@@ -14,7 +14,7 @@ use Illuminate\View\View;
 class NewsController extends Controller
 {
     /** Abas da lista: os tipos e o Compendium (que reúne notícias de qualquer tipo). */
-    private const TABS = ['' => 'All', 'article' => 'News', 'ticker' => 'Quick Updates', 'hint' => 'Client Tips', 'compendium' => 'Compendium'];
+    private const TABS = ['' => 'Todas', 'article' => 'Notícias', 'ticker' => 'Atualizações rápidas', 'hint' => 'Dicas do client', 'compendium' => 'Compendium'];
 
     public function index(Request $request): View
     {
@@ -79,7 +79,7 @@ class NewsController extends Controller
         $news = News::create($request->newsData());
         $this->audit('news.create', $news);
 
-        return redirect()->route('admin.news.edit', $news)->with('status', 'News created.');
+        return redirect()->route('admin.news.edit', $news)->with('status', 'Notícia criada.');
     }
 
     public function edit(News $news): View
@@ -97,7 +97,7 @@ class NewsController extends Controller
             $this->audit('news.update', $news, ['changed' => $changed]);
         }
 
-        return redirect()->route('admin.news.edit', $news)->with('status', 'News saved.');
+        return redirect()->route('admin.news.edit', $news)->with('status', 'Notícia salva.');
     }
 
     public function destroy(News $news): RedirectResponse
@@ -105,7 +105,7 @@ class NewsController extends Controller
         $this->audit('news.delete', $news, ['type' => $news->type, 'published_at' => $news->published_at?->toIso8601String()]);
         $news->delete();
 
-        return redirect()->route('admin.news')->with('status', 'News excluded.');
+        return redirect()->route('admin.news')->with('status', 'Notícia excluída.');
     }
 
     /** Mostra a notícia como ela vai aparecer no site, mesmo sendo rascunho. */

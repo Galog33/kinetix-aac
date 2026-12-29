@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\AccountDeletion;
 use App\Models\Canary\Account;
+use App\Models\Canary\PlayerOnline;
 use App\Models\CharacterDeletion;
 use App\Models\StaffAuditLog;
 use Illuminate\Support\Facades\DB;
@@ -17,6 +18,7 @@ use Throwable;
  * vai para o log de auditoria e, quando mexe no acesso, avisa o jogador por e-mail.
  *
  * As que mexem no personagem só rodam com ele fora do jogo: o Canary regrava nome e posição ao salvar.
+ * O Kinetix pega o nome novo na próxima entrada; a posição, só ele muda.
  */
 class SupportActions
 {
@@ -34,14 +36,14 @@ class SupportActions
     public static function sendPasswordReset(Account $account, string $note, Account $staff): ?string
     {
         if (! $account->email) {
-            return 'The account has no e-mail registered.';
+            return 'A conta não tem e-mail cadastrado.';
         }
         $status = Password::sendResetLink(['email' => $account->email]);
         if ($status === Password::RESET_THROTTLED) {
-            return 'A password exchange link has just been sent to this account. Wait a minute to send another.';
+            return 'Um link de troca de senha acabou de ser enviado para esta conta. Espere um minuto para enviar outro.';
         }
         if ($status !== Password::RESET_LINK_SENT) {
-            return 'Could not send password exchange link.';
+            return 'Não foi possível enviar o link de troca de senha.';
         }
 
         DB::connection('canary')->table('account_sessions')->where('account_id', $account->id)->delete();
@@ -54,15 +56,15 @@ class SupportActions
     public static function disableTwoFactor(Account $account, string $note, Account $staff): ?string
     {
         if (! $method = TwoFactor::method($account->id)) {
-            return 'Two-step verification is already off in this account.';
+            return 'A verificação em duas etapas já está desligada nesta conta.';
         }
 
         TwoFactor::disable($account->id);
         self::audit('account.2fa_disable', $account, $note, ['method' => $method], $staff);
-        self::mail($account->email, 'Two-step verification off',
-            "At your request, staff disabled two-factor authentication for account {$account->name}.\n\n"
-            .'Activate again as soon as you can, in Manage Account: '.route('account.manage')."\n\n"
-            .'If you didn\'t ask for this, change the password now and talk to the staff over the website.');
+        self::mail($account->email, 'Verificação em duas etapas desligada',
+            "A pedido seu, a equipe desligou a verificação em duas etapas da conta {$account->name}.\n\n"
+            .'Ative de novo assim que puder, em Gerenciar Conta: '.route('account.manage')."\n\n"
+            .'Se você não pediu isso, troque a senha agora e fale com a equipe pelo site.');
 
         return null;
     }
@@ -75,10 +77,10 @@ class SupportActions
         $account->save();
 
         self::audit('account.email_change', $account, $note, ['from' => $old, 'to' => $email], $staff);
-        $text = "Staff changed the email for account {$account->name} to {$email}.\n\n"
-            .'If you didn\'t ask for this, answer the staff for the site as soon as possible.';
-        self::mail($old, 'Changed account email', $text);
-        self::mail($email, 'Changed account email', $text);
+        $text = "A equipe trocou o e-mail da conta {$account->name} para {$email}.\n\n"
+            .'Se você não pediu isso, responda a equipe pelo site o quanto antes.';
+        self::mail($old, 'E-mail da conta alterado', $text);
+        self::mail($email, 'E-mail da conta alterado', $text);
     }
 
     public static function cancelAccountDeletion(Account $account, string $note, Account $staff): bool
@@ -99,7 +101,7 @@ class SupportActions
             return $error;
         }
         if ($db->table('character_auctions')->where('player_id', $player->id)->whereIn('status', [1, 2])->exists()) {
-            return 'This character is in Char Bazaar. Wait until the auction is over to change the name.';
+            return 'Este personagem está no Char Bazaar. Espere o leilão terminar para trocar o nome.';
         }
         if ($error = CharacterCreator::nameErrorPt($name)) {
             return $error;
@@ -115,12 +117,15 @@ class SupportActions
     /** Leva o personagem para o templo da cidade escolhida (personagem preso). */
     public static function moveToTemple(Account $account, object $player, int $townId, string $note, Account $staff): ?string
     {
+        if (GameWorld::database() !== null) {
+            return 'Neste mundo, só o servidor do jogo muda a posição de um personagem.';
+        }
         if ($error = self::offlineError($player)) {
             return $error;
         }
         $town = DB::connection('canary')->table('towns')->where('id', $townId)->first();
         if (! $town || ! $town->posx) {
-            return 'City not found.';
+            return 'Cidade não encontrada.';
         }
 
         DB::connection('canary')->table('players')->where('id', $player->id)
@@ -142,8 +147,8 @@ class SupportActions
 
     private static function offlineError(object $player): ?string
     {
-        return DB::connection('canary')->table('players_online')->where('player_id', $player->id)->exists()
-            ? "{$player->name} is in the game. Ask them to log out (or wait), then try again."
+        return PlayerOnline::query()->where('player_id', $player->id)->exists()
+            ? "{$player->name} está dentro do jogo. Peça para sair (ou espere sair) e tente de novo."
             : null;
     }
 

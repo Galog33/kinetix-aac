@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class AccountConnection extends Model
 {
-    public const PROVIDERS = ['google' => 'Google Account', 'discord' => 'Discord Account', 'twitch' => 'Twitch Account'];
+    public const PROVIDERS = ['google' => 'Conta Google', 'discord' => 'Conta Discord', 'twitch' => 'Conta Twitch'];
 
     protected $guarded = [];
 

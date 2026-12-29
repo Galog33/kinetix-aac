@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\DB;
 class BusinessReport
 {
     /** Períodos da tela: dias => nome. */
-    public const PERIODS = [7 => '7 days', 30 => '30 days', 90 => '90 days', 365 => '12 months'];
+    public const PERIODS = [7 => '7 dias', 30 => '30 dias', 90 => '90 dias', 365 => '12 meses'];
 
     /** Até quantos dias o gráfico mostra uma barra por dia (acima disso, uma por mês). */
     public const DAILY_UP_TO = 90;
@@ -84,7 +84,7 @@ class BusinessReport
                 'value' => $pair[0],
                 'previous' => $pair[1],
                 'change' => $change,
-                'trend' => $change === null ? 'No previous base' : ($change >= 0 ? '+' : '').$change.'% vs. previous',
+                'trend' => $change === null ? 'Sem base anterior' : ($change >= 0 ? '+' : '').$change.'% vs. anterior',
             ];
         }, $values);
     }
@@ -190,7 +190,7 @@ class BusinessReport
             ->sortByDesc('revenue')->take(self::TOP_BUYERS)->values();
         $names = Account::whereIn('id', $top->pluck('account_id'))->pluck('name', 'id');
 
-        return $top->each(fn (object $row) => $row->name = $names[$row->account_id] ?? "Account {$row->account_id}");
+        return $top->each(fn (object $row) => $row->name = $names[$row->account_id] ?? "Conta {$row->account_id}");
     }
 
     /**

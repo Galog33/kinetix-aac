@@ -23,8 +23,8 @@ class CharacterLookupTest extends TestCase
 
     public function test_search_page_and_not_found(): void
     {
-        $this->get('/characters')->assertOk()->assertSee('Search Character');
-        $this->get('/characters?name=Ninguem')->assertOk()->assertSee("doesn't exist", false);
+        $this->get('/characters')->assertOk()->assertSee('Buscar Personagem');
+        $this->get('/characters?name=Ninguem')->assertOk()->assertSee('não existe');
     }
 
     public function test_character_view_shows_details_and_account_characters(): void
@@ -47,11 +47,11 @@ class CharacterLookupTest extends TestCase
         DB::connection('canary')->table('players_online')->insert(['player_id' => $alt]);
 
         $this->get('/characters?name=nitiin')->assertOk()
-            ->assertSee('Character Information')
+            ->assertSee('Informações do Personagem')
             ->assertSee('Elite Knight')->assertSee('3288')->assertSee('Female')
             ->assertSee('Thais')->assertSee('Pirate Shipwreck 2')
-            ->assertSee('Live todos os dias')->assertSee('VIP Account')
-            ->assertSee('Deaths of the Character')->assertSee('Died at level <strong>3200</strong> by', false)
+            ->assertSee('Live todos os dias')->assertSee('Conta VIP')
+            ->assertSee('Mortes do Personagem')->assertSee('Morto no level <strong>3200</strong> por', false)
             ->assertSee('Paradox Hard')->assertSee('vendo')
             ->assertDontSee('Segredo')->assertDontSee('Apagado');
 
@@ -86,25 +86,25 @@ class CharacterLookupTest extends TestCase
 
         // Sem escolha, o bloco não aparece; o título sai no feminino (sexo 0).
         $this->get('/characters?name=Lady Star')->assertOk()->assertSee('Princess Charming')
-            ->assertSee('Achievement Points:')->assertSee('42')->assertDontSee('Shown Achievements');
+            ->assertSee('Pontos de Conquista:')->assertSee('42')->assertDontSee('Conquistas Exibidas');
 
         // A tela lista todas as conquistas do servidor; só dá para escolher as que a conta tem (de qualquer personagem).
         $alt = $this->player($account->id, 'Lady Alt', 10);
         DB::connection('canary')->table('kv_store')->insert(['key_name' => "player.{$alt}.achievements.unlocked.Culinary Master", 'timestamp' => 0, 'value' => "\x10\x01"]);
         $this->actingAs($account)->get("/account/characters/{$id}/edit")->assertOk()
-            ->assertSee('Show Character Achievements')->assertSee('Grau 2')->assertSee('Alumni')->assertSee('Secret');
+            ->assertSee('Exibir Conquistas do Personagem')->assertSee('Grau 2')->assertSee('Alumni')->assertSee('Secret');
         $this->put("/account/characters/{$id}/achievements", ['displayed_achievements' => ['Castlemania']])
             ->assertSessionHasErrors('displayed_achievements.0');
         $this->put("/account/characters/{$id}/achievements", ['displayed_achievements' => array_fill(0, 6, 'Alumni')])
             ->assertSessionHasErrors('displayed_achievements');
         $this->put("/account/characters/{$id}/achievements", ['displayed_achievements' => ['Culinary Master', 'Alumni']])->assertRedirect();
 
-        $this->get('/characters?name=Lady Star')->assertSee('Shown Achievements')->assertSeeInOrder(['Culinary Master', 'Alumni'])
-            ->assertDontSee('Allow Cookies?')->assertSee('Characters in this Account');
+        $this->get('/characters?name=Lady Star')->assertSee('Conquistas Exibidas')->assertSeeInOrder(['Culinary Master', 'Alumni'])
+            ->assertDontSee('Allow Cookies?')->assertSee('Personagens nesta Conta');
 
         // Ocultar conta esconde os dados da conta e os outros personagens.
         $this->put("/account/characters/{$id}", ['comment' => '', 'hide_account' => '1'])->assertRedirect();
-        $this->get('/characters?name=Lady Star')->assertDontSee('Account Information')->assertDontSee('Characters in this Account')->assertDontSee('Lady Alt');
+        $this->get('/characters?name=Lady Star')->assertDontSee('Informações da Conta')->assertDontSee('Personagens nesta Conta')->assertDontSee('Lady Alt');
 
         // Comentário: até 50 linhas.
         $this->put("/account/characters/{$id}", ['comment' => str_repeat("a\n", 50).'a'])->assertSessionHasErrors('comment');

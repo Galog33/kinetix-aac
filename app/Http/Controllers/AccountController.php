@@ -9,7 +9,7 @@ use App\Models\CharacterDeletion;
 use App\Models\CharacterOption;
 use App\Models\Ticket;
 use App\Support\AccountBadges;
-use App\Support\CanaryKv;
+use App\Support\GameWorld;
 use App\Support\Guilds;
 use App\Support\Loyalty;
 use App\Support\TwoFactor;
@@ -24,7 +24,7 @@ class AccountController extends Controller
         /** @var Account $account */
         $account = $request->user();
 
-        $players = $account->players()->where('deletion', 0)->orderBy('name')->get();
+        $players = $account->players()->played()->where('deletion', 0)->orderBy('name')->get();
         CharacterOption::ensureMain($account->id, $players->pluck('id')->all());
         $online = PlayerOnline::whereIn('player_id', $players->pluck('id'))->pluck('player_id')->all();
         $options = CharacterOption::whereIn('player_id', $players->pluck('id'))->get()->keyBy('player_id');
@@ -64,7 +64,7 @@ class AccountController extends Controller
             'profile' => $profile,
             'lastWebLogin' => DB::table('account_web_logins')->where('account_id', $account->id)->value('last_login_at'),
             'cosmeticTokens' => $this->cosmeticTokens($account),
-            'birthDate' => $profile?->birth_date ? Carbon::parse($profile->birth_date)->locale('en')->translatedFormat('F j, Y') : null,
+            'birthDate' => $profile?->birth_date ? Carbon::parse($profile->birth_date)->locale('pt_BR')->translatedFormat('j \d\e F \d\e Y') : null,
         ]);
     }
 
@@ -72,7 +72,7 @@ class AccountController extends Controller
     private function cosmeticTokens(Account $account): int
     {
         return $account->players()->pluck('id')
-            ->sum(fn ($id) => (int) CanaryKv::get("player.{$id}.daily-reward.cosmetic-tokens"));
+            ->sum(fn ($id) => (int) GameWorld::data($id, 'daily-reward.cosmetic-tokens'));
     }
 
     /**
@@ -95,7 +95,7 @@ class AccountController extends Controller
         $option->hidden = ! $option->hidden;
         $option->save();
 
-        return back()->with('status', $option->hidden ? 'Hidden character in the client list.' : 'Character visible in the client list.');
+        return back()->with('status', $option->hidden ? 'Personagem oculto na lista do client.' : 'Personagem visível na lista do client.');
     }
 
     /** Marca o personagem principal (só um por conta) ou desmarca. */
@@ -108,7 +108,7 @@ class AccountController extends Controller
         }
         CharacterOption::makeMain($option->account_id, $player);
 
-        return back()->with('status', 'Main character defined.');
+        return back()->with('status', 'Personagem principal definido.');
     }
 
     private function option(Request $request, int $player): CharacterOption

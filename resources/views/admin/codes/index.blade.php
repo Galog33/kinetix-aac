@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Redeal codes')
+@section('title', __('Códigos de resgate'))
 
 @php
     $tz = config('app.timezone');
@@ -8,32 +8,32 @@
 @endphp
 
 @section('header')
-    <x-admin.page-header title="Redeal codes" :crumbs="['Financeiro' => null]" description="Codes that give VIP days and/or coins. The player uses in My account › Game Code.">
+    <x-admin.page-header title="{{ __('Códigos de resgate') }}" :crumbs="[__('Financeiro') => null]" description="{{ __('Códigos que dão dias de VIP e/ou coins. O jogador usa em Minha conta › Game Code.') }}">
         <x-slot:actions>
-            <x-button variant="secondary" size="sm" icon="download" :href="route('admin.codes.export', array_filter(['batch' => $batch]))">{{ $batch ? 'Export this batch' : 'Exportar CSV' }}</x-button>
+            <x-button variant="secondary" size="sm" icon="download" :href="route('admin.codes.export', array_filter(['batch' => $batch]))">{{ $batch ? __('Exportar este lote') : __('Exportar CSV') }}</x-button>
         </x-slot:actions>
     </x-admin.page-header>
 @endsection
 
 @section('content')
     <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <x-admin.kpi label="Active codes" icon="ticket" :href="route('admin.codes', ['status' => 'active'])" hint="Can still be used"><x-number :value="$stats['active']" /></x-admin.kpi>
-        <x-admin.kpi label="They win in 7 days" icon="calendar-clock" hint="Valid assets close to end" :alert="$stats['expiringSoon'] > 0"><x-number :value="$stats['expiringSoon']" /></x-admin.kpi>
-        <x-admin.kpi label="Rescues in the month" icon="check-check" :hint="App\Support\DisplayNumber::format($stats['redemptions']).' from the beginning'"><x-number :value="$stats['monthRedemptions']" /></x-admin.kpi>
-        <x-admin.kpi label="Prizes given in the month" icon="gift" :hint="App\Support\DisplayNumber::format($stats['monthVipDays']).' VIP days'">
+        <x-admin.kpi label="{{ __('Códigos ativos') }}" icon="ticket" :href="route('admin.codes', ['status' => 'active'])" hint="{{ __('Ainda podem ser usados') }}"><x-number :value="$stats['active']" /></x-admin.kpi>
+        <x-admin.kpi label="{{ __('Vencem em 7 dias') }}" icon="calendar-clock" hint="{{ __('Ativos com validade perto do fim') }}" :alert="$stats['expiringSoon'] > 0"><x-number :value="$stats['expiringSoon']" /></x-admin.kpi>
+        <x-admin.kpi label="{{ __('Resgates no mês') }}" icon="check-check" :hint="__(':number desde o início', ['number' => App\Support\DisplayNumber::format($stats['redemptions'])])"><x-number :value="$stats['monthRedemptions']" /></x-admin.kpi>
+        <x-admin.kpi label="{{ __('Prêmios dados no mês') }}" icon="gift" :hint="__(':number dias de VIP', ['number' => App\Support\DisplayNumber::format($stats['monthVipDays'])])">
             <x-coin :size="20" /><x-number :value="$stats['monthCoins']" />
         </x-admin.kpi>
     </div>
 
     @if ($created)
-        <x-alert type="success" icon="ticket" title="Write down the created codes">
+        <x-alert type="success" icon="ticket" title="{{ __('Anote os códigos criados') }}">
             <ul class="mt-1 grid grid-cols-1 gap-1 font-mono sm:grid-cols-2 lg:grid-cols-3" id="created-codes">
                 @foreach ($created as $c)<li>{{ $c }}</li>@endforeach
             </ul>
             <div class="mt-2 flex flex-wrap gap-2">
-                <x-button variant="secondary" size="sm" icon="copy" type="button" data-copy="#created-codes">Copy All</x-button>
+                <x-button variant="secondary" size="sm" icon="copy" type="button" data-copy="#created-codes">{{ __('Copiar todos') }}</x-button>
                 @if ($createdBatch)
-                    <x-button variant="secondary" size="sm" icon="download" :href="route('admin.codes.export', ['batch' => $createdBatch])">Download batch spreadsheet</x-button>
+                    <x-button variant="secondary" size="sm" icon="download" :href="route('admin.codes.export', ['batch' => $createdBatch])">{{ __('Baixar planilha do lote') }}</x-button>
                 @endif
             </div>
         </x-alert>
@@ -41,7 +41,7 @@
 
     @if ($batch)
         <x-alert type="info" icon="layers">
-            Showing only one batch of {{ $codes->total() }} Codes created together. <a href="{{ route('admin.codes') }}" class="rt-link">View all codes</a>
+            {{ __('Mostrando só um lote de') }} {{ $codes->total() }} {{ __('códigos criados juntos.') }} <a href="{{ route('admin.codes') }}" class="rt-link">{{ __('Ver todos os códigos') }}</a>
         </x-alert>
     @endif
 
@@ -49,30 +49,30 @@
         <x-admin.card flush class="min-w-0">
             <x-slot:actions>
                 <div class="mr-auto flex flex-wrap gap-1.5">
-                    <x-admin.chip :href="route('admin.codes', array_filter(['search' => $search, 'batch' => $batch]))" :active="$filter === ''">All</x-admin.chip>
+                    <x-admin.chip :href="route('admin.codes', array_filter(['search' => $search, 'batch' => $batch]))" :active="$filter === ''">{{ __('Todos') }}</x-admin.chip>
                     @foreach ($filters as $key => $label)
                         <x-admin.chip :href="route('admin.codes', array_filter(['status' => $key, 'search' => $search, 'batch' => $batch]))" :active="$filter === $key">{{ $label }}</x-admin.chip>
                     @endforeach
                 </div>
-                <x-search-bar :action="route('admin.codes')" :value="$search" placeholder="Code or annotation" :keep="['status' => $filter, 'batch' => $batch]" />
+                <x-search-bar :action="route('admin.codes')" :value="$search" placeholder="{{ __('Código ou anotação') }}" :keep="['status' => $filter, 'batch' => $batch]" />
             </x-slot:actions>
 
             @if ($codes->isEmpty())
-                <x-admin.empty icon="ticket">No code found.</x-admin.empty>
+                <x-admin.empty icon="ticket">{{ __('Nenhum código encontrado.') }}</x-admin.empty>
             @else
                 <x-table scroll class="min-w-max">
-                    <thead><tr><th>Code</th><th>Prize</th><th>Usos</th><th>Validade</th><th>Situation</th></tr></thead>
+                    <thead><tr><th>{{ __('Código') }}</th><th>{{ __('Prêmio') }}</th><th>{{ __('Usos') }}</th><th>{{ __('Validade') }}</th><th>{{ __('Situação') }}</th></tr></thead>
                     <tbody>
                         @foreach ($codes as $code)
                             @php($daysLeft = $code->expires_at && $code->expires_at->isFuture() ? (int) ceil(now()->diffInDays($code->expires_at)) : null)
                             <tr data-href="{{ route('admin.codes.show', $code) }}" class="cursor-pointer">
                                 <td>
-                                    <x-copy :value="$code->code" label="Copy Code"><a href="{{ route('admin.codes.show', $code) }}" class="rt-link font-mono font-semibold">{{ $code->code }}</a></x-copy>
+                                    <x-copy :value="$code->code" label="{{ __('Copiar código') }}"><a href="{{ route('admin.codes.show', $code) }}" class="rt-link font-mono font-semibold">{{ $code->code }}</a></x-copy>
                                     <span class="block text-[10px] text-muted">
                                         @if ($code->note){{ $code->note }} · @endif
-                                        {{ $code->creator?->name ?? 'Command' }}, <x-date :value="$code->created_at" format="date" />
+                                        {{ $code->creator?->name ?? __('Comando') }}, <x-date :value="$code->created_at" format="date" />
                                         @if ($code->batch && ! $batch)
-                                            · <a href="{{ route('admin.codes', ['batch' => $code->batch]) }}" class="rt-link">lote de {{ $batchSizes[$code->batch] ?? '?' }}</a>
+                                            · <a href="{{ route('admin.codes', ['batch' => $code->batch]) }}" class="rt-link">{{ __('lote de') }} {{ $batchSizes[$code->batch] ?? '?' }}</a>
                                         @endif
                                     </span>
                                 </td>
@@ -82,9 +82,9 @@
                                     <x-progress :value="$code->uses" :max="max(1, $code->max_uses)" class="mt-0.5" />
                                 </td>
                                 <td @class(['whitespace-nowrap', 'font-semibold text-danger' => $daysLeft !== null && $daysLeft <= 7 && $code->status() === 'active'])>
-                                    {{ $code->expires_at?->setTimezone($tz)->format('d/m/Y') ?? 'Not expiring' }}
+                                    {{ $code->expires_at?->setTimezone($tz)->format('d/m/Y') ?? __('Não expira') }}
                                     @if ($daysLeft !== null && $code->status() === 'active')
-                                        <span class="block text-[10px] font-normal text-muted">{{ $daysLeft <= 1 ? 'win today or tomorrow' : "{$daysLeft} days missing" }}</span>
+                                        <span class="block text-[10px] font-normal text-muted">{{ $daysLeft <= 1 ? __('vence hoje ou amanhã') : __('faltam :days dias', ['days' => $daysLeft]) }}</span>
                                     @endif
                                 </td>
                                 <td><x-badge :variant="$code->statusVariant()" soft>{{ $code->statusLabel() }}</x-badge></td>
@@ -94,41 +94,41 @@
                 </x-table>
             @endif
             @if ($codes->hasPages())
-                <x-slot:footer><x-pagination :paginator="$codes" label="codes" /></x-slot:footer>
+                <x-slot:footer><x-pagination :paginator="$codes" label="{{ __('códigos') }}" /></x-slot:footer>
             @endif
         </x-admin.card>
 
-        <x-admin.card title="Create Codes" icon="plus" class="self-start">
+        <x-admin.card title="{{ __('Criar códigos') }}" icon="plus" class="self-start">
             <form method="POST" action="{{ route('admin.codes.store') }}" class="space-y-3">
                 @csrf
                 <div class="grid grid-cols-2 gap-3">
-                    <x-field name="vip_days" type="number" label="VIP Days" value="0" min="0" max="3650" />
+                    <x-field name="vip_days" type="number" label="{{ __('Dias de VIP') }}" value="0" min="0" max="3650" />
                     <x-field name="coins" type="number" label="Coins" value="0" min="0" max="1000000" />
                 </div>
 
                 <div>
-                    <x-form.label>Code format</x-form.label>
+                    <x-form.label>{{ __('Formato do código') }}</x-form.label>
                     <div class="space-y-1.5">
-                        <x-radio name="format" value="random" :checked="$format === 'random'" hint="Ex.: 7K2P-QW9M-HX4T">Random</x-radio>
-                        <x-radio name="format" value="prefix" :checked="$format === 'prefix'" hint="E.g. NATAL-7K2P-QW9M. Good for event lots.">Random with prefix</x-radio>
-                        <x-radio name="format" value="custom" :checked="$format === 'custom'" hint="Ex.: WELCOME2026. One code only, with various uses.">Personalizado</x-radio>
+                        <x-radio name="format" value="random" :checked="$format === 'random'" hint="Ex.: 7K2P-QW9M-HX4T">{{ __('Aleatório') }}</x-radio>
+                        <x-radio name="format" value="prefix" :checked="$format === 'prefix'" hint="{{ __('Ex.: NATAL-7K2P-QW9M. Bom para lotes de evento.') }}">{{ __('Aleatório com prefixo') }}</x-radio>
+                        <x-radio name="format" value="custom" :checked="$format === 'custom'" hint="{{ __('Ex.: BEMVINDO2026. Um código só, com vários usos.') }}">{{ __('Personalizado') }}</x-radio>
                     </div>
                     <x-form.error name="format" />
                 </div>
                 <div data-show-if="format=prefix">
-                    <x-field name="prefix" label="Prefixo" maxlength="10" placeholder="NATAL" hint="2 to 10 letters or numbers." />
+                    <x-field name="prefix" :label="__('Prefixo')" maxlength="10" placeholder="NATAL" hint="{{ __('2 a 10 letras ou números.') }}" />
                 </div>
                 <div data-show-if="format=custom">
-                    <x-field name="custom_code" label="Code" maxlength="32" placeholder="BEMVINDO2026" class="font-mono uppercase" hint="The player can type with or without hyphens, in uppercase or lowercase." />
+                    <x-field name="custom_code" label="{{ __('Código') }}" maxlength="32" placeholder="BEMVINDO2026" class="font-mono uppercase" hint="{{ __('O jogador pode digitar com ou sem hífens, em maiúsculas ou minúsculas.') }}" />
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
-                    <x-field name="count" type="number" label="How many codes" :value="old('count', 1)" min="1" max="100" mark="required" required />
-                    <x-field name="max_uses" type="number" label="Uses by code" :value="old('max_uses', 1)" min="1" max="100000" mark="required" required hint="Different accounts." />
+                    <x-field name="count" type="number" label="{{ __('Quantos códigos') }}" :value="old('count', 1)" min="1" max="100" mark="required" required />
+                    <x-field name="max_uses" type="number" label="{{ __('Usos por código') }}" :value="old('max_uses', 1)" min="1" max="100000" mark="required" required hint="{{ __('Contas diferentes.') }}" />
                 </div>
-                <x-field name="expires_at" type="date" label="Valid to" mark="optional" hint="Empty = does not expire." />
-                <x-field name="note" label="Annotation" maxlength="255" mark="optional" hint="Only the staff sees it, e.g., Discord draw." />
-                <x-button variant="success" icon="plus" block>Create</x-button>
+                <x-field name="expires_at" type="date" label="{{ __('Válido até') }}" mark="optional" hint="{{ __('Vazio = não expira.') }}" />
+                <x-field name="note" label="{{ __('Anotação') }}" maxlength="255" mark="optional" hint="{{ __('Só a equipe vê. Ex.: sorteio do Discord.') }}" />
+                <x-button variant="success" icon="plus" block>{{ __('Criar') }}</x-button>
             </form>
         </x-admin.card>
     </div>

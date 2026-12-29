@@ -33,12 +33,12 @@ class CoinApprovalController extends Controller
         $this->ensureCanDecide($request, $approval);
 
         if (! $approval->approve($request->user())) {
-            return back()->withErrors(['approval' => 'This request has already been decided by someone else.']);
+            return back()->withErrors(['approval' => 'Este pedido já foi decidido por outra pessoa.']);
         }
 
         $what = number_format(abs($approval->amount), 0, ',', '.').' coins';
 
-        return back()->with('status', ($approval->amount > 0 ? "{$what} granted to" : "{$what} removed from")." {$approval->account_name}. Request approved.");
+        return back()->with('status', ($approval->amount > 0 ? "{$what} dadas para" : "{$what} tiradas de")." {$approval->account_name}. Pedido aprovado.");
     }
 
     public function reject(Request $request, CoinApproval $approval): RedirectResponse
@@ -47,8 +47,8 @@ class CoinApprovalController extends Controller
         $note = $request->validate(['note' => ['nullable', 'string', 'max:200']])['note'] ?? null;
 
         return $approval->close($request->user(), 'rejected', $note)
-            ? back()->with('status', "Coin request for {$approval->account_name} denied. The account was unchanged.")
-            : back()->withErrors(['approval' => 'This request has already been decided by someone else.']);
+            ? back()->with('status', "Pedido de coins para {$approval->account_name} recusado. Nada mudou na conta.")
+            : back()->withErrors(['approval' => 'Este pedido já foi decidido por outra pessoa.']);
     }
 
     public function cancel(Request $request, CoinApproval $approval): RedirectResponse
@@ -56,13 +56,13 @@ class CoinApprovalController extends Controller
         abort_unless($approval->requested_by === $request->user()->id, 403);
 
         return $approval->close($request->user(), 'cancelled')
-            ? back()->with('status', 'Order cancelled, nothing changed in the account.')
-            : back()->withErrors(['approval' => 'This request has already been decided.']);
+            ? back()->with('status', 'Pedido cancelado. Nada mudou na conta.')
+            : back()->withErrors(['approval' => 'Este pedido já foi decidido.']);
     }
 
     private function ensureCanDecide(Request $request, CoinApproval $approval): void
     {
         abort_unless($request->user()->can(StaffPermission::CoinsManage->value), 403);
-        abort_if($approval->requested_by === $request->user()->id, 403, 'Those who requested the adjustment cannot approve or refuse their own request.');
+        abort_if($approval->requested_by === $request->user()->id, 403, 'Quem pediu o ajuste não pode aprovar nem recusar o próprio pedido.');
     }
 }

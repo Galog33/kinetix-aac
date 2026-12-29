@@ -25,7 +25,7 @@ class SupportActionController extends Controller
         $note = $this->authorizeAndNote($request, $account);
         $count = SupportActions::endSessions($account, $note, $request->user());
 
-        return $this->done($account, $count ? "{$count} session(s) terminated. The player needs to enter again." : 'The account didn\'t have any open sessions.');
+        return $this->done($account, $count ? "{$count} sessão(ões) encerrada(s). O jogador precisa entrar de novo." : 'A conta não tinha sessões abertas.');
     }
 
     public function passwordReset(Request $request, Account $account): RedirectResponse
@@ -33,7 +33,7 @@ class SupportActionController extends Controller
         $note = $this->authorizeAndNote($request, $account);
 
         return $this->done($account, SupportActions::sendPasswordReset($account, $note, $request->user())
-            ?? 'Password exchange link sent to the account email. Open sessions are closed.');
+            ?? 'Link de troca de senha enviado para o e-mail da conta. As sessões abertas foram encerradas.');
     }
 
     public function disableTwoFactor(Request $request, Account $account): RedirectResponse
@@ -41,7 +41,7 @@ class SupportActionController extends Controller
         $note = $this->authorizeAndNote($request, $account);
 
         return $this->done($account, SupportActions::disableTwoFactor($account, $note, $request->user())
-            ?? 'Two-step check off. The player was warned by email.');
+            ?? 'Verificação em duas etapas desligada. O jogador foi avisado por e-mail.');
     }
 
     public function changeEmail(Request $request, Account $account): RedirectResponse
@@ -49,11 +49,11 @@ class SupportActionController extends Controller
         $note = $this->authorizeAndNote($request, $account);
         $email = $request->validate([
             'email' => ['required', 'email', 'max:255', Rule::unique('canary.accounts', 'email')->ignore($account->id)],
-        ], ['email.unique' => 'This email is already in use on another account.'], ['email' => 'new email'])['email'];
+        ], ['email.unique' => 'Este e-mail já está em uso por outra conta.'], ['email' => 'novo e-mail'])['email'];
 
         SupportActions::changeEmail($account, $email, $note, $request->user());
 
-        return $this->done($account, 'The old address and the new one were notified.');
+        return $this->done($account, 'E-mail trocado. O endereço antigo e o novo foram avisados.');
     }
 
     public function cancelAccountDeletion(Request $request, Account $account): RedirectResponse
@@ -61,13 +61,13 @@ class SupportActionController extends Controller
         $note = $this->authorizeAndNote($request, $account);
 
         return $this->done($account, SupportActions::cancelAccountDeletion($account, $note, $request->user())
-            ? 'Delete from cancelled account.' : 'The account didn\'t have an exclusion marked.');
+            ? 'Exclusão da conta cancelada.' : 'A conta não tinha exclusão marcada.');
     }
 
     public function rename(Request $request, Account $account, int $player): RedirectResponse
     {
         $note = $this->authorizeAndNote($request, $account);
-        $name = trim((string) $request->validate(['name' => ['required', 'string', 'max:30']], [], ['name' => 'new name'])['name']);
+        $name = trim((string) $request->validate(['name' => ['required', 'string', 'max:30']], [], ['name' => 'novo nome'])['name']);
         $character = $this->character($account, $player);
 
         $error = SupportActions::rename($account, $character, $name, $note, $request->user());
@@ -82,7 +82,7 @@ class SupportActionController extends Controller
         $character = $this->character($account, $player);
 
         return $this->done($account, SupportActions::moveToTemple($account, $character, $town, $note, $request->user())
-            ?? "{$character->name} will appear at the temple on the next login.");
+            ?? "{$character->name} vai aparecer no templo no próximo login.");
     }
 
     public function cancelCharacterDeletion(Request $request, Account $account, int $player): RedirectResponse
@@ -91,14 +91,14 @@ class SupportActionController extends Controller
         $character = $this->character($account, $player);
 
         return $this->done($account, SupportActions::cancelCharacterDeletion($account, $character, $note, $request->user())
-            ? "Deletion of {$character->name} canceled." : "{$character->name} had no scheduled deletion.");
+            ? "Exclusão de {$character->name} cancelada." : "{$character->name} não tinha exclusão marcada.");
     }
 
     /** Confere a permissão, recusa contas da equipe e devolve o motivo validado. */
     private function authorizeAndNote(Request $request, Account $account): string
     {
         Gate::authorize(StaffPermission::PlayersSupport->value, Worlds::default());
-        abort_if(StaffMember::where('account_id', $account->id)->exists(), 403, 'Staff accounts can\'t be altered around here.');
+        abort_if(StaffMember::where('account_id', $account->id)->exists(), 403, 'Contas da equipe não podem ser alteradas por aqui.');
 
         return $request->validate(['support_reason' => ['required', 'string', 'min:3', 'max:255']])['support_reason'];
     }

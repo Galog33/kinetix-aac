@@ -42,7 +42,7 @@ class ChangelogController extends Controller
         $changelog = Changelog::create($request->changelogData());
         $this->audit('changelog.create', $changelog);
 
-        return redirect()->route('admin.changelog.edit', $changelog)->with('status', 'Version created.');
+        return redirect()->route('admin.changelog.edit', $changelog)->with('status', 'Versão criada.');
     }
 
     public function edit(Changelog $changelog): View
@@ -60,7 +60,7 @@ class ChangelogController extends Controller
             $this->audit('changelog.update', $changelog, ['changed' => $changed]);
         }
 
-        return redirect()->route('admin.changelog.edit', $changelog)->with('status', 'Saved version.');
+        return redirect()->route('admin.changelog.edit', $changelog)->with('status', 'Versão salva.');
     }
 
     public function destroy(Changelog $changelog): RedirectResponse
@@ -68,7 +68,7 @@ class ChangelogController extends Controller
         $this->audit('changelog.delete', $changelog, ['published_at' => $changelog->published_at?->toIso8601String()]);
         $changelog->delete();
 
-        return redirect()->route('admin.changelog')->with('status', 'Deleted version.');
+        return redirect()->route('admin.changelog')->with('status', 'Versão excluída.');
     }
 
     private function form(Changelog $changelog): View

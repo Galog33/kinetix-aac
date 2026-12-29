@@ -14,7 +14,7 @@ class EnsureStaffTwoFactor
     {
         if (config('ot.admin.require_two_factor') && TwoFactor::method((int) $request->user()->id) === null) {
             return redirect()->route('account.manage')
-                ->with('status', 'To enter the staff panel, enable two-step verification of your account.');
+                ->with('status', 'Para entrar no painel da equipe, ative a verificação em duas etapas da sua conta.');
         }
 
         return $next($request);

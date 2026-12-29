@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\GameWorld;
 use App\Support\WorldInfo;
 use App\Support\Worlds;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 /** Mundos: visão geral e página do mundo com os jogadores online. */
 class WorldController extends Controller
@@ -26,8 +26,8 @@ class WorldController extends Controller
         $sort = in_array($s = $request->query('sort'), ['name', 'level', 'vocation'], true) ? $s : 'name';
         $dir = in_array($d = $request->query('dir'), ['asc', 'desc'], true) ? $d : ($sort === 'level' ? 'desc' : 'asc');
 
-        $players = DB::connection('canary')->table('players_online')
-            ->join('players', 'players.id', '=', 'players_online.player_id')
+        $players = GameWorld::characters()
+            ->joinSub(GameWorld::online(), 'players_online', 'players_online.player_id', '=', 'players.id')
             ->when($letter, fn ($q) => $q->where('players.name', 'like', $letter.'%'))
             ->orderBy('players.'.$sort, $dir)->orderBy('players.name')
             ->get(['players.name', 'players.level', 'players.vocation']);

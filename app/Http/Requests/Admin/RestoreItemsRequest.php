@@ -26,7 +26,7 @@ class RestoreItemsRequest extends FormRequest
     /** @return array<string, string> */
     public function messages(): array
     {
-        return ['items.required' => 'Mark at least one item.', 'items.max' => 'Check at most 300 items at a time.'];
+        return ['items.required' => 'Marque pelo menos um item.', 'items.max' => 'Marque no máximo 300 itens por vez.'];
     }
 
     /** @return array<string, string> */

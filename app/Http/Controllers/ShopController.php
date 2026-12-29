@@ -26,7 +26,7 @@ class ShopController extends Controller
     {
         $item = Shop::product($product) ?? Shop::subscription($product) ?? abort(404);
         if ($item['type'] === 'subscription' && $this->activeSubscription($request)) {
-            return redirect()->route('shop.subscriptions')->withErrors(['shop' => 'Your account already has an active signature.']);
+            return redirect()->route('shop.subscriptions')->withErrors(['shop' => 'Sua conta já tem uma assinatura ativa.']);
         }
 
         return view('shop.review', ['item' => $item, 'configured' => Shop::configured()]);
@@ -36,11 +36,11 @@ class ShopController extends Controller
     public function checkout(Request $request, string $product)
     {
         $item = Shop::product($product) ?? Shop::subscription($product) ?? abort(404);
-        $request->validate(['terms' => ['accepted']], ['terms.accepted' => 'You have to accept the terms to continue.']);
+        $request->validate(['terms' => ['accepted']], ['terms.accepted' => 'É preciso aceitar os termos para continuar.']);
         abort_unless(Shop::configured(), 503);
         $account = $request->user();
         if ($item['type'] === 'subscription' && $this->activeSubscription($request)) {
-            return redirect()->route('shop.subscriptions')->withErrors(['shop' => 'Your account already has an active signature.']);
+            return redirect()->route('shop.subscriptions')->withErrors(['shop' => 'Sua conta já tem uma assinatura ativa.']);
         }
 
         $order = ShopOrder::create([
@@ -84,25 +84,25 @@ class ShopController extends Controller
             return back()->withErrors(['shop' => $e->getMessage()]);
         }
 
-        return back()->with('status', 'Renewal cancelled. The benefits continue until the end of the period already paid.');
+        return back()->with('status', 'Renovação cancelada. Os benefícios continuam até o fim do período já pago.');
     }
 
     public function webhook(Request $request)
     {
         $payload = $request->getContent();
         if (! Shop::verifySignature($payload, (string) $request->header('Stripe-Signature'))) {
-            return response('Invalid signature', 400);
+            return response('Assinatura inválida', 400);
         }
         $event = json_decode($payload, true);
         if (! is_array($event)) {
-            return response('Invalid JSON', 400);
+            return response('JSON inválido', 400);
         }
         try {
             Shop::handleEvent($event);
         } catch (\Throwable $e) {
-            Log::error('Stripe webhook failed', ['event' => $event['id'] ?? null, 'error' => $e->getMessage()]);
+            Log::error('Stripe webhook falhou', ['event' => $event['id'] ?? null, 'error' => $e->getMessage()]);
 
-            return response('Error', 500); // o Stripe tenta de novo
+            return response('Erro', 500); // o Stripe tenta de novo
         }
 
         return response('ok');

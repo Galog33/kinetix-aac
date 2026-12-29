@@ -5,10 +5,9 @@ namespace App\Support;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 
 /**
- * Rankings a partir das tabelas do Canary. Só as categorias que o banco guarda; as do original que dependem de
+ * Rankings a partir dos dados do jogo (GameWorld). Só as categorias que o banco guarda; as do original que dependem de
  * sistemas próprios (Drome, Passe de Batalha, Prestígio, Exp Hoje…) ficam de fora.
  * Resultado em cache por alguns minutos, como o "Última atualização" do original.
  */
@@ -20,7 +19,7 @@ class Highscores
 
     /** chave => [rótulo, coluna/expressão, título da coluna de valor] */
     public const CATEGORIES = [
-        'experience' => ['Experience', 'players.experience', 'Experience'],
+        'experience' => ['Experiência', 'players.experience', 'Experiência'],
         'magic' => ['Magic Level', 'players.maglevel', 'Magic Level'],
         'shielding' => ['Shielding', 'players.skill_shielding', 'Skill'],
         'distance' => ['Distance', 'players.skill_dist', 'Skill'],
@@ -29,14 +28,14 @@ class Highscores
         'club' => ['Club', 'players.skill_club', 'Skill'],
         'fist' => ['Fist', 'players.skill_fist', 'Skill'],
         'fishing' => ['Fishing', 'players.skill_fishing', 'Skill'],
-        'charmtotalpoints' => ['Total Charm Points', 'player_charms.max_charm_points', 'Points'],
-        'bosstotalpoints' => ['Total Boss Points', 'players.boss_points', 'Points'],
+        'charmtotalpoints' => ['Total de Pontos de Charm', 'player_charms.max_charm_points', 'Pontos'],
+        'bosstotalpoints' => ['Total de Pontos de Boss', 'players.boss_points', 'Pontos'],
     ];
 
     /** filtro => [rótulo, ids de vocação no Canary] (valores iguais aos do original) */
     public const VOCATIONS = [
-        0 => ['All Vocations', null],
-        1 => ['None', [0]],
+        0 => ['Todas Vocações', null],
+        1 => ['Nenhuma', [0]],
         2 => ['Sorcerers', [1, 5]],
         3 => ['Druids', [2, 6]],
         4 => ['Paladins', [3, 7]],
@@ -54,7 +53,7 @@ class Highscores
     public static function get(string $category, int $vocation, array $worldTypes = []): array
     {
         sort($worldTypes);
-        $key = 'highscores:'.(config('ot.kinetix_config') ? Cache::get('kinetix-highscores-revision', 'kinetix').':' : '').$category.':'.$vocation.':'.implode(',', $worldTypes);
+        $key = 'highscores:'.(config('ot.worlds.kinetix_config') || config('ot.worlds.list.0.kinetix_config') ? Cache::get('kinetix-highscores-revision', 'kinetix').':' : '').$category.':'.$vocation.':'.implode(',', $worldTypes);
 
         // Só arrays e números no cache: o cache do Laravel não desserializa objetos (cache.serializable_classes).
         $cached = Cache::remember($key, now()->addMinutes((int) config('ot.highscores.cache_minutes', 5)), fn () => [
@@ -80,14 +79,20 @@ class Highscores
         }
 
         [, $column] = self::CATEGORIES[$category];
-        $q = DB::connection('canary')->table('players')
+        $isCharms = str_starts_with($column, 'player_charms.');
+        if ($isCharms && GameWorld::database() !== null) {
+            $column = 'players.charm_points';
+        }
+        $q = GameWorld::characters(skills: true)
             ->select('players.id', 'players.name', 'players.vocation', 'players.level')
             ->selectRaw("{$column} as value")
             ->where('players.deletion', 0)
             ->where('players.group_id', '<', (int) config('ot.highscores.max_group_id', 4))
             ->whereNotIn('players.name', (array) config('ot.highscores.hidden_names', []));
 
-        if (str_starts_with($column, 'player_charms.')) {
+        if ($isCharms && GameWorld::database() !== null) {
+            $q->whereNotNull('players.charm_points');
+        } elseif ($isCharms) {
             $q->join('player_charms', 'player_charms.player_id', '=', 'players.id');
         }
         if ($ids = self::VOCATIONS[$vocation][1] ?? null) {
@@ -99,7 +104,7 @@ class Highscores
             ->limit(self::LIMIT)->get()
             ->map(fn ($r) => (object) [
                 'name' => $r->name,
-                'vocation' => config('ot.vocations')[$r->vocation] ?? 'Unknown',
+                'vocation' => config('ot.vocations')[$r->vocation] ?? 'Desconhecida',
                 'level' => (int) $r->level,
                 'value' => (int) $r->value,
             ]);

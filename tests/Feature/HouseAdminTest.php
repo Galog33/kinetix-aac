@@ -76,10 +76,10 @@ class HouseAdminTest extends TestCase
 
         $this->actingAs($this->account('gm', StaffRole::GameMaster));
 
-        $this->get(route('admin.houses'))->assertOk()->assertSee('Harbour Place 1')->assertSee('Sir Owner')->assertSee('Thais')->assertSee('2 delay warning(s)');
+        $this->get(route('admin.houses'))->assertOk()->assertSee('Harbour Place 1')->assertSee('Sir Owner')->assertSee('Thais')->assertSee('2 aviso(s) de atraso');
         $this->get(route('admin.houses', ['filter' => 'warnings']))->assertSee('Harbour Place 1')->assertDontSee('Old Lighthouse');
-        $this->get(route('admin.houses', ['filter' => 'auction']))->assertSee('Empty Flat')->assertSee('Bid by Sir Owner')->assertDontSee('Harbour Place 1');
-        $this->get(route('admin.houses', ['filter' => 'inactive']))->assertSee('Old Lighthouse')->assertSee('Lost in 3 day(s)')->assertDontSee('Harbour Place 1');
+        $this->get(route('admin.houses', ['filter' => 'auction']))->assertSee('Empty Flat')->assertSee('Lance de Sir Owner')->assertDontSee('Harbour Place 1');
+        $this->get(route('admin.houses', ['filter' => 'inactive']))->assertSee('Old Lighthouse')->assertSee('Perde em 3 dia(s)')->assertDontSee('Harbour Place 1');
         $this->get(route('admin.houses', ['search' => 'sleepy']))->assertSee('Old Lighthouse')->assertDontSee('Empty Flat');
     }
 
@@ -93,12 +93,12 @@ class HouseAdminTest extends TestCase
         $this->actingAs($this->account('gm', StaffRole::GameMaster));
 
         $this->post(route('admin.houses.transfer', 1), ['character' => 'busy owner', 'reason' => 'Compra combinada'])
-            ->assertSessionHasErrors(['character' => 'Busy Owner already owns (or will receive) the house Other House.']);
+            ->assertSessionHasErrors(['character' => 'Busy Owner já tem (ou vai receber) a casa Other House.']);
         $this->post(route('admin.houses.transfer', 1), ['character' => 'new owner', 'reason' => 'Compra combinada no ticket 12'])
             ->assertSessionHasNoErrors()->assertSessionHas('status');
         $this->assertSame($buyer, (int) DB::connection('canary')->table('houses')->where('id', 1)->value('new_owner'));
         $this->assertSame($owner, (int) DB::connection('canary')->table('houses')->where('id', 1)->value('owner'));
-        $this->get(route('admin.houses.show', 1))->assertOk()->assertSee('Transfer checked')->assertSee('A casa passa para New Owner')
+        $this->get(route('admin.houses.show', 1))->assertOk()->assertSee('Transferência marcada')->assertSee('A casa passa para New Owner')
             ->assertSee('Compra combinada no ticket 12');
 
         $this->post(route('admin.houses.evict', 1), ['reason' => 'Trapando jogadores'])->assertSessionHasErrors('house');
@@ -124,7 +124,7 @@ class HouseAdminTest extends TestCase
         $this->writeConfig('false');
 
         $this->actingAs($this->account('gm', StaffRole::GameMaster));
-        $this->get(route('admin.houses'))->assertSee('Changing houses by panel is off');
+        $this->get(route('admin.houses'))->assertSee('Mudar casas pelo painel está desligado');
         $this->post(route('admin.houses.evict', 1), ['reason' => 'Trapando jogadores'])->assertForbidden();
         $this->assertSame(-1, (int) DB::connection('canary')->table('houses')->where('id', 1)->value('new_owner'));
     }

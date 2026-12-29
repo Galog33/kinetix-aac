@@ -1,4 +1,4 @@
-@props(['label', 'items', 'total', 'search', 'placeholder' => 'Search...', 'keep' => [], 'empty' => 'No items.'])
+@props(['label', 'items', 'total', 'search', 'placeholder' => __('Buscar...'), 'keep' => [], 'empty' => __('Nenhum item.')])
 {{--
     Props:
     label: texto antes do total (ex.: Total de itens únicos)
@@ -11,7 +11,7 @@
 
     Grade de itens da aba Itens do Char Bazaar: um quadrado por tipo de item, com a quantidade no canto (99+ acima de 99).
 
-    <x-bazaar.item-grid label="Total de itens únicos" :items="[['name' => 'Gold Coin', 'count' => 150], ['name' => 'Magic Plate Armor', 'count' => 1]]" :total="2" search="q" :keep="['tab' => 'items']" />
+    <x-bazaar.item-grid :label="__('Total de itens únicos')" :items="[['name' => 'Gold Coin', 'count' => 150], ['name' => 'Magic Plate Armor', 'count' => 1]]" :total="2" search="q" :keep="['tab' => 'items']" />
 --}}
 <section {{ $attributes->class('bz-stats') }}>
     <form method="GET" class="bz-cosmetics-title flex flex-wrap items-center justify-between gap-2">
@@ -34,9 +34,9 @@
             @endforeach
         </ul>
         @if ($items instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator)
-            <div class="px-3 pb-3"><x-pagination :paginator="$items" label="items" /></div>
+            <div class="px-3 pb-3"><x-pagination :paginator="$items" label="{{ __('itens') }}" /></div>
         @endif
     @else
-        <p class="p-3 text-xs text-muted">{{ request($search) ? 'No items found.' : $empty }}</p>
+        <p class="p-3 text-xs text-muted">{{ request($search) ? __('Nenhum item encontrado.') : $empty }}</p>
     @endif
 </section>

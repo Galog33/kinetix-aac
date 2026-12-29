@@ -34,10 +34,10 @@ class WorldAndTwitchTest extends TestCase
         }
         $db->table('server_config')->updateOrInsert(['config' => 'players_record'], ['value' => '42']);
 
-        $this->get('/worlds')->assertOk()->assertSee('Testera')->assertSee('42 players')->assertSee('South America');
+        $this->get('/worlds')->assertOk()->assertSee('Testera')->assertSee('42 jogadores')->assertSee('América do Sul');
         $this->get('/worlds/testera')->assertOk()
-            ->assertSee('Online Players (2)')->assertSeeInOrder(['Alpha Knight', 'Beta Druid'])->assertDontSee('Offline Guy')
-            ->assertSee('Jan 15, 2026');
+            ->assertSee('Jogadores Online (2)')->assertSeeInOrder(['Alpha Knight', 'Beta Druid'])->assertDontSee('Offline Guy')
+            ->assertSee('15 de jan. de 2026');
         $this->get('/worlds/Testera?sort=level')->assertSeeInOrder(['Alpha Knight', 'Beta Druid']);
         $this->get('/worlds/Testera?sort=level&dir=asc')->assertSeeInOrder(['Beta Druid', 'Alpha Knight'])->assertSee('aria-sort="ascending"', false);
         $this->get('/worlds/Testera?letter=B')->assertSee('Beta Druid')->assertDontSee('Alpha Knight');
@@ -49,7 +49,7 @@ class WorldAndTwitchTest extends TestCase
         config(['services.twitch.client_id' => 'cid', 'services.twitch.client_secret' => 'sec', 'ot.twitch.partner_enrollment_open' => true]);
         $acc = $this->account();
         $this->get('/account/twitch')->assertRedirect('/login');
-        $this->actingAs($acc)->get('/account/twitch')->assertOk()->assertSee('Your Twitch is not yet linked');
+        $this->actingAs($acc)->get('/account/twitch')->assertOk()->assertSee('Sua Twitch ainda não está vinculada');
         $this->post('/account/twitch/apply')->assertSessionHasErrors('twitch');
 
         // OAuth: volta para a página da Twitch com o canal vinculado.
@@ -64,10 +64,10 @@ class WorldAndTwitchTest extends TestCase
         $this->assertSame('meucanal', AccountConnection::where('provider', 'twitch')->value('provider_name'));
 
         $this->post('/account/twitch/apply')->assertSessionHasNoErrors();
-        $this->get('/account/twitch')->assertSee('In analysis')->assertSee('meucanal');
+        $this->get('/account/twitch')->assertSee('Em análise')->assertSee('meucanal');
         $this->artisan('ot:twitch-partner', ['channel' => 'MeuCanal', '--note' => 'Bem-vindo!'])->assertSuccessful();
         $this->assertSame('approved', TwitchPartnerApplication::first()->status);
-        $this->get('/account/twitch')->assertSee('Approved')->assertSee('Bem-vindo!');
+        $this->get('/account/twitch')->assertSee('Aprovado')->assertSee('Bem-vindo!');
     }
 
     public function test_partner_enrollment_closed(): void
@@ -75,7 +75,7 @@ class WorldAndTwitchTest extends TestCase
         config(['ot.twitch.partner_enrollment_open' => false, 'ot.twitch.partner_closed_reason' => 'Voltamos em breve']);
         $acc = $this->account();
         AccountConnection::create(['account_id' => $acc->id, 'provider' => 'twitch', 'provider_id' => '1', 'provider_name' => 'canal']);
-        $this->actingAs($acc)->get('/account/twitch')->assertSee('now closed')->assertSee('Voltamos em breve');
+        $this->actingAs($acc)->get('/account/twitch')->assertSee('encerradas no momento')->assertSee('Voltamos em breve');
         $this->post('/account/twitch/apply')->assertForbidden();
     }
 }

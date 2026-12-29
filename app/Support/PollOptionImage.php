@@ -31,7 +31,7 @@ class PollOptionImage
     {
         $source = @imagecreatefromstring((string) file_get_contents($file->getRealPath()));
         if ($source === false) {
-            throw new RuntimeException('Invalid image.');
+            throw new RuntimeException('Imagem inválida.');
         }
 
         $width = imagesx($source);

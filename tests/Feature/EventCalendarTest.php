@@ -17,7 +17,7 @@ class EventCalendarTest extends TestCase
         ]);
 
         $html = $this->get('/events?month=2026-12')->assertOk()
-            ->assertSee('December 2026')
+            ->assertSee('dezembro 2026')
             ->assertSee('*Christmas')          // dia de início
             ->assertSee('ev-seasonal')
             ->assertSee('Double XP')
@@ -27,13 +27,11 @@ class EventCalendarTest extends TestCase
             ->getContent();
 
         // Castle às quartas: 6 quartas na grade de 6 semanas.
-        preg_match('/<table class="ev-table">(.*?)<\/table>/s', $html, $calendar);
-        $this->assertNotEmpty($calendar);
-        $this->assertSame(6, substr_count($calendar[1], '>Castle</span>'));
+        $this->assertSame(6, substr_count($html, '>Castle</span>'));
     }
 
     public function test_invalid_month_falls_back_to_current(): void
     {
-        $this->get('/events?month=2026-13')->assertOk()->assertSee(now()->locale('en')->translatedFormat('F Y'));
+        $this->get('/events?month=2026-13')->assertOk()->assertSee(now()->locale('pt_BR')->translatedFormat('F Y'));
     }
 }

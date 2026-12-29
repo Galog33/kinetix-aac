@@ -65,6 +65,8 @@ class Worlds
             'canary_config' => $client['canary_config'] ?? null,
             'created_at' => config('ot.worlds.created_at'),
             'creation_timestamp' => $creation['world_creation'] ?? 0,
+            'database' => config('ot.worlds.database'),
+            'kinetix_config' => config('ot.worlds.kinetix_config'),
         ]);
     }
 }

@@ -21,8 +21,8 @@ class StoreTutorApplicationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'character_name' => ['required', 'string', Rule::exists('canary.players', 'name')
-                ->where('account_id', $this->user()->id)->where('deletion', 0)->where(fn ($q) => $q->where('level', '>=', TutorApplication::MIN_LEVEL))],
+            'character_name' => ['required', 'string', Rule::in($this->user()->players()->played()
+                ->where('deletion', 0)->where('level', '>=', TutorApplication::MIN_LEVEL)->pluck('name'))],
             'hours_per_week' => ['required', 'integer', 'between:1,80'],
             'languages' => ['required', 'string', 'max:100'],
             'experience' => ['required', 'string', 'min:30', 'max:2000'],
@@ -35,7 +35,7 @@ class StoreTutorApplicationRequest extends FormRequest
      */
     public function messages(): array
     {
-        return ['character_name.exists' => 'Choose a character of yours with level '.TutorApplication::MIN_LEVEL.' or more.'];
+        return ['character_name.in' => 'Escolha um personagem seu com level '.TutorApplication::MIN_LEVEL.' ou mais.'];
     }
 
     /**
@@ -46,11 +46,11 @@ class StoreTutorApplicationRequest extends FormRequest
         return [function (Validator $validator) {
             $creation = (int) $this->user()->creation;
             if ($creation > now()->subDays(TutorApplication::MIN_ACCOUNT_DAYS)->timestamp) {
-                $validator->errors()->add('character_name', 'The account must have at least '.TutorApplication::MIN_ACCOUNT_DAYS.' days to apply.');
+                $validator->errors()->add('character_name', 'A conta precisa ter pelo menos '.TutorApplication::MIN_ACCOUNT_DAYS.' dias para se candidatar.');
             }
             $existing = TutorApplication::where('account_id', $this->user()->id)->value('status');
             if ($existing && $existing !== 'rejected') {
-                $validator->errors()->add('character_name', 'You already have an application '.($existing === 'approved' ? 'aprovada' : 'under analysis').'.');
+                $validator->errors()->add('character_name', 'Você já tem uma candidatura '.($existing === 'approved' ? 'aprovada' : 'em análise').'.');
             }
         }];
     }

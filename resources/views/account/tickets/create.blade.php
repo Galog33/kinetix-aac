@@ -1,24 +1,24 @@
 @extends('layouts.app')
 
-@section('title', 'Create Support Ticket')
+@section('title', __('Criar Ticket de Suporte'))
 
 @section('content')
-    <x-panel title="Create Support Ticket" icon="ticket">
+    <x-panel title="{{ __('Criar Ticket de Suporte') }}" icon="ticket">
         <x-slot:actions>
-            <x-button size="sm" :href="route('support')">Back to Tickets</x-button>
+            <x-button size="sm" :href="route('support')">{{ __('Voltar para Tickets') }}</x-button>
         </x-slot:actions>
 
-        <p class="mb-3 text-xs">Please describe your problem in detail. Our support staff will respond as soon as possible.</p>
+        <p class="mb-3 text-xs">{{ __('Por favor, descreva seu problema em detalhes. Nossa equipe de suporte responderá o mais rápido possível.') }}</p>
 
         @if ($atLimit)
-            <x-alert type="warning" class="mb-3">You already have {{ $maxOpen }} tickets in progress. Wait for the answer or close one of them before opening another.</x-alert>
+            <x-alert type="warning" class="mb-3">{{ __('Você já tem') }} {{ $maxOpen }} {{ __('tickets em andamento. Aguarde a resposta ou feche um deles antes de abrir outro.') }}</x-alert>
         @endif
 
         <form method="POST" action="{{ route('account.tickets.store') }}" enctype="multipart/form-data" class="space-y-4" data-ticket-form>
             @csrf
 
             <fieldset>
-                <x-form.label mark="required">Category</x-form.label>
+                <x-form.label mark="required">{{ __('Categoria') }}</x-form.label>
                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
                     @foreach (\App\Models\Ticket::CATEGORY_INFO as $key => [$label, $desc])
                         <x-form.choice name="category" :value="$key" :title="$label" :description="$desc" :checked="$category === $key" />
@@ -26,8 +26,8 @@
                 </div>
                 <x-form.error name="category" />
                 <p class="mt-2 text-[10px] text-muted">
-                    Quer ser tutor? <a href="{{ route('account.tutor') }}" class="rt-link">Run here.</a>.
-                    Live on the server? <a href="{{ route('account.twitch') }}" class="rt-link">Twitch partner program</a>.
+                    {{ __('Quer ser tutor?') }} <a href="{{ route('account.tutor') }}" class="rt-link">{{ __('Candidate-se aqui') }}</a>.
+                    {{ __('Faz live do servidor?') }} <a href="{{ route('account.twitch') }}" class="rt-link">{{ __('Programa de parceiros da Twitch') }}</a>.
                 </p>
             </fieldset>
 
@@ -41,60 +41,60 @@
             @endforeach
 
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2" data-show-for="report">
-                <x-field name="reported_name" label="Character reported" icon="user-x" mark="required" maxlength="30" required
-                    placeholder="Character's exact name" hint="The staff doesn't report the punishment applied." />
-                <x-form-select name="violation" label="Type of violation" icon="gavel" mark="required" required
-                    :options="\App\Models\Ticket::VIOLATIONS" placeholder="Select..." />
-                <x-field name="occurred_at" type="datetime-local" label="♪ When it happened ♪" icon="calendar-clock" mark="required" required
-                    :max="now()->format('Y-m-d\TH:i')" hint="Approximate date and time (brasilia time)." />
+                <x-field name="reported_name" label="{{ __('Personagem denunciado') }}" icon="user-x" mark="required" maxlength="30" required
+                    placeholder="{{ __('Nome exato do personagem') }}" hint="{{ __('A equipe não informa a punição aplicada.') }}" />
+                <x-form-select name="violation" label="{{ __('Tipo de violação') }}" icon="gavel" mark="required" required
+                    :options="\App\Models\Ticket::VIOLATIONS" placeholder="{{ __('Selecione...') }}" />
+                <x-field name="occurred_at" type="datetime-local" label="{{ __('Quando aconteceu') }}" icon="calendar-clock" mark="required" required
+                    :max="now()->format('Y-m-d\TH:i')" hint="{{ __('Data e hora aproximadas (horário de Brasília).') }}" />
             </div>
 
             <div class="grid grid-cols-1 gap-3" data-show-for="bug map">
-                <x-field name="location" label="Place in the game" icon="map-pin" maxlength="120"
-                    placeholder="City, Hunt or coordinated (e.g.: 32369, 32241, 7)" hint="Required Error in Map." />
-                <x-textarea name="steps" label="How to play" mark="optional" rows="3" maxlength="1000"
-                    placeholder="I went up to... 2. I used... 3." />
+                <x-field name="location" label="{{ __('Local no jogo') }}" icon="map-pin" maxlength="120"
+                    placeholder="{{ __('Cidade, hunt ou coordenada (ex.: 32369, 32241, 7)') }}" hint="{{ __('Obrigatório em Erro no Mapa.') }}" />
+                <x-textarea name="steps" label="{{ __('Como reproduzir') }}" mark="optional" rows="3" maxlength="1000"
+                    placeholder="{{ __('1. Fui até... 2. Usei... 3. Aconteceu...') }}" />
             </div>
 
             <div data-show-for="payment">
                 @if ($orders->isEmpty())
-                    <x-alert type="info">No requests found in your account. Describe the payment in the message (date, value and form of payment).</x-alert>
+                    <x-alert type="info">{{ __('Nenhum pedido encontrado na sua conta. Descreva o pagamento na mensagem (data, valor e forma de pagamento).') }}</x-alert>
                 @else
-                    <x-form-select name="shop_order_id" label="Pedido" icon="receipt" mark="optional" :options="$orders->all()"
-                        placeholder="Select the order..." hint="Choosing the request speeds up the conference." />
+                    <x-form-select name="shop_order_id" :label="__('Pedido')" icon="receipt" mark="optional" :options="$orders->all()"
+                        placeholder="{{ __('Selecione o pedido...') }}" hint="{{ __('Escolher o pedido agiliza a conferência.') }}" />
                 @endif
             </div>
 
             <div data-show-for="appeal">
                 @if ($punishments['ban'])
-                    <x-alert type="warning" title="Existing penalty">
-                        {{ $punishments['ban']->reason }} — since <x-date :value="$punishments['ban']->banned_at" />,
-                        {{ $punishments['ban']->until ? 'until '.$punishments['ban']->until->format('d/m/Y H:i') : 'permanente' }}.
+                    <x-alert type="warning" title="{{ __('Punição em vigor') }}">
+                        {{ $punishments['ban']->reason }} {{ __('— desde') }} <x-date :value="$punishments['ban']->banned_at" />,
+                        {{ $punishments['ban']->until ? __('até').' '.$punishments['ban']->until->format('d/m/Y H:i') : __('permanente') }}.
                     </x-alert>
                 @elseif ($punishments['history']->isNotEmpty())
-                    <x-alert type="info">Your account has no punishment in effect. <x-date :value="$punishments['history']->first()->banned_at" format="date" />: {{ $punishments['history']->first()->reason }}.</x-alert>
+                    <x-alert type="info">{{ __('Sua conta não tem punição em vigor. A última foi em') }} <x-date :value="$punishments['history']->first()->banned_at" format="date" />: {{ $punishments['history']->first()->reason }}.</x-alert>
                 @else
-                    <x-alert type="info">Your account has no registered punishments. If a character has been punished in the game, please enter the name and date in the message.</x-alert>
+                    <x-alert type="info">{{ __('Sua conta não tem punições registradas. Se um personagem foi punido no jogo, informe o nome e a data na mensagem.') }}</x-alert>
                 @endif
-                <p class="mt-1 text-[10px] text-muted">Explain with education why punishment should be reviewed. Offensive contests are closed without response.</p>
+                <p class="mt-1 text-[10px] text-muted">{{ __('Explique com educação por que a punição deve ser revista. Contestações ofensivas são fechadas sem resposta.') }}</p>
             </div>
 
-            <x-form-select name="character_name" label="Link Character" :mark="$characters->isNotEmpty() ? 'required' : null"
-                :options="$characters->all()" placeholder="Select a character..." :required="$characters->isNotEmpty()"
-                hint="Linking a character helps us serve it faster." />
+            <x-form-select name="character_name" label="{{ __('Vincular a Personagem') }}" :mark="$characters->isNotEmpty() ? 'required' : null"
+                :options="$characters->all()" placeholder="{{ __('Selecione um personagem...') }}" :required="$characters->isNotEmpty()"
+                hint="{{ __('Vincular um personagem nos ajuda a atendê-lo mais rápido.') }}" />
 
-            <x-field name="subject" label="Title" mark="required" minlength="4" maxlength="78" placeholder="Brief description of your problem" required data-count="#subject-count">
-                <x-slot:hint><span class="flex justify-between"><span>Minimum 4 characters</span><span id="subject-count">0/78</span></span></x-slot:hint>
+            <x-field name="subject" label="{{ __('Título') }}" mark="required" minlength="4" maxlength="78" placeholder="{{ __('Breve descrição do seu problema') }}" required data-count="#subject-count">
+                <x-slot:hint><span class="flex justify-between"><span>{{ __('Mínimo 4 caracteres') }}</span><span id="subject-count">0/78</span></span></x-slot:hint>
             </x-field>
 
-            <x-textarea name="body" label="Message" mark="required" rows="9" minlength="10" maxlength="5000" placeholder="Describe what happened when (date and time) and where in the game." required
-                hint="Minimum 10 characters. Never enter your password to the staff." />
+            <x-textarea name="body" label="{{ __('Mensagem') }}" mark="required" rows="9" minlength="10" maxlength="5000" placeholder="{{ __('Descreva o que aconteceu, quando (data e hora) e onde no jogo.') }}" required
+                hint="{{ __('Mínimo 10 caracteres. Nunca informe sua senha à equipe.') }}" />
 
             <x-ticket.attach />
 
             <div class="flex items-center justify-end gap-3 border-t border-line pt-3">
-                <a href="{{ route('support') }}" class="text-xs hover:underline">Cancel</a>
-                <x-button icon="arrow-right">Send Ticket</x-button>
+                <a href="{{ route('support') }}" class="text-xs hover:underline">{{ __('Cancelar') }}</a>
+                <x-button icon="arrow-right">{{ __('Enviar Ticket') }}</x-button>
             </div>
         </form>
     </x-panel>

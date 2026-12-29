@@ -95,7 +95,7 @@ class GuildModeration
             $g->locked_at = $profile?->locked_at;
             $g->locked_reason = $profile?->locked_reason;
             $g->members = (int) $g->members;
-            $g->profile_parts = array_keys(array_filter(['Logo' => $g->logo, 'Description' => $g->description, 'Message' => trim((string) $g->motd)]));
+            $g->profile_parts = array_keys(array_filter(['Logo' => $g->logo, 'Descrição' => $g->description, 'Mensagem' => trim((string) $g->motd)]));
         });
     }
 }

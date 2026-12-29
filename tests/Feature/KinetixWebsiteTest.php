@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Canary\Account;
 use App\Support\KinetixConfig;
 use App\Support\KinetixPlayerStats;
+use App\Support\Worlds;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -20,6 +21,7 @@ class KinetixWebsiteTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        config(['app.locale' => 'en']);
         $this->path = tempnam(sys_get_temp_dir(), 'kinetix');
         file_put_contents($this->path, <<<'TOML'
 [world]
@@ -39,7 +41,7 @@ experience = [
     { rate = 5, level = 1 },
 ]
 TOML);
-        config(['ot.kinetix_config' => $this->path, 'ot.client.auth_type' => 'session']);
+        config(['ot.worlds.kinetix_config' => $this->path, 'ot.client.auth_type' => 'session']);
         Schema::connection('canary')->create('characters', function (Blueprint $table): void {
             $table->unsignedInteger('id')->primary();
             $table->unsignedInteger('account_id');
@@ -62,8 +64,8 @@ TOML);
 
     public function test_native_config_uses_actual_rates_and_pvp_type(): void
     {
-        $settings = KinetixConfig::read();
-        $this->assertSame([1 => 5.0, 100 => 2.0], $settings['experience']);
+        $stages = KinetixConfig::rates(Worlds::default())['stages'];
+        $this->assertSame([[1, 5.0], [100, 2.0]], array_map(fn (array $s) => [$s['from'], $s['multiplier']], $stages));
         $this->get('/serverinfo')->assertOk()->assertSee('Optional PvP')
             ->assertSee('2.5x')->assertSee('3x')->assertSee('1.5x')->assertSee('4x')->assertSee('1.25x')
             ->assertSee('5x')->assertSee('2x')->assertDontSee('is not configured')->assertDontSee('Beginner experience bonus');
@@ -79,14 +81,14 @@ TOML);
         $db->table('character_skills')->insert(['character_id' => $id, 'skill' => 3, 'level' => 99, 'tries' => 123]);
         $this->actingAs($account)->get('/account')->assertOk()->assertSee('Native Knight')->assertSee('Elite Knight')->assertSee('100');
         $this->get('/characters?name=Native+Knight')->assertOk()->assertSee('Elite Knight')->assertSee('100');
-        $this->get('/highscores?category=experience')->assertOk()->assertSee('Native Knight')->assertSee('15,694,800');
+        $this->get('/highscores?category=experience')->assertOk()->assertSee('Native Knight')->assertSee('15.694.800');
         $this->get('/highscores?category=sword')->assertOk()->assertSee('99');
         $this->postJson('/api/login', ['type' => 'login', 'email' => 'native@example.com', 'password' => 'testpassword'])
             ->assertOk()->assertJsonPath('playdata.characters.0.level', 100)->assertJsonPath('playdata.characters.0.vocation', 'Elite Knight');
         $this->assertSame(1, (int) $db->table('players')->where('id', $new)->value('level'));
         $this->assertSame(123, (int) $db->table('players')->where('id', $id)->value('skill_sword_tries'));
         $db->table('characters')->where('id', $id)->update(['experience' => 15694799, 'vocation' => 4]);
-        $this->get('/highscores?category=experience')->assertOk()->assertSee('15,694,799')->assertSee('Knight');
+        $this->get('/highscores?category=experience')->assertOk()->assertSee('15.694.799')->assertSee('Knight');
         $this->assertSame(99, (int) $db->table('players')->where('id', $id)->value('level'));
         $this->assertSame(4, (int) $db->table('players')->where('id', $id)->value('vocation'));
         $this->assertSame(15694799, (int) $db->table('characters')->where('id', $id)->value('experience'));

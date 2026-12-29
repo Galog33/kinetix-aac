@@ -5,15 +5,15 @@
 @php
     $routeName = ['current' => 'bazaar', 'history' => 'bazaar.history', 'mine' => 'bazaar.mine', 'bids' => 'bazaar.bids', 'watched' => 'bazaar.watched'][$tab];
     $panelIcon = ['current' => 'gavel', 'history' => 'history', 'mine' => 'store', 'bids' => 'gavel', 'watched' => 'star'][$tab];
-    $date = fn ($d) => $d->translatedFormat('M d, Y, H:i');
+    $date = fn ($d) => $d->translatedFormat('d \d\e M. \d\e Y, H:i');
     $isHistory = $tab === 'history';
     $showFilters = in_array($tab, ['current', 'history', 'watched'], true);
     $showSearch = $tab !== 'watched';
     $empty = [
-        'bids' => ['gavel', 'You haven\'t bid yet.', true],
-        'mine' => ['store', 'You haven\'t had character auctions in the last 30 days.', false],
-        'watched' => ['star', 'You\'re still not watching any auctions.', true],
-    ][$tab] ?? ['search-x', 'No auction found.', false];
+        'bids' => ['gavel', __('Você ainda não deu nenhum lance.'), true],
+        'mine' => ['store', __('Você não tem leilões de personagens nos últimos 30 dias.'), false],
+        'watched' => ['star', __('Você ainda não está observando nenhum leilão.'), true],
+    ][$tab] ?? ['search-x', __('Nenhum leilão encontrado.'), false];
     $world = $gameWorld->name;
     $statusLook = [3 => ['trophy', 'text-success'], 4 => ['circle-x', 'text-danger'], 5 => ['circle-x', 'text-danger'], 0 => ['calendar-clock', 'text-muted']];
 @endphp
@@ -24,10 +24,10 @@
         <p class="mb-3 text-xs">{{ $intro }}</p>
         @if ($tab === 'mine')
             <ul class="-mt-1 mb-3 list-disc pl-5 text-xs">
-                <li>They're about to start.</li>
-                <li>are currently in progress.</li>
-                <li>have been successfully completed recently</li>
-                <li>foram cancelados recentemente</li>
+                <li>{{ __('estão prestes a começar') }}</li>
+                <li>{{ __('estão atualmente em andamento') }}</li>
+                <li>{{ __('foram finalizados com sucesso recentemente') }}</li>
+                <li>{{ __('foram cancelados recentemente') }}</li>
             </ul>
         @endif
 
@@ -41,43 +41,43 @@
                     @endforeach
                 </div>
                 <div class="flex items-center gap-3">
-                    <a href="{{ route($routeName) }}" class="rt-link inline-flex items-center gap-1 text-[11px]"><x-icon name="rotate-ccw" class="w-3 h-3" />Clear Filters</a>
-                    <x-button size="sm">Apply</x-button>
+                    <a href="{{ route($routeName) }}" class="rt-link inline-flex items-center gap-1 text-[11px]"><x-icon name="rotate-ccw" class="w-3 h-3" />{{ __('Limpar filtros') }}</a>
+                    <x-button size="sm">{{ __('Aplicar') }}</x-button>
                 </div>
             </div>
 
             <div class="space-y-2 py-3" data-filter-pane="general" @if ($f['tab'] !== 'general') hidden @endif>
                 <div class="bz-frow">
-                    <label for="bz-world">Worlds:</label>
+                    <label for="bz-world">{{ __('Mundos:') }}</label>
                     <div class="flex gap-2">
                         <x-select id="bz-world" name="world" class="min-w-0 flex-1 sm:max-w-56">
-                            <option value="">All Worlds</option>
+                            <option value="">{{ __('Todos os Mundos') }}</option>
                             <option value="{{ $world }}" @selected($f['world'] === $world)>{{ $world }}</option>
                         </x-select>
                         @if ($tab === 'current')
-                            <x-select name="pvp" aria-label="PvP Type" class="min-w-0 flex-1 sm:max-w-40">
-                                <option value="">(all PvP types)</option>
+                            <x-select name="pvp" aria-label="{{ __('Tipo de PvP') }}" class="min-w-0 flex-1 sm:max-w-40">
+                                <option value="">{{ __('(todos os tipos de PvP)') }}</option>
                                 @foreach (\App\Support\Bazaar::PVP_TYPES as $type)<option value="{{ $type }}" @selected($f['pvp'] === $type)>{{ $type }}</option>@endforeach
                             </x-select>
                         @endif
                     </div>
                 </div>
                 <div class="bz-frow">
-                    <label for="bz-voc">Vocations:</label>
+                    <label for="bz-voc">{{ __('Vocações:') }}</label>
                     <x-select id="bz-voc" name="vocation" class="sm:max-w-56">
-                        <option value="">All Vocations</option>
+                        <option value="">{{ __('Todas as Vocações') }}</option>
                         @foreach (\App\Support\Bazaar::VOCATIONS as $id => [$label])<option value="{{ $id }}" @selected($f['vocation'] === $id)>{{ $label }}</option>@endforeach
                     </x-select>
                 </div>
-                <x-bazaar.range label="Level" name="level" :min="$f['level_min']" :max="$f['level_max']" />
-                <x-bazaar.range label="Current bid" name="bid" :min="$f['bid_min']" :max="$f['bid_max']" />
+                <x-bazaar.range label="{{ __('Nível') }}" name="level" :min="$f['level_min']" :max="$f['level_max']" />
+                <x-bazaar.range label="{{ __('Lance atual') }}" name="bid" :min="$f['bid_min']" :max="$f['bid_max']" />
                 <div class="bz-frow">
-                    <label for="bz-sort">Sort by:</label>
+                    <label for="bz-sort">{{ __('Ordenar por:') }}</label>
                     <div class="flex gap-2">
                         <x-select id="bz-sort" name="sort" class="min-w-0 flex-1 sm:max-w-40">@foreach (\App\Support\Bazaar::SORTS as $k => $l)<option value="{{ $k }}" @selected($f['sort'] === $k)>{{ $l }}</option>@endforeach</x-select>
-                        <x-select name="dir" aria-label="Direction" class="min-w-0 flex-1 sm:max-w-44">
-                            <option value="asc" @selected($f['dir'] === 'asc')>smaller / older</option>
-                            <option value="desc" @selected($f['dir'] === 'desc')>largest / most recent</option>
+                        <x-select name="dir" aria-label="{{ __('Direção') }}" class="min-w-0 flex-1 sm:max-w-44">
+                            <option value="asc" @selected($f['dir'] === 'asc')>{{ __('menor / mais antigo') }}</option>
+                            <option value="desc" @selected($f['dir'] === 'desc')>{{ __('maior / mais recente') }}</option>
                         </x-select>
                     </div>
                 </div>
@@ -88,35 +88,35 @@
                     <label for="bz-skill">Skill:</label>
                     <div class="flex flex-wrap items-center gap-2">
                         <x-select id="bz-skill" name="skill" class="w-44" data-enables="[data-skill-range]">
-                            <option value="">(no type of skill)</option>
+                            <option value="">{{ __('(sem tipo de skill)') }}</option>
                             @foreach (\App\Support\Bazaar::SKILLS as $key => [$label])<option value="{{ $key }}" @selected($f['skill'] === $key)>{{ $label }}</option>@endforeach
                         </x-select>
-                        <x-input name="skill_min" type="number" min="0" :value="$f['skill_min']" placeholder="Min" aria-label="Minimal Skills" class="w-28" data-skill-range :disabled="! $f['skill']" />
+                        <x-input name="skill_min" type="number" min="0" :value="$f['skill_min']" placeholder="{{ __('Mín') }}" aria-label="{{ __('Skill mínima') }}" class="w-28" data-skill-range :disabled="! $f['skill']" />
                         <span>-</span>
-                        <x-input name="skill_max" type="number" min="0" :value="$f['skill_max']" placeholder="Max" aria-label="Maximum Skill" class="w-28" data-skill-range :disabled="! $f['skill']" />
+                        <x-input name="skill_max" type="number" min="0" :value="$f['skill_max']" placeholder="{{ __('Máx') }}" aria-label="{{ __('Skill máxima') }}" class="w-28" data-skill-range :disabled="! $f['skill']" />
                     </div>
                 </div>
-                <x-bazaar.range label="Magic Level" name="ml" :min="$f['ml_min']" :max="$f['ml_max']" />
+                <x-bazaar.range :label="__('Magic Level')" name="ml" :min="$f['ml_min']" :max="$f['ml_max']" />
             </div>
 
             <div class="space-y-2 py-3" data-filter-pane="extras" @if ($f['tab'] !== 'extras') hidden @endif>
-                <x-bazaar.range label="Charm Points" name="charm" :min="$f['charm_min']" :max="$f['charm_max']" />
-                <x-bazaar.range label="Boss Points" name="boss" :min="$f['boss_min']" :max="$f['boss_max']" />
+                <x-bazaar.range :label="__('Charm Points')" name="charm" :min="$f['charm_min']" :max="$f['charm_max']" />
+                <x-bazaar.range :label="__('Boss Points')" name="boss" :min="$f['boss_min']" :max="$f['boss_max']" />
             </div>
 
             <div class="space-y-3 border-t border-line pt-3">
                 @if ($showSearch)
                     <div class="bz-frow items-start">
-                        <label for="bz-search" class="pt-1.5">Search:</label>
+                        <label for="bz-search" class="pt-1.5">{{ __('Buscar:') }}</label>
                         <div class="space-y-1.5">
                             <div class="flex gap-2">
-                                <x-input id="bz-search" name="search" :value="$f['search']" maxlength="30" placeholder="Character Name" class="flex-1" />
-                                <x-button size="sm" icon="search">Search</x-button>
+                                <x-input id="bz-search" name="search" :value="$f['search']" maxlength="30" placeholder="{{ __('Nome do Personagem') }}" class="flex-1" />
+                                <x-button size="sm" icon="search">{{ __('Buscar') }}</x-button>
                             </div>
                             <div class="flex flex-wrap gap-4 text-link">
-                                <x-radio name="search_by" value="name" :checked="$f['search_by'] === 'name'">Character Name</x-radio>
+                                <x-radio name="search_by" value="name" :checked="$f['search_by'] === 'name'">{{ __('Nome do Personagem') }}</x-radio>
                                 @unless ($isHistory)
-                                    <x-radio name="search_by" value="item" :checked="$f['search_by'] === 'item'">Item Name</x-radio>
+                                    <x-radio name="search_by" value="item" :checked="$f['search_by'] === 'item'">{{ __('Nome do Item') }}</x-radio>
                                 @endunless
                             </div>
                         </div>
@@ -127,10 +127,10 @@
                         <label for="bz-status">Status:</label>
                         <div class="flex flex-wrap items-center gap-4">
                             <x-select id="bz-status" name="status" class="sm:max-w-40">
-                                <option value="">(all)</option>
+                                <option value="">{{ __('(todos)') }}</option>
                                 @foreach ($isHistory ? \App\Support\Bazaar::HISTORY_FILTERS : \App\Support\Bazaar::WATCHED_FILTERS as $k => [$l])<option value="{{ $k }}" @selected($f['status'] === $k)>{{ $l }}</option>@endforeach
                             </x-select>
-                            @if ($isHistory)<x-checkbox name="bought" :checked="$f['bought']">Purchased only</x-checkbox>@endif
+                            @if ($isHistory)<x-checkbox name="bought" :checked="$f['bought']">{{ __('Apenas comprados') }}</x-checkbox>@endif
                         </div>
                     </div>
                 @endif
@@ -140,10 +140,10 @@
 
         <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
             <x-filter-chips :filters="App\Support\Bazaar::activeFilters($f)" />
-            <p class="ml-auto text-[11px] text-muted">Results: <x-number :value="$auctions->total()" /></p>
+            <p class="ml-auto text-[11px] text-muted">{{ __('Resultados:') }} <x-number :value="$auctions->total()" /></p>
         </div>
         @if ($auctions->total() > 0)
-            <x-pagination :paginator="$auctions" label="auctions" />
+            <x-pagination :paginator="$auctions" label="{{ __('leilões') }}" />
         @endif
 
         <div id="bz-results" @class(['pt-1', 'border-t border-line' => $auctions->total() > 0])>
@@ -153,25 +153,25 @@
                     <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0">
                             <a href="{{ route('bazaar.show', $a->id) }}" class="text-sm font-bold rt-link">{{ $a->name }}</a>
-                            <p class="text-[11px] text-muted">Level: {{ $a->level }} . Vocation: {{ $a->vocation_name }} | {{ $a->sex_name }} . World: <a href="{{ route('worlds.show', $world) }}" class="rt-link">{{ $world }}</a></p>
+                            <p class="text-[11px] text-muted">{{ __('Nível:') }} {{ $a->level }} {{ __('| Vocação:') }} {{ $a->vocation_name }} | {{ $a->sex_name }} {{ __('| Mundo:') }} <a href="{{ route('worlds.show', $world) }}" class="rt-link">{{ $world }}</a></p>
                         </div>
                         <div class="flex shrink-0 items-center gap-1.5">
                             @if ($tab === 'watched')
                                 <form method="POST" action="{{ route('bazaar.watch', $a->id) }}">
                                     @csrf
-                                    <button class="acc-action text-coin" title="Remove from List" aria-label="Parar de observar {{ $a->name }}"><x-icon name="star" class="w-4 h-4 fill-current" /></button>
+                                    <button class="acc-action text-coin" title="{{ __('Remover da lista') }}" aria-label="{{ __('Parar de observar :name', ['name' => $a->name]) }}"><x-icon name="star" class="w-4 h-4 fill-current" /></button>
                                 </form>
-                                <a href="{{ route('bazaar.show', $a->id) }}" class="acc-action text-muted" title="View details" aria-label="View details for {{ $a->name }}"><x-icon name="eye" class="w-4 h-4" /></a>
+                                <a href="{{ route('bazaar.show', $a->id) }}" class="acc-action text-muted" title="{{ __('Ver detalhes') }}" aria-label="{{ __('Ver detalhes de :name', ['name' => $a->name]) }}"><x-icon name="eye" class="w-4 h-4" /></a>
                             @elseif ($a->open)
-                                <x-button size="sm" icon="scan-eye" :href="route('bazaar.show', $a->id)">Resumo</x-button>
+                                <x-button size="sm" icon="scan-eye" :href="route('bazaar.show', $a->id)">{{ __('Resumo') }}</x-button>
                                 @auth
                                     <form method="POST" action="{{ route('bazaar.watch', $a->id) }}">
                                         @csrf
-                                        <button @class(['bz-watch', 'is-on' => $a->watched]) title="{{ $a->watched ? 'Remove from bookmarks' : 'Add to Bookmarks' }}" aria-label="{{ $a->watched ? 'Remove from bookmarks' : 'Add to Bookmarks' }}"><x-icon name="star" class="w-4 h-4" /></button>
+                                        <button @class(['bz-watch', 'is-on' => $a->watched]) title="{{ $a->watched ? __('Remover dos favoritos') : __('Adicionar aos favoritos') }}" aria-label="{{ $a->watched ? __('Remover dos favoritos') : __('Adicionar aos favoritos') }}"><x-icon name="star" class="w-4 h-4" /></button>
                                     </form>
                                 @endauth
                             @else
-                                <a href="{{ route('bazaar.show', $a->id) }}" class="acc-action text-muted" title="View details" aria-label="View details for {{ $a->name }}"><x-icon name="eye" class="w-4 h-4" /></a>
+                                <a href="{{ route('bazaar.show', $a->id) }}" class="acc-action text-muted" title="{{ __('Ver detalhes') }}" aria-label="{{ __('Ver detalhes de :name', ['name' => $a->name]) }}"><x-icon name="eye" class="w-4 h-4" /></a>
                             @endif
                         </div>
                     </div>
@@ -188,23 +188,23 @@
                             @endfor
                         </div>
                         <dl class="bz-summary flex-1">
-                            <dt>Start of Auction:</dt><dd>{{ $date($a->start) }}</dd>
+                            <dt>{{ __('Início do Leilão:') }}</dt><dd>{{ $date($a->start) }}</dd>
                             @if ($a->open || (int) $a->status === 0)
-                                <dt>Remaining Time:</dt><dd><strong><x-countdown :until="$a->end" /></strong><span class="block text-[10px] text-muted">{{ $date($a->end) }}</span></dd>
-                                <dt>{{ $a->current_bid > 0 ? 'Current Bid:' : 'Minimum Bid:' }}</dt><dd class="inline-flex items-center justify-end gap-1 font-bold"><x-number :value="$a->bid_value" /><x-coin /></dd>
+                                <dt>{{ __('Tempo Restante:') }}</dt><dd><strong><x-countdown :until="$a->end" /></strong><span class="block text-[10px] text-muted">{{ $date($a->end) }}</span></dd>
+                                <dt>{{ $a->current_bid > 0 ? __('Lance Atual:') : __('Lance Mínimo:') }}</dt><dd class="inline-flex items-center justify-end gap-1 font-bold"><x-number :value="$a->bid_value" /><x-coin /></dd>
                             @else
-                                <dt>End of Auction:</dt><dd>{{ $date($a->end) }}</dd>
-                                <dt>{{ $a->current_bid > 0 ? 'Lance Vencedor:' : 'Minimum Bid:' }}</dt><dd @class(['inline-flex items-center justify-end gap-1 font-bold', 'text-danger' => $a->current_bid > 0])><x-number :value="$a->bid_value" /><x-coin /></dd>
+                                <dt>{{ __('Fim do Leilão:') }}</dt><dd>{{ $date($a->end) }}</dd>
+                                <dt>{{ $a->current_bid > 0 ? __('Lance Vencedor:') : __('Lance Mínimo:') }}</dt><dd @class(['inline-flex items-center justify-end gap-1 font-bold', 'text-danger' => $a->current_bid > 0])><x-number :value="$a->bid_value" /><x-coin /></dd>
                             @endif
                             @if ($tab === 'bids')
-                                <dt>My Bid Limit:</dt><dd><x-number :value="$a->my_limit" /> @if ((int) $a->bidder_account_id === auth()->id())<span class="text-[10px] font-semibold text-success">({{ $a->open ? 'vencendo' : 'vencedor' }})</span>@else<span class="text-[10px] text-danger">(superado)</span>@endif</dd>
+                                <dt>{{ __('Meu Limite de Lance:') }}</dt><dd><x-number :value="$a->my_limit" /> @if ((int) $a->bidder_account_id === auth()->id())<span class="text-[10px] font-semibold text-success">({{ $a->open ? __('vencendo') : __('vencedor') }})</span>@else<span class="text-[10px] text-danger">{{ __('(superado)') }}</span>@endif</dd>
                             @endif
                         </dl>
                         @if ($a->open)
                             @if ((int) $a->seller_account_id !== auth()->id())
                                 <form method="GET" action="{{ route('bazaar.bid', $a->id) }}" class="bz-bid">
-                                    <x-input name="amount" type="number" min="{{ $a->min_bid }}" placeholder="{{ App\Support\DisplayNumber::format($a->min_bid) }}" aria-label="Dar Lance: {{ $a->name }}" />
-                                    <x-button size="sm" block>Dar Lance</x-button>
+                                    <x-input name="amount" type="number" min="{{ $a->min_bid }}" placeholder="{{ App\Support\DisplayNumber::format($a->min_bid) }}" :aria-label="__('Dar Lance: :name', ['name' => $a->name])" />
+                                    <x-button size="sm" block>{{ __('Dar Lance') }}</x-button>
                                 </form>
                             @endif
                         @else
@@ -228,10 +228,10 @@
                 <div class="py-10 text-center text-xs">
                     <x-icon :name="$empty[0]" class="mx-auto mb-3 w-10 h-10 text-muted opacity-60" />
                     <p>{{ $empty[1] }}</p>
-                    @if ($empty[2])<x-button size="sm" :href="route('bazaar')" class="mt-3">See Auctions</x-button>@endif
+                    @if ($empty[2])<x-button size="sm" :href="route('bazaar')" class="mt-3">{{ __('Ver Leilões') }}</x-button>@endif
                 </div>
             @endforelse
         </div>
-        @if ($auctions->count() > 5)<x-pagination :paginator="$auctions" label="auctions" />@endif
+        @if ($auctions->count() > 5)<x-pagination :paginator="$auctions" label="{{ __('leilões') }}" />@endif
     </x-panel>
 @endsection

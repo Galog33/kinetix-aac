@@ -19,19 +19,19 @@ class News extends Model
     public const CATEGORIES = ['updates' => 'Updates', 'events' => 'Events', 'community' => 'Community', 'guides' => 'Guides'];
 
     /** Tipos: notícia completa (página própria), item da lista "Últimas Atualizações" e dica do client (/hints). */
-    public const TYPES = ['article' => 'News', 'ticker' => 'Quick update', 'hint' => 'Client Tip'];
+    public const TYPES = ['article' => 'Notícia', 'ticker' => 'Atualização rápida', 'hint' => 'Dica do client'];
 
     /** Categorias do Compendium do OTClient (valor enviado ao client => nome no painel), na ordem do client. */
     public const COMPENDIUM = [
-        'MAJOR UPDATES' => 'Great updates',
-        'PLAYER GUIDE' => 'Player Guide',
-        'CLIENT FEATURES' => 'Client resources',
-        'USEFUL INFO' => 'Useful information',
-        'SUPPORT' => 'Support',
+        'MAJOR UPDATES' => 'Grandes atualizações',
+        'PLAYER GUIDE' => 'Guia do jogador',
+        'CLIENT FEATURES' => 'Recursos do client',
+        'USEFUL INFO' => 'Informações úteis',
+        'SUPPORT' => 'Suporte',
     ];
 
     /** Situação no painel (ver status()). */
-    public const STATUSES = ['draft' => 'Draft', 'scheduled' => 'Scheduled', 'published' => 'Published'];
+    public const STATUSES = ['draft' => 'Rascunho', 'scheduled' => 'Agendada', 'published' => 'Publicada'];
 
     protected $table = 'news';
 
@@ -169,7 +169,7 @@ class News extends Model
     /** "05 de dez. de 2026" */
     public function shortDate(): string
     {
-        return $this->published_at->locale('en')->translatedFormat('M j, Y');
+        return $this->published_at->locale('pt_BR')->translatedFormat('d \d\e M. \d\e Y');
     }
 
     /** Linha da lista "Últimas Atualizações": "[Título] - texto" (resumo pode ter HTML). */

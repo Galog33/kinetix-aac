@@ -79,7 +79,7 @@ class ItemSearchTest extends TestCase
 
         $response = $this->actingAs($this->staff())->get(route('admin.items', ['q' => 'Gold Coin']))->assertOk();
 
-        $response->assertSeeInOrder(['gold coin', 'Rich Knight', '51', '100', '7', '1,000', '1,158', 'Poor Druid', '3']);
+        $response->assertSeeInOrder(['gold coin', 'Rich Knight', '51', '100', '7', '1.000', '1.158', 'Poor Druid', '3']);
         $response->assertSee('Item #3031, #3032')->assertDontSee('Gone Char');
         $this->assertSame(2, $response->viewData('result')['characters']);
         $this->assertSame(1161, $response->viewData('result')['units']);
@@ -91,15 +91,15 @@ class ItemSearchTest extends TestCase
         $this->actingAs($this->staff());
 
         $this->get(route('admin.items', ['q' => 'coin']))->assertOk()
-            ->assertSee('Which one of these items?')->assertSeeInOrder(['gold coin', 'crystal coin']);
+            ->assertSee('Qual destes itens?')->assertSeeInOrder(['gold coin', 'crystal coin']);
         $this->get(route('admin.items', ['q' => 'haste']))->assertOk()
-            ->assertSee('boots of haste')->assertSee('No character has this item.');
+            ->assertSee('boots of haste')->assertSee('Nenhum personagem tem este item.');
         $this->get(route('admin.items', ['q' => 'dragon']))->assertOk()
-            ->assertSeeText('No items with "dragon" in the name.');
+            ->assertSeeText('Nenhum item com "dragon" no nome.');
 
         config(['ot.worlds.list' => [['id' => 1, 'slug' => 'auroria', 'name' => 'Auroria']]]);
         $this->get(route('admin.items', ['q' => '3366']))->assertOk()
-            ->assertSee('server items.xml')->assertSee('Item #3366');
+            ->assertSee('items.xml do servidor')->assertSee('Item #3366');
     }
 
     public function test_requires_permission_to_view_players_of_the_world(): void

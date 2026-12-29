@@ -1,32 +1,32 @@
 @extends('layouts.app')
 
-@section('title', 'Bans')
+@section('title', __('Banimentos'))
 
 @php
-    $fmt = fn ($ts) => \Illuminate\Support\Carbon::createFromTimestamp($ts)->setTimezone(config('app.timezone'))->locale('en')->translatedFormat('M j, Y, H:i');
+    $fmt = fn ($ts) => \Illuminate\Support\Carbon::createFromTimestamp($ts)->setTimezone(config('app.timezone'))->locale('pt_BR')->translatedFormat('j \d\e M. \d\e Y, H:i');
 @endphp
 
 @section('content')
-    <x-panel title="Bans" icon="shield">
+    <x-panel title="{{ __('Banimentos') }}" icon="shield">
         <div class="max-w-xs">
-            <label class="block text-xs text-muted mb-1">World</label>
-            <x-select disabled title="The server has a single world"><option>{{ $gameWorld->name }}</option></x-select>
+            <label class="block text-xs text-muted mb-1">{{ __('Mundo') }}</label>
+            <x-select disabled title="{{ __('O servidor tem um único mundo') }}"><option>{{ $gameWorld->name }}</option></x-select>
         </div>
-        <p class="mt-3 text-xs">Total de bans ativos: <strong><x-number :value="$total" /></strong></p>
-        <p class="text-[10px] text-muted">Last updated: <x-date :value="$updated" format="d/m/Y, H:i:s" /></p>
+        <p class="mt-3 text-xs">{{ __('Total de bans ativos:') }} <strong><x-number :value="$total" /></strong></p>
+        <p class="text-[10px] text-muted">{{ __('Última atualização:') }} <x-date :value="$updated" format="d/m/Y, H:i:s" /></p>
     </x-panel>
 
     <div class="pb-body"><div class="pb-content">
         @if ($bans->isEmpty())
-            <x-empty>No active bans.</x-empty>
+            <x-empty>{{ __('Nenhum banimento ativo.') }}</x-empty>
         @else
             <x-table scroll>
                     <thead>
                         <tr>
-                            <th>Character</th>
-                            <th>Reason</th>
-                            <th class="whitespace-nowrap">Banned</th>
-                            <th class="whitespace-nowrap">Exhale</th>
+                            <th>{{ __('Personagem') }}</th>
+                            <th>{{ __('Motivo') }}</th>
+                            <th class="whitespace-nowrap">{{ __('Banido') }}</th>
+                            <th class="whitespace-nowrap">{{ __('Expira') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -41,6 +41,6 @@
                     </tbody>
                 </x-table>
         @endif
-        <x-pagination :paginator="$bans" label="bans" />
+        <x-pagination :paginator="$bans" label="{{ __('banimentos') }}" />
     </div></div>
 @endsection

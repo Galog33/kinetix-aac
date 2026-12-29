@@ -21,8 +21,8 @@ class DisplayDate
         'date' => 'd/m/Y',
         'day' => 'd/m',
         'time' => 'H:i',
-        'long' => 'M j, Y',
-        'long-time' => 'M d, Y, H:i',
+        'long' => 'd \d\e M. \d\e Y',
+        'long-time' => 'd \d\e M. \d\e Y, H:i',
         'month' => 'F \d\e Y',
     ];
 
@@ -41,7 +41,7 @@ class DisplayDate
             default => Carbon::parse($value),
         };
 
-        return $date->setTimezone(config('app.timezone'))->locale('en');
+        return $date->setTimezone(config('app.timezone'))->locale('pt_BR');
     }
 
     public static function format(CarbonInterface $date, string $format = 'datetime'): string

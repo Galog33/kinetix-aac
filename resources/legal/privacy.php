@@ -1,15 +1,15 @@
 <?php
 
 return [
-    'title' => 'Privacy Policy',
-    'description' => 'What data we store and how they are used',
+    'title' => 'Política de Privacidade',
+    'description' => 'Quais dados guardamos e como são usados',
     'icon' => 'lock',
-    'intro' => "This policy explains what personal data {$server} holds and why, according to the General Data Protection Act (LGPD).",
+    'intro' => "Esta política explica quais dados pessoais o {$server} guarda e por quê, conforme a Lei Geral de Proteção de Dados (LGPD).",
     'sections' => [
-        ['title' => 'Data We Save', 'body' => '<ul><li><strong>Account:</strong> account name, e-mail, password (protected only in encrypted format) and creation date.</li><li><strong>Access:</strong> IP address, date and time of logins and open sessions, for account security.</li><li><strong>Game:</strong> characters, progress, deaths, guilds and ticket messages.</li><li><strong>Connections:</strong> if you link Google, Discord or Twitch, we save the identifier and the name of that account.</li><li><strong>Purchases:</strong> What was purchased, value and date. Payment data gets Stripe.</li></ul>'],
-        ['title' => 'What We Use', 'body' => '<p>To keep your account running, regain access, protect against hacks and cheats, deliver purchases, respond tickets and show the public information of the game (rankings, character page, guilds). We do not sell your data.</p>'],
-        ['title' => 'What Public Is', 'body' => '<p>Name, level, vocation, guild, deaths and other account characters (less than those marked as hidden) appear on the public pages of the site. E-mail and IP are never shown.</p>'],
-        ['title' => 'Your Rights', 'body' => '<p>You can view and fix your data on your account page, unlink external accounts and ask for account deletion. For other orders, open a ticket in the Account category.</p>'],
-        ['title' => 'Cookies', 'body' => '<p>See our <a href="'.route('legal.show', 'cookies').'" class="rt-link">Cookie Policy</a>.</p>'],
+        ['title' => 'Dados que Guardamos', 'body' => '<ul><li><strong>Conta:</strong> nome da conta, e-mail, senha (guardada só em formato criptografado) e data de criação.</li><li><strong>Acesso:</strong> endereço IP, data e hora dos logins e sessões abertas, para a segurança da conta.</li><li><strong>Jogo:</strong> personagens, progresso, mortes, guildas e mensagens de tickets.</li><li><strong>Conexões:</strong> se você vincular Google, Discord ou Twitch, guardamos o identificador e o nome dessa conta.</li><li><strong>Compras:</strong> o que foi comprado, valor e data. Os dados de pagamento ficam com o Stripe.</li></ul>'],
+        ['title' => 'Para que Usamos', 'body' => '<p>Para manter sua conta funcionando, recuperar o acesso, proteger contra invasões e trapaças, entregar compras, responder tickets e mostrar as informações públicas do jogo (rankings, página do personagem, guildas). Não vendemos seus dados.</p>'],
+        ['title' => 'O que é Público', 'body' => '<p>Nome, nível, vocação, guilda, mortes e os outros personagens da conta (menos os marcados como ocultos) aparecem nas páginas públicas do site. E-mail e IP nunca são mostrados.</p>'],
+        ['title' => 'Seus Direitos', 'body' => '<p>Você pode ver e corrigir seus dados na página da sua conta, desvincular contas externas e pedir a exclusão da conta. Para outros pedidos, abra um ticket na categoria Conta.</p>'],
+        ['title' => 'Cookies', 'body' => '<p>Veja a <a href="'.route('legal.show', 'cookies').'" class="rt-link">Política de Cookies</a>.</p>'],
     ],
 ];

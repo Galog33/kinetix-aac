@@ -45,7 +45,7 @@ class Shop
         }
         foreach (config('ot.shop.vip', []) as $p) {
             if ($p['id'] === $id) {
-                return ['type' => 'vip', 'id' => $id, 'name' => "{$p['days']} VIP days", 'coins' => 0, 'days' => (int) $p['days'], 'price' => (int) $p['price']];
+                return ['type' => 'vip', 'id' => $id, 'name' => "{$p['days']} dias de VIP", 'coins' => 0, 'days' => (int) $p['days'], 'price' => (int) $p['price']];
             }
         }
 
@@ -126,7 +126,7 @@ class Shop
         $res = $req->send($method, self::API.$path, ['form_params' => $params]);
         if ($res->failed()) {
             Log::warning('Stripe API error', ['path' => $path, 'status' => $res->status(), 'error' => $res->json('error.message')]);
-            throw new RuntimeException('Couldn\'t talk to Stripe.');
+            throw new RuntimeException('Não foi possível falar com o Stripe. Tente de novo em instantes.');
         }
 
         return $res->json();
@@ -279,19 +279,19 @@ class Shop
         $order = self::orderForDispute($dispute);
         $order?->update(['disputed_at' => now()]);
         $amount = self::money((int) ($dispute['amount'] ?? 0), $dispute['currency'] ?? null);
-        $reason = (string) ($dispute['reason'] ?? 'not reported');
+        $reason = (string) ($dispute['reason'] ?? 'não informado');
 
         FraudAlert::raise('dispute', 'dispute:'.($dispute['id'] ?? $dispute['charge'] ?? '?'), $order?->account_id, 'danger',
-            $order ? "Pagamento do pedido #{$order->id} contestado no banco ({$amount})" : "Disputed payment in Stripe without a request found ( {$amount} )",
+            $order ? "Pagamento do pedido #{$order->id} contestado no banco ({$amount})" : "Pagamento contestado no Stripe sem pedido achado ({$amount})",
             array_filter(['Pedido' => $order ? "#{$order->id} {$order->product_name}" : null, 'Coins do pedido' => $order?->coins,
-                'Bank reason' => $reason, 'Stripe charge' => $dispute['charge'] ?? null]));
+                'Motivo dado pelo banco' => $reason, 'Cobrança no Stripe' => $dispute['charge'] ?? null]));
 
         if ($order && config('ot.fraud.freeze_on_dispute') && ! AccountFreeze::activeFor($order->account_id) && ($account = Account::find($order->account_id))) {
             AccountFreezes::freeze($account, [
                 'level' => 'economy',
-                'reason' => "Stripe payment dispute (order #{$order->id}, reason: {$reason})",
-                'player_message' => "Hello! Payment for order #{$order->id} was disputed with the bank or card issuer. "
-                    .'While this is being analyzed, your account value actions are blocked. If the contest was a mistake, answer this ticket.',
+                'reason' => "Contestação de pagamento no Stripe (pedido #{$order->id}, motivo: {$reason})",
+                'player_message' => "Olá! O pagamento do pedido #{$order->id} foi contestado junto ao banco ou à operadora do cartão. "
+                    .'Enquanto isso é analisado, as ações de valor da sua conta ficam bloqueadas. Se a contestação foi um engano, responda este ticket.',
                 'review_days' => 7,
             ]);
         }
@@ -338,7 +338,7 @@ class Shop
         }
         $order = ShopOrder::create([
             'account_id' => $sub->account_id, 'product_type' => 'subscription', 'product_id' => $plan['id'],
-            'product_name' => $plan['name'].' (renewal)', 'coins' => $plan['coins'], 'vip_days' => $plan['days'],
+            'product_name' => $plan['name'].' (renovação)', 'coins' => $plan['coins'], 'vip_days' => $plan['days'],
             'amount' => (int) ($invoice['amount_paid'] ?? 0), 'currency' => strtolower($invoice['currency'] ?? config('ot.shop.currency')),
             'stripe_subscription_id' => $subId, 'stripe_invoice_id' => $invoice['id'],
             'stripe_payment_intent_id' => is_string($invoice['payment_intent'] ?? null) ? $invoice['payment_intent'] : null,

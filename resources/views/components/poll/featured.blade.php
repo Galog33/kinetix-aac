@@ -8,21 +8,21 @@
 
     <x-poll.featured :poll="$featuredPoll" :voted="$featuredVoted" />
 --}}
-<x-panel title="Featured poll" icon="vote" {{ $attributes }}>
+<x-panel title="{{ __('Enquete em destaque') }}" icon="vote" {{ $attributes }}>
     <div class="flex flex-wrap items-center gap-3">
         <div class="min-w-0 flex-1">
             <a href="{{ route('polls.show', $poll) }}" class="text-sm font-bold text-link">{{ $poll->title }}</a>
             <p class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted">
                 <span>{{ $poll->timeLabel() }}</span>
-                <span>• <x-number :value="$poll->voters_count ?? $poll->voterCount()" /> votes</span>
+                <span>• <x-number :value="$poll->voters_count ?? $poll->voterCount()" /> {{ __('votos') }}</span>
                 @if ($poll->type !== 'single')<x-badge variant="info" soft>{{ $poll->typeLabel() }}</x-badge>@endif
                 @if ($poll->rewardLabel())<x-badge variant="gold" soft icon="gift">{{ $poll->rewardLabel() }}</x-badge>@endif
             </p>
         </div>
         @if ($voted)
-            <x-button variant="secondary" size="sm" :href="route('polls.show', $poll)" icon="check">You've already voted</x-button>
+            <x-button variant="secondary" size="sm" :href="route('polls.show', $poll)" icon="check">{{ __('Você já votou') }}</x-button>
         @else
-            <x-button variant="success" size="sm" :href="route('polls.show', $poll)" icon="vote">{{ $poll->type === 'quiz' ? 'Reply' : 'Vote' }}</x-button>
+            <x-button variant="success" size="sm" :href="route('polls.show', $poll)" icon="vote">{{ $poll->type === 'quiz' ? __('Responder') : __('Votar') }}</x-button>
         @endif
     </div>
 </x-panel>

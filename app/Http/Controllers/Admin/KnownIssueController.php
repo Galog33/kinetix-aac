@@ -34,7 +34,7 @@ class KnownIssueController extends Controller
         $issue = KnownIssue::create($this->validated($request) + ['created_by' => $request->user()->id]);
         $this->audit('issue.create', $issue);
 
-        return redirect()->route('admin.known-issues')->with('status', 'Problem published in support.');
+        return redirect()->route('admin.known-issues')->with('status', 'Problema publicado no suporte.');
     }
 
     public function update(Request $request, KnownIssue $issue): RedirectResponse
@@ -42,17 +42,17 @@ class KnownIssueController extends Controller
         $issue->update($this->validated($request));
         $this->audit('issue.update', $issue);
 
-        return redirect()->route('admin.known-issues')->with('status', 'Problem up-to-date.');
+        return redirect()->route('admin.known-issues')->with('status', 'Problema atualizado.');
     }
 
     /** Marca como resolvido e responde todos os tickets em andamento ligados a ele. */
     public function resolve(Request $request, KnownIssue $issue): RedirectResponse
     {
         abort_if($issue->isResolved(), 403);
-        $data = $request->validate(['message' => ['nullable', 'string', 'max:2000']], [], ['message' => 'message']);
+        $data = $request->validate(['message' => ['nullable', 'string', 'max:2000']], [], ['message' => 'mensagem']);
 
         $body = "O problema \"{$issue->title}\" foi corrigido.".(filled($data['message'] ?? null) ? "\n\n".trim($data['message']) : '')
-            ."\n \n If it still happens to you, answer this ticket.";
+            ."\n\nSe ainda acontecer com você, responda este ticket.";
         $tickets = $issue->tickets()->notClosed()->get();
 
         DB::transaction(function () use ($issue, $tickets, $body, $request) {
@@ -73,7 +73,7 @@ class KnownIssueController extends Controller
         $this->audit('issue.delete', $issue);
         $issue->delete();
 
-        return redirect()->route('admin.known-issues')->with('status', 'Problem excluded.');
+        return redirect()->route('admin.known-issues')->with('status', 'Problema excluído.');
     }
 
     /** @return array{title: string, body: string, category: ?string} */

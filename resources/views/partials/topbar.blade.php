@@ -17,9 +17,14 @@
             <span class="tb-onlineLabel tb-labelHideOnMobile">Online</span>
         </a>
         <div class="tb-separator tb-hideOnMobile"></div>
-        <span class="flex items-center gap-1 px-1 py-0.5 rounded bg-accent ring-1 ring-white/30" title="English" aria-label="Website language: English">
-            <x-flag code="en" />
-            <span class="hidden sm:inline">EN</span>
-        </span>
+        <form method="POST" action="{{ route('language.update') }}" class="flex items-center gap-0.5" aria-label="{{ __('Idioma') }}">
+            @csrf
+            @foreach (['en' => ['en', 'English'], 'pt_BR' => ['pt', 'Português']] as $locale => [$flag, $label])
+                <button type="submit" name="locale" value="{{ $locale }}" aria-label="{{ $label }}" data-tooltip="{{ $label }}" aria-pressed="{{ app()->getLocale() === $locale ? 'true' : 'false' }}"
+                    @class(['px-1 py-0.5 rounded transition-colors', 'bg-accent ring-1 ring-white/30' => app()->getLocale() === $locale, 'opacity-60 hover:opacity-100' => app()->getLocale() !== $locale])>
+                    <x-flag :code="$flag" />
+                </button>
+            @endforeach
+        </form>
     </div>
 </div>

@@ -44,7 +44,7 @@ class SaveStaffMemberRequest extends FormRequest
      */
     public function messages(): array
     {
-        return ['worlds.required' => 'Mark at least one world, or leave "All the worlds" marked.'];
+        return ['worlds.required' => 'Marque pelo menos um mundo, ou deixe "Todos os mundos" marcado.'];
     }
 
     /** A conta encontrada pelo campo account (só ao adicionar). */
@@ -69,9 +69,9 @@ class SaveStaffMemberRequest extends FormRequest
         $this->foundAccount = AccountLookup::find((string) $value);
 
         if ($this->foundAccount === null) {
-            $fail('Account not found. Use the exact account number, name or email.');
+            $fail('Conta não encontrada. Use o número, o nome ou o e-mail exatos da conta.');
         } elseif (StaffMember::where('account_id', $this->foundAccount->id)->exists()) {
-            $fail("Account {$this->foundAccount->name} is already a staff member. Edit its role in the list.");
+            $fail("A conta {$this->foundAccount->name} já faz parte da equipe. Edite o cargo dela na lista.");
         }
     }
 }

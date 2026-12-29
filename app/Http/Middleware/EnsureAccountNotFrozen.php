@@ -17,7 +17,7 @@ class EnsureAccountNotFrozen
     {
         if ($request->user() && AccountFreeze::activeFor((int) $request->user()->id)) {
             return redirect()->route('account')
-                ->with('status', 'Your account is under review by the staff. This action is blocked until the analysis is complete.');
+                ->with('status', 'Sua conta está em análise pela equipe. Esta ação fica bloqueada até a análise terminar.');
         }
 
         return $next($request);

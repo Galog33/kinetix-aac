@@ -49,38 +49,38 @@ class GuildWarActionController extends Controller
 
         $enemy = Guilds::findByName(trim($data['enemy']));
         if (! $enemy) {
-            return back()->withInput()->withErrors(['enemy' => 'Guild not found.']);
+            return back()->withInput()->withErrors(['enemy' => 'Guilda não encontrada.']);
         }
         if ((int) $enemy->id === (int) $guild->id) {
-            return back()->withInput()->withErrors(['enemy' => 'Pick another guild.']);
+            return back()->withInput()->withErrors(['enemy' => 'Escolha outra guilda.']);
         }
         if (GuildWars::hasOpenWar($guild->id, $enemy->id)) {
-            return back()->withInput()->withErrors(['enemy' => "An active war or pending invitation already exists with {$enemy->name}."]);
+            return back()->withInput()->withErrors(['enemy' => "Já existe uma guerra ativa ou um convite pendente com {$enemy->name}."]);
         }
 
         GuildWars::declare($guild, $enemy, (int) $data['frags'], (int) $data['days']);
-        $this->log('war_declared', $guild->id, $guild->name, $enemy->id, $enemy->name, "{$data['frags']} frags, {$data['days']} days");
+        $this->log('war_declared', $guild->id, $guild->name, $enemy->id, $enemy->name, "{$data['frags']} frags, {$data['days']} dias");
 
-        return back()->with('status', "War declared against {$enemy->name}. Their leadership has ".GuildWars::INVITE_HOURS.' hours to respond.');
+        return back()->with('status', "Guerra declarada contra {$enemy->name}. A liderança deles tem ".GuildWars::INVITE_HOURS.' horas para responder.');
     }
 
     public function accept(string $name, int $war): RedirectResponse
     {
         [, $w] = $this->load($name, $war, 'guild2', GuildWars::INVITE);
         if ($w->expired) {
-            return back()->withErrors(['war' => 'This invitation has expired.']);
+            return back()->withErrors(['war' => 'Este convite expirou.']);
         }
         if (GuildWars::hasOpenWar($w->guild1, $w->guild2, activeOnly: true)) {
-            return back()->withErrors(['war' => "An active war already exists with {$w->name1}."]);
+            return back()->withErrors(['war' => "Já existe uma guerra ativa com {$w->name1}."]);
         }
 
         $now = now()->timestamp;
         if (! GuildWars::transition($w->id, GuildWars::INVITE, ['status' => GuildWars::ACTIVE, 'started' => $now, 'ended' => $now + $w->duration_days * 86400])) {
-            return back()->withErrors(['war' => 'This invitation has already been answered.']);
+            return back()->withErrors(['war' => 'Este convite já foi respondido.']);
         }
         $this->log('war_accepted', $w->guild2, $w->name2, $w->guild1, $w->name1);
 
-        return back()->with('status', "The war against {$w->name1} has begun. It takes effect in-game at the next login.");
+        return back()->with('status', "Guerra contra {$w->name1} começou. Ela vale no jogo para quem entrar a partir de agora.");
     }
 
     public function decline(string $name, int $war): RedirectResponse
@@ -106,9 +106,9 @@ class GuildWarActionController extends Controller
     public function surrender(Request $request, string $name, int $war): RedirectResponse
     {
         [$guild, $w] = $this->load($name, $war, null, GuildWars::ACTIVE);
-        $request->validate(['password' => ['required', 'string']], ['password.required' => 'Enter the account password to confirm.']);
+        $request->validate(['password' => ['required', 'string']], ['password.required' => 'Digite a senha da conta para confirmar.']);
         if (! $request->user()->checkPassword($request->input('password'))) {
-            return back()->withErrors(['surrender' => 'Incorrect password.']);
+            return back()->withErrors(['surrender' => 'Senha incorreta.']);
         }
 
         $mine = (int) $guild->id === $w->guild1;

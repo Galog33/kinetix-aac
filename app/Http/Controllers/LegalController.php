@@ -31,6 +31,8 @@ class LegalController extends Controller
             return require $path;
         };
 
-        return $load(resource_path("legal/{$slug}.php"), (string) config('ot.name')) + ['intro' => null, 'sections' => [], 'outro' => null];
+        $localized = resource_path('legal/'.app()->getLocale()."/{$slug}.php");
+
+        return $load(is_file($localized) ? $localized : resource_path("legal/{$slug}.php"), (string) config('ot.name')) + ['intro' => null, 'sections' => [], 'outro' => null];
     }
 }

@@ -130,7 +130,7 @@ class GuildTest extends TestCase
         $this->delete("/guilds/Good Guild/invites/{$other}")->assertSessionHasNoErrors();
         $this->post("/guilds/Good Guild/invites/{$joiner}/accept")->assertNotFound();
 
-        $this->actingAs($acc)->get('/account')->assertOk()->assertSee('Guild Invitations')->assertSee('Good Guild');
+        $this->actingAs($acc)->get('/account')->assertOk()->assertSee('Convites de Guilda')->assertSee('Good Guild');
         DB::connection('canary')->table('players_online')->insert(['player_id' => $joiner]);
         $this->post("/guilds/Good Guild/invites/{$joiner}/accept")->assertSessionHasErrors('guild');
         DB::connection('canary')->table('players_online')->delete();
@@ -155,7 +155,7 @@ class GuildTest extends TestCase
 
         // Membro sai; o líder não pode sair.
         $this->join($guildId, $joiner, 1);
-        $this->get('/guilds/Good Guild')->assertSee('Quit the Guild');
+        $this->get('/guilds/Good Guild')->assertSee('Sair da Guilda');
         $this->post('/guilds/Good Guild/leave', ['player' => $leader])->assertNotFound();
         $this->post('/guilds/Good Guild/leave', ['player' => $joiner])->assertRedirect('/guilds/Good%20Guild');
         $this->assertFalse(DB::connection('canary')->table('guild_membership')->where('player_id', $joiner)->exists());
@@ -196,13 +196,13 @@ class GuildTest extends TestCase
         $this->put($base.$member, ['nick' => 'Healer', 'rank' => $this->rankId($guildId, 2)])->assertForbidden();
 
         // Vice: mexe só em membro e só entre ranks de membro.
-        $this->actingAs($viceAcc)->get('/guilds/Good Guild/manage')->assertOk()->assertSee('Member Guy')->assertDontSee('New rank');
+        $this->actingAs($viceAcc)->get('/guilds/Good Guild/manage')->assertOk()->assertSee('Member Guy')->assertDontSee('Novo rank');
         $this->put($base.$member, ['rank' => $this->rankId($guildId, 2)])->assertForbidden();
         $this->put($base.$leader, ['nick' => 'x'])->assertForbidden();
         $this->delete($base.$leader)->assertForbidden();
 
         // Líder: promove, não mexe no próprio rank, expulsa.
-        $this->actingAs($leaderAcc)->get('/guilds/Good Guild/manage')->assertOk()->assertSee('New rank');
+        $this->actingAs($leaderAcc)->get('/guilds/Good Guild/manage')->assertOk()->assertSee('Novo rank');
         $this->put($base.$member, ['rank' => $this->rankId($guildId, 2), 'nick' => 'Braço Direito'])->assertSessionHasErrors('nick', null, 'member');
         $this->put($base.$member, ['rank' => $this->rankId($guildId, 2), 'nick' => 'Right Hand'])->assertSessionHasNoErrors();
         $this->assertSame($this->rankId($guildId, 2), (int) $this->membership($member)->rank_id);
@@ -295,7 +295,7 @@ class GuildTest extends TestCase
         $this->join($guildId, $this->player($acc, 'Old Guy'), 1);
 
         $this->assertSame($guildId, GuildMemberJoin::where('player_id', $leader)->value('guild_id'));
-        $this->get('/guilds/Good Guild')->assertOk()->assertSee('Entrou em')->assertSee('01/12/2026')->assertSee('05/12/2026')->assertSee('Hide offline');
+        $this->get('/guilds/Good Guild')->assertOk()->assertSee('Entrou em')->assertSee('01/12/2026')->assertSee('05/12/2026')->assertSee('Ocultar offline');
     }
 
     public function test_applications_open_close_and_one_pending_per_character(): void
@@ -320,7 +320,7 @@ class GuildTest extends TestCase
         // Uma candidatura pendente por personagem, em qualquer guilda.
         $this->actingAs($acc)->post('/guilds/Guild A/applications', ['player' => $joiner])->assertSessionHasNoErrors();
         $this->post('/guilds/Guild B/applications', ['player' => $joiner])->assertSessionHasErrors('player');
-        $this->get('/guilds/Guild B/applications')->assertOk()->assertSee('have no other pending application');
+        $this->get('/guilds/Guild B/applications')->assertOk()->assertSee('não ter outra candidatura pendente');
         $app = GuildApplication::where('player_id', $joiner)->firstOrFail();
         $this->post("/guilds/Guild A/applications/{$app->id}/withdraw")->assertSessionHasNoErrors();
         $this->post('/guilds/Guild B/applications', ['player' => $joiner])->assertSessionHasNoErrors();
@@ -352,7 +352,7 @@ class GuildTest extends TestCase
 
         // Quem declarou não aceita o próprio convite; o outro líder vê e aceita.
         $this->post("/guilds/Guild A/wars/{$war->id}/accept")->assertNotFound();
-        $this->actingAs($accB)->get('/guilds/Guild B/wars')->assertOk()->assertSee('Invitations received')->assertSee('Guild A');
+        $this->actingAs($accB)->get('/guilds/Guild B/wars')->assertOk()->assertSee('Convites recebidos')->assertSee('Guild A');
         $this->post("/guilds/Guild B/wars/{$war->id}/accept")->assertSessionHasNoErrors();
         $war = $wars()->first();
         $this->assertSame(GuildWars::ACTIVE, (int) $war->status);
@@ -364,7 +364,7 @@ class GuildTest extends TestCase
         $this->post("/guilds/Guild B/wars/{$war->id}/surrender", ['password' => 'segredo123'])->assertSessionHasNoErrors();
         $this->assertSame(GuildWars::ENDED, (int) $wars()->first()->status);
         $this->assertSame('Guild A', GuildWars::find($war->id)->winner);
-        $this->get("/guild-wars/{$war->id}")->assertOk()->assertSee('by surrender of Guild B');
+        $this->get("/guild-wars/{$war->id}")->assertOk()->assertSee('por rendição de Guild B');
 
         // Convite expirado (72 h) não pode ser aceito; recusar e cancelar.
         $old = $wars()->insertGetId(['guild1' => $guildA, 'guild2' => $guildB, 'name1' => 'Guild A', 'name2' => 'Guild B', 'status' => 0, 'started' => now()->subHours(73)->timestamp, 'ended' => 0, 'frags_limit' => 50, 'payment' => 0, 'duration_days' => 7]);
@@ -391,14 +391,14 @@ class GuildTest extends TestCase
 
         // Só o líder; só para vice; senha obrigatória.
         $this->actingAs($viceAcc)->post('/guilds/Guild A/leader', ['player' => $vice, 'password' => 'segredo123'])->assertForbidden();
-        $this->actingAs($leaderAcc)->get('/guilds/Guild A/manage')->assertOk()->assertSee('Pass Leadership')->assertSee('Dissolve Guild');
+        $this->actingAs($leaderAcc)->get('/guilds/Guild A/manage')->assertOk()->assertSee('Passar Liderança')->assertSee('Dissolver Guilda');
         $this->post('/guilds/Guild A/leader', ['player' => $member, 'password' => 'segredo123'])->assertSessionHasErrors('leadership', null, 'leadership');
         $this->post('/guilds/Guild A/leader', ['player' => $vice, 'password' => 'errada'])->assertSessionHasErrors('leadership', null, 'leadership');
         $this->post('/guilds/Guild A/leader', ['player' => $vice, 'password' => 'segredo123'])->assertRedirect('/guilds/Guild%20A');
         $this->assertSame($vice, (int) $canary->table('guilds')->where('id', $guild)->value('ownerid'));
         $this->assertSame(Guilds::rankIdForLevel($guild, 3), (int) $this->membership($vice)->rank_id);
         $this->assertSame(Guilds::rankIdForLevel($guild, 2), (int) $this->membership($leader)->rank_id);
-        $this->get('/guilds/Guild A/manage')->assertOk()->assertDontSee('Pass Leadership');
+        $this->get('/guilds/Guild A/manage')->assertOk()->assertDontSee('Passar Liderança');
 
         // Dissolver: bloqueado com guerra pendente; depois apaga a guilda e os dados do site.
         $other = Guilds::create('Guild B', $this->player($this->account('other'), 'Other Leader'));
@@ -433,12 +433,12 @@ class GuildTest extends TestCase
         $this->assertSame(['created', 'invited', 'joined', 'war_declared', 'kicked'], GuildEvent::where('guild_id', $guild)->orderBy('id')->pluck('type')->all());
         $this->assertSame('war_declared_by', GuildEvent::where('guild_id', $other)->value('type'));
 
-        $this->get('/guilds/Guild A')->assertSee('Activity log');
+        $this->get('/guilds/Guild A')->assertSee('Registro');
         $this->get('/guilds/Guild A/events')->assertOk()
-            ->assertSee('Sir Leader founded the guild.')
-            ->assertSee('Sir Leader invited New Guy.')
-            ->assertSee('Sir Leader declared war against Guild B (100 frags, 30 days).')
-            ->assertSee('Sir Leader kicked New Guy.');
+            ->assertSee('Sir Leader fundou a guilda.')
+            ->assertSee('Sir Leader convidou New Guy.')
+            ->assertSee('Sir Leader declarou guerra contra Guild B (100 frags, 30 dias).')
+            ->assertSee('Sir Leader expulsou New Guy.');
 
         // Quem saiu (ou nunca foi membro) não vê; visitante vai para o login.
         $this->actingAs($joinerAcc)->get('/guilds/Guild A/events')->assertForbidden();
@@ -464,7 +464,7 @@ class GuildTest extends TestCase
         $this->assertNotNull($guild);
         $this->assertSame(3, DB::connection('canary')->table('guild_ranks')->where('guild_id', $guild->id)->count());
 
-        $this->get('/guilds/Good Guild')->assertOk()->assertSee('The Leader')->assertSee('Sir Leader')->assertSee('Guild members (1)');
+        $this->get('/guilds/Good Guild')->assertOk()->assertSee('The Leader')->assertSee('Sir Leader')->assertSee('Membros da Guilda (1)');
         $this->get('/guilds?name=good')->assertOk()->assertSee('Good Guild');
 
         // Líder já está numa guilda: não pode fundar outra.
@@ -506,7 +506,7 @@ class GuildTest extends TestCase
             ['player_id' => $p, 'time' => time(), 'level' => 99, 'killed_by' => 'Bad Guy', 'is_player' => 1, 'mostdamage_by' => 'Bad Guy', 'mostdamage_is_player' => 1, 'participants' => ''],
         ]);
 
-        $this->get('/deaths')->assertOk()->assertSeeInOrder(['Bad Guy', 'a dragon'])->assertSee('(most damage by a dragon lord)', false);
+        $this->get('/deaths')->assertOk()->assertSeeInOrder(['Bad Guy', 'a dragon'])->assertSee('(maior dano por a dragon lord)', false);
         $this->get('/deaths?type=pve')->assertSee('a dragon')->assertDontSee('Bad Guy');
         $this->get('/deaths?type=pvp')->assertSee('Bad Guy')->assertDontSee('a dragon lord');
         $this->get('/deaths?level=100')->assertSee('a dragon')->assertDontSee('Bad Guy');
@@ -525,11 +525,11 @@ class GuildTest extends TestCase
         }
 
         $this->get('/guild-wars')->assertOk()
-            ->assertSee('Active Wars')->assertSee('10 kills para vencer')
-            ->assertSee('Blue Team</strong> venceu!', false)->assertSee('Details')
-            ->assertSee('1 wins');
-        $this->get("/guild-wars/{$ended}")->assertOk()->assertSee('Details of the War')->assertSee('Death Record (2)')
-            ->assertSeeInOrder(['Blue One', 'killed', 'Red One']);
+            ->assertSee('Guerras Ativas')->assertSee('10 kills para vencer')
+            ->assertSee('Blue Team</strong> venceu!', false)->assertSee('Detalhes')
+            ->assertSee('1 vitórias');
+        $this->get("/guild-wars/{$ended}")->assertOk()->assertSee('Detalhes da Guerra')->assertSee('Registro de Mortes (2)')
+            ->assertSeeInOrder(['Blue One', 'matou', 'Red One']);
         $this->get('/guild-wars/999')->assertNotFound();
     }
 }

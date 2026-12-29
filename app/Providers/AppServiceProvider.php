@@ -6,13 +6,12 @@ use App\Enums\StaffPermission;
 use App\Models\AccountFreeze;
 use App\Models\AccountRequirement;
 use App\Models\Canary\Account;
-use App\Models\Canary\BoostedBoss;
-use App\Models\Canary\BoostedCreature;
 use App\Models\Canary\PlayerOnline;
 use App\Models\ScheduledEvent;
 use App\Models\SiteNotice;
 use App\Policies\GuildPolicy;
 use App\Support\AdminMenu;
+use App\Support\GameWorld;
 use App\Support\World;
 use App\Support\Worlds;
 use Illuminate\Support\Facades\Cache;
@@ -26,11 +25,6 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         //
-    }
-
-    private function boosted(?object $row): ?array
-    {
-        return $row ? ['boostname' => $row->boostname] : null;
     }
 
     public function boot(): void
@@ -81,11 +75,13 @@ class AppServiceProvider extends ServiceProvider
         View::composer('layouts.app', function ($view) {
             $view->with('server', Cache::remember('server.widgets', 30, function () {
                 try {
+                    $boosted = GameWorld::boosted();
+
                     return [
                         'online' => PlayerOnline::count(),
                         // Só dados simples: o cache não deserializa models Eloquent.
-                        'creature' => $this->boosted(BoostedCreature::orderByDesc('date')->first()),
-                        'boss' => $this->boosted(BoostedBoss::orderByDesc('date')->first()),
+                        'creature' => $boosted['creature'],
+                        'boss' => $boosted['boss'],
                         'db_ok' => true,
                     ];
                 } catch (Throwable) {

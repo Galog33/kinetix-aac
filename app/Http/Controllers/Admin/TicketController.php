@@ -15,6 +15,7 @@ use App\Models\TicketReply;
 use App\Support\AccountHistory;
 use App\Support\AccountLookup;
 use App\Support\DisplayDuration;
+use App\Support\GameWorld;
 use App\Support\Punishments;
 use App\Support\RecoveryClaim;
 use App\Support\ReportQueue;
@@ -90,7 +91,7 @@ class TicketController extends Controller
             'ticket' => $ticket,
             'account' => $account,
             'assignee' => $ticket->assigned_to ? Account::find($ticket->assigned_to) : null,
-            'characters' => DB::connection('canary')->table('players')->where('account_id', $ticket->account_id)->where('deletion', 0)
+            'characters' => GameWorld::characters()->where('account_id', $ticket->account_id)->where('deletion', 0)
                 ->orderByDesc('level')->limit(5)->get(['name', 'level', 'vocation']),
             'ticketCount' => $ticket->account_id ? Ticket::of($ticket->account_id)->count() : 1,
             'replies' => TicketReply::forTicket($ticket),
@@ -117,21 +118,21 @@ class TicketController extends Controller
     {
         // Responder um ticket fechado o reabriria sem ninguém perceber: primeiro reabra.
         if ($ticket->isClosed()) {
-            return redirect()->route('admin.tickets.show', $ticket)->with('status', 'This ticket is closed. Reopen the ticket to respond.');
+            return redirect()->route('admin.tickets.show', $ticket)->with('status', 'Este ticket está fechado. Reabra o ticket para responder.');
         }
 
         $data = $request->validate([
             'body' => ['required', 'string', 'min:2', 'max:5000'],
             'then' => ['required', Rule::in(['answered', 'closed', 'note'])],
             'reply_id' => ['nullable', 'integer'],
-        ], [], ['body' => 'reply']);
+        ], [], ['body' => 'resposta']);
 
         // Nota interna: fica na conversa só para a equipe e não muda a situação do ticket.
         if ($data['then'] === 'note') {
             $message = $ticket->messages()->create(['from_staff' => true, 'internal' => true, 'author' => $request->user()->name, 'body' => $data['body']]);
             $this->audit('ticket.note', $ticket, ['message_id' => $message->id]);
 
-            return redirect()->route('admin.tickets.show', $ticket)->with('status', 'Internal note saved. The player cannot see it.');
+            return redirect()->route('admin.tickets.show', $ticket)->with('status', 'Nota interna salva. O jogador não vê.');
         }
 
         $message = $ticket->messages()->create(['from_staff' => true, 'author' => $request->user()->name, 'body' => $data['body']]);
@@ -144,7 +145,7 @@ class TicketController extends Controller
         }
 
         return redirect()->route('admin.tickets.show', $ticket)
-            ->with('status', $data['then'] === 'closed' ? 'Reply sent and ticket closed.' : 'Answer sent.');
+            ->with('status', $data['then'] === 'closed' ? 'Resposta enviada e ticket fechado.' : 'Resposta enviada.');
     }
 
     /** Fecha ou reabre o ticket sem responder. */
@@ -159,7 +160,7 @@ class TicketController extends Controller
         }
 
         return redirect()->route('admin.tickets.show', $ticket)
-            ->with('status', $data['status'] === 'closed' ? 'Ticket\'s closed.' : 'Ticket reaberto: voltou para a fila.');
+            ->with('status', $data['status'] === 'closed' ? 'Ticket fechado.' : 'Ticket reaberto: voltou para a fila.');
     }
 
     /** Assumir o ticket (to=me), deixá-lo sem responsável (to=none) ou passá-lo a outro membro que atende tickets (to=id da conta). */
@@ -180,8 +181,8 @@ class TicketController extends Controller
         }
 
         return redirect()->route('admin.tickets.show', $ticket)->with('status', match (true) {
-            $assignee === null => 'Ticket unaccounted for: returned to the entire staff.',
-            $assignee === $me => 'You took over this ticket.',
+            $assignee === null => 'Ticket sem responsável: voltou para a equipe toda.',
+            $assignee === $me => 'Você assumiu este ticket.',
             default => "Ticket passado para {$staff[$assignee]}.",
         });
     }
@@ -201,7 +202,7 @@ class TicketController extends Controller
 
         // Mudou para uma categoria que este membro não atende (ex.: Doações sem acesso a pagamentos).
         if (Gate::denies('manage', $ticket)) {
-            return redirect()->route('admin.tickets')->with('status', "Ticket #{$ticket->id} was moved to {$ticket->categoryLabel()}, which you do not handle.");
+            return redirect()->route('admin.tickets')->with('status', "Ticket #{$ticket->id} passou para {$ticket->categoryLabel()}, que você não atende.");
         }
 
         return redirect()->route('admin.tickets.show', $ticket)->with('status', "Categoria alterada para {$ticket->categoryLabel()}.");
@@ -218,7 +219,7 @@ class TicketController extends Controller
         $target = $ticket->isGuest() || $ticket->isClosed() ? null
             : Ticket::ownedBy($ticket->account_id)->notClosed()->whereKeyNot($ticket->id)->find($data['into']);
         if (! $target || Gate::denies('manage', $target)) {
-            return back()->withErrors(['into' => 'Choose an ongoing ticket from the same account.']);
+            return back()->withErrors(['into' => 'Escolha um ticket em andamento da mesma conta.']);
         }
 
         DB::transaction(function () use ($ticket, $target, $request) {
@@ -227,7 +228,7 @@ class TicketController extends Controller
             $target->messages()->create(['from_staff' => true, 'internal' => true, 'author' => 'Sistema',
                 'body' => "Ticket #{$ticket->id} ({$ticket->subject}) mesclado aqui por {$request->user()->name}."]);
             $ticket->messages()->create(['from_staff' => true, 'author' => 'Sistema',
-                'body' => "This ticket was merged into ticket #{$target->id}, which covers the same subject. Continue the conversation there."]);
+                'body' => "Este ticket foi juntado ao #{$target->id}, que trata do mesmo assunto. A conversa continua por lá."]);
 
             $ticket->update(['status' => 'closed', 'merged_into_id' => $target->id]);
             // Se o jogador esperava resposta no ticket juntado, o outro volta para a fila.
@@ -251,7 +252,7 @@ class TicketController extends Controller
         $this->audit('ticket.issue', $ticket, ['issue' => $ticket->knownIssue?->title]);
 
         return redirect()->route('admin.tickets.show', $ticket)->with('status', $ticket->knownIssue
-            ? "Ticket linked to \"{$ticket->knownIssue->title}\". The player will be notified when it is resolved."
+            ? "Ticket ligado a \"{$ticket->knownIssue->title}\". Quando o problema for resolvido, o jogador é avisado."
             : 'Ticket desligado do problema conhecido.');
     }
 
@@ -353,7 +354,7 @@ class TicketController extends Controller
             return [];
         }
 
-        return DB::connection('canary')->table('players')->join('players_online', 'players_online.player_id', '=', 'players.id')
+        return DB::connection('canary')->table('players')->joinSub(GameWorld::online(), 'players_online', 'players_online.player_id', '=', 'players.id')
             ->whereIn('players.name', $names)->pluck('players.name')->all();
     }
 

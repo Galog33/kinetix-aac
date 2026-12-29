@@ -1,13 +1,13 @@
 @extends('layouts.app')
 
-@section('title', 'Legal Documents')
+@section('title', __('Documentos Legais'))
 
 @section('content')
-    <x-panel title="Legal Documents" icon="file-text">
-        <p class="text-xs">On this page you can review at any time all the current legal documents of {{ config('ot.name') }}.</p>
+    <x-panel title="{{ __('Documentos Legais') }}" icon="file-text">
+        <p class="text-xs">{{ __('Nesta página você pode revisar a qualquer momento todos os documentos legais atuais do') }} {{ config('ot.name') }}.</p>
     </x-panel>
 
-    <x-panel title="Documents Available" icon="book-open">
+    <x-panel title="{{ __('Documentos Disponíveis') }}" icon="book-open">
         <div class="space-y-2">
             @foreach ($documents as $slug => $doc)
                 <a href="{{ route('legal.show', $slug) }}" class="lg-doc group">

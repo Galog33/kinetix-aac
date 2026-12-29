@@ -26,7 +26,7 @@ class SupportRecoveryController extends Controller
     {
         $ticket = RecoveryClaim::open($request->validated(), $request->file('attachments', []));
 
-        return redirect()->to($ticket->playerUrl())->with('status', "Request #{$ticket->id} opened. Staff will reply here and notify the email address provided.");
+        return redirect()->to($ticket->playerUrl())->with('status', "Pedido #{$ticket->id} aberto. A equipe responderá por aqui e avisará no e-mail informado.");
     }
 
     public function show(Ticket $ticket, string $token): View
@@ -52,7 +52,7 @@ class SupportRecoveryController extends Controller
         $this->authorizeToken($ticket, $token);
         TicketConversation::reply($ticket, $request, 'Visitante');
 
-        return redirect()->to($ticket->playerUrl())->with('status', 'Answer sent.');
+        return redirect()->to($ticket->playerUrl())->with('status', 'Resposta enviada.');
     }
 
     public function rate(Request $request, Ticket $ticket, string $token): RedirectResponse
@@ -60,7 +60,7 @@ class SupportRecoveryController extends Controller
         $this->authorizeToken($ticket, $token);
         TicketConversation::rate($ticket, $request);
 
-        return redirect()->to($ticket->playerUrl())->with('status', 'Thanks for the evaluation!');
+        return redirect()->to($ticket->playerUrl())->with('status', 'Obrigado pela avaliação!');
     }
 
     public function attachment(Ticket $ticket, string $token, int $attachment): StreamedResponse

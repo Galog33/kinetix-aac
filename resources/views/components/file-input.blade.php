@@ -1,4 +1,4 @@
-@props(['name', 'label' => null, 'id' => null, 'accept' => null, 'max' => null, 'maxKb' => null, 'button' => 'Choose File', 'icon' => 'upload', 'preview' => false, 'hint' => null, 'mark' => null])
+@props(['name', 'label' => null, 'id' => null, 'accept' => null, 'max' => null, 'maxKb' => null, 'button' => 'Escolher arquivo', 'icon' => 'upload', 'preview' => false, 'hint' => null, 'mark' => null])
 {{--
     Props:
     name: nome do campo (com [] no fim quando aceita vários arquivos)
@@ -27,7 +27,7 @@
             {{ $button }}
             <input type="file" id="{{ $id }}" name="{{ $name }}" @if ($accept) accept="{{ $accept }}" @endif @if ($max) multiple @endif class="sr-only" data-file {{ $attributes->except('class') }}>
         </x-button>
-        <span class="rt-file-status" aria-live="polite" data-file-status>{{ $max ? '0/'.$max.' files' : 'No file chosen' }}</span>
+        <span class="rt-file-status" aria-live="polite" data-file-status>{{ $max ? '0/'.$max.' arquivos' : 'Nenhum arquivo escolhido' }}</span>
     </div>
     @if ($preview)<div class="rt-file-preview" data-file-preview></div>@endif
     @if ($hint)<div class="rt-hint">{{ $hint }}</div>@endif

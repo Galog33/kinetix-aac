@@ -12,7 +12,7 @@ class DisplayNumber
      */
     public static function format(mixed $value, int $decimals = 0): string
     {
-        return number_format((float) $value, $decimals, '.', ',');
+        return number_format((float) $value, $decimals, ',', '.');
     }
 
     /**
@@ -23,11 +23,11 @@ class DisplayNumber
         $number = (float) $value;
         $abs = abs($number);
 
-        foreach ([1_000_000_000 => 'B', 1_000_000 => 'M', 1_000 => 'K'] as $size => $suffix) {
+        foreach ([1_000_000_000 => 'bi', 1_000_000 => 'mi', 1_000 => 'mil'] as $size => $suffix) {
             if ($abs >= $size) {
                 $short = floor($number / $size * 10) / 10;
 
-                return rtrim(rtrim(number_format($short, 1, '.', ','), '0'), '.').' '.$suffix;
+                return rtrim(rtrim(number_format($short, 1, ',', '.'), '0'), ',').' '.$suffix;
             }
         }
 

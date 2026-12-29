@@ -50,11 +50,11 @@ class StoreTicketRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'reported_name.exists' => 'There is no character by that name.',
-            'reported_name.not_in' => 'You can\'t report a character on your own account.',
-            'occurred_at.before_or_equal' => 'The date of the event cannot be in the future.',
-            'occurred_at.after' => 'We only accept complaints from up to a year ago.',
-            'shop_order_id.exists' => 'Choose a request from your account.',
+            'reported_name.exists' => 'Não existe personagem com esse nome.',
+            'reported_name.not_in' => 'Você não pode denunciar um personagem da sua própria conta.',
+            'occurred_at.before_or_equal' => 'A data do ocorrido não pode estar no futuro.',
+            'occurred_at.after' => 'Só aceitamos denúncias de até 1 ano atrás.',
+            'shop_order_id.exists' => 'Escolha um pedido da sua conta.',
         ];
     }
 
@@ -68,7 +68,7 @@ class StoreTicketRequest extends FormRequest
         return [function (Validator $validator) {
             $max = (int) config('ot.tickets.max_open');
             if ($max > 0 && Ticket::ownedBy($this->user()->id)->notClosed()->count() >= $max) {
-                $validator->errors()->add('category', "You already have {$max} tickets in progress. Wait for the answer or close one of them before opening another.");
+                $validator->errors()->add('category', "Você já tem {$max} tickets em andamento. Aguarde a resposta ou feche um deles antes de abrir outro.");
             }
         }];
     }

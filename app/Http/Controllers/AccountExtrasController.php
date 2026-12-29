@@ -6,6 +6,7 @@ use App\Models\AccountDeletion;
 use App\Models\AccountEvent;
 use App\Models\Canary\Account;
 use App\Support\AccountBadges;
+use App\Support\GameWorld;
 use App\Support\Guilds;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -47,7 +48,7 @@ class AccountExtrasController extends Controller
         return view('account.terminate', [
             'scheduled' => AccountDeletion::where('account_id', $request->user()->id)->first(),
             'days' => (int) config('ot.account_deletion_days'),
-            'characters' => DB::connection('canary')->table('players')->where('account_id', $request->user()->id)->where('deletion', 0)->orderBy('name')->get(['name', 'level']),
+            'characters' => GameWorld::characters()->where('account_id', $request->user()->id)->where('deletion', 0)->orderBy('name')->get(['name', 'level']),
         ]);
     }
 
@@ -57,30 +58,30 @@ class AccountExtrasController extends Controller
         $account = $request->user();
         $request->validate(
             ['password' => ['required', 'string'], 'confirm' => ['accepted']],
-            ['password.required' => 'Enter the account password.', 'confirm.accepted' => 'Mark the confirmation to continue.']
+            ['password.required' => 'Digite a senha da conta.', 'confirm.accepted' => 'Marque a confirmação para continuar.']
         );
         if (! $account->checkPassword($request->input('password'))) {
-            return back()->withErrors(['password' => 'Incorrect password.']);
+            return back()->withErrors(['password' => 'Senha incorreta.']);
         }
         if (AccountDeletion::where('account_id', $account->id)->exists()) {
-            return back()->withErrors(['password' => 'The deletion of this account has already been requested.']);
+            return back()->withErrors(['password' => 'A exclusão desta conta já foi solicitada.']);
         }
         $playerIds = DB::connection('canary')->table('players')->where('account_id', $account->id)->pluck('id');
         if (DB::connection('canary')->table('character_auctions')->whereIn('player_id', $playerIds)->whereIn('status', [0, 1, 2])->exists()) {
-            return back()->withErrors(['password' => 'There are characters in this auction account at Char Bazaar.']);
+            return back()->withErrors(['password' => 'Há personagens desta conta em leilão no Char Bazaar.']);
         }
         if (DB::connection('canary')->table('character_auctions')->where('bidder_account_id', $account->id)->whereIn('status', [1, 2])->exists()) {
-            return back()->withErrors(['password' => 'This account is winning an auction at Char Bazaar. Wait for the auction to end.']);
+            return back()->withErrors(['password' => 'Esta conta está vencendo um leilão no Char Bazaar. Aguarde o leilão terminar.']);
         }
         if ($guild = Guilds::ledBy($playerIds)) {
-            return back()->withErrors(['password' => "A character in this account is the leader of the guild {$guild} . Pass the lead or dissolve the guild before deleting the account."]);
+            return back()->withErrors(['password' => "Um personagem desta conta é líder da guilda {$guild}. Passe a liderança ou dissolva a guilda antes de excluir a conta."]);
         }
 
         $deleteAt = now()->addDays(max(1, (int) config('ot.account_deletion_days')));
         AccountDeletion::create(['account_id' => $account->id, 'delete_at' => $deleteAt, 'ip' => $request->ip()]);
         AccountEvent::record($account->id, 'deletion_request', 'Marcada para '.$deleteAt->format('d/m/Y H:i').'.');
 
-        return redirect()->route('account.terminate')->with('status', 'Deleting the scheduled account. You can cancel until the scheduled date.');
+        return redirect()->route('account.terminate')->with('status', 'Exclusão da conta agendada. Você pode cancelar até a data marcada.');
     }
 
     public function cancelTermination(Request $request)
@@ -89,6 +90,6 @@ class AccountExtrasController extends Controller
             AccountEvent::record($request->user()->id, 'deletion_cancel');
         }
 
-        return redirect()->route('account.manage')->with('status', 'The account deletion has been cancelled.');
+        return redirect()->route('account.manage')->with('status', 'A exclusão da conta foi cancelada.');
     }
 }

@@ -49,8 +49,8 @@ class BazaarPollBanTest extends TestCase
         $poll = Poll::firstOrFail();
         [$yes] = $poll->options->pluck('id');
 
-        $this->get('/polls')->assertOk()->assertSee('Taxa do market')->assertSee('Vote');
-        $this->get("/polls/{$poll->id}")->assertOk()->assertSee('Sign in to your account');
+        $this->get('/polls')->assertOk()->assertSee('Taxa do market')->assertSee('Votar');
+        $this->get("/polls/{$poll->id}")->assertOk()->assertSee('Entre na sua conta');
 
         $low = $this->account('low');
         $this->player($low, 'Lowbie', 10);
@@ -60,11 +60,11 @@ class BazaarPollBanTest extends TestCase
         $this->player($voter, 'Voter Guy', 80);
         $this->actingAs($voter)->post("/polls/{$poll->id}", ['option' => $yes])->assertSessionHasNoErrors();
         $this->post("/polls/{$poll->id}", ['option' => $yes])->assertSessionHasErrors('option');
-        $this->get("/polls/{$poll->id}")->assertSee('(your vote)')->assertSee('1 (100.0%)');
+        $this->get("/polls/{$poll->id}")->assertSee('(seu voto)')->assertSee('1 (100,0%)');
 
         $poll->update(['starts_at' => now()->subDays(5), 'ends_at' => now()->subDay()]);
         $this->post("/polls/{$poll->id}", ['option' => $yes])->assertForbidden();
-        $this->get('/polls')->assertSee('There are no active polls');
+        $this->get('/polls')->assertSee('Não há enquetes ativas');
     }
 
     public function test_bazaar_lists_filters_and_personal_tabs(): void
@@ -78,7 +78,7 @@ class BazaarPollBanTest extends TestCase
         DB::connection('canary')->table('character_auction_bids')->insert(['auction_id' => $sorc, 'account_id' => $buyer->id, 'bid_limit' => 600, 'reserved' => 600, 'created_at' => time()]);
 
         $this->get('/bazaar')->assertOk()->assertSee('Sorc For Sale')->assertSee('Knight For Sale')->assertDontSee('Sold Guy')
-            ->assertSee('117 Magic Level')->assertSee('Current bid:')->assertSee('Minimum Bid:');
+            ->assertSee('117 Magic Level')->assertSee('Lance Atual:')->assertSee('Lance Mínimo:');
         $this->get("/bazaar/{$sorc}")->assertOk()->assertSee('117 Magic Level');
         $this->get('/bazaar?vocation=1')->assertSee('Sorc For Sale')->assertDontSee('Knight For Sale');
         $this->get('/bazaar?level_min=100')->assertDontSee('Knight For Sale');
@@ -88,7 +88,7 @@ class BazaarPollBanTest extends TestCase
         $this->actingAs($seller)->get('/bazaar/my-auctions')->assertSee('Sold Guy')->assertSee('Knight For Sale');
         $this->actingAs($buyer)->get('/bazaar/bids')->assertSee('Sorc For Sale')->assertSee('(vencendo)')->assertDontSee('Knight For Sale');
         $this->post("/bazaar/{$sorc}/watch")->assertRedirect();
-        $this->get('/bazaar/watched')->assertSee('Watched Auctions')->assertSee('Sorc For Sale')->assertDontSee('Knight For Sale');
+        $this->get('/bazaar/watched')->assertSee('Leilões Observados')->assertSee('Sorc For Sale')->assertDontSee('Knight For Sale');
         $this->get('/bazaar/watched?status=finished')->assertDontSee('Sorc For Sale');
         $this->get('/bazaar/watched?status=active')->assertSee('Sorc For Sale');
         $this->post("/bazaar/{$sorc}/watch");
@@ -96,8 +96,8 @@ class BazaarPollBanTest extends TestCase
 
         // Páginas pessoais sem leilões mostram o aviso de lista vazia.
         $this->actingAs($this->account('nobody'));
-        $this->get('/bazaar/bids')->assertOk()->assertSee('You haven\'t bid yet.')->assertSee('See Auctions');
-        $this->get('/bazaar/my-auctions')->assertOk()->assertSee("They're about to start.", false)->assertSee('You haven\'t had character auctions in the last 30 days.');
+        $this->get('/bazaar/bids')->assertOk()->assertSee('Você ainda não deu nenhum lance.')->assertSee('Ver Leilões');
+        $this->get('/bazaar/my-auctions')->assertOk()->assertSee('estão prestes a começar')->assertSee('Você não tem leilões de personagens nos últimos 30 dias.');
     }
 
     public function test_bazaar_skill_extras_item_and_status_filters(): void

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Team')
+@section('title', __('Equipe'))
 
 @php
     $staff = array_filter($groups, fn ($g) => $g['kind'] === 'staff');
@@ -8,8 +8,8 @@
 @endphp
 
 @section('content')
-    <x-panel :title="'Team '.config('ot.name')" icon="users">
-        <p class="text-xs">Meet who keeps the {{ config('ot.name') }} working: attending reports, organizing events and helping players every day.</p>
+    <x-panel :title="__('Equipe :server', ['server' => config('ot.name')])" icon="users">
+        <p class="text-xs">{{ __('Conheça quem mantém o') }} {{ config('ot.name') }} {{ __('funcionando: atendendo reports, organizando eventos e ajudando jogadores todos os dias.') }}</p>
 
         <div class="mt-3 grid grid-cols-2 sm:grid-cols-5 gap-2">
             @foreach ($groups as $g)
@@ -21,14 +21,14 @@
         </div>
     </x-panel>
 
-    @foreach (['Staff' => [$staff, 'Gamemasters, Community Managers and Administrators serve all players.'], 'Tutores' => [$tutors, 'Senior Tutors and Tutors help players with doubts about the game.']] as $section => [$list, $intro])
+    @foreach (['Staff' => [$staff, __('Gamemasters, Community Managers e Administradores atendem todos os jogadores.')], __('Tutores') => [$tutors, __('Senior Tutors e Tutors ajudam os jogadores com dúvidas sobre o jogo.')]] as $section => [$list, $intro])
         <x-panel :title="$section" :icon="$section === 'Staff' ? 'shield' : 'user-plus'">
             <p class="mb-3 text-xs">{{ $intro }}</p>
             @foreach ($list as $g)
                 <div class="mb-3 last:mb-0">
                     <div class="flex items-baseline justify-between border-b border-line pb-1">
                         <p class="text-xs font-bold">{{ $g['title'] }}</p>
-                        <p class="text-[10px] text-muted">{{ count($g['members']) }} {{ count($g['members']) === 1 ? 'membro' : 'membros' }}</p>
+                        <p class="text-[10px] text-muted">{{ count($g['members']) }} {{ count($g['members']) === 1 ? __('membro') : __('membros') }}</p>
                     </div>
                     @if ($g['members'])
                         <div class="mt-2 flex flex-wrap gap-1.5">
@@ -39,12 +39,12 @@
                             @endforeach
                         </div>
                     @else
-                        <p class="mt-1.5 text-[11px] text-muted">No members at the moment.</p>
+                        <p class="mt-1.5 text-[11px] text-muted">{{ __('Nenhum membro no momento.') }}</p>
                     @endif
                 </div>
             @endforeach
         </x-panel>
     @endforeach
 
-    <p class="px-1 text-center text-[11px] italic text-muted">We wish you all the best gaming experience. Sincerely, the staff {{ config('ot.name') }}.</p>
+    <p class="px-1 text-center text-[11px] italic text-muted">{{ __('Desejamos a todos a melhor experiência de jogo. Atenciosamente, a equipe') }} {{ config('ot.name') }}.</p>
 @endsection

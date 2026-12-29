@@ -1,10 +1,10 @@
 @extends('layouts.admin')
 
-@section('title', 'Support performance')
+@section('title', __('Desempenho do suporte'))
 
 @section('header')
-    <x-admin.page-header title="Support performance" :crumbs="['Suporte' => null]"
-        description="When the player waits for the first answer, how many tickets leave on time, the notes the staff receives and the work of each person." />
+    <x-admin.page-header title="{{ __('Desempenho do suporte') }}" :crumbs="[__('Suporte') => null]"
+        :description="__('Quanto o jogador espera pela primeira resposta, quantos tickets saem no prazo, as notas que a equipe recebe e o trabalho de cada pessoa.')" />
 @endsection
 
 @section('content')
@@ -15,21 +15,21 @@
     </div>
 
     @if ($stats['late'] > 0)
-        <x-alert type="warning" title="Tickets out of date now">
-            <x-number :value="$stats['late']" /> of <x-number :value="$stats['waiting']" /> Tickets waiting for the staff are past their deadline.
-            <a href="{{ route('admin.tickets') }}" class="font-semibold text-link underline">Open queue</a>
+        <x-alert type="warning" title="{{ __('Tickets fora do prazo agora') }}">
+            <x-number :value="$stats['late']" /> {{ __('de') }} <x-number :value="$stats['waiting']" /> {{ __('tickets aguardando a equipe já passaram do prazo.') }}
+            <a href="{{ route('admin.tickets') }}" class="font-semibold text-link underline">{{ __('Abrir a fila') }}</a>
         </x-alert>
     @endif
 
     <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <x-admin.kpi label="Tickets abertos" icon="inbox"
-            :hint="App\Support\DisplayNumber::format($stats['answered']).' with response'"><x-number :value="$stats['opened']" /></x-admin.kpi>
-        <x-admin.kpi label="First reply" icon="timer" hint="Median time"
+        <x-admin.kpi :label="__('Tickets abertos')" icon="inbox"
+            :hint="__(':number com resposta', ['number' => App\Support\DisplayNumber::format($stats['answered'])])"><x-number :value="$stats['opened']" /></x-admin.kpi>
+        <x-admin.kpi label="{{ __('Primeira resposta') }}" icon="timer" hint="{{ __('Tempo mediano') }}"
             :alert="$stats['onTime'] !== null && $stats['onTime'] < 80">{{ $stats['firstResponse'] === null ? '—' : App\Support\DisplayDuration::minutes($stats['firstResponse']) }}</x-admin.kpi>
-        <x-admin.kpi label="Respondents within the deadline" icon="alarm-clock" hint="Time limit per priority"
+        <x-admin.kpi label="{{ __('Respondidos no prazo') }}" icon="alarm-clock" hint="{{ __('Prazo por prioridade') }}"
             :alert="$stats['onTime'] !== null && $stats['onTime'] < 80">{{ $stats['onTime'] === null ? '—' : $stats['onTime'].'%' }}</x-admin.kpi>
-        <x-admin.kpi label="Player Note" icon="star"
-            :hint="$stats['ratings'] ? App\Support\DisplayNumber::format($stats['ratings']).' '.($stats['ratings'] === 1 ? 'evaluation' : 'evaluations') : 'No reviews'"
+        <x-admin.kpi label="{{ __('Nota dos jogadores') }}" icon="star"
+            :hint="$stats['ratings'] ? ($stats['ratings'] === 1 ? __(':number avaliação', ['number' => App\Support\DisplayNumber::format($stats['ratings'])]) : __(':number avaliações', ['number' => App\Support\DisplayNumber::format($stats['ratings'])])) : __('Nenhuma avaliação')"
             :alert="$stats['rating'] !== null && $stats['rating'] < 3.5">
             @if ($stats['rating'] === null)
                 —
@@ -39,22 +39,22 @@
         </x-admin.kpi>
     </div>
 
-    <x-admin.card title="Tickets open per day" icon="chart-column">
-        <x-admin.bars :bars="$stats['daily']" label="Tickets open per day" unit="tickets"
+    <x-admin.card title="{{ __('Tickets abertos por dia') }}" icon="chart-column">
+        <x-admin.bars :bars="$stats['daily']" label="{{ __('Tickets abertos por dia') }}" unit="tickets"
             :from="$stats['daily'][0]['label']" :to="end($stats['daily'])['label']" />
     </x-admin.card>
 
-    <x-admin.card title="Por pessoa" icon="users" flush>
+    <x-admin.card :title="__('Por pessoa')" icon="users" flush>
         <x-table scroll class="min-w-max">
             <thead>
                 <tr>
-                    <th>Team</th>
-                    <th class="text-right" data-tooltip="Mensagens enviadas aos jogadores">Answers</th>
-                    <th class="text-right" data-tooltip="Tickets diferentes em que respondeu">Tickets</th>
-                    <th class="text-right">Fechados</th>
-                    <th class="text-right" data-tooltip="Tickets where this staff member was the first to respond">1st response</th>
-                    <th class="text-right" data-tooltip="Half of this person's first responses were sent within this time">Time of 1st</th>
-                    <th class="text-right" data-tooltip="Rating of tickets where this staff member was the last to respond">Rating</th>
+                    <th>{{ __('Equipe') }}</th>
+                    <th class="text-right" data-tooltip="{{ __('Mensagens enviadas aos jogadores') }}">{{ __('Respostas') }}</th>
+                    <th class="text-right" data-tooltip="{{ __('Tickets diferentes em que respondeu') }}">Tickets</th>
+                    <th class="text-right">{{ __('Fechados') }}</th>
+                    <th class="text-right" data-tooltip="{{ __('Tickets em que foi a primeira pessoa da equipe a responder') }}">{{ __('1ª resposta') }}</th>
+                    <th class="text-right" data-tooltip="{{ __('Metade das primeiras respostas desta pessoa saiu em até esse tempo') }}">{{ __('Tempo da 1ª') }}</th>
+                    <th class="text-right" data-tooltip="{{ __('Nota dos tickets em que foi a última pessoa da equipe a falar') }}">{{ __('Nota') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -86,23 +86,23 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="7"><x-admin.empty icon="users">No one on the staff picks up tickets.</x-admin.empty></td></tr>
+                    <tr><td colspan="7"><x-admin.empty icon="users">{{ __('Ninguém da equipe atende tickets.') }}</x-admin.empty></td></tr>
                 @endforelse
             </tbody>
         </x-table>
         <x-slot:footer>
-            <p class="text-[11px] text-muted">Answers and closings come from the audit log. A ticket note counts to those who last spoke to the player.</p>
+            <p class="text-[11px] text-muted">{{ __('Respostas e fechamentos vêm do log de auditoria. A nota de um ticket conta para quem falou por último com o jogador.') }}</p>
         </x-slot:footer>
     </x-admin.card>
 
     <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
-        <x-admin.card title="By category" icon="tags" flush>
+        <x-admin.card title="{{ __('Por categoria') }}" icon="tags" flush>
             @if (! $stats['categories'])
-                <x-admin.empty icon="inbox">No tickets open in the period.</x-admin.empty>
+                <x-admin.empty icon="inbox">{{ __('Nenhum ticket aberto no período.') }}</x-admin.empty>
             @else
                 <x-table>
                     <thead>
-                        <tr><th>Category</th><th class="text-right">Abertos</th><th class="text-right">1st response</th><th class="text-right">Within the deadline</th></tr>
+                        <tr><th>{{ __('Categoria') }}</th><th class="text-right">{{ __('Abertos') }}</th><th class="text-right">{{ __('1ª resposta') }}</th><th class="text-right">{{ __('No prazo') }}</th></tr>
                     </thead>
                     <tbody>
                         @foreach ($stats['categories'] as $category)
@@ -122,15 +122,15 @@
                     </tbody>
                 </x-table>
             @endif
-            <x-slot:footer><p class="text-[11px] text-muted">Prazos: {{ $deadlines }}.</p></x-slot:footer>
+            <x-slot:footer><p class="text-[11px] text-muted">{{ __('Prazos:') }} {{ $deadlines }}.</p></x-slot:footer>
         </x-admin.card>
 
-        <x-admin.card title="Bad reviews" icon="thumbs-down" flush>
+        <x-admin.card title="{{ __('Avaliações ruins') }}" icon="thumbs-down" flush>
             @if (! $stats['lowRatings'])
-                <x-admin.empty icon="star">No note {{ App\Support\SupportStats::LOW_RATING }} or less in the period.</x-admin.empty>
+                <x-admin.empty icon="star">{{ __('Nenhuma nota') }} {{ App\Support\SupportStats::LOW_RATING }} {{ __('ou menor no período.') }}</x-admin.empty>
             @else
                 <x-table>
-                    <thead><tr><th>Ticket</th><th>Rating</th><th>Handled by</th></tr></thead>
+                    <thead><tr><th>Ticket</th><th>{{ __('Nota') }}</th><th>{{ __('Atendido por') }}</th></tr></thead>
                     <tbody>
                         @foreach ($stats['lowRatings'] as $row)
                             <tr>

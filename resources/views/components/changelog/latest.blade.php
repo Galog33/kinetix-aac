@@ -14,7 +14,7 @@
 <a href="{{ route('changelog', ['type' => $type]) }}" title="{{ $description }}" {{ $attributes->class(['cl-latest', 'is-'.$type]) }}>
     <span class="cl-latest-icon"><x-icon :name="$icon" class="w-5 h-5" /></span>
     <span class="min-w-0">
-        <span class="block text-[10px] font-bold uppercase tracking-wide text-muted">Latest {{ mb_strtolower($label) }}</span>
+        <span class="block text-[10px] font-bold uppercase tracking-wide text-muted">{{ __('Último') }} {{ mb_strtolower($label) }}</span>
         <span class="block text-sm font-bold">{{ $release?->version ?? '—' }}</span>
     </span>
     @if ($release)<span class="ml-auto self-end whitespace-nowrap text-[10px] text-muted">{{ $release->dateLabel() }}</span>@endif

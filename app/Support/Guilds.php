@@ -48,7 +48,7 @@ class Guilds
     public static function members(int $guildId): Collection
     {
         $rows = static::db()->table('guild_membership')
-            ->join('players', 'players.id', '=', 'guild_membership.player_id')
+            ->tap(fn ($q) => GameWorld::joinCharacters($q, 'guild_membership.player_id'))
             ->join('guild_ranks', 'guild_ranks.id', '=', 'guild_membership.rank_id')
             ->where('guild_membership.guild_id', $guildId)
             ->where('players.deletion', 0)
@@ -63,7 +63,7 @@ class Guilds
             $m->rank_id = (int) $m->rank_id;
             $m->rank_level = (int) $m->rank_level;
             $m->online = in_array($m->id, $online, true);
-            $m->vocation_name = config('ot.vocations')[$m->vocation] ?? 'Unknown';
+            $m->vocation_name = config('ot.vocations')[$m->vocation] ?? 'Desconhecida';
         });
     }
 
@@ -94,7 +94,7 @@ class Guilds
     public static function accountRankLevel(int $guildId, int $accountId): int
     {
         return (int) static::db()->table('guild_membership')
-            ->join('players', 'players.id', '=', 'guild_membership.player_id')
+            ->tap(fn ($q) => GameWorld::joinCharacters($q, 'guild_membership.player_id'))
             ->join('guild_ranks', 'guild_ranks.id', '=', 'guild_membership.rank_id')
             ->where('guild_membership.guild_id', $guildId)->where('players.account_id', $accountId)
             ->max('guild_ranks.level');
@@ -104,7 +104,7 @@ class Guilds
     public static function actorName(int $guildId, int $accountId): ?string
     {
         return static::db()->table('guild_membership')
-            ->join('players', 'players.id', '=', 'guild_membership.player_id')
+            ->tap(fn ($q) => GameWorld::joinCharacters($q, 'guild_membership.player_id'))
             ->join('guild_ranks', 'guild_ranks.id', '=', 'guild_membership.rank_id')
             ->where('guild_membership.guild_id', $guildId)->where('players.account_id', $accountId)
             ->orderByDesc('guild_ranks.level')->value('players.name');
@@ -113,7 +113,7 @@ class Guilds
     /** Personagens da conta que podem fundar ou entrar numa guilda: vivos e sem guilda. */
     public static function freeCharacters(int $accountId): Collection
     {
-        return static::db()->table('players')
+        return GameWorld::characters()
             ->leftJoin('guild_membership', 'guild_membership.player_id', '=', 'players.id')
             ->where('players.account_id', $accountId)->where('players.deletion', 0)
             ->whereNull('guild_membership.player_id')
@@ -203,16 +203,16 @@ class Guilds
     {
         $len = mb_strlen($name);
         if ($len < self::NAME_MIN || $len > self::NAME_MAX) {
-            return 'The name must have to '.self::NAME_MIN.' a '.self::NAME_MAX.' caracteres.';
+            return 'O nome deve ter de '.self::NAME_MIN.' a '.self::NAME_MAX.' caracteres.';
         }
         if (! preg_match('/^[A-Za-z][A-Za-z0-9 ]*$/', $name) || str_contains($name, '  ') || str_ends_with($name, ' ')) {
-            return 'The name should start with a letter and have only letters, numbers and simple spaces.';
+            return 'O nome deve começar com uma letra e ter só letras, números e espaços simples.';
         }
         if (ForbiddenName::firstMatch($name) !== null) {
-            return 'This name is not allowed. Pick another one.';
+            return 'Este nome não é permitido. Escolha outro.';
         }
         if (in_array(strtolower($name), ['create'], true) || static::findByName($name)) {
-            return 'There\'s already a guild with that name.';
+            return 'Já existe uma guilda com este nome.';
         }
 
         return null;
@@ -253,13 +253,13 @@ class Guilds
     public static function joinError(object $player): ?string
     {
         if ((int) $player->deletion !== 0 || CharacterDeletion::where('player_id', $player->id)->exists()) {
-            return "{$player->name} is scheduled for deletion.";
+            return "{$player->name} está agendado para exclusão.";
         }
         if (static::db()->table('guild_membership')->where('player_id', $player->id)->exists()) {
-            return "{$player->name} is already in a guild.";
+            return "{$player->name} já está em uma guilda.";
         }
         if (static::isOnline($player->id)) {
-            return "{$player->name} is online. Log out of the game and try again.";
+            return "{$player->name} está online. Saia do jogo com ele e tente de novo.";
         }
 
         return null;
@@ -294,7 +294,7 @@ class Guilds
     public static function invites(int $guildId): Collection
     {
         return static::db()->table('guild_invites')
-            ->join('players', 'players.id', '=', 'guild_invites.player_id')
+            ->tap(fn ($q) => GameWorld::joinCharacters($q, 'guild_invites.player_id'))
             ->where('guild_invites.guild_id', $guildId)->where('players.deletion', 0)
             ->orderBy('guild_invites.date')->orderBy('players.name')
             ->get(['players.id', 'players.name', 'players.level', 'players.account_id', 'guild_invites.date'])
@@ -309,7 +309,7 @@ class Guilds
     public static function invitesForAccount(int $accountId): Collection
     {
         return static::db()->table('guild_invites')
-            ->join('players', 'players.id', '=', 'guild_invites.player_id')
+            ->tap(fn ($q) => GameWorld::joinCharacters($q, 'guild_invites.player_id'))
             ->join('guilds', 'guilds.id', '=', 'guild_invites.guild_id')
             ->where('players.account_id', $accountId)->where('players.deletion', 0)
             ->orderByDesc('guild_invites.date')

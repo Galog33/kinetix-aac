@@ -63,10 +63,10 @@ class PunishmentTest extends TestCase
         $this->actingAs($staff = $this->staff());
 
         $this->post(route('admin.players.ban', $target), ['reason' => 'bot', 'details' => 'cavebot em Roshamuul', 'days' => 7])
-            ->assertSessionHas('status', 'Account banned.');
+            ->assertSessionHas('status', 'Conta banida.');
 
         $ban = DB::connection('canary')->table('account_bans')->where('account_id', $target->id)->sole();
-        $this->assertSame('Use of bot or unauthorised program: cavebot em Roshamuul', $ban->reason);
+        $this->assertSame('Uso de bot ou programa não autorizado: cavebot em Roshamuul', $ban->reason);
         $this->assertEqualsWithDelta(time() + 7 * 86400, (int) $ban->expires_at, 5);
         $this->assertSame(DB::connection('canary')->table('players')->where('account_id', $staff->id)->value('id'), (int) $ban->banned_by);
         $this->assertSame(0, DB::connection('canary')->table('account_sessions')->where('account_id', $target->id)->count());
@@ -74,9 +74,9 @@ class PunishmentTest extends TestCase
         $this->gameLogin()->assertOk()->assertJsonPath('session.status', 'suspended');
 
         $this->post(route('admin.players.unban', $target), ['unban_reason' => 'Era um engano'])
-            ->assertSessionHas('status', 'The account can now enter the game.');
+            ->assertSessionHas('status', 'Banimento retirado. A conta já pode entrar no jogo.');
         $this->assertSame(0, DB::connection('canary')->table('account_bans')->count());
-        $this->assertSame('Use of bot or unauthorised program: cavebot em Roshamuul',
+        $this->assertSame('Uso de bot ou programa não autorizado: cavebot em Roshamuul',
             DB::connection('canary')->table('account_ban_history')->where('account_id', $target->id)->sole()->reason);
         $this->assertSame(['players.ban', 'players.unban'], StaffAuditLog::orderBy('id')->pluck('action')->all());
     }
@@ -95,7 +95,7 @@ class PunishmentTest extends TestCase
 
         DB::connection('canary')->table('account_bans')->delete();
         $this->gameLogin('200.1.2.3')->assertJsonPath('errorCode', 3)
-            ->assertJsonPath('errorMessage', 'Your IP address is banned: Prohibited use of multiple accounts.');
+            ->assertJsonPath('errorMessage', 'Seu IP está banido: Uso proibido de várias contas.');
     }
 
     public function test_ban_validation_and_refusals(): void
@@ -107,11 +107,11 @@ class PunishmentTest extends TestCase
         $this->post(route('admin.players.ban', $target), ['reason' => 'other', 'days' => 5])
             ->assertSessionHasErrors(['details', 'days']);
         $this->post(route('admin.players.ban', $staff), ['reason' => 'bot', 'days' => 7])
-            ->assertSessionHas('status', 'Staff accounts can\'t be banned by the panel.');
+            ->assertSessionHas('status', 'Contas da equipe não podem ser banidas pelo painel. Retire o cargo antes.');
 
         $this->post(route('admin.players.ban', $target), ['reason' => 'bot', 'days' => 7]);
         $this->post(route('admin.players.ban', $target), ['reason' => 'bot', 'days' => 30])
-            ->assertSessionHas('status', 'This account is already banned. Remove the current ban before applying another.');
+            ->assertSessionHas('status', 'Esta conta já está banida. Retire o banimento atual antes de aplicar outro.');
         $this->assertSame(1, DB::connection('canary')->table('account_bans')->count());
     }
 
@@ -134,13 +134,13 @@ class PunishmentTest extends TestCase
         $this->post(route('admin.players.namelock', $target), ['player_id' => $other, 'namelock_reason' => 'Nome ofensivo'])
             ->assertSessionHasErrors('player_id');
         $this->post(route('admin.players.namelock', $target), ['player_id' => $playerId, 'namelock_reason' => 'Nome ofensivo'])
-            ->assertSessionHas('status', 'Xx Killer xX is name-locked and can only enter after changing the name.');
+            ->assertSessionHas('status', 'Nome de Xx Killer xX bloqueado. Ele só entra no jogo depois de trocar de nome.');
         $this->assertSame('Nome ofensivo', DB::connection('canary')->table('player_namelocks')->where('player_id', $playerId)->value('reason'));
 
         $this->get(route('admin.bans', ['tab' => 'namelocks']))->assertOk()->assertSee('Xx Killer xX');
 
         $this->post(route('admin.namelocks.remove', $playerId), ['unban_reason' => 'Trocou de nome'])
-            ->assertSessionHas('status', 'Name lock removed for Xx Killer xX.');
+            ->assertSessionHas('status', 'Bloqueio de nome de Xx Killer xX retirado.');
         $this->assertSame(0, DB::connection('canary')->table('player_namelocks')->count());
     }
 
@@ -158,7 +158,7 @@ class PunishmentTest extends TestCase
         $this->get(route('admin.bans'))->assertOk()->assertSee('target')->assertSee('Permanente');
 
         $value = AccountLookup::ipValue('10.0.0.9');
-        $this->post(route('admin.bans.ip.remove', $value), ['unban_reason' => 'Liberado'])->assertSessionHas('status', 'IP ban removed.');
+        $this->post(route('admin.bans.ip.remove', $value), ['unban_reason' => 'Liberado'])->assertSessionHas('status', 'Banimento do IP retirado.');
         $this->assertSame(0, DB::connection('canary')->table('ip_bans')->count());
     }
 
@@ -181,9 +181,9 @@ class PunishmentTest extends TestCase
             ->assertSee(route('admin.players.show', ['account' => $target->id, 'tab' => 'security', 'ticket' => $ticket->id, 'reason' => 'bot']).'#banir');
 
         $this->get(route('admin.players.show', ['account' => $target->id, 'tab' => 'security', 'ticket' => $ticket->id, 'reason' => 'bot']))->assertOk()
-            ->assertSee('1 previous ban(s)')
+            ->assertSee('1 banimento(s) anterior(es)')
             ->assertSee('<option value="7" selected', false)
             ->assertSee('<option value="bot" selected', false)
-            ->assertSee("Ticket complaint #{$ticket->id}");
+            ->assertSee("Denúncia no ticket #{$ticket->id}");
     }
 }

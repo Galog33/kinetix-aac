@@ -21,7 +21,7 @@ class GuildMemberController extends Controller
             ->firstWhere('id', (int) $request->input('player')) ?? abort(404);
 
         if ($member->rank_level >= GuildPolicy::LEADER) {
-            return back()->withErrors(['guild' => 'The leader cannot leave the guild. Pass the lead or dissolve the guild.']);
+            return back()->withErrors(['guild' => 'O líder não pode sair da guilda. Passe a liderança ou dissolva a guilda.']);
         }
 
         Guilds::db()->table('guild_membership')->where('player_id', $member->id)->where('guild_id', $guild->id)->delete();
@@ -54,7 +54,7 @@ class GuildMemberController extends Controller
             GuildEvent::record($guild->id, 'rank_changed', $member->name, $rank->name);
         }
 
-        return back()->with('status', "Changes to {$member->name} saved.".$this->onlineNotice($member));
+        return back()->with('status', "Alterações de {$member->name} salvas.".$this->onlineNotice($member));
     }
 
     public function destroy(string $name, int $player): RedirectResponse
@@ -66,12 +66,12 @@ class GuildMemberController extends Controller
         Guilds::db()->table('guild_membership')->where('player_id', $member->id)->where('guild_id', $guild->id)->delete();
         GuildEvent::record($guild->id, 'kicked', $member->name);
 
-        return back()->with('status', "{$member->name} was expelled from the guild.".$this->onlineNotice($member));
+        return back()->with('status', "{$member->name} foi expulso da guilda.".$this->onlineNotice($member));
     }
 
     /** O Canary só lê a guilda no login: avisa quando a mudança fica para o próximo login. */
     private function onlineNotice(object $member): string
     {
-        return $member->online ? ' As it is online, it goes on the next login.' : '';
+        return $member->online ? ' Como ele está online, vale no próximo login.' : '';
     }
 }

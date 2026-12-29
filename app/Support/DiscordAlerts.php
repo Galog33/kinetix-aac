@@ -47,13 +47,13 @@ class DiscordAlerts
         }
 
         $sent = self::worlds()
-            + self::batch('uncredited', self::uncreditedOrders(), 'Applications paid without credit', 'danger', route('admin.payments', ['status' => 'uncredited']),
-                'The player paid and did not receive. Check if the ot:shop-credit task is running.')
-            + self::batch('late_ticket', self::lateTickets(), 'Tickets out of date', 'warning', route('admin.tickets'))
+            + self::batch('uncredited', self::uncreditedOrders(), 'Pedidos pagos sem crédito', 'danger', route('admin.payments', ['status' => 'uncredited']),
+                'O jogador pagou e não recebeu. Confira se a tarefa ot:shop-credit está rodando.')
+            + self::batch('late_ticket', self::lateTickets(), 'Tickets fora do prazo', 'warning', route('admin.tickets'))
             + self::batch('fraud', self::fraudAlerts(), 'Alertas graves de fraude', 'danger', route('admin.fraud'))
-            + self::batch('coin_approval', self::coinApprovals(), 'Coins adjustments waiting for approval', 'warning', route('admin.coins.approvals'),
-                'Another person with permission to give coins must approve or refuse.')
-            + self::batch('reports', self::hotReports(), 'Cumulative complaints', 'warning', route('admin.reports'));
+            + self::batch('coin_approval', self::coinApprovals(), 'Ajustes de coins esperando aprovação', 'warning', route('admin.coins.approvals'),
+                'Outra pessoa com permissão de dar coins precisa aprovar ou recusar.')
+            + self::batch('reports', self::hotReports(), 'Denúncias acumuladas', 'warning', route('admin.reports'));
 
         DiscordAlert::where('sent_at', '<', now()->subDays(self::KEEP_DAYS))
             ->where(fn ($q) => $q->where('kind', '!=', 'world_down')->orWhereNotNull('resolved_at'))->delete();
@@ -64,9 +64,9 @@ class DiscordAlerts
     /** Mensagem de teste pedida no painel. */
     public static function test(string $staffName): bool
     {
-        $ok = self::send('Teste de alertas', "Test message sent by {$staffName} from the panel. If you are reading this, the alerts arrive on this channel.", 'info', route('admin.alerts'));
+        $ok = self::send('Teste de alertas', "Mensagem de teste enviada por {$staffName} pelo painel. Se você está lendo isto, os alertas chegam neste canal.", 'info', route('admin.alerts'));
         if ($ok) {
-            DiscordAlert::create(['key' => 'test:'.now()->format('YmdHisv'), 'kind' => 'test', 'title' => "Test sent by {$staffName}", 'sent_at' => now()]);
+            DiscordAlert::create(['key' => 'test:'.now()->format('YmdHisv'), 'kind' => 'test', 'title' => "Teste enviado por {$staffName}", 'sent_at' => now()]);
         }
 
         return $ok;
@@ -84,8 +84,8 @@ class DiscordAlerts
             // Em manutenção marcada na agenda a queda é esperada; se passar do horário previsto, avisa.
             if ($since && ! $open && ! ScheduledEvent::maintenanceNow($world->id)) {
                 $role = config('ot.alerts.discord_role');
-                $ok = self::send("{$world->name} is offline",
-                    'The game door ('.$world->host.':'.$world->port.') has not responded since '.$since->format('d/m H:i').'.',
+                $ok = self::send("{$world->name} está fora do ar",
+                    'A porta do jogo ('.$world->host.':'.$world->port.') não responde desde '.$since->format('d/m H:i').'.',
                     'danger', route('admin.worlds', ['world' => $world->slug]), $role ? "<@&{$role}>" : null);
                 if ($ok) {
                     DiscordAlert::create(['key' => "world_down:{$world->id}:{$since->timestamp}", 'kind' => 'world_down', 'title' => "{$world->name} fora do ar", 'sent_at' => now()]);
@@ -93,7 +93,7 @@ class DiscordAlerts
                 }
             } elseif (! $since && $open && WorldHealth::summary($world)['latest']?->up) {
                 $minutes = (int) $open->sent_at->diffInMinutes(now());
-                if (self::send("{$world->name} voltou ao ar", "The world responded again. Off the air for about {$minutes} min since warning.", 'success',
+                if (self::send("{$world->name} voltou ao ar", "O mundo respondeu de novo. Fora do ar por cerca de {$minutes} min desde o aviso.", 'success',
                     route('admin.worlds', ['world' => $world->slug]))) {
                     $open->update(['resolved_at' => now()]);
                     $sent++;
@@ -118,7 +118,7 @@ class DiscordAlerts
 
         $lines = $new->take(self::MAX_LINES)->map(fn (string $line) => "• {$line}")->implode("\n");
         if ($new->count() > self::MAX_LINES) {
-            $lines .= "\n ... and more ".($new->count() - self::MAX_LINES).'.';
+            $lines .= "\n… e mais ".($new->count() - self::MAX_LINES).'.';
         }
         if ($footer) {
             $lines .= "\n\n{$footer}";
@@ -160,20 +160,20 @@ class DiscordAlerts
     {
         return CoinApproval::with('requester')->pending()->oldest('id')->get()
             ->mapWithKeys(fn (CoinApproval $a) => ["coin_approval:{$a->id}" => ($a->amount > 0 ? 'Dar ' : 'Tirar ').number_format(abs($a->amount), 0, ',', '.')
-                ." coins · {$a->account_name} · requested by ".($a->requester?->name ?? 'staff')]);
+                ." coins · {$a->account_name} · pedido por ".($a->requester?->name ?? 'equipe')]);
     }
 
     /** @return Collection<string, string> */
     private static function hotReports(): Collection
     {
         return ReportQueue::groups()->where('reports', '>=', (int) config('ot.tickets.report_hot'))
-            ->mapWithKeys(fn (object $g) => ['reports:'.mb_strtolower($g->name).':'.$g->first->timestamp => "[{$g->name}](".route('admin.reports.show', ['name' => $g->name]).") · {$g->reports} reports from {$g->reporters} person(s)"]);
+            ->mapWithKeys(fn (object $g) => ['reports:'.mb_strtolower($g->name).':'.$g->first->timestamp => "[{$g->name}](".route('admin.reports.show', ['name' => $g->name]).") · {$g->reports} denúncias de {$g->reporters} pessoa(s)"]);
     }
 
     private static function send(string $title, string $description, string $variant, ?string $url = null, ?string $mention = null): bool
     {
         $payload = [
-            'username' => config('app.name').' · Staff',
+            'username' => config('app.name').' · Equipe',
             'content' => $mention,
             'allowed_mentions' => ['parse' => [], 'roles' => $mention ? [(string) config('ot.alerts.discord_role')] : []],
             'embeds' => [[
@@ -190,9 +190,9 @@ class DiscordAlerts
             if ($response->successful()) {
                 return true;
             }
-            Log::warning('Discord Alert refused', ['status' => $response->status(), 'body' => mb_substr($response->body(), 0, 500)]);
+            Log::warning('Alerta do Discord recusado', ['status' => $response->status(), 'body' => mb_substr($response->body(), 0, 500)]);
         } catch (Throwable $e) {
-            Log::warning('Discord Alert failed', ['error' => $e->getMessage()]);
+            Log::warning('Alerta do Discord falhou', ['error' => $e->getMessage()]);
         }
 
         return false;

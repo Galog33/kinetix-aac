@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\AccountRequirement;
 use App\Models\Canary\Account;
+use App\Models\Canary\PlayerOnline;
 use App\Models\StaffAuditLog;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -41,8 +42,8 @@ class AccountRequirements
             'ticket_id' => $requirement->source_ticket_id,
         ]), Worlds::default(), $staff);
 
-        self::mail($account, 'New to-do in your account',
-            "Staff requested an action on your account: {$requirement->typeLabel()}".($playerName ? " ({$playerName})" : '').".\n\n"
+        self::mail($account, 'Nova pendência na sua conta',
+            "A equipe pediu uma ação na sua conta: {$requirement->typeLabel()}".($playerName ? " ({$playerName})" : '').".\n\n"
             ."{$requirement->message}\n\nPrazo: {$requirement->due_at->format('d/m/Y H:i')}. {$requirement->consequence()}\n\n"
             .route('account.requirements'));
 
@@ -60,18 +61,18 @@ class AccountRequirements
 
     public static function acknowledge(AccountRequirement $requirement): void
     {
-        $requirement->update(['status' => 'done', 'resolved_at' => now(), 'resolution' => 'Read and confirmed by the player.']);
+        $requirement->update(['status' => 'done', 'resolved_at' => now(), 'resolution' => 'Lida e confirmada pelo jogador.']);
     }
 
     /** Troca o nome do personagem da pendência. Devolve a mensagem de erro, ou null se trocou. */
     public static function rename(AccountRequirement $requirement, string $newName): ?string
     {
         $db = DB::connection('canary');
-        if ($db->table('players_online')->where('player_id', $requirement->player_id)->exists()) {
-            return 'Get out of the game with this character before changing the name.';
+        if (PlayerOnline::query()->where('player_id', $requirement->player_id)->exists()) {
+            return 'Saia do jogo com este personagem antes de trocar o nome.';
         }
         if ($db->table('character_auctions')->where('player_id', $requirement->player_id)->whereIn('status', [1, 2])->exists()) {
-            return 'This character is in Char Bazaar. Wait until the auction is over to change the name.';
+            return 'Este personagem está no Char Bazaar. Espere o leilão terminar para trocar o nome.';
         }
         if ($error = CharacterCreator::nameErrorPt($newName)) {
             return $error;
@@ -80,7 +81,7 @@ class AccountRequirements
         $oldName = (string) $db->table('players')->where('id', $requirement->player_id)->value('name');
         $db->table('players')->where('id', $requirement->player_id)->update(['name' => $newName]);
         self::removeNamelock($requirement);
-        $requirement->update(['status' => 'done', 'resolved_at' => now(), 'resolution' => "Changed name: {$oldName} → {$newName}"]);
+        $requirement->update(['status' => 'done', 'resolved_at' => now(), 'resolution' => "Nome trocado: {$oldName} → {$newName}"]);
 
         return null;
     }
@@ -92,7 +93,7 @@ class AccountRequirements
             ->when($accountId, fn ($q) => $q->where('account_id', $accountId))
             ->get()
             ->filter(fn (AccountRequirement $r) => TwoFactor::method($r->account_id) !== null)
-            ->each(fn (AccountRequirement $r) => $r->update(['status' => 'done', 'resolved_at' => now(), 'resolution' => 'Two-step check activated.']));
+            ->each(fn (AccountRequirement $r) => $r->update(['status' => 'done', 'resolved_at' => now(), 'resolution' => 'Verificação em duas etapas ativada.']));
     }
 
     /** Aplica a consequência das pendências vencidas (uma vez só). Devolve quantas venceram agora. */
@@ -145,7 +146,7 @@ class AccountRequirements
         }
         $server = config('app.name');
         try {
-            Mail::raw($text."\n \n This is an automatic notice. Solve by site, not by email.", function ($m) use ($account, $server, $subject) {
+            Mail::raw($text."\n\nEste é um aviso automático. Resolva pelo site, não por e-mail.", function ($m) use ($account, $server, $subject) {
                 $m->to($account->email)->subject("{$server} - {$subject}");
             });
         } catch (Throwable $e) {

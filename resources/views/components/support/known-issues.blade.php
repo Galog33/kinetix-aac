@@ -13,14 +13,14 @@
     <div {{ $attributes->class(['space-y-2']) }}>
         @foreach ($issues as $issue)
             <x-alert :type="$issue->isResolved() ? 'success' : 'warning'" :icon="$issue->isResolved() ? 'circle-check' : 'triangle-alert'"
-                :title="($issue->isResolved() ? 'Resolvido: ' : 'Problema conhecido: ').$issue->title"
+                :title="($issue->isResolved() ? __('Resolvido:') : __('Problema conhecido:')).' '.$issue->title"
                 :data-show-for="$byCategory && $issue->category ? $issue->category : null">
                 <p class="whitespace-pre-line">{{ $issue->body }}</p>
                 <p class="mt-1 text-[10px] opacity-80">
                     @if ($issue->isResolved())
-                        Corrigido em <x-date :value="$issue->resolved_at" />.
+                        {{ __('Corrigido em') }} <x-date :value="$issue->resolved_at" />.
                     @else
-                        The staff is already taking care of this: no need to open ticket. Updated <x-date :value="$issue->updated_at" />.
+                        {{ __('A equipe já está cuidando disso: não precisa abrir ticket. Atualizado em') }} <x-date :value="$issue->updated_at" />.
                     @endif
                 </p>
             </x-alert>

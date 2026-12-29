@@ -31,7 +31,7 @@ class CharacterAndTicketTest extends TestCase
     public function test_create_character_validates_name_and_inserts(): void
     {
         $account = $this->account();
-        $this->actingAs($account)->get('/account/characters/create')->assertOk()->assertSee('Create New Character')->assertSee('Online Players:')->assertSee('Cancel');
+        $this->actingAs($account)->get('/account/characters/create')->assertOk()->assertSee('Criar Novo Personagem')->assertSee('Jogadores Online:')->assertSee('Cancelar');
 
         $this->post('/account/characters', ['name' => 'minusculo', 'sex' => 'male'])->assertSessionHasErrors('name');
         $this->post('/account/characters', ['name' => 'Nome Com Quatro Palavras', 'sex' => 'male'])->assertSessionHasErrors('name');
@@ -82,13 +82,13 @@ class CharacterAndTicketTest extends TestCase
         $id = $this->player($account);
         $deletion = fn () => (int) DB::connection('canary')->table('players')->where('id', $id)->value('deletion');
 
-        $this->actingAs($account)->get("/account/characters/{$id}/delete")->assertOk()->assertSee('schedule <strong>Sir Test</strong>', false);
+        $this->actingAs($account)->get("/account/characters/{$id}/delete")->assertOk()->assertSee('agendar <strong>Sir Test</strong>', false);
         $this->delete("/account/characters/{$id}", ['password' => 'errada'])->assertSessionHasErrors('password');
 
         $this->delete("/account/characters/{$id}", ['password' => 'segredo123'])->assertRedirect('/account');
         $this->assertSame(0, $deletion()); // continua jogável durante a espera
-        $this->get('/account')->assertSee('(exclusion in');
-        $this->get("/account/characters/{$id}/delete")->assertSee('Cancel Delete');
+        $this->get('/account')->assertSee('(exclusão em');
+        $this->get("/account/characters/{$id}/delete")->assertSee('Cancelar exclusão');
 
         $this->post("/account/characters/{$id}/delete/cancel")->assertRedirect('/account');
         $this->assertSame(0, CharacterDeletion::count());
@@ -110,12 +110,12 @@ class CharacterAndTicketTest extends TestCase
         $this->get('/support')->assertRedirect('/login');
 
         $account = $this->account();
-        $this->actingAs($account)->get('/support')->assertOk()->assertSee('No tickets')->assertSee('Create Your First Ticket');
+        $this->actingAs($account)->get('/support')->assertOk()->assertSee('Nenhum ticket')->assertSee('Criar Seu Primeiro Ticket');
         $this->get('/account/tickets/create')->assertOk();
 
         $this->post('/account/tickets', ['category' => 'bug', 'subject' => 'oi', 'body' => 'curto'])->assertSessionHasErrors(['subject', 'body']);
 
-        $this->get('/account/tickets/create')->assertSee('Punishment Contestation')->assertDontSee('Authorisation for Stream')->assertSee('0/3 files');
+        $this->get('/account/tickets/create')->assertSee('Contestação de Punição')->assertDontSee('Autorização para Stream')->assertSee('0/3 arquivos');
         $this->post('/account/tickets', ['category' => 'bug', 'subject' => 'Erro', 'body' => 'Mensagem longa', 'character_name' => 'Alheio'])->assertSessionHasErrors('character_name');
 
         Storage::fake('local');

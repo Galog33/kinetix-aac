@@ -6,6 +6,8 @@ use App\Support\CanaryWorld;
 use App\Support\KinetixConfig;
 use App\Support\Loyalty;
 use App\Support\ServerInfo;
+use App\Support\World;
+use App\Support\Worlds;
 use Illuminate\Http\Request;
 
 /** Páginas informativas da Biblioteca: Info do Servidor, VIP, Guia e Download. */
@@ -13,13 +15,20 @@ class InfoPageController extends Controller
 {
     public function serverInfo()
     {
-        if (config('ot.kinetix_config')) {
-            $native = KinetixConfig::read();
-
-            return view('pages.serverinfo', [
-                'kinetix' => $native,
-                'configured' => $native !== null,
-                'worldType' => CanaryWorld::pvpTypeName(),
+        // O resto da página vem do config.lua do Canary, que não vale para os mundos do Kinetix.
+        $worlds = Worlds::all();
+        if ($worlds->contains(fn (World $world) => $world->kinetixConfig !== null)) {
+            return view('pages.serverinfo-worlds', [
+                'worlds' => $worlds->map(fn (World $world) => [
+                    'name' => $world->name,
+                    'pvp' => CanaryWorld::pvpTypeName($world),
+                    'rates' => KinetixConfig::rates($world),
+                    'saveTime' => KinetixConfig::saveTime($world),
+                    'houses' => KinetixConfig::houseRules($world),
+                ]),
+                'resting' => KinetixConfig::restingStamina(Worlds::default()),
+                // Open PvP e Retro Open PvP: os outros tipos não marcam quem mata.
+                'skulls' => $worlds->contains(fn (World $world) => in_array(CanaryWorld::pvpType($world), [0, 3], true)),
             ]);
         }
 
@@ -27,7 +36,6 @@ class InfoPageController extends Controller
         $num = fn (string $key, $default = null) => isset($c[$key]) && is_numeric($c[$key]) ? $c[$key] + 0 : $default;
 
         return view('pages.serverinfo', [
-            'kinetix' => null,
             'configured' => $c !== [],
             'saveTime' => isset($c['globalServerSaveTime']) ? substr((string) $c['globalServerSaveTime'], 0, 5) : null,
             'worldType' => CanaryWorld::pvpTypeName(),
@@ -36,12 +44,12 @@ class InfoPageController extends Controller
             'useStages' => (bool) ($c['rateUseStages'] ?? false),
             'stages' => ServerInfo::stages(),
             'rates' => array_filter([
-                'Experience' => $num('rateExp'), 'Skill' => $num('rateSkill'), 'Magic Level' => $num('rateMagic'),
+                'Experiência' => $num('rateExp'), 'Skill' => $num('rateSkill'), 'Magic Level' => $num('rateMagic'),
                 'Loot' => $num('rateLoot'), 'Spawn' => $num('rateSpawn'),
             ], fn ($v) => $v !== null),
             'house' => [
                 'level' => $num('houseBuyLevel'),
-                'period' => ['daily' => 'Daily', 'weekly' => 'Weekly', 'monthly' => 'Monthly', 'yearly' => 'Yearly'][$c['houseRentPeriod'] ?? ''] ?? null,
+                'period' => ['daily' => 'Diário', 'weekly' => 'Semanal', 'monthly' => 'Mensal', 'yearly' => 'Anual'][$c['houseRentPeriod'] ?? ''] ?? null,
                 'inactivity' => $num('houseLoseAfterInactivity'),
                 'byAccount' => $c['houseOwnedByAccount'] ?? null,
             ],

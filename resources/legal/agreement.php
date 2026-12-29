@@ -2,46 +2,46 @@
 
 // Contrato de Serviço. 'clauses' vira cláusulas numeradas (1.1., 1.2., ...) dentro de cada seção.
 return [
-    'title' => "Service Contract {$server}",
-    'description' => 'Terms of service for use of the game and website',
+    'title' => "Contrato de Serviço {$server}",
+    'description' => 'Termos de serviço para uso do jogo e do site',
     'icon' => 'file-text',
     'sections' => [
-        ['title' => 'Introduction', 'clauses' => [
-            "By accessing this site or creating an account on {$server}, you confirm that you have read and agree to this agreement and the other documents published under <a href=\"".route('legal').'" class="rt-link">Legal Documents</a>.',
-            "This contract defines the conditions under which the administration of {$server} provides an account for you to play the {$server} .",
-            'If you do not agree to these terms, do not use the site or the game. To continue using the service means to accept these terms completely.',
-            'These terms can be updated by changes in the law or by decision of the administration. Always worth the version published on this page.',
+        ['title' => 'Introdução', 'clauses' => [
+            "Ao acessar este site ou criar uma conta no {$server}, você declara que leu e concorda com este contrato e com os demais documentos publicados em <a href=\"".route('legal').'" class="rt-link">Documentos Legais</a>.',
+            "Este contrato define as condições em que a administração do {$server} oferece uma conta para você jogar o {$server}.",
+            'Se você não concorda com estes termos, não use o site nem o jogo. Continuar usando o serviço significa aceitar estes termos por completo.',
+            'Estes termos podem ser atualizados por mudanças na lei ou por decisão da administração. Vale sempre a versão publicada nesta página.',
         ]],
-        ['title' => 'Age and Conscious Use', 'clauses' => [
-            'Under 18 years old can only play with the consent of parents or guardians, who account for the use of the account.',
-            'Playing for a long time can harm both physical and mental health. Take breaks, sleep well and seek help if you feel that you have lost control over game time.',
+        ['title' => 'Idade e Uso Consciente', 'clauses' => [
+            'Menores de 18 anos só podem jogar com a autorização dos pais ou responsáveis, que respondem pelo uso da conta.',
+            'Jogar por muito tempo seguido pode fazer mal à saúde física e mental. Faça pausas, durma bem e procure ajuda se sentir que perdeu o controle sobre o tempo de jogo.',
         ]],
-        ['title' => 'Exemption from Liability', 'clauses' => [
-            "The {$server} is offered in the state in which it is located, with no guarantee of continuous operation, no errors or no security failures.",
-            'The use of the client and the game is your responsibility. The server can stay out of the air for maintenance, updates or technical failures, without compensation.',
-            'The administration does not respond to events that are beyond its control, such as power or internet falls, attacks by third parties and external service failures.',
+        ['title' => 'Isenção de Responsabilidade', 'clauses' => [
+            "O {$server} é oferecido no estado em que se encontra, sem garantia de funcionamento contínuo, sem erros ou sem falhas de segurança.",
+            'O uso do client e do jogo é de sua responsabilidade. O servidor pode ficar fora do ar para manutenção, atualizações ou por falhas técnicas, sem direito a compensação.',
+            'A administração não responde por eventos que fogem do seu controle, como quedas de energia ou de internet, ataques de terceiros e falhas de serviços externos.',
         ]],
-        ['title' => 'Limitation of Liability', 'clauses' => [
-            'Administration does not account for loss of data, items or progress caused by failures, nor for indirect damage resulting from the use or impossibility of using the service, except in cases provided by law.',
-            'Negotiations between players made outside the official systems of the game are the responsibility of those who make them.',
+        ['title' => 'Limitação de Responsabilidade', 'clauses' => [
+            'A administração não responde por perda de dados, de itens ou de progresso causada por falhas, nem por danos indiretos decorrentes do uso ou da impossibilidade de usar o serviço, salvo nos casos previstos em lei.',
+            'Negociações entre jogadores feitas fora dos sistemas oficiais do jogo são de responsabilidade de quem as faz.',
         ]],
-        ['title' => 'User Obligations', 'clauses' => [
-            'You must follow the <a href="'.route('legal.show', 'rules').'" class="rt-link">Server Rules</a>. Failure to comply may result in account suspension or deletion.',
-            'You are responsible for keeping your access data secure and for everything done with your account. Please provide a valid email as it is used to recover the account.',
-            'Game characters, items and coins are not player\'s property: they are server data given for use within the game.',
+        ['title' => 'Obrigações do Usuário', 'clauses' => [
+            'Você deve seguir as <a href="'.route('legal.show', 'rules').'" class="rt-link">Regras do Servidor</a>. O descumprimento pode levar à suspensão ou à exclusão da conta.',
+            'Você é responsável por manter seus dados de acesso em segurança e por tudo o que for feito com a sua conta. Informe um e-mail válido, pois ele é usado para recuperar a conta.',
+            'Personagens, itens e moedas do jogo não são propriedade do jogador: são dados do servidor cedidos para uso dentro do jogo.',
         ]],
-        ['title' => 'Data Protection', 'clauses' => [
-            'Your personal data is handled in accordance with Brazil’s General Data Protection Law (LGPD) and our <a href="'.route('legal.show', 'privacy').'" class="rt-link">Privacy Policy</a>.',
-            'The administration does not respond by improper access caused by user carelessness with its own password.',
+        ['title' => 'Proteção de Dados', 'clauses' => [
+            'Os seus dados pessoais são tratados conforme a Lei Geral de Proteção de Dados (LGPD) e a nossa <a href="'.route('legal.show', 'privacy').'" class="rt-link">Política de Privacidade</a>.',
+            'A administração não responde por acessos indevidos causados por descuido do usuário com a própria senha.',
         ]],
-        ['title' => 'Game Changes', 'clauses' => [
-            'The content of the game (maps, creatures, items, rates and systems) can change at any time.',
-            'A resumption of the world (reset) will be notified in advance in the site news.',
+        ['title' => 'Alterações no Jogo', 'clauses' => [
+            'O conteúdo do jogo (mapas, criaturas, itens, rates e sistemas) pode mudar a qualquer momento.',
+            'Um reinício do mundo (reset) será avisado com antecedência nas notícias do site.',
         ]],
-        ['title' => 'Final Provisions', 'clauses' => [
-            'This contract, along with the other legal documents, forms the complete agreement between you and the administration on the use of the game and the website.',
-            'If any clause is considered invalid, the others continue to be valid.',
-            'These terms follow Brazilian laws.',
+        ['title' => 'Disposições Finais', 'clauses' => [
+            'Este contrato, junto com os demais documentos legais, forma o acordo completo entre você e a administração sobre o uso do jogo e do site.',
+            'Se alguma cláusula for considerada inválida, as demais continuam valendo.',
+            'Estes termos seguem as leis brasileiras.',
         ]],
     ],
 ];

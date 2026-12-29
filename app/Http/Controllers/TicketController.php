@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\DB;
 /** Tickets de suporte do jogador. A equipe responde pelo painel (Admin\TicketController). */
 class TicketController extends Controller
 {
-    public const SORTS = ['last_reply' => 'Last reply', 'created' => 'Date of creation', 'status' => 'Status'];
+    public const SORTS = ['last_reply' => 'Última resposta', 'created' => 'Data de criação', 'status' => 'Status'];
 
     public function index(Request $request)
     {
@@ -88,7 +88,7 @@ class TicketController extends Controller
             return $ticket;
         });
 
-        return redirect()->route('account.tickets.show', $ticket)->with('status', "Ticket #{$ticket->id} opened. Staff will reply here.");
+        return redirect()->route('account.tickets.show', $ticket)->with('status', "Ticket #{$ticket->id} aberto. A equipe responderá por aqui.");
     }
 
     /** Mostra um anexo só para o dono do ticket. */
@@ -119,7 +119,7 @@ class TicketController extends Controller
         $ticket = $this->ticket($request, $ticket);
         TicketConversation::reply($ticket, $request, $request->user()->name);
 
-        return redirect()->route('account.tickets.show', $ticket)->with('status', 'Answer sent.');
+        return redirect()->route('account.tickets.show', $ticket)->with('status', 'Resposta enviada.');
     }
 
     public function rate(Request $request, int $ticket)
@@ -127,14 +127,14 @@ class TicketController extends Controller
         $ticket = $this->ticket($request, $ticket);
         TicketConversation::rate($ticket, $request);
 
-        return redirect()->route('account.tickets.show', $ticket)->with('status', 'Thanks for the evaluation!');
+        return redirect()->route('account.tickets.show', $ticket)->with('status', 'Obrigado pela avaliação!');
     }
 
     public function close(Request $request, int $ticket)
     {
         $this->ticket($request, $ticket)->update(['status' => 'closed']);
 
-        return redirect()->route('account.tickets.show', $ticket)->with('status', 'Ticket\'s closed.');
+        return redirect()->route('account.tickets.show', $ticket)->with('status', 'Ticket fechado.');
     }
 
     private function ticket(Request $request, int $id): Ticket

@@ -10,4 +10,4 @@
 @php
     $variant = [0 => 'info', 1 => 'success', 2 => 'warning', 3 => 'neutral', 4 => 'danger', 5 => 'danger'][(int) $status] ?? 'neutral';
 @endphp
-<x-badge :variant="$variant" soft {{ $attributes }}>{{ App\Support\Bazaar::STATUS_LABELS[(int) $status] ?? 'Unknown' }}</x-badge>
+<x-badge :variant="$variant" soft {{ $attributes }}>{{ App\Support\Bazaar::STATUS_LABELS[(int) $status] ?? 'Desconhecido' }}</x-badge>

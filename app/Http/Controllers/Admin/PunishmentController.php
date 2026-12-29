@@ -24,7 +24,7 @@ use Illuminate\View\View;
  */
 class PunishmentController extends Controller
 {
-    public const TABS = ['accounts' => 'Banished accounts', 'ips' => 'IPs banidos', 'namelocks' => 'Blocked names', 'history' => 'Bans closed'];
+    public const TABS = ['accounts' => 'Contas banidas', 'ips' => 'IPs banidos', 'namelocks' => 'Nomes bloqueados', 'history' => 'Banimentos encerrados'];
 
     public function index(Request $request): View
     {
@@ -83,7 +83,7 @@ class PunishmentController extends Controller
         $this->authorizeBan();
 
         if ($account->id === $request->user()->id || StaffMember::where('account_id', $account->id)->exists()) {
-            return back()->with('status', 'Staff accounts can\'t be banned by the panel.');
+            return back()->with('status', 'Contas da equipe não podem ser banidas pelo painel. Retire o cargo antes.');
         }
 
         $data = $request->validated();
@@ -92,7 +92,7 @@ class PunishmentController extends Controller
 
         return $error
             ? back()->withInput()->with('status', $error)
-            : redirect()->route('admin.players.show', ['account' => $account->id, 'tab' => 'security'])->with('status', 'Account banned.');
+            : redirect()->route('admin.players.show', ['account' => $account->id, 'tab' => 'security'])->with('status', 'Conta banida.');
     }
 
     public function unbanAccount(Request $request, Account $account): RedirectResponse
@@ -101,7 +101,7 @@ class PunishmentController extends Controller
         $note = $request->validate(['unban_reason' => ['required', 'string', 'min:3', 'max:255']])['unban_reason'];
 
         return back()->with('status', Punishments::unbanAccount($account, $note, $request->user())
-            ? 'The account can now enter the game.' : 'This account is not banned.');
+            ? 'Banimento retirado. A conta já pode entrar no jogo.' : 'Esta conta não está banida.');
     }
 
     public function banIp(BanIpRequest $request): RedirectResponse
@@ -111,7 +111,7 @@ class PunishmentController extends Controller
         $error = Punishments::banIp($data['ip'], Punishments::reasonText($data['reason'], $data['details'] ?? null), (int) $data['days'], $request->user());
 
         return $error ? back()->withInput()->with('status', $error)
-            : redirect()->route('admin.bans', ['tab' => 'ips'])->with('status', "IP {$data['ip']} banned.");
+            : redirect()->route('admin.bans', ['tab' => 'ips'])->with('status', "IP {$data['ip']} banido.");
     }
 
     public function unbanIp(Request $request, int $ip): RedirectResponse
@@ -119,7 +119,7 @@ class PunishmentController extends Controller
         $this->authorizeBan();
         $note = $request->validate(['unban_reason' => ['required', 'string', 'min:3', 'max:255']])['unban_reason'];
 
-        return back()->with('status', Punishments::unbanIp($ip, $note, $request->user()) ? 'IP ban removed.' : 'This IP address is not banned.');
+        return back()->with('status', Punishments::unbanIp($ip, $note, $request->user()) ? 'Banimento do IP retirado.' : 'Este IP não está banido.');
     }
 
     public function namelock(Request $request, Account $account): RedirectResponse
@@ -132,12 +132,12 @@ class PunishmentController extends Controller
         $player = DB::connection('canary')->table('players')->where('id', $data['player_id'])
             ->where('account_id', $account->id)->where('deletion', 0)->first(['id', 'name', 'account_id']);
         if (! $player) {
-            return back()->withErrors(['player_id' => 'Choose a character from this account.']);
+            return back()->withErrors(['player_id' => 'Escolha um personagem desta conta.']);
         }
 
         $error = Punishments::namelock($player, $data['namelock_reason'], $request->user());
 
-        return back()->with('status', $error ?? "{$player->name} is name-locked and can only enter after changing the name.");
+        return back()->with('status', $error ?? "Nome de {$player->name} bloqueado. Ele só entra no jogo depois de trocar de nome.");
     }
 
     public function removeNamelock(Request $request, int $player): RedirectResponse
@@ -147,7 +147,7 @@ class PunishmentController extends Controller
         $row = DB::connection('canary')->table('players')->where('id', $player)->first(['id', 'name', 'account_id']);
 
         return back()->with('status', $row && Punishments::removeNamelock($row, $note, $request->user())
-            ? "Name lock removed for {$row->name}." : 'This character doesn\'t have a blocked name.');
+            ? "Bloqueio de nome de {$row->name} retirado." : 'Este personagem não está com o nome bloqueado.');
     }
 
     private function authorizeBan(): void

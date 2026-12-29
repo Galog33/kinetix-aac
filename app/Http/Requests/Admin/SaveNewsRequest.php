@@ -63,13 +63,13 @@ class SaveNewsRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'summary.required_unless' => 'Write the summary: it is the text that appears in the list.',
-            'body.required_if' => 'Write the text of the news.',
-            'expires_at.after' => 'The end of the display needs to be after the date of publication.',
-            'image.regex' => 'Use a site path (starting with /) or a complete address (https://...).',
-            'slug.unique' => 'There\'s already news with this address.',
-            'compendium_parent_id.exists' => 'Choose a group that is in Compendium and is not within another group.',
-            'compendium_parent_id.not_in' => 'The news can\'t be her group.',
+            'summary.required_unless' => 'Escreva o resumo: é o texto que aparece na lista.',
+            'body.required_if' => 'Escreva o texto da notícia.',
+            'expires_at.after' => 'O fim da exibição precisa ser depois da data de publicação.',
+            'image.regex' => 'Use um caminho do site (começando em /) ou um endereço completo (https://...).',
+            'slug.unique' => 'Já existe uma notícia com esse endereço. Escolha outro.',
+            'compendium_parent_id.exists' => 'Escolha um grupo que esteja no Compendium e não esteja dentro de outro grupo.',
+            'compendium_parent_id.not_in' => 'A notícia não pode ser o grupo dela mesma.',
         ];
     }
 

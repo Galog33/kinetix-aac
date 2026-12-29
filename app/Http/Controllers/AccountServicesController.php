@@ -38,22 +38,22 @@ class AccountServicesController extends Controller
 
     public function redeem(Request $request)
     {
-        $request->validate(['code' => ['required', 'string', 'max:40']], ['code.required' => 'Enter the code.']);
+        $request->validate(['code' => ['required', 'string', 'max:40']], ['code.required' => 'Digite o código.']);
         $account = $request->user();
 
         $result = DB::transaction(function () use ($request, $account) {
             $game = GameCode::matching($request->input('code'))->lockForUpdate()->first();
             if (! $game) {
-                return 'Invalid code.';
+                return 'Código inválido.';
             }
             if ($game->expires_at?->isPast()) {
-                return 'This code has expired.';
+                return 'Este código expirou.';
             }
             if ($game->uses >= $game->max_uses) {
-                return 'This code has already been used.';
+                return 'Este código já foi usado.';
             }
             if (DB::table('game_code_redemptions')->where('game_code_id', $game->id)->where('account_id', $account->id)->exists()) {
-                return 'You\'ve already used this code.';
+                return 'Você já usou este código.';
             }
 
             // Vira um pedido pago de valor zero: o crédito usa o mesmo caminho da Loja (VIP espera sair do jogo).
@@ -74,9 +74,9 @@ class AccountServicesController extends Controller
 
         Shop::credit($result);
         $result->refresh();
-        $msg = 'Code rescued: '.str_replace('Game Code: ', '', $result->product_name).'.';
+        $msg = 'Código resgatado: '.str_replace('Game Code: ', '', $result->product_name).'.';
         if ($result->vip_days && ! $result->vip_credited_at) {
-            $msg .= ' The VIP will be credited as soon as all the characters in the account leave the game.';
+            $msg .= ' O VIP será creditado assim que todos os personagens da conta saírem do jogo.';
         }
 
         return redirect()->route('account.game-code')->with('status', $msg);
@@ -100,6 +100,6 @@ class AccountServicesController extends Controller
     {
         DB::table('account_recovery_keys')->where('account_id', $request->user()->id)->update(['reveal' => null, 'updated_at' => now()]);
 
-        return redirect()->route('account.manage')->with('status', 'Recovery Key saved. It will not be shown again.');
+        return redirect()->route('account.manage')->with('status', 'Recovery Key guardada. Ela não será mostrada de novo.');
     }
 }

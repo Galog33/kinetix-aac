@@ -9,6 +9,7 @@ use App\Models\PollOption;
 use App\Models\PollVote;
 use App\Models\StaffAuditLog;
 use App\Support\Bazaar;
+use App\Support\GameWorld;
 use App\Support\PollOptionImage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -76,7 +77,7 @@ class PollController extends Controller
 
         return view('admin.polls.form', [
             'poll' => new Poll($source ? [
-                'title' => mb_substr('Copy of '.$source->title, 0, 120),
+                'title' => mb_substr('Cópia de '.$source->title, 0, 120),
                 'description' => $source->description,
                 'min_level' => $source->min_level,
                 'type' => $source->type,
@@ -104,7 +105,7 @@ class PollController extends Controller
         });
         $this->audit('poll.create', $poll, ['options' => $request->optionTexts()]);
 
-        return redirect()->route('admin.polls.show', $poll)->with('status', 'Poll created.');
+        return redirect()->route('admin.polls.show', $poll)->with('status', 'Enquete criada.');
     }
 
     public function edit(Poll $poll): View
@@ -142,20 +143,20 @@ class PollController extends Controller
             $this->audit('poll.update', $poll, ['changed' => $changed]);
         }
 
-        return redirect()->route('admin.polls.show', $poll)->with('status', 'Saved poll.');
+        return redirect()->route('admin.polls.show', $poll)->with('status', 'Enquete salva.');
     }
 
     /** Encerra agora uma enquete aberta (o resultado fica público). */
     public function close(Poll $poll): RedirectResponse
     {
         if ($poll->status() !== 'open') {
-            return back()->with('status', 'You can only close an open poll.');
+            return back()->with('status', 'Só dá para encerrar uma enquete aberta.');
         }
 
         $poll->update(['ends_at' => now()]);
         $this->audit('poll.close', $poll, ['votes' => $poll->votes()->count()]);
 
-        return redirect()->route('admin.polls.show', $poll)->with('status', 'Check complete. The result already appears on the site.');
+        return redirect()->route('admin.polls.show', $poll)->with('status', 'Enquete encerrada. O resultado já aparece no site.');
     }
 
     public function destroy(Poll $poll): RedirectResponse
@@ -164,7 +165,7 @@ class PollController extends Controller
         $poll->delete();
         PollOptionImage::deleteAll($poll->id);
 
-        return redirect()->route('admin.polls')->with('status', 'Excluded poll.');
+        return redirect()->route('admin.polls')->with('status', 'Enquete excluída.');
     }
 
     /**
@@ -209,19 +210,19 @@ class PollController extends Controller
             return [];
         }
 
-        $mains = DB::connection('canary')->table('players')->whereIn('account_id', $votes->pluck('account_id')->unique())
+        $mains = GameWorld::characters()->whereIn('account_id', $votes->pluck('account_id')->unique())
             ->where('deletion', 0)->orderByDesc('level')->get(['account_id', 'level', 'vocation'])->unique('account_id')->keyBy('account_id');
 
         $labelOf = function (int $accountId) use ($mains, $by): string {
             $main = $mains->get($accountId);
             if (! $main) {
-                return 'No character';
+                return 'Sem personagem';
             }
             if ($by === 'level') {
                 return collect(Poll::LEVEL_BANDS)->first(fn ($band) => $main->level >= $band[0])[1] ?? Poll::LEVEL_BANDS[4][1];
             }
 
-            return collect(Bazaar::VOCATIONS)->first(fn ($vocation) => in_array((int) $main->vocation, $vocation[1], true))[0] ?? 'No vocation';
+            return collect(Bazaar::VOCATIONS)->first(fn ($vocation) => in_array((int) $main->vocation, $vocation[1], true))[0] ?? 'Sem vocação';
         };
 
         $order = $by === 'level' ? array_column(Poll::LEVEL_BANDS, 1) : array_column(Bazaar::VOCATIONS, 0);

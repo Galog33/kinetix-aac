@@ -26,13 +26,13 @@ class DiscordAlertController extends Controller
     public function test(Request $request): RedirectResponse
     {
         if (! DiscordAlerts::enabled()) {
-            return back()->withErrors(['alerts' => 'Configure OT_ALERTS_DISCORD_WEBHOOK on the server .env before testing.']);
+            return back()->withErrors(['alerts' => 'Configure OT_ALERTS_DISCORD_WEBHOOK no .env do servidor antes de testar.']);
         }
         if (! DiscordAlerts::test($request->user()->name)) {
-            return back()->withErrors(['alerts' => 'Discord refused the message. Check out the webhook URL (details in the site log).']);
+            return back()->withErrors(['alerts' => 'O Discord recusou a mensagem. Confira a URL do webhook (detalhes no log do site).']);
         }
         StaffAuditLog::record('alerts.test', ['type' => 'system', 'id' => 0, 'label' => 'Alertas no Discord']);
 
-        return back()->with('status', 'Test message sent. Check out the channel on Discord.');
+        return back()->with('status', 'Mensagem de teste enviada. Confira o canal no Discord.');
     }
 }

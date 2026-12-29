@@ -28,7 +28,7 @@ class ChangelogController extends Controller
 
         // Abas de categoria (mantêm a busca atual).
         $searchQuery = $search !== '' ? $search : null;
-        $typeTabs = ['' => ['label' => 'All', 'icon' => 'layers', 'href' => route('changelog', ['search' => $searchQuery])]];
+        $typeTabs = ['' => ['label' => 'Todas', 'icon' => 'layers', 'href' => route('changelog', ['search' => $searchQuery])]];
         foreach (Changelog::TYPES as $key => [$label, $icon, $description]) {
             $typeTabs[$key] = ['label' => $label, 'icon' => $icon, 'hint' => $description, 'href' => route('changelog', ['type' => $key, 'search' => $searchQuery])];
         }

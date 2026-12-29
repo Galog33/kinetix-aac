@@ -16,7 +16,7 @@ class DisplayComponentsTest extends TestCase
         $this->assertSame('10/12/2026 12:30', DisplayDate::format(DisplayDate::parse($utc)));
         $this->assertSame('10/12/2026 12:30', DisplayDate::format(DisplayDate::parse($utc->timestamp)));
         $this->assertSame('10/12/2026', DisplayDate::format(DisplayDate::parse('2026-12-10 12:30:00'), 'date'));
-        $this->assertSame('Dec 10, 2026, 12:30', DisplayDate::format(DisplayDate::parse($utc), 'long-time'));
+        $this->assertSame('10 de dez. de 2026, 12:30', DisplayDate::format(DisplayDate::parse($utc), 'long-time'));
     }
 
     public function test_display_date_treats_empty_game_values_as_no_date(): void
@@ -32,8 +32,8 @@ class DisplayComponentsTest extends TestCase
 
         $html = Blade::render('<x-date :value="$d" format="relative" />|<x-date :value="null" empty="—" />', ['d' => now()->subHours(3)]);
 
-        $this->assertStringContainsString('<time datetime="2026-12-10T09:00:00-03:00" data-tooltip="Dec 10, 2026, 09:00"', $html);
-        $this->assertStringContainsString('>3 hours ago</time>', $html);
+        $this->assertStringContainsString('<time datetime="2026-12-10T09:00:00-03:00" data-tooltip="10 de dez. de 2026, 09:00"', $html);
+        $this->assertStringContainsString('>há 3 horas</time>', $html);
         $this->assertStringEndsWith('|—', $html);
     }
 
