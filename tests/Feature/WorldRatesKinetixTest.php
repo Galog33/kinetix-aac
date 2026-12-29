@@ -65,6 +65,17 @@ class WorldRatesKinetixTest extends TestCase
         $this->assertSame(4, CanaryWorld::pvpType());
     }
 
+    public function test_world_and_server_info_pages_are_translated_to_english(): void
+    {
+        config(['ot.worlds.kinetix_config' => $this->toml("[world]\nid = 1\n")]);
+        $this->withSession(['locale' => 'en']);
+
+        $this->get(route('worlds.show', 'Kinetix'))->assertOk()
+            ->assertSee('World Rates')->assertSee('1 or higher')->assertSee('Weapon Proficiency')->assertDontSee('Rates do Mundo');
+        $this->get(route('serverinfo'))->assertOk()
+            ->assertSee('Each world has its own PvP type and rates.')->assertSee('3 frags')->assertDontSee('Cada mundo tem');
+    }
+
     public function test_what_the_file_leaves_out_has_the_default_of_the_server(): void
     {
         config(['ot.worlds.kinetix_config' => $this->toml("[world]\nid = 1\n")]);

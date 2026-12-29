@@ -11,7 +11,7 @@
     <x-filter-chips :filters="[['label' => 'Vocação: Druid', 'params' => ['vocation']]]" />
 --}}
 @if ($filters)
-    <div {{ $attributes->class('rt-filter-chips') }} aria-label="Filtros em uso" role="group">
+    <div {{ $attributes->class('rt-filter-chips') }} aria-label="{{ __('Filtros em uso') }}" role="group">
         @foreach ($filters as $filter)
             <a href="{{ request()->fullUrlWithoutQuery([...$filter['params'], 'page']) }}" class="rt-filter-chip" aria-label="Remover filtro {{ $filter['label'] }}">{{ $filter['label'] }}<x-icon name="x" class="w-3 h-3" /></a>
         @endforeach

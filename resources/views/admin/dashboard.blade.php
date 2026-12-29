@@ -1,19 +1,19 @@
 @extends('layouts.admin')
 
-@section('title', 'Painel')
+@section('title', __('Painel'))
 
 @php
     $chart = fn (array $days, string $key) => max(1, ...array_column($days, $key));
 @endphp
 
 @section('header')
-    <x-admin.page-header :title="$greeting.', '.($member->account?->name ?? 'equipe')" description="Resumo do servidor e o que está esperando a equipe.">
+    <x-admin.page-header :title="$greeting.', '.($member->account?->name ?? __('equipe'))" :description="__('Resumo do servidor e o que está esperando a equipe.')">
         <x-slot:meta>
             <x-admin.meta icon="shield-check">{{ $member->role->label() }}</x-admin.meta>
-            <x-admin.meta icon="globe">Mundos: {{ $member->worldsLabel() }}</x-admin.meta>
-            <x-admin.meta icon="activity">Você: <strong>{{ $mine['today'] }}</strong> {{ $mine['today'] === 1 ? 'ação' : 'ações' }} hoje, {{ $mine['month'] }} em 30 dias</x-admin.meta>
+            <x-admin.meta icon="globe">{{ __('Mundos:') }} {{ $member->worldsLabel() }}</x-admin.meta>
+            <x-admin.meta icon="activity">{{ __('Você:') }} <strong>{{ $mine['today'] }}</strong> {{ $mine['today'] === 1 ? __('ação') : __('ações') }} {{ __('hoje,') }} {{ $mine['month'] }} {{ __('em 30 dias') }}</x-admin.meta>
             @if ($mine['tickets'])
-                <x-admin.meta icon="life-buoy"><a href="{{ route('admin.tickets', ['owner' => 'mine']) }}" class="rt-link"><strong>{{ $mine['tickets'] }}</strong> {{ $mine['tickets'] === 1 ? 'ticket aberto' : 'tickets abertos' }} com você</a></x-admin.meta>
+                <x-admin.meta icon="life-buoy"><a href="{{ route('admin.tickets', ['owner' => 'mine']) }}" class="rt-link"><strong>{{ $mine['tickets'] }}</strong> {{ $mine['tickets'] === 1 ? __('ticket aberto') : __('tickets abertos') }} {{ __('com você') }}</a></x-admin.meta>
             @endif
         </x-slot:meta>
         @if ($shortcuts)
@@ -35,19 +35,19 @@
 
     <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
         @if ($attention)
-            <x-admin.card title="Precisa de atenção" icon="bell" flush>
+            <x-admin.card title="{{ __('Precisa de atenção') }}" icon="bell" flush>
                 <x-admin.attention :items="$attention" />
             </x-admin.card>
         @endif
 
         @if ($revenueDaily !== null || $accountsDaily !== null)
-            <x-admin.card title="Últimos 30 dias" icon="chart-column">
+            <x-admin.card title="{{ __('Últimos 30 dias') }}" icon="chart-column">
                 <div class="space-y-4">
                     @if ($revenueDaily !== null)
                         @php($maxRevenue = $chart($revenueDaily, 'cents'))
                         <div>
-                            <p class="mb-1 flex justify-between text-[11px]"><span class="font-semibold">Receita por dia</span><a href="{{ route('admin.payments') }}" class="rt-link">Pagamentos</a></p>
-                            <div class="rt-admin-daybars h-16" role="img" aria-label="Receita por dia nos últimos 30 dias">
+                            <p class="mb-1 flex justify-between text-[11px]"><span class="font-semibold">{{ __('Receita por dia') }}</span><a href="{{ route('admin.payments') }}" class="rt-link">{{ __('Pagamentos') }}</a></p>
+                            <div class="rt-admin-daybars h-16" role="img" aria-label="{{ __('Receita por dia nos últimos 30 dias') }}">
                                 @foreach ($revenueDaily as $day)
                                     <span title="{{ $day['date']->format('d/m') }}: {{ App\Support\Shop::money($day['cents'], $currency) }}" style="height: {{ max(4, round($day['cents'] / $maxRevenue * 100)) }}%" @class(['is-empty' => $day['cents'] === 0])></span>
                                 @endforeach
@@ -57,17 +57,17 @@
                     @if ($accountsDaily !== null)
                         @php($maxAccounts = $chart($accountsDaily, 'total'))
                         <div>
-                            <p class="mb-1 flex justify-between text-[11px]"><span class="font-semibold">Contas criadas por dia</span><a href="{{ route('admin.players') }}" class="rt-link">Contas</a></p>
-                            <div class="rt-admin-daybars h-16" role="img" aria-label="Contas criadas por dia nos últimos 30 dias">
+                            <p class="mb-1 flex justify-between text-[11px]"><span class="font-semibold">{{ __('Contas criadas por dia') }}</span><a href="{{ route('admin.players') }}" class="rt-link">{{ __('Contas') }}</a></p>
+                            <div class="rt-admin-daybars h-16" role="img" aria-label="{{ __('Contas criadas por dia nos últimos 30 dias') }}">
                                 @foreach ($accountsDaily as $day)
-                                    <span title="{{ $day['date']->format('d/m') }}: {{ $day['total'] }} {{ $day['total'] === 1 ? 'conta' : 'contas' }}" style="height: {{ max(4, round($day['total'] / $maxAccounts * 100)) }}%" @class(['is-empty' => $day['total'] === 0])></span>
+                                    <span title="{{ $day['date']->format('d/m') }}: {{ $day['total'] }} {{ $day['total'] === 1 ? __('conta') : __('contas') }}" style="height: {{ max(4, round($day['total'] / $maxAccounts * 100)) }}%" @class(['is-empty' => $day['total'] === 0])></span>
                                 @endforeach
                             </div>
                         </div>
                     @endif
                     <p class="flex justify-between text-[10px] text-muted">
                         <span><x-date :value="now()->setTimezone(config('app.timezone'))->subDays(29)" format="day" /></span>
-                        <span>Passe o mouse numa barra para ver o dia</span>
+                        <span>{{ __('Passe o mouse numa barra para ver o dia') }}</span>
                         <span><x-date :value="now()" format="day" /></span>
                     </p>
                 </div>
@@ -77,13 +77,13 @@
 
     <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <div class="space-y-4">
-            <x-admin.card title="Mundos" icon="globe" flush>
+            <x-admin.card title="{{ __('Mundos') }}" icon="globe" flush>
                 <x-table scroll>
                     <thead>
                         <tr>
-                            <th>Mundo</th>
-                            <th>Endereço</th>
-                            <th>Tipo de PvP</th>
+                            <th>{{ __('Mundo') }}</th>
+                            <th>{{ __('Endereço') }}</th>
+                            <th>{{ __('Tipo de PvP') }}</th>
                             <th>Status</th>
                         </tr>
                     </thead>
@@ -100,10 +100,10 @@
                 </x-table>
             </x-admin.card>
 
-            <x-admin.card title="No jogo agora" icon="wifi" flush>
-                <x-slot:toolbar><span class="text-[11px] text-muted">Personagens online, do maior para o menor level.</span></x-slot:toolbar>
+            <x-admin.card title="{{ __('No jogo agora') }}" icon="wifi" flush>
+                <x-slot:toolbar><span class="text-[11px] text-muted">{{ __('Personagens online, do maior para o menor level.') }}</span></x-slot:toolbar>
                 @if ($onlinePlayers->isEmpty())
-                    <x-admin.empty icon="wifi-off">Ninguém online agora.</x-admin.empty>
+                    <x-admin.empty icon="wifi-off">{{ __('Ninguém online agora.') }}</x-admin.empty>
                 @else
                     <x-table>
                         <tbody>
@@ -115,7 +115,7 @@
                                     </td>
                                     <td class="text-right">
                                         @can('players.view')
-                                            <x-button variant="secondary" size="sm" :href="route('admin.players.show', $player->account_id)" icon="user">Conta</x-button>
+                                            <x-button variant="secondary" size="sm" :href="route('admin.players.show', $player->account_id)" icon="user">{{ __('Conta') }}</x-button>
                                         @endcan
                                     </td>
                                 </tr>
@@ -128,10 +128,10 @@
 
         <div class="space-y-4">
             @if ($latestOrders !== null)
-                <x-admin.card title="Últimas vendas" icon="receipt" flush>
-                    <x-slot:actions><x-button variant="secondary" size="sm" :href="route('admin.payments')" icon-right="chevron-right">Ver tudo</x-button></x-slot:actions>
+                <x-admin.card title="{{ __('Últimas vendas') }}" icon="receipt" flush>
+                    <x-slot:actions><x-button variant="secondary" size="sm" :href="route('admin.payments')" icon-right="chevron-right">{{ __('Ver tudo') }}</x-button></x-slot:actions>
                     @if ($latestOrders->isEmpty())
-                        <x-admin.empty icon="receipt">Nenhuma venda ainda.</x-admin.empty>
+                        <x-admin.empty icon="receipt">{{ __('Nenhuma venda ainda.') }}</x-admin.empty>
                     @else
                         <x-table>
                             <tbody>
@@ -150,9 +150,9 @@
                 </x-admin.card>
             @endif
 
-            <x-admin.card title="Seu acesso" icon="shield-check">
+            <x-admin.card title="{{ __('Seu acesso') }}" icon="shield-check">
                 <details class="rt-admin-details text-xs" @if ($latestOrders === null) open @endif>
-                    <summary>O que você pode fazer como {{ $member->role->label() }} ({{ count($permissions) }})</summary>
+                    <summary>{{ __('O que você pode fazer como') }} {{ $member->role->label() }} ({{ count($permissions) }})</summary>
                     <ul class="mt-2 grid grid-cols-1 gap-1 sm:grid-cols-2">
                         @foreach ($permissions as $permission)
                             <li class="flex items-center gap-1.5"><x-icon name="check" class="h-3 w-3 shrink-0 text-success" />{{ $permission }}</li>
@@ -164,8 +164,8 @@
     </div>
 
     @if ($recent !== null)
-        <x-admin.card title="Últimas ações da equipe" icon="scroll-text" flush>
-            <x-slot:actions><x-button variant="secondary" size="sm" :href="route('admin.audit', ['views' => '0'])" icon-right="chevron-right">Ver tudo</x-button></x-slot:actions>
+        <x-admin.card title="{{ __('Últimas ações da equipe') }}" icon="scroll-text" flush>
+            <x-slot:actions><x-button variant="secondary" size="sm" :href="route('admin.audit', ['views' => '0'])" icon-right="chevron-right">{{ __('Ver tudo') }}</x-button></x-slot:actions>
             <x-admin.audit-table :logs="$recent" />
         </x-admin.card>
     @endif

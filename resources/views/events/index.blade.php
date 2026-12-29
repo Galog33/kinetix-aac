@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Calendário de Eventos')
+@section('title', __('Calendário de Eventos'))
 
 @php
     $types = \App\Support\EventCalendar::TYPES;
@@ -9,7 +9,7 @@
 
 @section('content')
     @if ($upcoming->isNotEmpty())
-        <x-panel title="Próximos eventos" icon="calendar-clock">
+        <x-panel title="{{ __('Próximos eventos') }}" icon="calendar-clock">
             <ul class="divide-y divide-line">
                 @foreach ($upcoming as $event)
                     <li class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 py-2 first:pt-0 last:pb-0">
@@ -22,12 +22,12 @@
                         </div>
                         <div class="text-[11px] sm:text-right">
                             @if ($event->state() === 'active')
-                                <x-badge :variant="$event->isMaintenance() ? 'warning' : 'success'" soft>{{ $event->isMaintenance() ? 'Em andamento' : 'Acontecendo agora' }}</x-badge>
-                                <span class="block text-muted">{{ $event->isMaintenance() ? 'Volta prevista em' : 'Termina em' }} <x-countdown :until="$event->ends_at" /></span>
+                                <x-badge :variant="$event->isMaintenance() ? 'warning' : 'success'" soft>{{ $event->isMaintenance() ? __('Em andamento') : __('Acontecendo agora') }}</x-badge>
+                                <span class="block text-muted">{{ $event->isMaintenance() ? __('Volta prevista em') : __('Termina em') }} <x-countdown :until="$event->ends_at" /></span>
                             @else
-                                <span class="block font-semibold">Começa em <x-countdown :until="$event->starts_at" ended="instantes" /></span>
+                                <span class="block font-semibold">{{ __('Começa em') }} <x-countdown :until="$event->starts_at" :ended="__('instantes')" /></span>
                             @endif
-                            <span class="block text-muted"><x-date :value="$event->starts_at" /> até <x-date :value="$event->ends_at" /></span>
+                            <span class="block text-muted"><x-date :value="$event->starts_at" /> {{ __('até') }} <x-date :value="$event->ends_at" /></span>
                         </div>
                     </li>
                 @endforeach
@@ -35,12 +35,12 @@
         </x-panel>
     @endif
 
-    <x-panel title="Calendário de Eventos" icon="calendar">
+    <x-panel title="{{ __('Calendário de Eventos') }}" icon="calendar">
         <x-slot:heading>
             <span class="flex items-center gap-1">
-                <a href="{{ route('events', ['month' => $prev]) }}" class="ev-nav" aria-label="Mês anterior"><x-icon name="chevron-left" class="w-3.5 h-3.5" /></a>
+                <a href="{{ route('events', ['month' => $prev]) }}" class="ev-nav" aria-label="{{ __('Mês anterior') }}"><x-icon name="chevron-left" class="w-3.5 h-3.5" /></a>
                 <span class="min-w-[120px] text-center">{{ $monthName }}</span>
-                <a href="{{ route('events', ['month' => $next]) }}" class="ev-nav" aria-label="Próximo mês"><x-icon name="chevron-right" class="w-3.5 h-3.5" /></a>
+                <a href="{{ route('events', ['month' => $next]) }}" class="ev-nav" aria-label="{{ __('Próximo mês') }}"><x-icon name="chevron-right" class="w-3.5 h-3.5" /></a>
             </span>
         </x-slot:heading>
         <x-slot:actions>
@@ -50,7 +50,7 @@
         <div class="overflow-x-auto">
             <table class="ev-table">
                 <thead>
-                    <tr>@foreach (['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'] as $i => $d)<th class="{{ $i >= 5 ? 'is-weekend' : '' }}">{{ $d }}</th>@endforeach</tr>
+                    <tr>@foreach ([__('Seg'), __('Ter'), __('Qua'), __('Qui'), __('Sex'), __('Sáb'), __('Dom')] as $i => $d)<th class="{{ $i >= 5 ? 'is-weekend' : '' }}">{{ $d }}</th>@endforeach</tr>
                 </thead>
                 <tbody>
                     @foreach ($weeks as $week)
@@ -68,10 +68,10 @@
                 </tbody>
             </table>
         </div>
-        <p class="mt-2 text-[10px] text-muted">* Evento inicia/termina no server save deste dia. Os que têm hora marcada começam no horário mostrado (fuso do servidor).</p>
+        <p class="mt-2 text-[10px] text-muted">{{ __('* Evento inicia/termina no server save deste dia. Os que têm hora marcada começam no horário mostrado (fuso do servidor).') }}</p>
     </x-panel>
 
-    <x-panel title="Tipos de Evento">
+    <x-panel title="{{ __('Tipos de Evento') }}">
         <div class="flex flex-wrap gap-x-5 gap-y-2">
             @foreach ($types as $key => $label)
                 <span class="flex items-center gap-1.5 text-[11px] text-muted"><span class="ev-swatch ev-{{ $key }}"></span>{{ $label }}</span>

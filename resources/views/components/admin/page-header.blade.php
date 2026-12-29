@@ -10,14 +10,14 @@
 
     Slots: badges (selos ao lado do título), meta (<x-admin.meta>), actions (botões), tabs (<x-admin.tabs>)
 
-    <x-admin.page-header title="Pagamentos" :crumbs="['Financeiro' => null]" description="Pedidos da loja e assinaturas.">
+    <x-admin.page-header :title="__('Pagamentos')" :crumbs="['Financeiro' => null]" :description="__('Pedidos da loja e assinaturas.')">
         <x-slot:actions><x-button size="sm" icon="download">Exportar</x-button></x-slot:actions>
     </x-admin.page-header>
 --}}
 <header {{ $attributes->class('rt-admin-head') }}>
     @if ($crumbs)
-        <nav aria-label="Você está em" class="rt-admin-crumbs mb-1">
-            <a href="{{ route('admin.dashboard') }}">Painel</a>
+        <nav aria-label="{{ __('Você está em') }}" class="rt-admin-crumbs mb-1">
+            <a href="{{ route('admin.dashboard') }}">{{ __('Painel') }}</a>
             @foreach ($crumbs as $label => $href)
                 <x-icon name="chevron-right" class="h-3 w-3" />
                 @if ($href)<a href="{{ $href }}">{{ $label }}</a>@else<span>{{ $label }}</span>@endif

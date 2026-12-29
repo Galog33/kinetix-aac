@@ -17,7 +17,7 @@
                 @if ($item['count'] > 0)
                     <x-badge :variant="$item['variant']"><x-number :value="$item['count']" /></x-badge>
                 @else
-                    <x-icon name="check" class="h-4 w-4 text-success" aria-label="Nada pendente" />
+                    <x-icon name="check" class="h-4 w-4 text-success" aria-label="{{ __('Nada pendente') }}" />
                 @endif
             </a>
         </li>

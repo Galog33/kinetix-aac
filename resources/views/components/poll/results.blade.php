@@ -26,7 +26,7 @@
             <div class="flex items-end justify-between gap-2 text-xs">
                 <span @class(['flex items-center gap-2', 'font-semibold' => $votes === $max && $max > 0])>
                     @if ($option->image_path)<img src="{{ $option->imageUrl() }}" alt="" class="h-7 w-7 shrink-0 rounded object-cover" loading="lazy">@endif
-                    <span>{{ $option->text }}@if (in_array($option->id, $mine, true)) <span class="text-[10px] text-success">(seu voto)</span>@endif @if ($correct !== null && (int) $correct === $option->id) <x-badge variant="success" soft icon="check">resposta certa</x-badge>@endif</span>
+                    <span>{{ $option->text }}@if (in_array($option->id, $mine, true)) <span class="text-[10px] text-success">{{ __('(seu voto)') }}</span>@endif @if ($correct !== null && (int) $correct === $option->id) <x-badge variant="success" soft icon="check">{{ __('resposta certa') }}</x-badge>@endif</span>
                 </span>
                 <span class="whitespace-nowrap text-muted">{{ $votes }} (<x-number :value="$pct" :decimals="1" />%)</span>
             </div>

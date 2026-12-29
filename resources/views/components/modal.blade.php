@@ -11,16 +11,16 @@
     Janela modal no estilo dos painéis (cabeçalho azul, corpo pergaminho). Usa <dialog> nativo:
     foco preso dentro, Esc fecha e a página atrás fica inerte. Slot opcional $footer para os botões.
     Abrir: qualquer elemento com data-modal-open="#id". Fechar: data-modal-close dentro do modal.
-    Para só confirmar uma ação NÃO crie modal: use data-confirm="Pergunta?" no <form>/botão/link
+    Para só confirmar uma ação NÃO crie modal: use data-confirm="{{ __('Pergunta?') }}" no <form>/botão/link
     (abre o modal global <x-modal.dialogs>, que já está nos layouts).
 
     <x-button type="button" data-modal-open="#regras">Ver regras</x-button>
-    <x-modal id="regras" title="Regras" icon="scroll-text">
+    <x-modal id="regras" :title="__('Regras')" icon="scroll-text">
         <p>...</p>
         <x-slot:footer><x-button type="button" data-modal-close>Entendi</x-button></x-slot:footer>
     </x-modal>
 
-    <x-modal id="sair-guilda" size="sm" tone="danger" title="Sair da guilda">
+    <x-modal id="sair-guilda" size="sm" tone="danger" :title="__('Sair da guilda')">
         Você perde o rank e precisa de convite para voltar.
         <x-slot:footer>
             <x-button type="button" variant="secondary" data-modal-close>Cancelar</x-button>
@@ -39,7 +39,7 @@
             @if ($icon)<x-icon :name="$icon" class="w-4 h-4 shrink-0" />@endif
             <h2 id="{{ $id }}-title" class="rt-modal-title">{{ $heading ?? $title }}</h2>
             @if ($dismissible)
-                <button type="button" class="rt-modal-x" data-modal-close aria-label="Fechar"><x-icon name="x" class="w-4 h-4" /></button>
+                <button type="button" class="rt-modal-x" data-modal-close aria-label="{{ __('Fechar') }}"><x-icon name="x" class="w-4 h-4" /></button>
             @endif
         </div>
         <div id="{{ $id }}-body" @class(['rt-modal-body', 'rt-modal-toned' => $tone])>

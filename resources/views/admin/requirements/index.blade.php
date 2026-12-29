@@ -1,10 +1,10 @@
 @extends('layouts.admin')
 
-@section('title', 'Pendências')
+@section('title', __('Pendências'))
 
 @section('header')
-    <x-admin.page-header title="Pendências" :crumbs="['Jogadores' => null]"
-        description="O que a equipe pediu e o próprio jogador resolve pelo site. Para criar, abra a ficha da conta, aba Pendências." />
+    <x-admin.page-header title="{{ __('Pendências') }}" :crumbs="[__('Jogadores') => null]"
+        description="{{ __('O que a equipe pediu e o próprio jogador resolve pelo site. Para criar, abra a ficha da conta, aba Pendências.') }}" />
 @endsection
 
 @section('content')
@@ -18,10 +18,10 @@
         </x-slot:actions>
 
         @if ($requirements->isEmpty())
-            <x-admin.empty icon="list-checks">Nenhuma pendência nesta situação.</x-admin.empty>
+            <x-admin.empty icon="list-checks">{{ __('Nenhuma pendência nesta situação.') }}</x-admin.empty>
         @else
             <x-table scroll class="min-w-max">
-                <thead><tr><th>Conta</th><th>Pendência</th><th>Situação</th><th>Prazo</th><th>Criada por</th><th>Resultado</th></tr></thead>
+                <thead><tr><th>{{ __('Conta') }}</th><th>{{ __('Pendência') }}</th><th>{{ __('Situação') }}</th><th>{{ __('Prazo') }}</th><th>{{ __('Criada por') }}</th><th>{{ __('Resultado') }}</th></tr></thead>
                 <tbody>
                     @foreach ($requirements as $r)
                         <tr>
@@ -33,7 +33,7 @@
                             <td><x-badge :variant="$r->statusVariant()" soft>{{ $r->statusLabel() }}</x-badge></td>
                             <td class="whitespace-nowrap"><x-date :value="$r->due_at" /></td>
                             <td class="whitespace-nowrap">{{ $r->creator?->name ?? '—' }}<span class="block text-[10px] text-muted"><x-date :value="$r->created_at" format="date" /></span></td>
-                            <td class="max-w-xs whitespace-normal text-[11px]">{{ $r->resolution ?? ($r->expired_at && $r->type === 'rename_character' ? 'Personagem bloqueado por nome.' : '—') }}</td>
+                            <td class="max-w-xs whitespace-normal text-[11px]">{{ $r->resolution ?? ($r->expired_at && $r->type === 'rename_character' ? __('Personagem bloqueado por nome.') : '—') }}</td>
                         </tr>
                     @endforeach
                 </tbody>
@@ -41,9 +41,9 @@
         @endif
         <x-slot:footer>
             @if ($requirements->hasPages())
-                <x-pagination :paginator="$requirements" label="pendências" class="mb-2" />
+                <x-pagination :paginator="$requirements" label="{{ __('pendências') }}" class="mb-2" />
             @endif
-            <p class="text-[11px] text-muted">Troca de nome vencida bloqueia o personagem por nome (namelock) até o jogador trocar; cancelar a pendência retira o bloqueio.</p>
+            <p class="text-[11px] text-muted">{{ __('Troca de nome vencida bloqueia o personagem por nome (namelock) até o jogador trocar; cancelar a pendência retira o bloqueio.') }}</p>
         </x-slot:footer>
     </x-admin.card>
 @endsection

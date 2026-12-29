@@ -13,9 +13,9 @@
       confirm:     pergunta de confirmação (data-confirm), opcional
 
     Exemplo:
-      <x-admin.support-action :action="route('admin.players.support.sessions', 1)" title="Encerrar sessões"
-          description="Derruba o login no site e no jogo." button="Encerrar" icon="log-out" />
-      <x-admin.support-action ... button="Trocar"><x-field name="email" label="Novo e-mail" /></x-admin.support-action>
+      <x-admin.support-action :action="route('admin.players.support.sessions', 1)" :title="__('Encerrar sessões')"
+          :description="__('Derruba o login no site e no jogo.')" button="Encerrar" icon="log-out" />
+      <x-admin.support-action ... button="Trocar"><x-field name="email" :label="__('Novo e-mail')" /></x-admin.support-action>
 --}}
 <form method="POST" action="{{ $action }}" @if ($confirm) data-confirm="{{ $confirm }}" @endif {{ $attributes->class('flex flex-col gap-2 rounded border border-line p-3') }}>
     @csrf
@@ -25,7 +25,7 @@
     </div>
     {{ $slot }}
     <div class="mt-auto flex flex-wrap items-center gap-1.5">
-        <x-input name="support_reason" maxlength="255" required placeholder="Motivo (vai para o log)" aria-label="Motivo de {{ $title }}" class="min-w-0 flex-1" />
+        <x-input name="support_reason" maxlength="255" required placeholder="{{ __('Motivo (vai para o log)') }}" :aria-label="__('Motivo de :title', ['title' => $title])" class="min-w-0 flex-1" />
         <x-button :variant="$variant" size="sm" :icon="$icon">{{ $button }}</x-button>
     </div>
 </form>

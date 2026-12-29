@@ -24,7 +24,7 @@
         </div>
         <div class="relative p-4 text-center">
             <div class="relative flex items-center justify-center gap-1 font-mono text-2xl font-bold text-white">
-                @foreach (['d' => 'dias', 'h' => 'hrs', 'm' => 'mins', 's' => 'segs'] as $unit => $label)
+                @foreach (['d' => __('dias'), 'h' => __('hrs'), 'm' => __('mins'), 's' => __('segs')] as $unit => $label)
                     @if (! $loop->first)<span class="text-amber-400 countdown-pulse-fast mb-3 countdown-text-glow">:</span>@endif
                     <div class="flex flex-col items-center">
                         <span class="tabular-nums countdown-text-glow {{ $unit === 's' ? 'countdown-pulse-subtle' : '' }}" data-cd="{{ $unit }}">--</span>
@@ -49,8 +49,8 @@
             </div>
             <div class="relative" style="z-index:1;background-image:url('/images/ui/premium-box/content.png');background-size:100% 100%;background-repeat:no-repeat">
                 <div class="relative p-4 pt-12 pb-4 text-center" style="z-index:2">
-                    <p class="text-base mb-3 tracking-wide" style="font-family:var(--font-medieval);font-style:italic;font-weight:700;color:rgb(255,224,102);text-shadow:rgba(0,0,0,.9) 2px 2px 4px,rgba(0,0,0,.5) 0 0 10px">Conteúdo Exclusivo</p>
-                    <a href="{{ route('shop') }}" class="webshop-btn block w-full bg-gradient-to-b from-amber-500 via-amber-600 to-amber-700 hover:from-amber-400 hover:via-amber-500 hover:to-amber-600 text-white py-2.5 text-sm font-bold uppercase tracking-wider transition-all border-2 border-amber-400/80 hover:border-amber-300 shadow-[0_2px_8px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.3)] hover:shadow-[0_0_15px_rgba(251,191,36,0.5),inset_0_1px_0_rgba(255,255,255,0.3)] rounded">Obter Rubini Coins</a>
+                    <p class="text-base mb-3 tracking-wide" style="font-family:var(--font-medieval);font-style:italic;font-weight:700;color:rgb(255,224,102);text-shadow:rgba(0,0,0,.9) 2px 2px 4px,rgba(0,0,0,.5) 0 0 10px">{{ __('Conteúdo Exclusivo') }}</p>
+                    <a href="{{ route('shop') }}" class="webshop-btn block w-full bg-gradient-to-b from-amber-500 via-amber-600 to-amber-700 hover:from-amber-400 hover:via-amber-500 hover:to-amber-600 text-white py-2.5 text-sm font-bold uppercase tracking-wider transition-all border-2 border-amber-400/80 hover:border-amber-300 shadow-[0_2px_8px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.3)] hover:shadow-[0_0_15px_rgba(251,191,36,0.5),inset_0_1px_0_rgba(255,255,255,0.3)] rounded">{{ __('Obter Rubini Coins') }}</a>
                 </div>
             </div>
         </div>
@@ -58,12 +58,12 @@
 
     {{-- Boosted --}}
     <div class="boost-box">
-        <div class="boost-header"><h3 class="boost-headerTitle">Boosted</h3></div>
+        <div class="boost-header"><h3 class="boost-headerTitle">{{ __('Boosted') }}</h3></div>
         <div class="boost-body"><div class="boost-content"><div class="boost-creaturesContainer">
             @foreach ([['boss', 'Boss', 'skull', 'bossFrame', 'bossIcon', 'bossLabel'], ['creature', 'Creature', 'swords', 'creatureFrameBlue', 'creatureIconBlue', 'creatureLabelBlue']] as [$key, $label, $ico, $frame, $icoCls, $lblCls])
                 @if (! $loop->first)<div class="boost-divider"></div>@endif
                 @php $name = $server[$key]['name'] ?? null; @endphp
-                <div class="boost-creatureCard" title="Boosted {{ $label }}: {{ $name ?? '—' }}">
+                <div class="boost-creatureCard" title="{{ __('Boosted :label: :name', ['label' => $label, 'name' => $name ?? '—']) }}">
                     <div class="boost-creatureFrame boost-{{ $frame }}">
                         <div class="boost-creatureIcon boost-{{ $icoCls }}"><x-icon :name="$ico" class="w-3 h-3" /></div>
                         @if ($name === null)<div class="boost-creatureSlot" style="border:0;width:100%;height:100%"></div>@endif
@@ -85,8 +85,8 @@
                 <div class="discord-iconBg"><x-icon name="discord" class="w-7 h-7 text-white drop-shadow-lg" /></div>
                 <div class="discord-onlineIndicator"></div>
             </div>
-            <p class="discord-subtitle">Entre na nossa comunidade!</p>
-            <a href="{{ config('ot.links.discord') }}" target="_blank" rel="noopener noreferrer" class="discord-button">Entrar no Discord</a>
+            <p class="discord-subtitle">{{ __('Entre na nossa comunidade!') }}</p>
+            <a href="{{ config('ot.links.discord') }}" target="_blank" rel="noopener noreferrer" class="discord-button">{{ __('Entrar no Discord') }}</a>
         </div></div>
     </div>
 
@@ -100,8 +100,8 @@
                 <div class="wiki-iconBg"><x-icon name="book-open" class="w-6 h-6 text-white" /></div>
                 <div class="wiki-sparkle">✦</div>
             </div>
-            <p class="wiki-subtitle">Guias, monstros, quests e todo o conhecimento do servidor!</p>
-            <a href="{{ config('ot.links.wiki') }}" target="_blank" rel="noopener noreferrer" class="wiki-button">Explorar a Wiki</a>
+            <p class="wiki-subtitle">{{ __('Guias, monstros, quests e todo o conhecimento do servidor!') }}</p>
+            <a href="{{ config('ot.links.wiki') }}" target="_blank" rel="noopener noreferrer" class="wiki-button">{{ __('Explorar a Wiki') }}</a>
         </div></div>
     </div>
 </aside>

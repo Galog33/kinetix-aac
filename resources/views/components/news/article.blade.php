@@ -15,5 +15,5 @@
         </div>
     </div>
     <div class="html-content nc-content nc-content news-rich-content text-ink">{!! $article->bodyHtml() !!}</div>
-    <dialog class="zoom-dialog" aria-label="Imagem ampliada"></dialog>
+    <dialog class="zoom-dialog" aria-label="{{ __('Imagem ampliada') }}"></dialog>
 </div>

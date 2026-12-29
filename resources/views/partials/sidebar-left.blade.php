@@ -1,21 +1,21 @@
 <aside class="w-[226px] flex-shrink-0">
     <div class="login-box">
-        <div class="login-header"><h3 class="login-headerTitle">Entrar</h3></div>
+        <div class="login-header"><h3 class="login-headerTitle">{{ __('Entrar') }}</h3></div>
         <div class="login-body">
             <div class="login-content">
                 @auth
-                    <p class="login-loggedText"><span class="login-loggedLabel">Logado como</span> <span class="login-username">{{ auth()->user()->name }}</span></p>
-                    <a href="{{ route('account') }}" class="login-btnPrimary">Minha Conta</a>
+                    <p class="login-loggedText"><span class="login-loggedLabel">{{ __('Logado como') }}</span> <span class="login-username">{{ auth()->user()->name }}</span></p>
+                    <a href="{{ route('account') }}" class="login-btnPrimary">{{ __('Minha Conta') }}</a>
                     @can('admin.access')
-                        <a href="{{ route('admin.dashboard') }}" class="login-btnSecondary">Painel da Equipe</a>
+                        <a href="{{ route('admin.dashboard') }}" class="login-btnSecondary">{{ __('Painel da Equipe') }}</a>
                     @endcan
                     <form method="POST" action="{{ route('logout') }}" class="contents">
                         @csrf
-                        <button type="submit" class="login-btnDanger"><x-icon name="log-out" class="w-3 h-3" />Sair</button>
+                        <button type="submit" class="login-btnDanger"><x-icon name="log-out" class="w-3 h-3" />{{ __('Sair') }}</button>
                     </form>
                 @else
-                    <a href="{{ route('login') }}" class="login-btnPrimary">Entrar</a>
-                    <a href="{{ route('register') }}" class="login-btnSecondary">Criar Conta</a>
+                    <a href="{{ route('login') }}" class="login-btnPrimary">{{ __('Entrar') }}</a>
+                    <a href="{{ route('register') }}" class="login-btnSecondary">{{ __('Criar Conta') }}</a>
                 @endauth
             </div>
         </div>
