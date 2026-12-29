@@ -526,6 +526,17 @@
             <x-button variant="success" size="sm" icon="check">Aceitar</x-button>
             <x-button variant="danger" size="sm" icon="x">Recusar</x-button>
         </x-guild-war.invite>
+        <x-guild-war.fees class="mt-3" :war="(object) ['name1' => 'Demo Guild', 'fee1' => 50000, 'name2' => 'Outra Guild', 'fee2' => 70000, 'comment' => 'Pela ponte']" />
+    </x-panel>
+    <x-panel title="Guildas (x-guild.*)" icon="shield">
+        <div class="mb-3 flex flex-wrap items-center gap-3">
+            <x-guild.logo name="Demo Guild" />
+            <x-guild.logo name="Demo Guild" size="gd-logo-lg" />
+            @foreach ([[1, 94, 114, 0], [4, 82, 79, 3], [7, 94, 114, 9]] as [$pattern, $first, $second, $symbol])
+                <x-guild.logo name="Demo Guild" :emblem="($pattern << 24) | ($first << 16) | ($second << 8) | $symbol" />
+            @endforeach
+        </div>
+        <x-guild.in-game />
     </x-panel>
     <x-panel title="Changelog (x-changelog.*)" icon="scroll-text">
         @php

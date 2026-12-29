@@ -11,6 +11,7 @@ use App\Models\Ticket;
 use App\Support\AccountBadges;
 use App\Support\GameWorld;
 use App\Support\Guilds;
+use App\Support\GuildTables;
 use App\Support\Loyalty;
 use App\Support\TwoFactor;
 use Illuminate\Http\Request;
@@ -34,7 +35,7 @@ class AccountController extends Controller
 
         $deletions = CharacterDeletion::where('account_id', $account->id)->get()->keyBy('player_id');
 
-        return view('account.show', compact('account', 'players', 'online', 'options', 'reports', 'openTickets', 'deletions') + ['vip' => $this->vip($account), 'loyalty' => Loyalty::points($account), 'guildInvites' => Guilds::invitesForAccount($account->id)]);
+        return view('account.show', compact('account', 'players', 'online', 'options', 'reports', 'openTickets', 'deletions') + ['vip' => $this->vip($account), 'loyalty' => Loyalty::points($account), 'guildInvites' => Guilds::invitesForAccount($account->id), 'guildsInGame' => GuildTables::isReadOnly()]);
     }
 
     /** Gerenciar Conta: dados da conta e troca de senha. */

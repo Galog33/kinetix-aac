@@ -9,6 +9,7 @@
 
 @section('content')
     <x-alert error="guild" />
+    @if ($readOnly)<x-alert type="info">{{ __('As guildas deste mundo mudam só dentro do jogo. O painel mostra, mas não apaga textos, renomeia nem dissolve.') }}</x-alert>@endif
 
     @if ($guild->locked_at)
         <x-alert type="warning" icon="lock" title="{{ __('Perfil travado pela equipe') }}">
@@ -20,10 +21,10 @@
         <x-admin.card :title="__('Perfil')" icon="file-text">
             <div class="space-y-4">
                 <div class="flex items-start gap-3">
-                    <x-guild.logo :name="$guild->name" :src="$guild->logo" size="gd-logo-lg" />
+                    <x-guild.logo :name="$guild->name" :src="$guild->logo" :emblem="$guild->emblem ?? 0" size="gd-logo-lg" />
                     <div class="min-w-0 flex-1">
-                        <p class="text-[11px] font-semibold uppercase text-muted">Logo</p>
-                        <p class="text-xs">{{ $guild->logo ? __('Enviado pela guilda.') : __('Escudo padrão (sem logo).') }}</p>
+                        <p class="text-[11px] font-semibold uppercase text-muted">{{ $readOnly ? __('Emblema') : 'Logo' }}</p>
+                        <p class="text-xs">{{ $readOnly ? ($guild->emblem ? __('Feito no jogo.') : __('Sem emblema.')) : ($guild->logo ? __('Enviado pela guilda.') : __('Escudo padrão (sem logo).')) }}</p>
                         @if ($canModerate && $guild->logo)
                             <x-disclosure title="{{ __('Remover logo') }}" class="mt-1">
                                 <form method="POST" action="{{ route('admin.guilds.logo.remove', $guild->id) }}" class="space-y-2" data-confirm="{{ __('Remover o logo desta guilda?') }}">
@@ -146,7 +147,7 @@
     <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
         <x-admin.card title="{{ __('Registro da guilda') }}" icon="scroll-text" flush>
             @if ($events->isEmpty())
-                <x-admin.empty icon="scroll-text">{{ __('Nada registrado pelo site.') }}</x-admin.empty>
+                <x-admin.empty icon="scroll-text">{{ $readOnly ? __('Nada registrado ainda.') : __('Nada registrado pelo site.') }}</x-admin.empty>
             @else
                 <x-timeline>
                     @foreach ($events as $event)

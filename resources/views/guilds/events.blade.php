@@ -7,7 +7,7 @@
         <div class="mb-3">
             <x-back-link :href="route('guilds.show', $guild->name)">{{ __('Voltar para a Guilda') }}</x-back-link>
         </div>
-        <p class="mb-3 text-xs text-muted">{{ __('O que foi feito na guilda pelo site. Só membros veem este registro. Fins de guerra por kills ou por tempo acontecem no jogo e aparecem na página de Guerras.') }}</p>
+        <p class="mb-3 text-xs text-muted">{{ $readOnly ? __('O que aconteceu na guilda nos últimos 30 dias. Só membros veem este registro.') : __('O que foi feito na guilda pelo site. Só membros veem este registro. Fins de guerra por kills ou por tempo acontecem no jogo e aparecem na página de Guerras.') }}</p>
 
         @if ($events->isEmpty())
             <x-alert type="info">{{ __('Nada registrado ainda.') }}</x-alert>

@@ -8,9 +8,11 @@ use App\Models\GuildEvent;
 use App\Models\GuildProfile;
 use App\Models\StaffAuditLog;
 use App\Support\GameWorld;
+use App\Support\GuildLogEntry;
 use App\Support\GuildLogo;
 use App\Support\GuildModeration;
 use App\Support\Guilds;
+use App\Support\GuildTables;
 use App\Support\Worlds;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -35,6 +37,7 @@ class GuildModerationController extends Controller
 
         return view('admin.guilds.index', [
             'guilds' => GuildModeration::paginate($filters),
+            'readOnly' => GuildTables::isReadOnly(),
             'recent' => $filters['search'] === '' && ! $filters['locked'] ? GuildModeration::recentChanges() : collect(),
         ] + $filters);
     }
@@ -44,14 +47,18 @@ class GuildModerationController extends Controller
         $this->allow(StaffPermission::PlayersView);
         $row = GuildModeration::find($guild) ?? abort(404);
         $world = Worlds::default();
+        $readOnly = GuildTables::isReadOnly();
 
         return view('admin.guilds.show', [
             'guild' => $row,
             'members' => Guilds::members($row->id),
-            'events' => GuildEvent::where('guild_id', $row->id)->latest('id')->limit(30)->get(),
-            'hall' => Guilds::db()->table('houses')->where('guildid', $row->id)->first(['id', 'name']),
-            'canModerate' => Gate::allows(StaffPermission::PlayersSupport->value, $world),
-            'canBan' => Gate::allows(StaffPermission::PlayersBan->value, $world),
+            'events' => $readOnly
+                ? GuildTables::log((int) $row->id)->limit(30)->get()->map(fn (object $entry) => new GuildLogEntry($entry))
+                : GuildEvent::where('guild_id', $row->id)->latest('id')->limit(30)->get(),
+            'readOnly' => $readOnly,
+            'hall' => Guilds::hallOf((int) $row->id),
+            'canModerate' => ! $readOnly && Gate::allows(StaffPermission::PlayersSupport->value, $world),
+            'canBan' => ! $readOnly && Gate::allows(StaffPermission::PlayersBan->value, $world),
             'staffLog' => StaffAuditLog::with('actor')->where('target_type', 'guild')->where('target_id', $row->id)->latest('id')->limit(20)->get(),
         ]);
     }

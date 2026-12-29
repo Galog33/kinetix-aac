@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Support\Guilds;
+use App\Support\GuildTables;
 use App\Support\GuildWars;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -25,7 +25,7 @@ class GuildWarController extends Controller
             'history' => $wars->where('status', 4)->take(30)->values(),
             'top' => $this->ranking(),
             'guild' => $guild,
-            'guildName' => $guild ? Guilds::db()->table('guilds')->where('id', $guild)->value('name') : null,
+            'guildName' => $guild ? GuildTables::from('guilds')->where('id', $guild)->value('name') : null,
         ]);
     }
 
@@ -33,7 +33,7 @@ class GuildWarController extends Controller
     {
         $w = GuildWars::list(fn ($q) => $q->where('id', $war)->whereIn('status', [1, 4]))->first() ?? abort(404);
         $tz = config('app.timezone');
-        $kills = Guilds::db()->table('guildwar_kills')->where('warid', $war)->orderByDesc('time')->get()
+        $kills = GuildTables::from('guildwar_kills')->where('warid', $war)->orderByDesc('time')->get()
             ->each(fn ($k) => $k->when = Carbon::createFromTimestamp($k->time)->setTimezone($tz)->locale('pt_BR')->translatedFormat('j \d\e M., H:i'));
 
         return view('guild-wars.show', ['war' => $w, 'kills' => $kills]);

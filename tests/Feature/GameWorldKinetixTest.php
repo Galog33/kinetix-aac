@@ -23,6 +23,10 @@ class GameWorldKinetixTest extends TestCase
         'character_data' => 'character_id, name, value',
         'character_falls' => 'character_id, position, fell_at, level, fell_by',
         'houses' => 'id, owner_id',
+        'guilds' => 'id, name, motto, bank, description, emblem, takes_applications, is_active, ends_at, founded_at',
+        'guild_ranks' => 'id, guild_id, name, level, place',
+        'guild_members' => 'character_id, guild_id, rank_id, nick, joined_at',
+        'guild_invitations' => 'character_id, guild_id, invited_at',
         'server_runs' => 'id, started_at',
         'world_data' => 'name, value',
     ];
@@ -48,6 +52,8 @@ class GameWorldKinetixTest extends TestCase
         // O MySQL já tem estas funções.
         $db->getPdo()->sqliteCreateFunction('POW', fn ($x, $y) => (float) $x ** (float) $y, 2);
         $db->getPdo()->sqliteCreateFunction('SQRT', fn ($x) => sqrt((float) $x), 1);
+        $db->getPdo()->sqliteCreateFunction('TO_DAYS', fn (?string $at) => $at === null ? null : intdiv(strtotime("{$at} UTC"), 86400) + 719528, 1);
+        $db->getPdo()->sqliteCreateFunction('TIME_TO_SEC', fn (?string $at) => $at === null ? null : strtotime("{$at} UTC") % 86400, 1);
         $db->getPdo()->sqliteCreateFunction('FLOOR', fn ($x) => (int) floor((float) $x), 1);
         $db->getPdo()->sqliteCreateFunction('SUBSTRING_INDEX', function (string $text, string $mark, int $count) {
             $parts = explode($mark, $text);

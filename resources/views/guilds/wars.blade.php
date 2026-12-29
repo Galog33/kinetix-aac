@@ -11,6 +11,14 @@
             <x-button variant="secondary" size="sm" icon="trophy" :href="route('guild-wars')">{{ __('Todas as Guerras') }}</x-button>
         </div>
 
+        @if ($readOnly)
+            <x-guild.in-game />
+            @foreach ($declared as $w)
+                @if ($loop->first)<p class="mb-2 mt-3 text-xs font-semibold">{{ __('Declarações de guerra') }}</p>@endif
+                <x-guild-war.invite :war="$w" :opponent="$w->guild1 === (int) $guild->id ? $w->name2 : $w->name1" />
+            @endforeach
+        @endif
+
         @if ($canManage)
             <p class="mb-2 text-xs font-semibold">{{ __('Convites recebidos') }}</p>
             @forelse ($received as $w)

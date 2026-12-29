@@ -237,7 +237,8 @@ return [
         // Data de criação do mundo único (Y-m-d). Vazio = data da primeira conta criada.
         'created_at' => env('OT_WORLD_CREATED_AT'),
         // Banco do mundo no Kinetix, no mesmo MySQL das contas (o usuário CANARY_DB_USERNAME precisa poder ler).
-        // Vazio = mundo do Canary. As páginas leem por App\Support\GameWorld; guildas ainda não.
+        // Vazio = mundo do Canary. As páginas leem por App\Support\GameWorld e as de guilda por GuildTables: num mundo do
+        // Kinetix a guilda é criada e cuidada dentro do jogo, e o site só mostra.
         'database' => env('OT_WORLD_DATABASE'),
         // Caminho do config.toml do mundo no Kinetix: tipo de PvP, rates, regras e casas do mapa.
         'kinetix_config' => env('OT_KINETIX_CONFIG'),

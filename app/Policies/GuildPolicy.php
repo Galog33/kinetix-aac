@@ -5,6 +5,7 @@ namespace App\Policies;
 use App\Models\Canary\Account;
 use App\Models\GuildProfile;
 use App\Support\Guilds;
+use App\Support\GuildTables;
 
 /**
  * Quem pode fazer o quê numa guilda (docs/guildas.md, seção 4).
@@ -38,37 +39,37 @@ class GuildPolicy
     /** Aceitar/recusar candidaturas e abrir/fechar a guilda para candidaturas. */
     public function manageApplications(Account $account, object $guild): bool
     {
-        return $this->level($account, $guild) >= self::VICE;
+        return $this->power($account, $guild) >= self::VICE;
     }
 
     /** Convidar personagens e cancelar convites. */
     public function invite(Account $account, object $guild): bool
     {
-        return $this->level($account, $guild) >= self::VICE;
+        return $this->power($account, $guild) >= self::VICE;
     }
 
     /** Descrição, MOTD e logo (não com o perfil travado pela equipe). */
     public function editProfile(Account $account, object $guild): bool
     {
-        return $this->level($account, $guild) >= self::VICE && ! GuildProfile::isLocked((int) $guild->id);
+        return $this->power($account, $guild) >= self::VICE && ! GuildProfile::isLocked((int) $guild->id);
     }
 
     /** Abrir o painel de membros (a ação em cada membro passa por manageMember). */
     public function manageMembers(Account $account, object $guild): bool
     {
-        return $this->level($account, $guild) >= self::VICE;
+        return $this->power($account, $guild) >= self::VICE;
     }
 
     /** Mudar rank, título ou expulsar um membro com o nível de rank informado: líder mexe em todos menos líder; vice só em membros. */
     public function manageMember(Account $account, object $guild, int $targetRankLevel): bool
     {
-        return self::levelCanManage($this->level($account, $guild), $targetRankLevel);
+        return self::levelCanManage($this->power($account, $guild), $targetRankLevel);
     }
 
     /** Pôr um membro (nível atual informado) num rank de outro nível: líder usa ranks vice e membro; vice só ranks de membro. */
     public function assignRank(Account $account, object $guild, int $targetRankLevel, int $newRankLevel): bool
     {
-        return self::levelCanAssign($this->level($account, $guild), $targetRankLevel, $newRankLevel);
+        return self::levelCanAssign($this->power($account, $guild), $targetRankLevel, $newRankLevel);
     }
 
     /** Regra de manageMember a partir do nível de quem age (para telas que checam muitos membros sem consultar o banco a cada um). */
@@ -94,25 +95,31 @@ class GuildPolicy
     /** Renomear, criar e apagar ranks. */
     public function manageRanks(Account $account, object $guild): bool
     {
-        return $this->level($account, $guild) >= self::LEADER;
+        return $this->power($account, $guild) >= self::LEADER;
     }
 
     /** Declarar, aceitar, recusar, cancelar guerra e render-se. */
     public function manageWars(Account $account, object $guild): bool
     {
-        return $this->level($account, $guild) >= self::LEADER;
+        return $this->power($account, $guild) >= self::LEADER;
     }
 
     /** Passar a liderança e dissolver a guilda. */
     public function manageLeadership(Account $account, object $guild): bool
     {
-        return $this->level($account, $guild) >= self::LEADER;
+        return $this->power($account, $guild) >= self::LEADER;
     }
 
     /** Ver o registro de eventos: qualquer membro. */
     public function viewEvents(Account $account, object $guild): bool
     {
         return $this->level($account, $guild) >= self::MEMBER;
+    }
+
+    /** Nível para mudar a guilda pelo site: nenhum num mundo do Kinetix, onde ela só muda dentro do jogo. */
+    private function power(Account $account, object $guild): int
+    {
+        return GuildTables::isReadOnly() ? 0 : $this->level($account, $guild);
     }
 
     private function level(Account $account, object $guild): int

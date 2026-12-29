@@ -82,6 +82,7 @@ use App\Http\Controllers\TutorController;
 use App\Http\Controllers\TwitchController;
 use App\Http\Controllers\TwoFactorController;
 use App\Http\Controllers\WorldController;
+use App\Http\Middleware\EnsureGuildsOnSite;
 use App\Http\Middleware\EnsureStaffTwoFactor;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
@@ -105,7 +106,7 @@ Route::get('/guide', [InfoPageController::class, 'guide'])->name('guide');
 Route::get('/download', [InfoPageController::class, 'download'])->name('download');
 Route::get('/deaths', [DeathController::class, 'index'])->name('deaths');
 Route::get('/guilds', [GuildController::class, 'index'])->name('guilds');
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', EnsureGuildsOnSite::class])->group(function () {
     Route::get('/guilds/create', [GuildController::class, 'create'])->name('guilds.create');
     Route::post('/guilds', [GuildController::class, 'store'])->middleware('throttle:6,1,account-password')->name('guilds.store');
     Route::get('/guilds/{name}/applications', [GuildController::class, 'applications'])->name('guilds.applications');
@@ -130,13 +131,13 @@ Route::middleware('auth')->group(function () {
 });
 Route::get('/guilds/{name}', [GuildController::class, 'show'])->name('guilds.show');
 Route::get('/guilds/{name}/logo', [GuildProfileController::class, 'showLogo'])->name('guilds.logo');
-Route::middleware('auth')->group(function () {
+Route::get('/guilds/{name}/events', [GuildEventController::class, 'index'])->middleware('auth')->name('guilds.events');
+Route::middleware(['auth', EnsureGuildsOnSite::class])->group(function () {
     Route::post('/guilds/{name}/leader', [GuildLeadershipController::class, 'transfer'])->middleware('throttle:6,1,account-password')->name('guilds.leader.transfer');
-    Route::get('/guilds/{name}/events', [GuildEventController::class, 'index'])->name('guilds.events');
     Route::delete('/guilds/{name}', [GuildLeadershipController::class, 'dissolve'])->middleware('throttle:6,1,account-password')->name('guilds.destroy');
 });
 Route::get('/guilds/{name}/wars', [GuildWarActionController::class, 'index'])->name('guilds.wars');
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', EnsureGuildsOnSite::class])->group(function () {
     Route::post('/guilds/{name}/wars', [GuildWarActionController::class, 'store'])->middleware('throttle:10,1,guild-war')->name('guilds.wars.store');
     Route::post('/guilds/{name}/wars/{war}/accept', [GuildWarActionController::class, 'accept'])->whereNumber('war')->name('guilds.wars.accept');
     Route::post('/guilds/{name}/wars/{war}/decline', [GuildWarActionController::class, 'decline'])->whereNumber('war')->name('guilds.wars.decline');
@@ -307,11 +308,13 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:admin.access', 
     Route::controller(AdminGuildModerationController::class)->group(function () {
         Route::get('/guilds', 'index')->name('guilds');
         Route::get('/guilds/{guild}', 'show')->whereNumber('guild')->name('guilds.show');
-        Route::post('/guilds/{guild}/clear/{field}', 'clearText')->whereNumber('guild')->whereIn('field', ['description', 'motd'])->name('guilds.clear');
-        Route::post('/guilds/{guild}/logo/remove', 'removeLogo')->whereNumber('guild')->name('guilds.logo.remove');
-        Route::post('/guilds/{guild}/lock', 'lock')->whereNumber('guild')->name('guilds.lock');
-        Route::post('/guilds/{guild}/rename', 'rename')->whereNumber('guild')->name('guilds.rename');
-        Route::post('/guilds/{guild}/dissolve', 'dissolve')->whereNumber('guild')->name('guilds.dissolve');
+        Route::middleware(EnsureGuildsOnSite::class)->group(function () {
+            Route::post('/guilds/{guild}/clear/{field}', 'clearText')->whereNumber('guild')->whereIn('field', ['description', 'motd'])->name('guilds.clear');
+            Route::post('/guilds/{guild}/logo/remove', 'removeLogo')->whereNumber('guild')->name('guilds.logo.remove');
+            Route::post('/guilds/{guild}/lock', 'lock')->whereNumber('guild')->name('guilds.lock');
+            Route::post('/guilds/{guild}/rename', 'rename')->whereNumber('guild')->name('guilds.rename');
+            Route::post('/guilds/{guild}/dissolve', 'dissolve')->whereNumber('guild')->name('guilds.dissolve');
+        });
     });
     Route::controller(AdminHouseController::class)->group(function () {
         Route::get('/houses', 'index')->name('houses');

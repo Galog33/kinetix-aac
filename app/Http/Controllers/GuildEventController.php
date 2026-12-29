@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\GuildEvent;
+use App\Support\GuildLogEntry;
 use App\Support\Guilds;
+use App\Support\GuildTables;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
@@ -17,7 +19,10 @@ class GuildEventController extends Controller
 
         return view('guilds.events', [
             'guild' => $guild,
-            'events' => GuildEvent::where('guild_id', $guild->id)->latest('id')->paginate(30),
+            'events' => GuildTables::isReadOnly()
+                ? GuildTables::log((int) $guild->id)->paginate(30)->through(fn (object $row) => new GuildLogEntry($row))
+                : GuildEvent::where('guild_id', $guild->id)->latest('id')->paginate(30),
+            'readOnly' => GuildTables::isReadOnly(),
         ]);
     }
 }

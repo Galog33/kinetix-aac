@@ -6,6 +6,30 @@ Base para construir o sistema completo de guildas do site. Junta três fontes:
 2. como o **servidor (Canary, `meu-server/canary/canary-main`)** lê e grava guildas — isso vira regra obrigatória, porque o site e o jogo usam o mesmo banco;
 3. como o **Tibia oficial / RubinOT** funcionam (referência das telas), adaptado para o nosso servidor.
 
+> **Mundo do Kinetix (29/12/2026):** lá a guilda é criada e cuidada **dentro do jogo**, na janela de guildas do cliente, e o
+> site só mostra. As seções abaixo valem para mundos do Canary. Ver a seção 0.
+
+---
+
+## 0. Mundos do Kinetix: só leitura
+
+O servidor guarda as guildas em memória enquanto está ligado. Se o site gravasse no banco, o jogo não veria a mudança e
+poderia escrever por cima dela.
+
+| Peça | Papel |
+|---|---|
+| `App\Support\GuildTables` | `isReadOnly()` diz se o mundo é do Kinetix; `from()`, `join()` e `log()` entregam as tabelas do Kinetix com os nomes de coluna do Canary, então as páginas usam uma consulta só |
+| `App\Support\GuildEmblem` | Desenha o emblema feito no jogo: padrão, duas cores e símbolo (`public/images/guild/symbols.png`, 32 símbolos de 32x32) |
+| `App\Support\GuildLogEntry` | Texto e ícone de cada um dos 36 tipos do registro da guilda |
+| `EnsureGuildsOnSite` (middleware) | Está em todas as rotas que mudam uma guilda, inclusive as da equipe: no Kinetix, volta com um aviso |
+| `GuildPolicy` | No Kinetix ninguém tem poder de editar; o registro continua só para membros |
+| `x-guild.in-game`, `x-guild-war.fees`, `x-guild.logo :emblem` | Aviso, taxas da guerra e emblema (exemplos em `/dev/ui`) |
+
+- **Mostra:** lista, busca, emblema, descrição, membros, convidados, guild hall, guerras (ativas, declaradas, histórico, taxas e
+  prêmio), registro de 30 dias (membros) e os convites em Minha Conta.
+- **Equipe:** vê a guilda no painel, mas não limpa texto, renomeia nem dissolve.
+- **Testes:** `tests/Feature/GuildKinetixTest.php`.
+
 ---
 
 ## 1. O que já existe no site
