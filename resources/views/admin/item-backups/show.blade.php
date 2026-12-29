@@ -3,9 +3,9 @@
 @section('title', 'Compare items from '.$character->name)
 
 @section('header')
-    <x-admin.page-header title="Cópia de {{ $copy->taken_at->format('d/m/Y H:i') }}"
+    <x-admin.page-header title="Backup from {{ $copy->taken_at->format('d/m/Y H:i') }}"
         :crumbs="['Jogadores' => null, 'Account '.$accountModel->id => route('admin.players.show', ['account' => $accountModel->id, 'tab' => 'characters']), 'Items from '.$character->name => route('admin.players.items', [$accountModel->id, $character->id])]"
-        description="O que {{ $character->name }} tinha nesta cópia e não tem mais." />
+        description="Items {{ $character->name }} had in this backup and no longer has." />
 @endsection
 
 @section('content')
@@ -24,7 +24,7 @@
         @endif
 
         <form method="POST" action="{{ route('admin.players.items.restore', [$accountModel->id, $character->id, $copy->id]) }}" class="space-y-3"
-            data-confirm="Colocar os itens marcados na caixa de entrada de {{ $character->name }}? Dá para desfazer até o jogador entrar." data-confirm-button="Devolver">
+            data-confirm="Place the selected items in {{ $character->name }}'s inbox? This can be undone until the player logs in." data-confirm-button="Restore">
             @csrf
             <x-admin.card title="What's missing" icon="package-x" flush>
                 <x-table scroll>

@@ -26,7 +26,7 @@
     @if ($type === 'password')
         <div class="rt-password">
             <input id="{{ $id }}" name="{{ $name }}" type="password" {{ $attributes->class(['rt-input', 'rt-input-error' => $errors->has($name)]) }}>
-            <button type="button" class="rt-password-toggle" aria-controls="{{ $id }}" aria-pressed="false" aria-label="Show Password" data-tooltip="Mostrar senha" data-password-toggle>
+            <button type="button" class="rt-password-toggle" aria-controls="{{ $id }}" aria-pressed="false" aria-label="Show Password" data-tooltip="Show password" data-password-toggle>
                 <x-icon name="eye" class="h-3.5 w-3.5" /><x-icon name="eye-off" class="hidden h-3.5 w-3.5" />
             </button>
         </div>

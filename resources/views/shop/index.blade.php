@@ -11,14 +11,14 @@
         <x-status />
         <x-alert error="shop" class="mb-3" />
         <x-slot:actions>
-            <x-button variant="secondary" size="sm" icon="refresh" :href="route('shop.subscriptions')">Assinaturas</x-button>
+            <x-button variant="secondary" size="sm" icon="refresh" :href="route('shop.subscriptions')">Subscriptions</x-button>
         </x-slot:actions>
         <x-shop.not-configured :configured="$configured" />
         <x-steps :steps="['Choose', 'Revisar', 'Payment']" :current="1" label="Buying Steps" class="mb-4" />
 
         <div class="mb-3 grid grid-cols-2 gap-2">
             <x-stat label="Your balance" class="text-center"><span class="inline-flex items-center gap-1"><x-coin /><x-number :value="$balance['coins']" /> {{ $coinsName }}</span></x-stat>
-            <x-stat label="VIP left" class="text-center">{{ $balance['vip_days'] }} {{ $balance['vip_days'] === 1 ? 'dia' : 'dias' }}</x-stat>
+            <x-stat label="VIP left" class="text-center">{{ $balance['vip_days'] }} {{ $balance['vip_days'] === 1 ? 'day' : 'days' }}</x-stat>
         </div>
 
         <h3 class="mb-2 text-xs font-bold">{{ $coinsName }}</h3>
@@ -45,7 +45,7 @@
                 </a>
             @endforeach
         </div>
-        <p class="mt-2 text-[10px] text-muted">See what VIP offers on the page <a href="{{ route('vip') }}" class="rt-link">VIP</a>. Prefere renovar todo mês? Veja as <a href="{{ route('shop.subscriptions') }}" class="rt-link">assinaturas</a>.</p>
+        <p class="mt-2 text-[10px] text-muted">See what VIP offers on the page <a href="{{ route('vip') }}" class="rt-link">VIP</a>. Prefer to renew every month? See the <a href="{{ route('shop.subscriptions') }}" class="rt-link">subscriptions</a>.</p>
     </x-panel>
 
     @if ($orders->isNotEmpty())

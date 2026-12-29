@@ -124,7 +124,7 @@ class GuildModerationController extends Controller
             return back()->withInput()->withErrors(['name' => $error]);
         }
         Guilds::db()->table('guilds')->where('id', $row->id)->update(['name' => $name]);
-        $this->record($row, 'guild.rename', "trocou o nome da guilda de {$row->name} para {$name}", $data['reason'], ['old_name' => $row->name, 'new_name' => $name], $name);
+        $this->record($row, 'guild.rename', "renamed the guild from {$row->name} to {$name}", $data['reason'], ['old_name' => $row->name, 'new_name' => $name], $name);
 
         return redirect()->route('admin.guilds.show', $row->id)
             ->with('status', "Guild renamed to {$name}. Within the game, the new name appears when the guild is reloaded (all members offline or restart).");
@@ -146,7 +146,7 @@ class GuildModerationController extends Controller
         Guilds::dissolve($row);
         StaffAuditLog::record('guild.dissolve', $this->target($row), $reason, ['members' => $row->members, 'leader' => $row->leader_name]);
 
-        return redirect()->route('admin.guilds')->with('status', "Guilda {$row->name} dissolvida.");
+        return redirect()->route('admin.guilds')->with('status', "Guild {$row->name} dissolved.");
     }
 
     private function allow(StaffPermission $permission): void

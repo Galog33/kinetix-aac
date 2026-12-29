@@ -68,7 +68,7 @@ class GuildRankController extends Controller
             return back()->withErrors(['rank' => 'The original guild ranks cannot be deleted.'], 'ranks');
         }
         if ($target->members > 0) {
-            return back()->withErrors(['rank' => "Mova os membros do rank {$target->name} antes de apagá-lo."], 'ranks');
+            return back()->withErrors(['rank' => "Move members out of rank {$target->name} before deleting it."], 'ranks');
         }
 
         Guilds::db()->table('guild_ranks')->where('id', $target->id)->delete();

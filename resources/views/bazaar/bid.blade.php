@@ -30,7 +30,7 @@
                     <p class="text-[10px] uppercase tracking-[.12em] text-muted">Character</p>
                     <x-character.link :name="$a->name" class="text-sm font-semibold" />
                     <dl class="mt-4 grid grid-cols-3 gap-3">
-                        @foreach (['Level' => $a->level, 'Vocation' => $a->vocation_name, 'Mundo' => $world] as $label => $value)
+                        @foreach (['Level' => $a->level, 'Vocation' => $a->vocation_name, 'World' => $world] as $label => $value)
                             <div>
                                 <dt class="text-[10px] uppercase tracking-[.12em] text-muted">{{ $label }}</dt>
                                 <dd class="text-sm font-semibold">{{ $value }}</dd>

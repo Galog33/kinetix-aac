@@ -24,9 +24,9 @@
         </div>
     </x-panel>
 
-    <x-panel title="Passo 1: Baixar o Client" icon="download">
+    <x-panel title="Step 1: Download the Client" icon="download">
         <p class="mb-3 text-xs">Download the {{ $name }} client for Windows and extract it to a folder on your computer.</p>
-        <x-button variant="success" icon="download" :href="route('download')">Baixar Client</x-button>
+        <x-button variant="success" icon="download" :href="route('download')">Download Client</x-button>
     </x-panel>
 
     <x-panel title="Step 2: Create an Account" icon="user-plus">

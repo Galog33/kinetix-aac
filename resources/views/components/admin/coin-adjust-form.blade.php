@@ -16,7 +16,7 @@
     $thresholdLabel = App\Support\DisplayNumber::format($threshold);
 @endphp
 <form method="POST" action="{{ route('admin.coins.adjust') }}" {{ $attributes->class('space-y-3') }}
-    data-confirm="{{ $threshold > 0 ? "Confirmar o ajuste de coins? Abaixo de {$thresholdLabel} ele vale na hora; a partir disso vira um pedido que outra pessoa da equipe precisa aprovar." : 'Confirm the adjustment of coins? It is worth on time and stays in the audit log.' }}">
+    data-confirm="{{ $threshold > 0 ? "Confirm the coin adjustment? Below {$thresholdLabel} it takes effect immediately; larger adjustments require approval by another staff member." : 'Confirm the adjustment of coins? It is worth on time and stays in the audit log.' }}">
     @csrf
     @if ($account)
         <input type="hidden" name="account" value="{{ $account->id }}">
@@ -32,5 +32,5 @@
     </div>
     <x-form-select name="column" label="Coin type" :options="['coins_transferable' => 'Transferable', 'coins' => 'Non-transferable']" selected="coins_transferable" />
     <x-field name="reason" label="Reason" maxlength="200" mark="required" required hint="It's in the coins statement of the account and the audit log." />
-    <x-button variant="success" icon="coins" block>Aplicar ajuste</x-button>
+    <x-button variant="success" icon="coins" block>Apply adjustment</x-button>
 </form>

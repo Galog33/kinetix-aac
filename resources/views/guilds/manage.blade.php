@@ -26,7 +26,7 @@
                             <x-character.summary :vocation="$m->vocation_name" :level="$m->level" class="block text-[10px] text-muted" />
                         </div>
                         @if ($m->editable)
-                            <form method="POST" action="{{ route('guilds.members.destroy', [$guild->name, $m->id]) }}" data-confirm="Expulsar {{ $m->name }} da guilda?">
+                            <form method="POST" action="{{ route('guilds.members.destroy', [$guild->name, $m->id]) }}" data-confirm="Expel {{ $m->name }} from the guild?">
                                 @csrf @method('DELETE')
                                 <x-button variant="danger" size="sm" icon="user-x">Expulsar</x-button>
                             </form>
@@ -39,7 +39,7 @@
                             @if ($m->editable)
                                 <div class="min-w-0 flex-1"><x-form-select name="rank" :id="'rank-'.$m->id" :options="$m->rankOptions->all()" :selected="$m->rank_id" aria-label="Rank de {{ $m->name }}" /></div>
                             @endif
-                            <div class="min-w-0 flex-1"><x-field name="nick" :id="'nick-'.$m->id" :value="$m->nick" maxlength="{{ $nickMax }}" placeholder="Title" aria-label="Título de {{ $m->name }}" /></div>
+                            <div class="min-w-0 flex-1"><x-field name="nick" :id="'nick-'.$m->id" :value="$m->nick" maxlength="{{ $nickMax }}" placeholder="Title" aria-label="Title of {{ $m->name }}" /></div>
                             <x-button size="sm" icon="save">Save</x-button>
                         </form>
                     @endif
@@ -63,7 +63,7 @@
                 <div class="min-w-0 flex-1 space-y-2">
                     <form method="POST" action="{{ route('guilds.logo.store', $guild->name) }}" enctype="multipart/form-data" class="flex flex-col gap-2 sm:flex-row sm:items-start">
                         @csrf
-                        <x-file-input name="logo" class="min-w-0 flex-1" accept="image/png,image/jpeg,image/gif" :max-kb="$logoMaxKb" button="Escolher imagem" icon="image" required aria-label="Logo file" :hint="'PNG, JPG or GIF up '.$logoMaxKb.' KB. Vira 64×64 px (GIF animado fica parado).'" />
+                        <x-file-input name="logo" class="min-w-0 flex-1" accept="image/png,image/jpeg,image/gif" :max-kb="$logoMaxKb" button="Choose image" icon="image" required aria-label="Logo file" :hint="'PNG, JPG or GIF up '.$logoMaxKb.' KB. Resized to 64×64 px (animated GIFs become static).'" />
                         <x-button size="sm" icon="upload">Send Logo</x-button>
                     </form>
                     @if ($logo)
@@ -95,7 +95,7 @@
                     <tbody>
                         @foreach ($ranks as $rank)
                             <tr>
-                                <td><x-field :name="'names['.$rank->id.']'" :id="'rank-name-'.$rank->id" :value="$rank->name" maxlength="{{ $rankNameMax }}" required aria-label="Nome do rank {{ $rank->name }}" /></td>
+                                <td><x-field :name="'names['.$rank->id.']'" :id="'rank-name-'.$rank->id" :value="$rank->name" maxlength="{{ $rankNameMax }}" required aria-label="Name of rank {{ $rank->name }}" /></td>
                                 <td><x-badge :variant="$levelBadge[$rank->level][0]" soft>{{ $levelBadge[$rank->level][1] }}</x-badge></td>
                                 <td class="text-center">{{ $rank->members }}</td>
                                 <td class="text-right">
@@ -148,12 +148,12 @@
             </x-card>
 
             <x-card title="Dissolve guild" class="mt-3">
-                <form method="POST" action="{{ route('guilds.destroy', $guild->name) }}" class="space-y-3" data-confirm="Dissolver {{ $guild->name }}? Todos saem da guilda e isso não pode ser desfeito." data-confirm-type="{{ $guild->name }}">
+                <form method="POST" action="{{ route('guilds.destroy', $guild->name) }}" class="space-y-3" data-confirm="Dissolve {{ $guild->name }}? Everyone leaves the guild and this cannot be undone." data-confirm-type="{{ $guild->name }}">
                     @csrf
                     @method('DELETE')
                     <x-alert type="warning">
                         The guild is erased for good: all members leave and rank and invitations disappear.
-                        @if ($balance > 0)O saldo do banco da guilda (<x-gold :value="$balance" />) é perdido.@endif
+                        @if ($balance > 0)The guild bank balance (<x-gold :value="$balance" />) will be lost.@endif
                         You can't dissolve with active war or pending war invitation or online members.
                     </x-alert>
                     <x-field name="password" id="dissolve-password" type="password" label="Account password" icon="lock" autocomplete="current-password" required />

@@ -84,7 +84,7 @@ class DiscordAlerts
             // Em manutenção marcada na agenda a queda é esperada; se passar do horário previsto, avisa.
             if ($since && ! $open && ! ScheduledEvent::maintenanceNow($world->id)) {
                 $role = config('ot.alerts.discord_role');
-                $ok = self::send("{$world->name} está fora do ar",
+                $ok = self::send("{$world->name} is offline",
                     'The game door ('.$world->host.':'.$world->port.') has not responded since '.$since->format('d/m H:i').'.',
                     'danger', route('admin.worlds', ['world' => $world->slug]), $role ? "<@&{$role}>" : null);
                 if ($ok) {
@@ -160,14 +160,14 @@ class DiscordAlerts
     {
         return CoinApproval::with('requester')->pending()->oldest('id')->get()
             ->mapWithKeys(fn (CoinApproval $a) => ["coin_approval:{$a->id}" => ($a->amount > 0 ? 'Dar ' : 'Tirar ').number_format(abs($a->amount), 0, ',', '.')
-                ." coins · {$a->account_name} · pedido por ".($a->requester?->name ?? 'equipe')]);
+                ." coins · {$a->account_name} · requested by ".($a->requester?->name ?? 'equipe')]);
     }
 
     /** @return Collection<string, string> */
     private static function hotReports(): Collection
     {
         return ReportQueue::groups()->where('reports', '>=', (int) config('ot.tickets.report_hot'))
-            ->mapWithKeys(fn (object $g) => ['reports:'.mb_strtolower($g->name).':'.$g->first->timestamp => "[{$g->name}](".route('admin.reports.show', ['name' => $g->name]).") · {$g->reports} denúncias de {$g->reporters} pessoa(s)"]);
+            ->mapWithKeys(fn (object $g) => ['reports:'.mb_strtolower($g->name).':'.$g->first->timestamp => "[{$g->name}](".route('admin.reports.show', ['name' => $g->name]).") · {$g->reports} reports from {$g->reporters} person(s)"]);
     }
 
     private static function send(string $title, string $description, string $variant, ?string $url = null, ?string $mention = null): bool

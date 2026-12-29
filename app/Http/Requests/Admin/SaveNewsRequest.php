@@ -66,7 +66,7 @@ class SaveNewsRequest extends FormRequest
             'summary.required_unless' => 'Write the summary: it is the text that appears in the list.',
             'body.required_if' => 'Write the text of the news.',
             'expires_at.after' => 'The end of the display needs to be after the date of publication.',
-            'image.regex' => 'Use um caminho do site (começando em /) ou um endereço completo (https://...).',
+            'image.regex' => 'Use a site path (starting with /) or a complete address (https://...).',
             'slug.unique' => 'There\'s already news with this address.',
             'compendium_parent_id.exists' => 'Choose a group that is in Compendium and is not within another group.',
             'compendium_parent_id.not_in' => 'The news can\'t be her group.',

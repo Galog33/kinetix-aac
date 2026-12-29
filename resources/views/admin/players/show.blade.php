@@ -40,7 +40,7 @@
 @section('content')
     @if ($ban)
         <x-alert type="error" icon="gavel" title="Banned account">
-            {{ $ban->reason }} — since <x-date :value="$ban->banned_at" empty="—" />, @if ($ban->until)até <x-date :value="$ban->until" />@else{{ 'permanente' }}@endif. Banida por {{ $ban->by }}.
+            {{ $ban->reason }} — since <x-date :value="$ban->banned_at" empty="—" />, @if ($ban->until)until <x-date :value="$ban->until" />@else{{ 'permanent' }}@endif. Banned by {{ $ban->by }}.
             @if ($canModerate)
                 <form method="POST" action="{{ route('admin.players.unban', $account['id']) }}" class="mt-2 flex flex-wrap items-center gap-1.5"
                     data-confirm="The account's back in the game on time.">
@@ -54,7 +54,7 @@
     @endif
 
     @if ($freeze)
-        <x-alert :type="$freeze->isDueForReview() ? 'error' : 'warning'" icon="snowflake" title="Conta congelada para análise ({{ $freeze->levelLabel() }})">
+        <x-alert :type="$freeze->isDueForReview() ? 'error' : 'warning'" icon="snowflake" title="Account frozen for review ({{ $freeze->levelLabel() }})">
             <p>{{ $freeze->reason }}</p>
             <p class="mt-1 text-[11px]">
                 {{ $freeze->levelDescription() }} Congelada em <x-date :value="$freeze->created_at" empty="—" /> por {{ $freeze->frozenBy?->name ?? '—' }}.
@@ -86,7 +86,7 @@
             </ul>
             <p class="mt-1 text-[11px]">
                 Confira os IPs em <a href="{{ route('admin.players.show', ['account' => $account['id'], 'tab' => 'history', 'kind' => 'access']) }}" class="rt-link">History › Hits</a>.
-                @can('payments.view')O alerta é encerrado no <a href="{{ route('admin.fraud') }}" class="rt-link">Antifraude</a>.@endcan
+                @can('payments.view')The alert is closed under <a href="{{ route('admin.fraud') }}" class="rt-link">Fraud Detection</a>.@endcan
             </p>
         </x-alert>
     @endif
@@ -433,7 +433,7 @@
                                     </td>
                                     <td>
                                         @if ($canModerate && $r->isPending())
-                                            <form method="POST" action="{{ route('admin.requirements.cancel', $r) }}" data-confirm="Cancelar esta pendência?{{ $r->expired_at && $r->type === 'rename_character' ? ' The namelock applied by her is removed.' : '' }}">
+                                            <form method="POST" action="{{ route('admin.requirements.cancel', $r) }}" data-confirm="Cancel this requirement?{{ $r->expired_at && $r->type === 'rename_character' ? ' The namelock applied by her is removed.' : '' }}">
                                                 @csrf
                                                 <x-button variant="secondary" size="sm" icon="x">Cancel</x-button>
                                             </form>
@@ -454,22 +454,22 @@
                 <x-admin.card title="Account" icon="user-cog">
                     <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                         <x-admin.support-action :action="route('admin.players.support.sessions', $account['id'])" title="Close Sessions" icon="log-out" button="Encerrar"
-                            description="{{ $support['gameSessions'] }} login(s) do jogo e {{ $support['siteSessions'] }} sessão(ões) no site abertos. O jogador precisa entrar de novo." />
-                        <x-admin.support-action :action="route('admin.players.support.password', $account['id'])" title="Send password exchange link" icon="key-round" button="Enviar"
-                            description="Manda para {{ $account['email'] ?: 'the account email' }} o link para criar uma senha nova e encerra as sessões. A equipe nunca vê a senha."
-                            confirm="Enviar o link de troca de senha e encerrar as sessões da conta?" />
+                            description="{{ $support['gameSessions'] }} game session(s) and {{ $support['siteSessions'] }} website session(s) open. The player must sign in again." />
+                        <x-admin.support-action :action="route('admin.players.support.password', $account['id'])" title="Send password exchange link" icon="key-round" button="Send"
+                            description="Sends {{ $account['email'] ?: 'the account email' }} a password reset link and closes sessions. Staff never see the password."
+                            confirm="Send the password reset link and end the account sessions?" />
                         <x-admin.support-action :action="route('admin.players.support.two-factor', $account['id'])" title="Shut down two-step verification" icon="shield-off" button="Desligar" variant="danger"
                             description="{{ $support['twoFactor'] ? 'Ligada ('.($support['twoFactor'] === 'email' ? 'e-mail code' : 'aplicativo').'). Use only after confirming that you are the owner (e.g. Recovery Key, account data).' : 'It\'s off in this account.' }}"
-                            confirm="Desligar a verificação em duas etapas? Só faça isso depois de confirmar que é o dono da conta." />
+                            confirm="Turn off two-factor authentication? Only do this after confirming account ownership." />
                         <x-admin.support-action :action="route('admin.players.support.email', $account['id'])" title="Trocar e-mail" icon="mail" button="Trocar" variant="danger"
-                            description="Atual: {{ $account['email'] ?: '—' }}. O endereço antigo e o novo recebem um aviso."
-                            confirm="Trocar o e-mail da conta? Quem tem o e-mail controla a recuperação da conta.">
+                            description="Current: {{ $account['email'] ?: '—' }}. Both addresses receive a notification."
+                            confirm="Change the account email? Whoever controls the email controls account recovery.">
                             <x-input name="email" type="email" maxlength="255" required placeholder="novo@email.com" aria-label="New email" :value="old('email')" />
                             <x-form.error name="email" />
                         </x-admin.support-action>
                         @if ($support['accountDeletion'])
-                            <x-admin.support-action :action="route('admin.players.support.account-deletion', $account['id'])" title="Cancel account deletion" icon="undo-2" button="Cancelar exclusão"
-                                description="A conta será excluída em {{ $support['accountDeletion']->format('d/m/Y H:i') }}." />
+                            <x-admin.support-action :action="route('admin.players.support.account-deletion', $account['id'])" title="Cancel account deletion" icon="undo-2" button="Cancel deletion"
+                                description="The account will be deleted on {{ $support['accountDeletion']->format('d/m/Y H:i') }}." />
                         @endif
                     </div>
                     <x-form.error name="support_reason" class="mt-2" />
@@ -490,7 +490,7 @@
                                     <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                                         <x-admin.support-action :action="route('admin.players.support.rename', [$account['id'], $c->id])" title="Change Name" icon="pencil-line" button="Trocar"
                                             description="Same rules as character creation, take the name lock off, if any.">
-                                            <x-input name="name" maxlength="30" required placeholder="New Name" aria-label="Novo nome de {{ $c->name }}" />
+                                            <x-input name="name" maxlength="30" required placeholder="New Name" aria-label="New name for {{ $c->name }}" />
                                         </x-admin.support-action>
                                         @if ($support['towns'])
                                             <x-admin.support-action :action="route('admin.players.support.temple', [$account['id'], $c->id])" title="Take to the temple" icon="landmark" button="Levar"
@@ -499,8 +499,8 @@
                                             </x-admin.support-action>
                                         @endif
                                         @if ($c->delete_at)
-                                            <x-admin.support-action :action="route('admin.players.support.deletion', [$account['id'], $c->id])" title="Cancel Delete" icon="undo-2" button="Cancelar exclusão"
-                                                description="O personagem seria excluído em {{ $c->delete_at->format('d/m/Y H:i') }}." />
+                                            <x-admin.support-action :action="route('admin.players.support.deletion', [$account['id'], $c->id])" title="Cancel Delete" icon="undo-2" button="Cancel deletion"
+                                                description="The character was scheduled for deletion on {{ $c->delete_at->format('d/m/Y H:i') }}." />
                                         @endif
                                     </div>
                                 </div>
@@ -518,7 +518,7 @@
                     @if (! $ban && ! $account['staff'])
                         <x-admin.card title="Ban account" icon="gavel" id="banir" class="self-start">
                             <form method="POST" action="{{ route('admin.players.ban', $account['id']) }}" class="space-y-3"
-                                data-confirm="Banir a conta {{ $account['name'] }}? Ela não consegue mais entrar no jogo até o fim do prazo.">
+                                data-confirm="Ban account {{ $account['name'] }}? It cannot enter the game until the ban expires.">
                                 @csrf
                                 <div class="grid grid-cols-1 gap-3 md:grid-cols-[2fr_1fr]">
                                     <x-form-select name="reason" label="Reason" :options="$punish['reasons']" :selected="old('reason', $punish['reason'])" placeholder="Choose the reason" mark="required" required
@@ -529,7 +529,7 @@
                                 <x-field name="details" label="Detalhe" maxlength="200" :value="old('details', $punish['details'])" mark="optional"
                                     hint="It goes along with the reason, e.g. “cavebot in Roshamuul”. Mandatory in “Another reason”." />
                                 @if ($punish['ips'])
-                                    <x-checkbox name="with_ip" hint="{{ implode(', ', $punish['ips']) }}. Cuidado: bloqueia também quem divide a mesma internet (casa, lan house).">Also ban characters' IPs for the same term</x-checkbox>
+                                    <x-checkbox name="with_ip" hint="{{ implode(', ', $punish['ips']) }}. Warning: this also blocks anyone sharing the same internet connection.">Also ban characters' IPs for the same term</x-checkbox>
                                 @endif
                                 <x-button variant="danger" icon="gavel">Ban account</x-button>
                                 <p class="text-[11px] text-muted">The sessions of the game are deleted. Whoever is already inside the game continues until it leaves.</p>
@@ -572,7 +572,7 @@
             @if ($canModerate && ! $freeze)
                 <x-admin.card title="Freeze Account" icon="snowflake" id="congelar">
                     <form method="POST" action="{{ route('admin.players.freeze', $account['id']) }}" class="space-y-3"
-                        data-confirm="Congelar a conta {{ $account['name'] }}? O jogador recebe a mensagem num ticket e por e-mail.">
+                        data-confirm="Freeze account {{ $account['name'] }}? The player receives a message in a ticket and by email.">
                         @csrf
                         <fieldset>
                             <x-form.label mark="required">Level</x-form.label>

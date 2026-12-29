@@ -51,7 +51,7 @@ class HighscoreTest extends TestCase
         $this->get('/highscores?category=sword')->assertSeeInOrder(['Alpha Knight', 'Beta Druid']);
         $this->get('/highscores?category=magic&vocation=3')->assertSee('Beta Druid')->assertDontSee('Alpha Knight');
         $this->get('/highscores?vocation=5')->assertSee('Total: 1 characters')->assertSee('Alpha Knight');
-        // Categoria inválida volta para Experiência.
+        // Categoria inválida volta para Experience.
         $this->get('/highscores?category=nada')->assertOk()->assertSeeInOrder(['Beta Druid', 'Gamma Paladin']);
     }
 

@@ -24,7 +24,7 @@
                             <div class="min-w-0">
                                 <a href="{{ route('admin.players.show', ['account' => $approval->account_id, 'tab' => 'coins']) }}" class="rt-link text-sm font-semibold">{{ $approval->account_name }}</a>
                                 <span class="text-muted">· account {{ $approval->account_id }}</span>
-                                <p class="mt-0.5 text-muted">Pedido por <strong class="text-ink">{{ $approval->requester?->name ?? 'equipe' }}</strong> · <x-date :value="$approval->created_at" format="relative" /></p>
+                                <p class="mt-0.5 text-muted">Requested by <strong class="text-ink">{{ $approval->requester?->name ?? 'staff' }}</strong> · <x-date :value="$approval->created_at" format="relative" /></p>
                             </div>
                             <x-admin.coin-change :amount="$approval->amount" :type="$approval->coinTypeLabel()" class="text-base" />
                         </div>
@@ -73,7 +73,7 @@
         @else
             <x-table scroll class="min-w-max">
                 <thead>
-                    <tr><th>When</th><th>Account</th><th class="text-right">Ajuste</th><th>Situation</th><th>Pedido por</th><th>Decidido por</th><th>Reason</th></tr>
+                    <tr><th>When</th><th>Account</th><th class="text-right">Ajuste</th><th>Situation</th><th>Requested by</th><th>Decidido por</th><th>Reason</th></tr>
                 </thead>
                 <tbody>
                     @foreach ($history as $approval)

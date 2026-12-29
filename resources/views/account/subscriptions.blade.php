@@ -18,7 +18,7 @@
             <div>
                 <p class="text-sm font-semibold">Time remaining from account</p>
                 <p class="text-[11px] text-muted">
-                    @if ($freePremium) VIP liberado para todos no servidor
+                    @if ($freePremium) VIP is available to everyone on the server
                     @elseif ($vipEndsAt) {{ (int) ceil(now()->diffInDays($vipEndsAt)) }} VIP days (until {{ $fmt($vipEndsAt) }})
                     @else Sem tempo VIP ativo
                     @endif
@@ -33,7 +33,7 @@
                         <p class="text-sm font-bold">{{ $plan['name'] ?? $subscription->product_id }}</p>
                         <p class="text-[11px] text-muted">{{ $plan ? $plan['days'].' VIP days per month'.($plan['coins'] ? ' + '.App\Support\DisplayNumber::format($plan['coins']).' '.config('ot.shop.coins_name') : '') : '' }}</p>
                     </div>
-                    @if ($plan)<span class="sh-price sh-price-inline">{{ \App\Support\Shop::money($plan['price']) }} / mês</span>@endif
+                    @if ($plan)<span class="sh-price sh-price-inline">{{ \App\Support\Shop::money($plan['price']) }} / month</span>@endif
                 </div>
                 <x-table variant="info" class="mt-3">
                     <tbody>

@@ -19,7 +19,7 @@
                 <p class="mt-1 text-[11px]">The customer of the game to the world {{ $gameWorld->name }}.</p>
             </div>
             @if ($url)
-                <x-button variant="success" size="lg" icon="download" :href="$url" rel="nofollow">Baixar para Windows</x-button>
+                <x-button variant="success" size="lg" icon="download" :href="$url" rel="nofollow">Download for Windows</x-button>
             @else
                 <x-button size="lg" disabled href="#">Unavailable</x-button>
             @endif

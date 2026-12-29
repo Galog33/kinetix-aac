@@ -82,7 +82,7 @@ class SupportActionController extends Controller
         $character = $this->character($account, $player);
 
         return $this->done($account, SupportActions::moveToTemple($account, $character, $town, $note, $request->user())
-            ?? "{$character->name} vai aparecer no templo no próximo login.");
+            ?? "{$character->name} will appear at the temple on the next login.");
     }
 
     public function cancelCharacterDeletion(Request $request, Account $account, int $player): RedirectResponse
@@ -91,7 +91,7 @@ class SupportActionController extends Controller
         $character = $this->character($account, $player);
 
         return $this->done($account, SupportActions::cancelCharacterDeletion($account, $character, $note, $request->user())
-            ? "Exclusão de {$character->name} cancelada." : "{$character->name} não tinha exclusão marcada.");
+            ? "Deletion of {$character->name} canceled." : "{$character->name} had no scheduled deletion.");
     }
 
     /** Confere a permissão, recusa contas da equipe e devolve o motivo validado. */

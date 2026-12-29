@@ -145,7 +145,7 @@ class CharacterController extends Controller
             return back()->withErrors(['password' => 'This character is at auction at Char Bazaar.']);
         }
         if ($guild = Guilds::ledBy([$character->id])) {
-            return back()->withErrors(['password' => "{$character->name} é líder da guilda {$guild}. Passe a liderança ou dissolva a guilda antes de excluir."]);
+            return back()->withErrors(['password' => "{$character->name} is the leader of {$guild}. Transfer leadership or dissolve the guild before deleting."]);
         }
 
         $deleteAt = now()->addDays(max(0, (int) config('ot.account_creation.deletion_days')));
@@ -155,7 +155,7 @@ class CharacterController extends Controller
             CharacterDeletion::processDue();
         }
 
-        return redirect()->route('account')->with('status', "{$character->name} foi agendado para exclusão em ".$deleteAt->setTimezone(config('app.timezone'))->format('d/m/Y H:i').'. Você pode cancelar até lá.');
+        return redirect()->route('account')->with('status', "{$character->name} is scheduled for deletion on ".$deleteAt->setTimezone(config('app.timezone'))->format('d/m/Y H:i').'. You can cancel until then.');
     }
 
     public function cancelDeletion(Request $request, int $player)
@@ -165,7 +165,7 @@ class CharacterController extends Controller
             AccountEvent::record($request->user()->id, 'character_delete_cancel', $character->name);
         }
 
-        return redirect()->route('account')->with('status', "A exclusão de {$character->name} foi cancelada.");
+        return redirect()->route('account')->with('status', "Deletion of {$character->name} was canceled.");
     }
 
     private function character(Request $request, int $player): Player

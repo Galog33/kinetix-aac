@@ -12,8 +12,8 @@
 <div {{ $attributes->class('bz-frow') }}>
     <label for="bz-{{ $name }}-min">{{ $label }}:</label>
     <div class="flex items-center gap-2">
-        <x-input id="bz-{{ $name }}-min" name="{{ $name }}_min" type="number" min="0" :value="$min" placeholder="Min" aria-label="{{ $label }} mínimo" class="w-28" />
+        <x-input id="bz-{{ $name }}-min" name="{{ $name }}_min" type="number" min="0" :value="$min" placeholder="Min" aria-label="{{ $label }} minimum" class="w-28" />
         <span>-</span>
-        <x-input name="{{ $name }}_max" type="number" min="0" :value="$max" placeholder="Max" aria-label="{{ $label }} máximo" class="w-28" />
+        <x-input name="{{ $name }}_max" type="number" min="0" :value="$max" placeholder="Max" aria-label="{{ $label }} maximum" class="w-28" />
     </div>
 </div>

@@ -4,7 +4,7 @@
 
 @php
     $mult = fn ($v) => \App\Support\ServerInfo::multiplier((float) $v);
-    $stageTitles = ['experience' => ['Experience', 'Do Level', 'Till Level'], 'skill' => ['Skill', 'Do Skill', 'Till Skill'], 'magic' => ['Magic', 'Do Magic', 'Even Magic']];
+    $stageTitles = ['experience' => ['Experience', 'From Level', 'To Level'], 'skill' => ['Skill', 'From Skill', 'To Skill'], 'magic' => ['Magic', 'From Magic Level', 'To Magic Level']];
 @endphp
 
 @section('content')
@@ -68,7 +68,7 @@
                 @foreach ($stageTitles as $key => [$name, $from, $to])
                     @continue(empty($stages[$key]))
                     <x-table>
-                        <thead><tr><th>{{ $name }}</th><th class="text-center">{{ $from }}</th><th class="text-center">{{ $to }}</th><th class="text-right">Multiplicador</th></tr></thead>
+                        <thead><tr><th>{{ $name }}</th><th class="text-center">{{ $from }}</th><th class="text-center">{{ $to }}</th><th class="text-right">Multiplier</th></tr></thead>
                         <tbody>
                             @foreach ($stages[$key] as $s)
                                 <tr><td></td><td class="text-center">{{ $s['from'] }}</td><td class="text-center">{{ $s['to'] ?? '∞' }}</td><td class="text-right font-semibold">{{ $mult($s['multiplier']) }}</td></tr>
@@ -80,7 +80,7 @@
             @isset($rates['Loot'])<p class="mt-2 text-xs">Loot: <strong>{{ $mult($rates['Loot']) }}</strong> · Spawn: <strong>{{ $mult($rates['Spawn'] ?? 1) }}</strong></p>@endisset
         @elseif ($rates)
             <x-table class="max-w-sm">
-                <thead><tr><th>Rate</th><th class="text-right">Multiplicador</th></tr></thead>
+                <thead><tr><th>Rate</th><th class="text-right">Multiplier</th></tr></thead>
                 <tbody>@foreach ($rates as $label => $v)<tr><td>{{ $label }}</td><td class="text-right font-semibold">{{ $mult($v) }}</td></tr>@endforeach</tbody>
             </x-table>
         @else
@@ -89,7 +89,7 @@
     </x-panel>
 
     @if ($house['level'] || $house['period'] || $house['inactivity'] !== null)
-        <x-panel title="Casas" icon="key-round">
+        <x-panel title="Houses" icon="key-round">
             <x-table>
                 <tbody>
                     @if ($house['level'])<tr><td>Level required to buy home</td><td class="text-right font-semibold">{{ $house['level'] }}</td></tr>@endif
@@ -98,17 +98,17 @@
                 </tbody>
             </x-table>
             @if ($house['inactivity'])
-                <p class="mt-2 text-[11px]"><strong>Nota:</strong> if you stay offline for more than {{ $house['inactivity'] }} days, you'll lose your home.</p>
+                <p class="mt-2 text-[11px]"><strong>Note:</strong> if you stay offline for more than {{ $house['inactivity'] }} days, you'll lose your home.</p>
             @endif
-            <p class="mt-3 mb-1 text-xs font-semibold">Comandos de Casa</p>
+            <p class="mt-3 mb-1 text-xs font-semibold">House Commands</p>
             <x-table>
-                <thead><tr><th>Comando</th><th>Description</th></tr></thead>
+                <thead><tr><th>Command</th><th>Description</th></tr></thead>
                 <tbody>
                     <tr><td class="font-mono"><x-copy value='aleta sio' label="Copy command" /></td><td>Open the house's guest list</td></tr>
                     <tr><td class="font-mono"><x-copy value='aleta som' label="Copy command" /></td><td>Open the list of sub-owners of the house</td></tr>
                     <tr><td class="font-mono"><x-copy value='aleta grav' label="Copy command" /></td><td>Open the list of who can open the front door</td></tr>
                     <tr><td class="font-mono"><x-copy value='alana sio "name"' label="Copy command" /></td><td>Kicks a player out of the house</td></tr>
-                    <tr><td class="font-mono"><x-copy value='alana sio' label="Copy command" /></td><td>Sai da casa</td></tr>
+                    <tr><td class="font-mono"><x-copy value='alana sio' label="Copy command" /></td><td>Leave the house</td></tr>
                 </tbody>
             </x-table>
         </x-panel>
@@ -116,27 +116,27 @@
 
     @if ($stamina['enabled'])
         <x-panel title="Stamina" icon="hourglass">
-            <p class="mb-1 text-xs font-semibold">Efeitos de Stamina</p>
+            <p class="mb-1 text-xs font-semibold">Stamina Effects</p>
             <x-table>
-                <thead><tr><th>Faixa de Stamina</th><th>Efeito</th></tr></thead>
+                <thead><tr><th>Stamina Range</th><th>Effect</th></tr></thead>
                 <tbody>
                     <tr><td>42:00 ~ 39:01</td><td>EXP bonus (+50%, VIP account only)</td></tr>
                     <tr><td>39:00 ~ 14:01</td><td>EXP normal</td></tr>
-                    <tr><td>14:00 ~ 00:00</td><td>EXP reduzida (-50%)</td></tr>
+                    <tr><td>14:00 ~ 00:00</td><td>Reduced EXP (-50%)</td></tr>
                 </tbody>
             </x-table>
             <p class="mt-3 mb-1 text-xs font-semibold">Regeneration</p>
             <x-table>
                 <thead><tr><th>Condition</th><th>Regeneration</th></tr></thead>
                 <tbody>
-                    <tr><td>Every 3 minutes offline (stamine up to 39:00)</td><td>+1 minuto</td></tr>
-                    <tr><td>Every 6 minutes offline (green stamina above 39:00)</td><td>+1 minuto</td></tr>
+                    <tr><td>Every 3 minutes offline (stamina up to 39:00)</td><td>+1 minute</td></tr>
+                    <tr><td>Every 6 minutes offline (green stamina above 39:00)</td><td>+1 minute</td></tr>
                     @if ($stamina['pz'])
-                        <tr><td>Each {{ $stamina['orangeDelay'] }} {{ $stamina['orangeDelay'] == 1 ? 'minuto' : 'minutos' }} in protection zone (up to 39:00 VIP)</td><td>+{{ $stamina['pzGain'] }} minuto</td></tr>
-                        <tr><td>Each {{ $stamina['greenDelay'] }} minutes in protection zone (green, VIP)</td><td>+{{ $stamina['pzGain'] }} minuto</td></tr>
+                        <tr><td>Each {{ $stamina['orangeDelay'] }} {{ $stamina['orangeDelay'] == 1 ? 'minute' : 'minutes' }} in protection zone (up to 39:00 VIP)</td><td>+{{ $stamina['pzGain'] }} minute</td></tr>
+                        <tr><td>Each {{ $stamina['greenDelay'] }} minutes in protection zone (green, VIP)</td><td>+{{ $stamina['pzGain'] }} minute</td></tr>
                     @endif
                     @if ($stamina['trainer'])
-                        <tr><td>Each {{ $stamina['trainerDelay'] }} minutes attacking a trainer</td><td>+{{ $stamina['trainerGain'] }} minuto</td></tr>
+                        <tr><td>Each {{ $stamina['trainerDelay'] }} minutes attacking a trainer</td><td>+{{ $stamina['trainerGain'] }} minute</td></tr>
                     @endif
                 </tbody>
             </x-table>
@@ -146,7 +146,7 @@
     @if ($frags['red'] || $frags['day'])
         <x-panel title="Frags" icon="skull">
             @unless ($skulls)
-                <p class="mb-2 text-[11px]"><strong>Nota:</strong> this world is Optional PvP and has no skull system.</p>
+                <p class="mb-2 text-[11px]"><strong>Note:</strong> this world is Optional PvP and has no skull system.</p>
             @endunless
             <div class="grid gap-3 md:grid-cols-2">
                 <x-table>

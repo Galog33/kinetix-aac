@@ -37,7 +37,7 @@
 
     @if ($item)
         <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
-            <x-admin.kpi label="Characters" icon="users" :hint="App\Support\DisplayNumber::format($result['accounts']).' '.($result['accounts'] === 1 ? 'conta' : 'contas')"><x-number :value="$result['characters']" /></x-admin.kpi>
+            <x-admin.kpi label="Characters" icon="users" :hint="App\Support\DisplayNumber::format($result['accounts']).' '.($result['accounts'] === 1 ? 'account' : 'accounts')"><x-number :value="$result['characters']" /></x-admin.kpi>
             <x-admin.kpi label="Units in the game" icon="package" hint="Everywhere"><x-number :value="$result['units']" /></x-admin.kpi>
             <x-admin.kpi label="With players" icon="backpack" hint="Inventory and backpacks"><x-number :value="$result['places']['equipment']" /></x-admin.kpi>
             <x-admin.kpi label="Guardadas" icon="warehouse" :hint="'Depot '.App\Support\DisplayNumber::format($result['places']['depot']).' · Stash '.App\Support\DisplayNumber::format($result['places']['stash'])">

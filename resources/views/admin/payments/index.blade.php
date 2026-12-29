@@ -26,7 +26,7 @@
         <x-admin.kpi label="Applications paid in the month" icon="receipt" :hint="$revenue['average'] ? 'Average Ticket of '.$revenue['average'] : 'No order paid yet'">{{ $revenue['monthOrders'] }}</x-admin.kpi>
         <x-admin.kpi label="Payments completed" icon="badge-check"
             :hint="$revenue['conversion'] === null ? 'No requests in the last 30 days' : 'Applications for the last 30 days'">{{ $revenue['conversion'] === null ? '—' : $revenue['conversion'].'%' }}</x-admin.kpi>
-        <x-admin.kpi label="Assinaturas ativas" icon="repeat" href="#assinaturas"
+        <x-admin.kpi label="Active subscriptions" icon="repeat" href="#assinaturas"
             :hint="$pastDue ? $pastDue.' with late payment' : 'No delay'" :alert="$pastDue > 0">{{ $subscriptions->count() }}</x-admin.kpi>
     </div>
 
@@ -82,7 +82,7 @@
             <x-search-bar :action="route('admin.payments')" :value="$search" placeholder="Request, product or account" input-class="w-52" :keep="['status' => $filter]" :active="$from || $to || $type">
                 <x-input type="date" name="from" :value="$from" aria-label="Criados a partir de" data-tooltip="Criados a partir de" class="w-36" />
                 <span class="text-[11px] text-muted">until</span>
-                <x-input type="date" name="to" :value="$to" aria-label="Created up" data-tooltip="Criados até" class="w-36" />
+                <x-input type="date" name="to" :value="$to" aria-label="Created up" data-tooltip="Created through" class="w-36" />
                 <x-select name="type" :options="$types" :selected="$type" placeholder="All products" aria-label="Produto" class="w-44" />
             </x-search-bar>
         </x-slot:actions>
@@ -133,7 +133,7 @@
         @endif
     </x-admin.card>
 
-    <x-admin.card title="Assinaturas ativas" icon="repeat" flush id="assinaturas">
+    <x-admin.card title="Active subscriptions" icon="repeat" flush id="assinaturas">
         @if ($subscriptions->isEmpty())
             <x-admin.empty icon="repeat">No active signature.</x-admin.empty>
         @else

@@ -56,7 +56,7 @@
     </form>
 
     @if ($changelog->exists)
-        <form id="delete-changelog" method="POST" action="{{ route('admin.changelog.destroy', $changelog) }}" data-confirm="Excluir a versão {{ $changelog->version }}? Não dá para desfazer.">
+        <form id="delete-changelog" method="POST" action="{{ route('admin.changelog.destroy', $changelog) }}" data-confirm="Delete version {{ $changelog->version }}? This cannot be undone.">
             @csrf
             @method('DELETE')
         </form>

@@ -6,7 +6,7 @@
     <x-panel title="Usar Game Code" icon="gift">
         <x-status />
         <x-back-link :href="route('account')" class="mb-3">Back to Account</x-back-link>
-        <x-alert type="info" class="mb-3">Rescue a game code for VIP days or {{ config('ot.shop.coins_name') }}. O prêmio vai para esta conta e o código não pode ser usado de novo.</x-alert>
+        <x-alert type="info" class="mb-3">Redeem a game code for VIP days or {{ config('ot.shop.coins_name') }}. The reward goes to this account and the code cannot be reused.</x-alert>
 
         <form method="POST" action="{{ route('account.game-code') }}" data-require-filled>
             @csrf

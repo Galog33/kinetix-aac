@@ -33,7 +33,7 @@
             <div class="mt-2 flex flex-wrap gap-2">
                 <x-button variant="secondary" size="sm" icon="copy" type="button" data-copy="#created-codes">Copy All</x-button>
                 @if ($createdBatch)
-                    <x-button variant="secondary" size="sm" icon="download" :href="route('admin.codes.export', ['batch' => $createdBatch])">Baixar planilha do lote</x-button>
+                    <x-button variant="secondary" size="sm" icon="download" :href="route('admin.codes.export', ['batch' => $createdBatch])">Download batch spreadsheet</x-button>
                 @endif
             </div>
         </x-alert>
@@ -70,7 +70,7 @@
                                     <x-copy :value="$code->code" label="Copy Code"><a href="{{ route('admin.codes.show', $code) }}" class="rt-link font-mono font-semibold">{{ $code->code }}</a></x-copy>
                                     <span class="block text-[10px] text-muted">
                                         @if ($code->note){{ $code->note }} · @endif
-                                        {{ $code->creator?->name ?? 'Comando' }}, <x-date :value="$code->created_at" format="date" />
+                                        {{ $code->creator?->name ?? 'Command' }}, <x-date :value="$code->created_at" format="date" />
                                         @if ($code->batch && ! $batch)
                                             · <a href="{{ route('admin.codes', ['batch' => $code->batch]) }}" class="rt-link">lote de {{ $batchSizes[$code->batch] ?? '?' }}</a>
                                         @endif

@@ -31,7 +31,7 @@
         <x-admin.card title="What is warned" icon="list-checks" flush class="self-start">
             <x-table variant="info">
                 <tbody>
-                    <tr><th>♪ World out of the air ♪</th><td>Dois retratos seguidos sem resposta (cerca de 5 min). Avisa de novo quando volta.@if ($openOutages) <x-badge variant="danger" soft>{{ $openOutages }} open</x-badge>@endif</td></tr>
+                    <tr><th>World offline</th><td>Two consecutive status checks without a response (about five minutes). Sends another alert when the world returns.@if ($openOutages) <x-badge variant="danger" soft>{{ $openOutages }} open</x-badge>@endif</td></tr>
                     <tr><th>Request paid without credit</th><td>Paid for more than {{ config('ot.alerts.uncredited_minutes') }} Min and the coins or the VIP aren't in yet.</td></tr>
                     <tr><th>Ticket out of date</th><td>Urgent or high priority with no response from the staff on time.</td></tr>
                     <tr><th>Fraude grave</th><td>New gravity alert "Severe" on anti-fraud.</td></tr>

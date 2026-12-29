@@ -137,7 +137,7 @@ class PunishmentController extends Controller
 
         $error = Punishments::namelock($player, $data['namelock_reason'], $request->user());
 
-        return back()->with('status', $error ?? "Nome de {$player->name} bloqueado. Ele só entra no jogo depois de trocar de nome.");
+        return back()->with('status', $error ?? "{$player->name} is name-locked and can only enter after changing the name.");
     }
 
     public function removeNamelock(Request $request, int $player): RedirectResponse
@@ -147,7 +147,7 @@ class PunishmentController extends Controller
         $row = DB::connection('canary')->table('players')->where('id', $player)->first(['id', 'name', 'account_id']);
 
         return back()->with('status', $row && Punishments::removeNamelock($row, $note, $request->user())
-            ? "Bloqueio de nome de {$row->name} retirado." : 'This character doesn\'t have a blocked name.');
+            ? "Name lock removed for {$row->name}." : 'This character doesn\'t have a blocked name.');
     }
 
     private function authorizeBan(): void

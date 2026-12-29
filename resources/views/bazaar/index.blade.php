@@ -42,7 +42,7 @@
                 </div>
                 <div class="flex items-center gap-3">
                     <a href="{{ route($routeName) }}" class="rt-link inline-flex items-center gap-1 text-[11px]"><x-icon name="rotate-ccw" class="w-3 h-3" />Clear Filters</a>
-                    <x-button size="sm">Aplicar</x-button>
+                    <x-button size="sm">Apply</x-button>
                 </div>
             </div>
 
@@ -130,7 +130,7 @@
                                 <option value="">(all)</option>
                                 @foreach ($isHistory ? \App\Support\Bazaar::HISTORY_FILTERS : \App\Support\Bazaar::WATCHED_FILTERS as $k => [$l])<option value="{{ $k }}" @selected($f['status'] === $k)>{{ $l }}</option>@endforeach
                             </x-select>
-                            @if ($isHistory)<x-checkbox name="bought" :checked="$f['bought']">Apenas comprados</x-checkbox>@endif
+                            @if ($isHistory)<x-checkbox name="bought" :checked="$f['bought']">Purchased only</x-checkbox>@endif
                         </div>
                     </div>
                 @endif

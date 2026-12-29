@@ -13,7 +13,7 @@
         <x-slot:actions>
             <x-button variant="secondary" size="sm" icon="copy" type="button" :data-copy-text="$code->code">Copy Code</x-button>
             @if ($code->status() !== 'expired')
-                <form method="POST" action="{{ route('admin.codes.disable', $code) }}" data-confirm="Desativar o código {{ $code->code }}? Quem já resgatou continua com o prêmio.">
+                <form method="POST" action="{{ route('admin.codes.disable', $code) }}" data-confirm="Disable code {{ $code->code }}? Users who have redeemed it retain their reward.">
                     @csrf
                     <x-button variant="danger" size="sm" icon="ban">Disable</x-button>
                 </form>

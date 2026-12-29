@@ -88,7 +88,7 @@
                                     @endif
                                     <form method="POST" action="{{ route('admin.schedule.destroy', $event) }}" data-confirm="Delete from the calendar? Add from the site calendar.">
                                         @csrf @method('DELETE')
-                                        <x-button variant="danger" size="sm" icon="trash-2" aria-label="Delete" data-tooltip="Excluir" />
+                                        <x-button variant="danger" size="sm" icon="trash-2" aria-label="Delete" data-tooltip="Delete" />
                                     </form>
                                 </div>
                             </td>

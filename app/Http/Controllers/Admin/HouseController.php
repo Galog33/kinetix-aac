@@ -67,7 +67,7 @@ class HouseController extends Controller
         }
         $this->audit('house.evict', $row, $reason, ['owner' => $row->owner_name]);
 
-        return redirect()->route('admin.houses.show', $house)->with('status', "Despejo marcado. {$row->owner_name} perde a casa na próxima reinicialização do servidor, e os itens vão para o depot.");
+        return redirect()->route('admin.houses.show', $house)->with('status', "Eviction scheduled. {$row->owner_name} loses the house at the next server restart and items go to the depot.");
     }
 
     /** Passa a casa para outro personagem na próxima reinicialização. */
@@ -91,7 +91,7 @@ class HouseController extends Controller
         }
         $this->audit('house.transfer', $row, $data['reason'], ['previous_owner' => $row->owner_name, 'new_owner' => $player->name]);
 
-        return redirect()->route('admin.houses.show', $house)->with('status', "Transferência marcada: a casa passa para {$player->name} na próxima reinicialização do servidor.");
+        return redirect()->route('admin.houses.show', $house)->with('status', "Transfer scheduled: the house passes to {$player->name} at the next server restart.");
     }
 
     /** Desmarca um despejo ou transferência que ainda não aconteceu. */

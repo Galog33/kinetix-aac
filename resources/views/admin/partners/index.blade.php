@@ -17,7 +17,7 @@
 @section('content')
     <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <x-admin.kpi label="In analysis" icon="hourglass" :href="route('admin.partners')" :alert="($stats['oldestDays'] ?? 0) >= 7"
-            :hint="$stats['oldestDays'] === null ? 'No one\'s waiting' : 'The oldest waits there '.$stats['oldestDays'].' '.($stats['oldestDays'] === 1 ? 'dia' : 'dias')">{{ $stats['pending'] }}</x-admin.kpi>
+            :hint="$stats['oldestDays'] === null ? 'No one\'s waiting' : 'The oldest waits there '.$stats['oldestDays'].' '.($stats['oldestDays'] === 1 ? 'day' : 'days')">{{ $stats['pending'] }}</x-admin.kpi>
         <x-admin.kpi label="Parceiros" icon="twitch" :href="route('admin.partners', ['status' => 'approved'])" hint="Channels in the program now">{{ $stats['partners'] }}</x-admin.kpi>
         <x-admin.kpi label="Approved in 30 days" icon="user-check" hint="New partners in the period">{{ $stats['approved30'] }}</x-admin.kpi>
         <x-admin.kpi label="Rate of approval" icon="percent" hint="Entries already decided">{{ $stats['approvalRate'] === null ? '—' : $stats['approvalRate'].'%' }}</x-admin.kpi>

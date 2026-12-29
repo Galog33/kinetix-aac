@@ -149,7 +149,7 @@ class GuildController extends Controller
         Guilds::clearPending($leader->id);
         GuildEvent::record($guildId, 'created', actor: $leader->name);
 
-        return redirect()->route('guilds.show', $name)->with('status', "Guilda {$name} criada! {$leader->name} é o líder.");
+        return redirect()->route('guilds.show', $name)->with('status', "Guild {$name} created! {$leader->name} is the leader.");
     }
 
     // ------------------------------------------------------------ candidaturas
@@ -186,19 +186,19 @@ class GuildController extends Controller
         ], [], ['player' => 'personagem', 'message' => 'mensagem']);
 
         if (! Guilds::acceptsApplications($guild->id)) {
-            return back()->withErrors(['player' => "{$guild->name} não está aceitando candidaturas agora."]);
+            return back()->withErrors(['player' => "{$guild->name} is not accepting applications right now."]);
         }
         $player = Guilds::freeCharacters($account->id)->firstWhere('id', (int) $data['player']);
         if (! $player) {
             return back()->withErrors(['player' => 'Choose a character of yours that is not in a guild.']);
         }
         if (CharacterDeletion::where('player_id', $player->id)->exists()) {
-            return back()->withErrors(['player' => "{$player->name} está agendado para exclusão."]);
+            return back()->withErrors(['player' => "{$player->name} is scheduled for deletion."]);
         }
         if ($other = GuildApplication::where('player_id', $player->id)->where('status', 'pending')->value('guild_id')) {
             $where = (int) $other === (int) $guild->id ? 'in this guild' : 'em '.(Guilds::db()->table('guilds')->where('id', $other)->value('name') ?? 'another guild');
 
-            return back()->withErrors(['player' => "{$player->name} já tem uma candidatura pendente {$where}. Cancele-a para se candidatar aqui."]);
+            return back()->withErrors(['player' => "{$player->name} already has a pending application {$where}. Cancel it before applying here."]);
         }
 
         GuildApplication::create([
@@ -230,7 +230,7 @@ class GuildController extends Controller
         if (Guilds::db()->table('guild_membership')->where('player_id', $player->id)->exists()) {
             $app->update(['status' => 'withdrawn']);
 
-            return back()->withErrors(['application' => "{$player->name} já entrou em outra guilda."]);
+            return back()->withErrors(['application' => "{$player->name} has already joined another guild."]);
         }
         if ($error = Guilds::joinError($player)) {
             return back()->withErrors(['application' => $error]);
@@ -240,7 +240,7 @@ class GuildController extends Controller
         Guilds::join($guild->id, $player->id);
         GuildEvent::record($guild->id, 'application_accepted', $player->name, actor: $deciderName);
 
-        return back()->with('status', "{$player->name} agora é membro da guilda.");
+        return back()->with('status', "{$player->name} is now a member of the guild.");
     }
 
     /** Abre ou fecha a guilda para candidaturas novas (as pendentes continuam). */

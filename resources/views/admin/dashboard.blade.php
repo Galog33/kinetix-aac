@@ -7,7 +7,7 @@
 @endphp
 
 @section('header')
-    <x-admin.page-header :title="$greeting.', '.($member->account?->name ?? 'equipe')" description="Summary of the server and what's waiting for the staff.">
+    <x-admin.page-header :title="$greeting.', '.($member->account?->name ?? 'staff')" description="Summary of the server and what's waiting for the staff.">
         <x-slot:meta>
             <x-admin.meta icon="shield-check">{{ $member->role->label() }}</x-admin.meta>
             <x-admin.meta icon="globe">Worlds: {{ $member->worldsLabel() }}</x-admin.meta>
@@ -60,7 +60,7 @@
                             <p class="mb-1 flex justify-between text-[11px]"><span class="font-semibold">Accounts created per day</span><a href="{{ route('admin.players') }}" class="rt-link">Accounts</a></p>
                             <div class="rt-admin-daybars h-16" role="img" aria-label="Accounts created per day in the last 30 days">
                                 @foreach ($accountsDaily as $day)
-                                    <span title="{{ $day['date']->format('d/m') }}: {{ $day['total'] }} {{ $day['total'] === 1 ? 'conta' : 'contas' }}" style="height: {{ max(4, round($day['total'] / $maxAccounts * 100)) }}%" @class(['is-empty' => $day['total'] === 0])></span>
+                                    <span title="{{ $day['date']->format('d/m') }}: {{ $day['total'] }} {{ $day['total'] === 1 ? 'account' : 'accounts' }}" style="height: {{ max(4, round($day['total'] / $maxAccounts * 100)) }}%" @class(['is-empty' => $day['total'] === 0])></span>
                                 @endforeach
                             </div>
                         </div>

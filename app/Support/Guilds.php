@@ -253,13 +253,13 @@ class Guilds
     public static function joinError(object $player): ?string
     {
         if ((int) $player->deletion !== 0 || CharacterDeletion::where('player_id', $player->id)->exists()) {
-            return "{$player->name} está agendado para exclusão.";
+            return "{$player->name} is scheduled for deletion.";
         }
         if (static::db()->table('guild_membership')->where('player_id', $player->id)->exists()) {
-            return "{$player->name} já está em uma guilda.";
+            return "{$player->name} is already in a guild.";
         }
         if (static::isOnline($player->id)) {
-            return "{$player->name} está online. Saia do jogo com ele e tente de novo.";
+            return "{$player->name} is online. Log out of the game and try again.";
         }
 
         return null;

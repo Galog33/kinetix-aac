@@ -230,7 +230,7 @@
                     @else
                         <input type="hidden" name="status" value="closed">
                         <p class="mb-2 text-xs">Close without answering (e.g. duplicate or resolved in the game).</p>
-                        <x-button variant="secondary" size="sm" icon="lock" block data-confirm="Fechar o ticket #{{ $ticket->id }} sem responder?">Close ticket</x-button>
+                        <x-button variant="secondary" size="sm" icon="lock" block data-confirm="Close ticket #{{ $ticket->id }} without replying?">Close ticket</x-button>
                     @endif
                 </form>
                 <form method="POST" action="{{ route('admin.tickets.priority', $ticket) }}" class="mt-3 border-t border-line pt-3">
@@ -256,7 +256,7 @@
                 @endif
                 @if ($mergeTargets->isNotEmpty())
                     <form method="POST" action="{{ route('admin.tickets.merge', $ticket) }}" class="mt-3 border-t border-line pt-3"
-                        data-confirm="Mesclar o #{{ $ticket->id }} no ticket escolhido? A conversa passa para lá e este fecha.">
+                        data-confirm="Merge #{{ $ticket->id }} into the selected ticket? The conversation moves there and this ticket closes.">
                         @csrf
                         <x-form-select name="into" label="Mesclar em" placeholder="Choose ticket..." required
                             :options="$mergeTargets->mapWithKeys(fn ($t) => [$t->id => '#'.$t->id.' '.$t->subject])->all()"

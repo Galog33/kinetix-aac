@@ -60,7 +60,7 @@ class SupportActions
         TwoFactor::disable($account->id);
         self::audit('account.2fa_disable', $account, $note, ['method' => $method], $staff);
         self::mail($account->email, 'Two-step verification off',
-            "A pedido seu, a equipe desligou a verificação em duas etapas da conta {$account->name}.\n\n"
+            "At your request, staff disabled two-factor authentication for account {$account->name}.\n\n"
             .'Activate again as soon as you can, in Manage Account: '.route('account.manage')."\n\n"
             .'If you didn\'t ask for this, change the password now and talk to the staff over the website.');
 
@@ -75,7 +75,7 @@ class SupportActions
         $account->save();
 
         self::audit('account.email_change', $account, $note, ['from' => $old, 'to' => $email], $staff);
-        $text = "A equipe trocou o e-mail da conta {$account->name} para {$email}.\n\n"
+        $text = "Staff changed the email for account {$account->name} to {$email}.\n\n"
             .'If you didn\'t ask for this, answer the staff for the site as soon as possible.';
         self::mail($old, 'Changed account email', $text);
         self::mail($email, 'Changed account email', $text);
@@ -143,7 +143,7 @@ class SupportActions
     private static function offlineError(object $player): ?string
     {
         return DB::connection('canary')->table('players_online')->where('player_id', $player->id)->exists()
-            ? "{$player->name} está dentro do jogo. Peça para sair (ou espere sair) e tente de novo."
+            ? "{$player->name} is in the game. Ask them to log out (or wait), then try again."
             : null;
     }
 

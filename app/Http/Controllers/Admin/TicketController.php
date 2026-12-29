@@ -201,7 +201,7 @@ class TicketController extends Controller
 
         // Mudou para uma categoria que este membro não atende (ex.: Doações sem acesso a pagamentos).
         if (Gate::denies('manage', $ticket)) {
-            return redirect()->route('admin.tickets')->with('status', "Ticket #{$ticket->id} passou para {$ticket->categoryLabel()}, que você não atende.");
+            return redirect()->route('admin.tickets')->with('status', "Ticket #{$ticket->id} was moved to {$ticket->categoryLabel()}, which you do not handle.");
         }
 
         return redirect()->route('admin.tickets.show', $ticket)->with('status', "Categoria alterada para {$ticket->categoryLabel()}.");
@@ -227,7 +227,7 @@ class TicketController extends Controller
             $target->messages()->create(['from_staff' => true, 'internal' => true, 'author' => 'Sistema',
                 'body' => "Ticket #{$ticket->id} ({$ticket->subject}) mesclado aqui por {$request->user()->name}."]);
             $ticket->messages()->create(['from_staff' => true, 'author' => 'Sistema',
-                'body' => "Este ticket foi juntado ao #{$target->id}, que trata do mesmo assunto. A conversa continua por lá."]);
+                'body' => "This ticket was merged into #{$target->id}, which covers the same subject. Continue the conversation there."]);
 
             $ticket->update(['status' => 'closed', 'merged_into_id' => $target->id]);
             // Se o jogador esperava resposta no ticket juntado, o outro volta para a fila.

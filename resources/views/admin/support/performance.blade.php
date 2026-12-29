@@ -52,9 +52,9 @@
                     <th class="text-right" data-tooltip="Mensagens enviadas aos jogadores">Answers</th>
                     <th class="text-right" data-tooltip="Tickets diferentes em que respondeu">Tickets</th>
                     <th class="text-right">Fechados</th>
-                    <th class="text-right" data-tooltip="Tickets em que foi a primeira pessoa da equipe a responder">1st response</th>
-                    <th class="text-right" data-tooltip="Metade das primeiras respostas desta pessoa saiu em até esse tempo">Time of 1st</th>
-                    <th class="text-right" data-tooltip="Nota dos tickets em que foi a última pessoa da equipe a falar">Nota</th>
+                    <th class="text-right" data-tooltip="Tickets where this staff member was the first to respond">1st response</th>
+                    <th class="text-right" data-tooltip="Half of this person's first responses were sent within this time">Time of 1st</th>
+                    <th class="text-right" data-tooltip="Rating of tickets where this staff member was the last to respond">Rating</th>
                 </tr>
             </thead>
             <tbody>
@@ -130,7 +130,7 @@
                 <x-admin.empty icon="star">No note {{ App\Support\SupportStats::LOW_RATING }} or less in the period.</x-admin.empty>
             @else
                 <x-table>
-                    <thead><tr><th>Ticket</th><th>Nota</th><th>Atendido por</th></tr></thead>
+                    <thead><tr><th>Ticket</th><th>Rating</th><th>Atendido por</th></tr></thead>
                     <tbody>
                         @foreach ($stats['lowRatings'] as $row)
                             <tr>

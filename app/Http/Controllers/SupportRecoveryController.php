@@ -26,7 +26,7 @@ class SupportRecoveryController extends Controller
     {
         $ticket = RecoveryClaim::open($request->validated(), $request->file('attachments', []));
 
-        return redirect()->to($ticket->playerUrl())->with('status', "Pedido #{$ticket->id} aberto. A equipe responderá por aqui e avisará no e-mail informado.");
+        return redirect()->to($ticket->playerUrl())->with('status', "Request #{$ticket->id} opened. Staff will reply here and notify the email address provided.");
     }
 
     public function show(Ticket $ticket, string $token): View

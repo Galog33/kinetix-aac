@@ -72,11 +72,11 @@
                         <p class="text-xs sm:w-44"><strong>{{ $m->name }}</strong> <span class="text-muted">({{ $m->rank }})</span></p>
                         <form method="POST" action="{{ route('guilds.members.update', [$guild->name, $m->id]) }}" class="flex flex-1 flex-wrap items-center gap-2">
                             @csrf @method('PUT')
-                            <div class="w-40"><x-field name="nick" :id="'own-nick-'.$m->id" :value="$m->nick" maxlength="{{ $nickMax }}" placeholder="Title" aria-label="Título de {{ $m->name }}" /></div>
+                            <div class="w-40"><x-field name="nick" :id="'own-nick-'.$m->id" :value="$m->nick" maxlength="{{ $nickMax }}" placeholder="Title" aria-label="Title of {{ $m->name }}" /></div>
                             <x-button variant="secondary" size="sm" icon="save">Save Title</x-button>
                         </form>
                         @if ($m->rank_level < 3)
-                            <form method="POST" action="{{ route('guilds.leave', $guild->name) }}" data-confirm="Tirar {{ $m->name }} da guilda {{ $guild->name }}?">
+                            <form method="POST" action="{{ route('guilds.leave', $guild->name) }}" data-confirm="Remove {{ $m->name }} from {{ $guild->name }}?">
                                 @csrf
                                 <input type="hidden" name="player" value="{{ $m->id }}">
                                 <x-button variant="danger" size="sm" icon="log-out">Quit the Guild</x-button>
@@ -114,7 +114,7 @@
                                             <form method="POST" action="{{ route('guilds.invites.accept', [$guild->name, $invite->id]) }}">@csrf<x-button variant="success" size="sm">Aceitar</x-button></form>
                                             <form method="POST" action="{{ route('guilds.invites.decline', [$guild->name, $invite->id]) }}">@csrf<x-button variant="secondary" size="sm">Recusar</x-button></form>
                                         @elseif ($canInvite)
-                                            <form method="POST" action="{{ route('guilds.invites.destroy', [$guild->name, $invite->id]) }}" data-confirm="Cancelar o convite de {{ $invite->name }}?">@csrf @method('DELETE')<x-button variant="danger" size="sm">Cancel</x-button></form>
+                                            <form method="POST" action="{{ route('guilds.invites.destroy', [$guild->name, $invite->id]) }}" data-confirm="Cancel the invitation for {{ $invite->name }}?">@csrf @method('DELETE')<x-button variant="danger" size="sm">Cancel</x-button></form>
                                         @endif
                                     </div>
                                 </td>

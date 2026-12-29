@@ -59,7 +59,7 @@ class TicketReplyController extends Controller
                 // Um marcador errado iria para o jogador do jeito que foi escrito.
                 preg_match_all('/\{[^{}\s]*\}/u', (string) $value, $found);
                 if ($unknown = array_diff($found[0], array_keys(TicketReply::PLACEHOLDERS))) {
-                    $fail('Marker that does not exist: '.implode(', ', array_unique($unknown)).'. Use só os da lista.');
+                    $fail('Marker that does not exist: '.implode(', ', array_unique($unknown)).'. Use only markers from the list.');
                 }
             }],
             'category' => ['nullable', Rule::in(array_keys(Ticket::CATEGORY_INFO))],

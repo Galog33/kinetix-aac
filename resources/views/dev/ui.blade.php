@@ -69,14 +69,14 @@
         <div class="mb-4 flex flex-wrap gap-2">
             <x-button type="button" data-toast="Lance registrado com sucesso." icon="circle-check">Success</x-button>
             <x-button type="button" variant="danger" data-toast="Saldo insuficiente para este lance." data-toast-type="error" icon="circle-x">Error</x-button>
-            <x-button type="button" variant="secondary" data-toast="O leilão termina em 5 minutos." data-toast-type="warning" icon="triangle-alert">Warning</x-button>
-            <x-button type="button" variant="secondary" data-toast="Servidor reinicia às 06:00." data-toast-type="info" icon="info">Info</x-button>
+            <x-button type="button" variant="secondary" data-toast="The auction ends in five minutes." data-toast-type="warning" icon="triangle-alert">Warning</x-button>
+            <x-button type="button" variant="secondary" data-toast="The server restarts at 06:00." data-toast-type="info" icon="info">Info</x-button>
         </div>
 
         <p class="mb-2 text-xs">Tooltip: <code>data-tooltip="..."</code> (o <code>title="..."</code> old also turns site tooltip).</p>
         <div class="mb-4 flex flex-wrap items-center gap-3 text-xs">
-            <x-button size="sm" variant="secondary" type="button" icon="settings" data-tooltip="Configurações da conta" aria-label="Settings" />
-            <span class="underline decoration-dotted" data-tooltip="Experiência multiplicada até o nível 50.">Rate 15x</span>
+            <x-button size="sm" variant="secondary" type="button" icon="settings" data-tooltip="Account settings" aria-label="Settings" />
+            <span class="underline decoration-dotted" data-tooltip="Experience multiplied up to level 50.">Rate 15x</span>
             <span class="underline decoration-dotted" title="Vem de um title= comum.">Com title</span>
         </div>
 
@@ -145,7 +145,7 @@
                 <tr><th>x-gold</th><td><x-gold :value="150000" /> · <x-gold :value="12500000" compact /> · <x-gold :value="null" /></td></tr>
                 <tr><th>x-online-dot</th><td class="space-x-3"><x-character.link name="Bubble" /> <x-online-dot online /> <x-online-dot online label /> <x-online-dot :online="false" label /> <x-online-dot :online="false" label offline-tone="danger" /> <x-online-dot :online="false" show-offline /> <x-online-dot online pulse /></td></tr>
                 <tr><th>x-character.summary</th><td><x-character.summary vocation="Elder Druid" :level="241" world="OTServBR-Global" /><br><x-character.summary :vocation="1" :level="8" class="text-[10px] text-muted" /></td></tr>
-                <tr><th>x-copy</th><td><x-copy value="BEMVINDO2026" class="font-mono" /> · <x-copy value='alana sio "name"' label="Copy command" class="font-mono" /> · <x-button size="sm" variant="secondary" icon="copy" data-copy-text="texto do botão">Copy button</x-button></td></tr>
+                <tr><th>x-copy</th><td><x-copy value="BEMVINDO2026" class="font-mono" /> · <x-copy value='alana sio "name"' label="Copy command" class="font-mono" /> · <x-button size="sm" variant="secondary" icon="copy" data-copy-text="button text">Copy button</x-button></td></tr>
             </tbody>
         </x-table>
     </x-panel>
@@ -287,8 +287,8 @@
             </div>
             <fieldset class="space-y-1.5">
                 <x-form.label>Radios (x-radio)</x-form.label>
-                <x-radio name="demo_plan" value="month" checked hint="Renews every month.">VIP mensal</x-radio>
-                <x-radio name="demo_plan" value="year">VIP anual</x-radio>
+                <x-radio name="demo_plan" value="month" checked hint="Renews every month.">Monthly VIP</x-radio>
+                <x-radio name="demo_plan" value="year">Annual VIP</x-radio>
                 <x-radio name="demo_plan" value="life" disabled>Vitality (unavailable)</x-radio>
                 <x-form.error name="demo_plan" />
             </fieldset>
@@ -394,7 +394,7 @@
     </x-panel>
 
     <x-panel title="Quick panel search (x-admin.command)" icon="search">
-        <p class="mb-2 text-xs text-muted">No painel ela abre com Ctrl+K. Aqui, as páginas filtram ao digitar; a busca no servidor só responde para quem é da equipe.</p>
+        <p class="mb-2 text-xs text-muted">Open it in the staff panel with Ctrl+K. Pages filter as you type; server search is available to staff.</p>
         <x-button type="button" variant="secondary" icon="search" data-modal-open="#admin-command">Open Quick Search</x-button>
         <x-admin.command :url="route('admin.search')" :groups="[
             'Jogadores' => [['label' => 'Accounts', 'icon' => 'user-search', 'href' => '#'], ['label' => 'Item Search', 'icon' => 'package-search', 'href' => '#']],
@@ -469,7 +469,7 @@
 
     <x-panel title="Change of balance of coins (x-admin.coin-change)" icon="coins">
         <div class="flex flex-wrap gap-4 text-sm">
-            <x-admin.coin-change :amount="1500" type="Transferíveis" />
+            <x-admin.coin-change :amount="1500" type="Transferable" />
             <x-admin.coin-change :amount="-300" />
         </div>
     </x-panel>

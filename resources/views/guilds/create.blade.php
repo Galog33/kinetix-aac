@@ -35,7 +35,7 @@
             <ul class="list-disc pl-5 space-y-0.5">
                 <li>The leader cannot be a member of another guild.</li>
                 <li>The leader must have at least level {{ config('ot.guilds.min_level', 8) }}.</li>
-                <li>O líder precisa estar fora do jogo; a guilda aparece no jogo no próximo login.</li>
+                <li>The leader must be offline; the guild appears in the game at the next login.</li>
             </ul>
         </div>
     </x-panel>

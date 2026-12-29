@@ -14,7 +14,7 @@
     $canAudit = $viewer?->can('audit.view');
 @endphp
 @if (collect($logs)->isEmpty())
-    <p {{ $attributes->class('py-6 text-center text-xs text-muted') }}>Nenhuma ação registrada.</p>
+    <p {{ $attributes->class('py-6 text-center text-xs text-muted') }}>No actions recorded.</p>
 @else
     <x-table scroll {{ $attributes }}>
         <thead>

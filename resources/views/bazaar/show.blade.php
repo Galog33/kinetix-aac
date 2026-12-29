@@ -195,7 +195,7 @@
                             @if (! $showAll && count($details['charms']) > 10)
                                 <p class="mt-3 text-center text-xs">
                                     <span class="block italic text-muted">({{ count($details['charms']) - 10 }} more entries)</span>
-                                    <a href="{{ $url }}?{{ http_build_query(array_filter(['tab' => 'charms', 'sort' => $sort, 'dir' => $sort ? $sortDir : null, 'all' => 1])) }}" class="rt-link">[mostrar todos]</a>
+                                    <a href="{{ $url }}?{{ http_build_query(array_filter(['tab' => 'charms', 'sort' => $sort, 'dir' => $sort ? $sortDir : null, 'all' => 1])) }}" class="rt-link">[show all]</a>
                                 </p>
                             @endif
                         @else
@@ -227,7 +227,7 @@
                             @if (! $showAll && count($details['titles']) > 10)
                                 <p class="mt-3 text-center text-xs">
                                     <span class="block italic text-muted">({{ count($details['titles']) - 10 }} more entries)</span>
-                                    <a href="{{ $url }}?{{ http_build_query(array_filter(['tab' => 'titles', 'sort' => $sort, 'dir' => $sort ? $sortDir : null, 'all' => 1])) }}" class="rt-link">[mostrar todos]</a>
+                                    <a href="{{ $url }}?{{ http_build_query(array_filter(['tab' => 'titles', 'sort' => $sort, 'dir' => $sort ? $sortDir : null, 'all' => 1])) }}" class="rt-link">[show all]</a>
                                 </p>
                             @endif
                         @else
@@ -386,7 +386,7 @@
                             @if (! $showAll && count($details['proficiency']) > 10)
                                 <p class="mt-3 text-center text-xs">
                                     <span class="block italic text-muted">({{ count($details['proficiency']) - 10 }} more entries)</span>
-                                    <a href="{{ $url }}?{{ http_build_query(array_filter(['tab' => 'proficiency', 'sort' => $sort, 'dir' => $sort ? $sortDir : null, 'all' => 1])) }}" class="rt-link">[mostrar todos]</a>
+                                    <a href="{{ $url }}?{{ http_build_query(array_filter(['tab' => 'proficiency', 'sort' => $sort, 'dir' => $sort ? $sortDir : null, 'all' => 1])) }}" class="rt-link">[show all]</a>
                                 </p>
                             @endif
                         @else
@@ -422,7 +422,7 @@
                             @if (! $showAll && count($details['quests']) > 10)
                                 <p class="mt-3 text-center text-xs">
                                     <span class="block italic text-muted">({{ count($details['quests']) - 10 }} more entries)</span>
-                                    <a href="{{ $url }}?tab=quests&amp;all=1" class="rt-link">[mostrar todos]</a>
+                                    <a href="{{ $url }}?tab=quests&amp;all=1" class="rt-link">[show all]</a>
                                 </p>
                             @endif
                         @else
@@ -466,7 +466,7 @@
                             <span>Reroll Tokens: <strong class="text-ink"><x-number :value="$details['bounty']['rerolls']" /></strong></span>
                         </p>
                         <x-table>
-                            <thead><tr><th>Efeito</th><th class="w-16 text-right">Level</th><th class="w-20 text-right">Amount</th></tr></thead>
+                            <thead><tr><th>Effect</th><th class="w-16 text-right">Level</th><th class="w-20 text-right">Amount</th></tr></thead>
                             <tbody>
                                 @foreach ($details['bounty']['effects'] as $effect)
                                     <tr><td>{{ $effect['name'] }}</td><td class="text-right">{{ $effect['level'] }}</td><td class="text-right"><x-number :value="$effect['value']" :decimals="2" />%</td></tr>

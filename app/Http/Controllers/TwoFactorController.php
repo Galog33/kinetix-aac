@@ -75,7 +75,7 @@ class TwoFactorController extends Controller
         TwoFactor::sendEmailCode($account, 'enable');
         session(['2fa_step' => 'email_code']);
 
-        return $this->back("Enviamos um código para {$account->email}.");
+        return $this->back("We sent a code to {$account->email}.");
     }
 
     public function emailConfirm(Request $request)

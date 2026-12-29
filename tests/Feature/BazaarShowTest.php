@@ -273,7 +273,7 @@ class BazaarShowTest extends TestCase
         $level = (int) $db->table('players')->where('id', $this->player)->value('level');
 
         $this->get(route('bazaar.show', ['auction' => $id]))->assertOk()
-            ->assertSeeInOrder(['Sequência de Recompensa Diária', '12', 'Expansão Permanente de Task Semanal', 'sim',
+            ->assertSeeInOrder(['Daily Reward Streak', '12', 'Permanent Weekly Task Expansion', 'sim',
                 'Slots de Prey Permanentes', '0', 'Trabalhos de Hireling', '2', 'Outfits de Hireling', '1',
                 'Pontos de Wheel', '42/'.(max(0, $level - 50) + ($level >= 51 ? 5 : 0))]);
         $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'hirelings']))->assertOk()

@@ -44,7 +44,7 @@ class AccountHistory
         DB::connection('canary')->table('player_namelocks')->join('players', 'players.id', '=', 'player_namelocks.player_id')
             ->where('players.account_id', $accountId)->get(['players.name', 'player_namelocks.reason', 'player_namelocks.namelocked_at'])
             ->each(fn ($n) => $add('namelock', Carbon::createFromTimestamp((int) $n->namelocked_at)->setTimezone(config('app.timezone')), 'pencil-off', 'warning',
-                "Nome bloqueado: {$n->name}", $n->reason));
+                "Name locked: {$n->name}", $n->reason));
 
         StaffAuditLog::with('actor')->where('action', 'report.resolve')->where('target_type', 'account')->where('target_id', $accountId)
             ->where('reason', ReportQueue::OUTCOMES['punished'][0])->get()

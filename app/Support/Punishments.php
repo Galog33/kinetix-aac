@@ -163,7 +163,7 @@ class Punishments
     {
         $db = DB::connection('canary');
         if ($db->table('player_namelocks')->where('player_id', $player->id)->exists()) {
-            return "{$player->name} já está com o nome bloqueado.";
+            return "{$player->name} is already name-locked.";
         }
 
         $db->table('player_namelocks')->insert([

@@ -15,7 +15,7 @@
                 </form>
             </x-card>
         @else
-            <x-alert type="error" icon="triangle-alert" title="Warning" class="mb-3 text-[11px]"><p>You're about to schedule <strong>{{ $character->name }}</strong> for deletion. The character will be permanently deleted after the waiting period{{ $days > 0 ? " de {$days} ".($days === 1 ? 'dia' : 'dias') : '' }}. Você pode cancelar esta operação antes da data de exclusão.</p></x-alert>
+            <x-alert type="error" icon="triangle-alert" title="Warning" class="mb-3 text-[11px]"><p>You're about to schedule <strong>{{ $character->name }}</strong> for deletion. The character will be permanently deleted after the waiting period{{ $days > 0 ? " of {$days} ".($days === 1 ? 'day' : 'days') : '' }}. You can cancel this action before the deletion date.</p></x-alert>
 
             <form method="POST" action="{{ route('account.characters.destroy', $character->id) }}" data-require-filled>
                 @csrf

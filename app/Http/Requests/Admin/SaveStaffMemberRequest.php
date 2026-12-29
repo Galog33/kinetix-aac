@@ -71,7 +71,7 @@ class SaveStaffMemberRequest extends FormRequest
         if ($this->foundAccount === null) {
             $fail('Account not found. Use the exact account number, name or email.');
         } elseif (StaffMember::where('account_id', $this->foundAccount->id)->exists()) {
-            $fail("A conta {$this->foundAccount->name} já faz parte da equipe. Edite o cargo dela na lista.");
+            $fail("Account {$this->foundAccount->name} is already a staff member. Edit its role in the list.");
         }
     }
 }

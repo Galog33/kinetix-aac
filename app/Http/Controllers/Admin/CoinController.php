@@ -128,6 +128,6 @@ class CoinController extends Controller
 
         CoinLedger::adjust($account, $amount, $request->input('column'), $request->input('reason'));
 
-        return back()->with('status', $amount > 0 ? "{$what} dadas para {$account->name}." : "{$what} tiradas de {$account->name}.");
+        return back()->with('status', $amount > 0 ? "{$what} granted to {$account->name}." : "{$what} removed from {$account->name}.");
     }
 }

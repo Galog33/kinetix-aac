@@ -114,7 +114,7 @@ class Poll extends Model
     public function votingHint(): string
     {
         return match ($this->type) {
-            'multiple' => $this->max_choices ? "Escolha até {$this->max_choices} opções." : 'Choose as many options as you want.',
+            'multiple' => $this->max_choices ? "Choose up to {$this->max_choices} options." : 'Choose as many options as you want.',
             'ranked' => 'Sort out your favorite options for the one you least want.',
             'quiz' => 'Choose the answer you think is right. After you answer, you see the answer and the explanation.',
             default => 'Choose an option.',
@@ -180,9 +180,9 @@ class Poll extends Model
     public function rules(): array
     {
         return array_values(array_filter([
-            $this->min_level > 0 ? "personagem level {$this->min_level}+" : null,
+            $this->min_level > 0 ? "character level {$this->min_level}+" : null,
             $this->vip_only ? 'VIP account' : null,
-            $this->min_account_days > 0 ? "conta com {$this->min_account_days} dias ou mais" : null,
+            $this->min_account_days > 0 ? "account at least {$this->min_account_days} days old" : null,
         ]));
     }
 
@@ -193,11 +193,11 @@ class Poll extends Model
             return 'Only VIP accounts can vote for this poll.';
         }
         if ($this->min_account_days > 0 && (int) $account->creation > now()->subDays($this->min_account_days)->getTimestamp()) {
-            return "A conta precisa ter pelo menos {$this->min_account_days} dias para votar nesta enquete.";
+            return "The account must be at least {$this->min_account_days} days old to vote in this poll.";
         }
         if ($this->min_level > 0 && ! DB::connection('canary')->table('players')
             ->where('account_id', $account->id)->where('deletion', 0)->where('level', '>=', $this->min_level)->exists()) {
-            return "É preciso ter um personagem de level {$this->min_level} ou mais para votar.";
+            return "You need a character of level {$this->min_level} or higher to vote.";
         }
 
         return null;

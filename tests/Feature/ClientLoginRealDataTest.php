@@ -123,7 +123,7 @@ class ClientLoginRealDataTest extends TestCase
         $this->assertTrue(CharacterOption::find($this->druid)->main);
         $this->post("/account/characters/{$this->druid}/main")->assertRedirect();
         $this->assertTrue(CharacterOption::find($this->druid)->main, 'o principal não pode ser desmarcado');
-        $this->get('/account')->assertOk()->assertSee('(primary)')->assertSee('(oculto)')->assertSee('Ranking de Loyalty')->assertSee('Delete character');
+        $this->get('/account')->assertOk()->assertSee('(primary)')->assertSee('(hidden)')->assertSee('Loyalty Ranking')->assertSee('Delete character');
         $this->get("/account/characters/{$this->druid}/edit")->assertOk()->assertDontSee('Personagem Principal')->assertDontSee('Delete Character');
 
         $other = Account::create(['name' => 'outro', 'email' => 'o@example.com', 'password' => sha1('x'), 'creation' => time()]);

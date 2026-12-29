@@ -223,8 +223,8 @@ return [
         'recovery_key' => ['id' => 'recovery-key', 'price' => 990],
         // Assinaturas: cobradas todo mês pelo Stripe; cada pagamento credita 'days' de VIP e 'coins'.
         'subscriptions' => [
-            ['id' => 'sub-vip-month', 'name' => 'VIP Mensal', 'days' => 30, 'coins' => 0, 'price' => 1290],
-            ['id' => 'sub-vip-plus', 'name' => 'VIP Mensal + Coins', 'days' => 30, 'coins' => 250, 'price' => 2190],
+            ['id' => 'sub-vip-month', 'name' => 'Monthly VIP', 'days' => 30, 'coins' => 0, 'price' => 1290],
+            ['id' => 'sub-vip-plus', 'name' => 'Monthly VIP + Coins', 'days' => 30, 'coins' => 250, 'price' => 2190],
         ],
     ],
 

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Assinaturas')
+@section('title', 'Subscriptions')
 
 @php
     $active = $current?->isActive();
@@ -8,7 +8,7 @@
 @endphp
 
 @section('content')
-    <x-panel title="Assinaturas" icon="refresh">
+    <x-panel title="Subscriptions" icon="refresh">
         <x-status />
         <x-alert error="shop" class="mb-3" />
         <x-slot:actions><x-button size="sm" :href="route('shop')">Back to the Store</x-button></x-slot:actions>
@@ -39,7 +39,7 @@
                     <x-icon name="crown" class="w-7 h-7 mx-auto text-coin" />
                     <span class="mt-1 block text-sm font-bold">{{ $p['name'] }}</span>
                     <span class="block text-[10px] text-muted">{{ $p['days'] }} VIP days per month{{ ! empty($p['coins']) ? ' + '.App\Support\DisplayNumber::format($p['coins']).' '.config('ot.shop.coins_name') : '' }}</span>
-                    <span class="sh-price">{{ \App\Support\Shop::money($p['price']) }} / mês</span>
+                    <span class="sh-price">{{ \App\Support\Shop::money($p['price']) }} / month</span>
                     @if ($active)
                         <span class="mt-2 block text-[10px] text-muted">You already have an active signature.</span>
                     @else

@@ -53,7 +53,7 @@ class FormExtrasComponentsTest extends TestCase
         $this->assertStringContainsString('multiple', $many);
         $this->assertMatchesRegularExpression('/<input type="file"[^>]*required/', $many);
         $this->assertMatchesRegularExpression('/class="mt-2 rt-file"|class="rt-file mt-2"/', $many);
-        $this->assertStringContainsString('0/3 arquivos', $many);
+        $this->assertStringContainsString('0/3 files', $many);
         $this->assertStringNotContainsString('multiple', $one);
         $this->assertStringContainsString('accept="image/png"', $one);
         $this->assertStringContainsString('No file chosen', $one);

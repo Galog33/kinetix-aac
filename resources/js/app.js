@@ -311,14 +311,14 @@ document.querySelectorAll('[data-file-input]').forEach((box) => {
         if (ok.length < chosen.length) {
             const what = max > 1 ? `up to ${max} files` : 'a file';
             const type = input.accept ? ' of the accepted type' : '';
-            const size = maxKb ? ` de até ${formatKb(maxKb)}${max > 1 ? ' cada' : ''}` : '';
+            const size = maxKb ? ` up to ${formatKb(maxKb)}${max > 1 ? ' each' : ''}` : '';
             alertDialog({ title: 'File not accepted', message: `Choose ${what} ${type} ${size} .` });
         }
         const dt = new DataTransfer();
         ok.forEach((f) => dt.items.add(f));
         input.files = dt.files;
         status.textContent = box.dataset.fileMax
-            ? `${ok.length}/${max} arquivos`
+            ? `${ok.length}/${max} files`
             : (ok[0] ? `${ok[0].name} (${formatKb(Math.max(1, Math.round(ok[0].size / 1024)))})` : 'No file chosen');
         status.title = ok.map((f) => f.name).join(', ');
         preview?.replaceChildren(...ok.filter((f) => f.type.startsWith('image/')).map((f) => {
@@ -594,7 +594,7 @@ const dialog = document.querySelector('[data-dialog]');
 
 function openDialog({ message, title, confirmText = 'Confirm', cancelText = 'Cancel', variant = 'primary', tone = 'question', cancelable = true, typeToConfirm = null }) {
     if (!dialog) {
-        console.error('<x-modal.dialogs /> não está no layout desta página.');
+        console.error('<x-modal.dialogs /> is missing from this page layout.');
         return Promise.resolve(!cancelable);
     }
     if (dialog.open) dialog.close('cancel');

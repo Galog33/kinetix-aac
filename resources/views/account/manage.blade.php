@@ -17,7 +17,7 @@
         <x-table variant="info">
             <tbody>
                 <tr><th><x-icon name="mail" class="w-3 h-3" />Email Address</th>
-                    <td class="flex items-center justify-between gap-2">{{ $account->email }}<a href="{{ route('account.email') }}" class="text-muted hover:text-link" title="Alterar E-mail" aria-label="Alterar E-mail"><x-icon name="square-pen" class="w-3.5 h-3.5" /></a></td>
+                    <td class="flex items-center justify-between gap-2">{{ $account->email }}<a href="{{ route('account.email') }}" class="text-muted hover:text-link" title="Change Email" aria-label="Change Email"><x-icon name="square-pen" class="w-3.5 h-3.5" /></a></td>
                 </tr>
                 <tr><th><x-icon name="user" class="w-3 h-3" />Account Name</th><td>{{ $account->name }}</td></tr>
                 <tr><th><x-icon name="cake" class="w-3 h-3" />Date of Birth</th><td>{{ $birthDate ?? '—' }}</td></tr>
@@ -65,7 +65,7 @@
             <div class="flex flex-wrap gap-1.5">
                 <x-button variant="secondary" size="sm" icon="key-round" :href="route('account.password')">Change Password</x-button>
                 <x-button variant="secondary" size="sm" icon="clock" :href="route('account.temp-password')">Temporary Password</x-button>
-                <x-button variant="secondary" size="sm" icon="mail" :href="route('account.email')">Alterar E-mail</x-button>
+                <x-button variant="secondary" size="sm" icon="mail" :href="route('account.email')">Change Email</x-button>
                 <x-button variant="secondary" size="sm" icon="shield" :href="route('account.sessions')">Active Sessions</x-button>
                 <x-button variant="secondary" size="sm" icon="link" :href="route('account.connections')">Connected Accounts</x-button>
             </div>
@@ -137,7 +137,7 @@
                 @php $otpUri = \App\Support\Totp::uri($secret, $account->name, config('ot.name')); @endphp
                 <p class="text-xs">1. No aplicativo autenticador (Google Authenticator, Authy, Microsoft Authenticator), escaneie o QR code:</p>
                 <div class="tf-qr" data-qr="{{ $otpUri }}" role="img" aria-label="QR code para o aplicativo autenticador"></div>
-                <p class="text-[11px] text-muted">Can't you scan? <strong>digitar a chave</strong> no aplicativo, ou no celular <a href="{{ $otpUri }}" class="rt-link">abra direto no aplicativo</a>.</p>
+                <p class="text-[11px] text-muted">Can't you scan? <strong>enter the key</strong> in the app, or on your phone <a href="{{ $otpUri }}" class="rt-link">open it directly in the app</a>.</p>
                 <p class="rk-key rk-key-sm">{{ trim(chunk_split($secret, 4, ' ')) }}</p>
                 <p class="text-xs">2. Enter the 6 digit code that the application shows:</p>
                 <x-code-input autofocus />
@@ -159,7 +159,7 @@
                         <x-button>Solicitar</x-button>
                     </form>
                 @else
-                    <p class="mx-auto mt-1 max-w-lg text-xs text-muted">Enter the 6-digit code we sent to <strong>{{ $account->email }}</strong>. Ele vale por 10 minutos.</p>
+                    <p class="mx-auto mt-1 max-w-lg text-xs text-muted">Enter the 6-digit code we sent to <strong>{{ $account->email }}</strong>. It is valid for 10 minutes.</p>
                     <form method="POST" action="{{ route('account.2fa.email.confirm') }}" class="mt-3 space-y-3">
                         @csrf
                         <x-code-input autofocus />
@@ -236,7 +236,7 @@
             @foreach ([
                 ['refresh-cw', 'My Signatures', 'See the status of your VIP subscription and manage or cancel.', 'Manage', route('account.subscriptions')],
                 ['key-round', 'Extra services', 'Request a Recovery Key if you need a new one.', 'Buy Recovery Key', route('account.recovery-key')],
-                ['gift', 'Usar Game Code', 'Rescue a game code for VIP or Coins days.', 'Rescue Code', route('account.game-code')],
+                ['gift', 'Usar Game Code', 'Redeem a game code for VIP or Coins days.', 'Rescue Code', route('account.game-code')],
             ] as [$ico, $title, $desc, $btn, $href])
                 <div class="mng-row">
                     <div class="flex-1">

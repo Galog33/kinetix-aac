@@ -15,7 +15,7 @@
                 <x-button icon="shield-check">I've already written down my key</x-button>
             </form>
         @else
-            <p class="mb-3 text-xs">A Recovery Key permite trocar a senha da conta pela página "Perdeu a Conta?", mesmo sem acesso ao e-mail. Cada chave vale uma vez; comprar uma nova substitui a anterior.</p>
+            <p class="mb-3 text-xs">A Recovery Key lets you reset your account password through the Lost Account page, even without email access. Each key can be used once; buying a new one replaces the previous key.</p>
 
             <x-table variant="info" class="mb-3">
                 <tbody>

@@ -68,7 +68,7 @@
                             @if ($vip['ends_at']?->isFuture())
                                 Your VIP Time Ends on {{ $dateFmt($vip['ends_at']) }}
                             @else
-                                You got it. {{ $vip['days'] }} {{ $vip['days'] === 1 ? 'dia' : 'dias' }} de VIP.
+                                You got it. {{ $vip['days'] }} {{ $vip['days'] === 1 ? 'day' : 'days' }} of VIP.
                             @endif
                         </p>
                     @else
@@ -135,7 +135,7 @@
             @php($mainPlayer = $players->firstWhere('id', $mainId))
             <x-card class="mb-3">
                 <div class="mb-2 flex items-center justify-between">
-                    <p class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider" style="font-family:var(--font-medieval)"><x-icon name="award" class="w-3.5 h-3.5" />Ranking de Loyalty</p>
+                    <p class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider" style="font-family:var(--font-medieval)"><x-icon name="award" class="w-3.5 h-3.5" />Loyalty Ranking</p>
                     <p class="text-sm font-bold" style="font-family:var(--font-medieval)"><x-number :value="$loyalty" /> <span class="text-[9px] uppercase text-muted">pts</span></p>
                 </div>
                 <form method="POST" data-main-select data-url="{{ route('account.characters.main', '__ID__') }}" class="acc-main-select">
@@ -165,7 +165,7 @@
                             <p class="text-xs font-semibold">
                                 <x-character.link :name="$player->name" />
                                 @if ($option?->main)<span class="ml-1 text-[10px] font-normal text-success">(primary)</span>@endif
-                                @if ($option?->hidden)<span class="ml-1 text-[10px] font-normal text-muted">(oculto)</span>@endif
+                                @if ($option?->hidden)<span class="ml-1 text-[10px] font-normal text-muted">(hidden)</span>@endif
                                 @if ($del = $deletions[$player->id] ?? null)<a href="{{ route('account.characters.delete', $player->id) }}" class="ml-1 text-[10px] font-semibold text-danger hover:underline">(exclusion in <x-date :value="$del->delete_at" format="date" />)</a>@endif
                                 <x-online-dot :online="in_array($player->id, $online)" class="ml-1" />
                             </p>
@@ -173,7 +173,7 @@
                         </div>
                         <div class="flex items-center gap-1 text-muted">
                             @if ($option?->main)
-                                <span class="acc-action text-goldenrod" data-tooltip="Personagem do ranking de loyalty"><x-icon name="award" class="w-3.5 h-3.5" /></span>
+                                <span class="acc-action text-goldenrod" data-tooltip="Loyalty ranking character"><x-icon name="award" class="w-3.5 h-3.5" /></span>
                                 <span class="h-4 w-px bg-line"></span>
                             @endif
                             <x-dropdown :label="'Actions of '.$player->name">

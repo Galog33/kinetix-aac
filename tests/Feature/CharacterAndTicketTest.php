@@ -115,7 +115,7 @@ class CharacterAndTicketTest extends TestCase
 
         $this->post('/account/tickets', ['category' => 'bug', 'subject' => 'oi', 'body' => 'curto'])->assertSessionHasErrors(['subject', 'body']);
 
-        $this->get('/account/tickets/create')->assertSee('Punishment Contestation')->assertDontSee('Authorisation for Stream')->assertSee('0/3 arquivos');
+        $this->get('/account/tickets/create')->assertSee('Punishment Contestation')->assertDontSee('Authorisation for Stream')->assertSee('0/3 files');
         $this->post('/account/tickets', ['category' => 'bug', 'subject' => 'Erro', 'body' => 'Mensagem longa', 'character_name' => 'Alheio'])->assertSessionHasErrors('character_name');
 
         Storage::fake('local');

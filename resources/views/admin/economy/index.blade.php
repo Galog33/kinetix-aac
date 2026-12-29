@@ -20,7 +20,7 @@
     </div>
 
     <x-admin.card title="Coins created per month" icon="sparkles" flush>
-        <x-slot:toolbar><span class="text-[11px] text-muted">Movimentar coins entre contas (Bazaar, transferências) não cria coins; aqui só entra o que aumenta o total do servidor.</span></x-slot:toolbar>
+        <x-slot:toolbar><span class="text-[11px] text-muted">Moving coins between accounts (Bazaar, transfers) does not create coins; only increases in the server total are included here.</span></x-slot:toolbar>
         <x-table scroll class="min-w-max">
             <thead>
                 <tr>
@@ -110,7 +110,7 @@
         </x-admin.card>
 
         <x-admin.card title="Market: more traded items" icon="scale" flush>
-            <x-slot:toolbar><span class="text-[11px] text-muted"><strong><x-number :value="$market['trades']" /></strong> moving sales <strong><x-gold :value="$market['volume']" compact /></strong>. Variação: preço médio dos últimos 7 dias contra o período anterior.</span></x-slot:toolbar>
+            <x-slot:toolbar><span class="text-[11px] text-muted"><strong><x-number :value="$market['trades']" /></strong> moving sales <strong><x-gold :value="$market['volume']" compact /></strong>. Change: average price over the last seven days compared with the previous period.</span></x-slot:toolbar>
             @if (! $market['top'])
                 <x-admin.empty icon="scale">No market sale in the last 30 days.</x-admin.empty>
             @else

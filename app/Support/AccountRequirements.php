@@ -42,7 +42,7 @@ class AccountRequirements
         ]), Worlds::default(), $staff);
 
         self::mail($account, 'New to-do in your account',
-            "A equipe pediu uma ação na sua conta: {$requirement->typeLabel()}".($playerName ? " ({$playerName})" : '').".\n\n"
+            "Staff requested an action on your account: {$requirement->typeLabel()}".($playerName ? " ({$playerName})" : '').".\n\n"
             ."{$requirement->message}\n\nPrazo: {$requirement->due_at->format('d/m/Y H:i')}. {$requirement->consequence()}\n\n"
             .route('account.requirements'));
 

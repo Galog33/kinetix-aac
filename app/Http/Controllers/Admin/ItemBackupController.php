@@ -77,7 +77,7 @@ class ItemBackupController extends Controller
         ItemBackup::checkWaiting($player);
         ItemBackup::restore($snapshot, $character, $request->chosen(), $request->validated('reason'), $request->user()->id);
 
-        return $this->back($account, $player, "Itens colocados na caixa de entrada de {$character->name}. Eles aparecem no próximo login.");
+        return $this->back($account, $player, "Items placed in {$character->name}'s inbox. They appear at the next login.");
     }
 
     public function undo(Request $request, Account $account, int $player, int $restore): RedirectResponse

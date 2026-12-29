@@ -46,7 +46,7 @@ class AccountRequirementController extends Controller
         $requirement = AccountRequirements::create($account, $request->validated(), $request->user());
 
         return redirect()->route('admin.players.show', ['account' => $account->id, 'tab' => 'requirements'])
-            ->with('status', "Pendência criada: {$requirement->typeLabel()}. O jogador foi avisado por e-mail e na conta.");
+            ->with('status', "Requirement created: {$requirement->typeLabel()}. The player was notified by email and in the account.");
     }
 
     public function cancel(Request $request, AccountRequirement $requirement): RedirectResponse

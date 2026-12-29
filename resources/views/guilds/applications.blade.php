@@ -31,7 +31,7 @@
                 @endphp
                 <div class="mng-row mb-2">
                     <div class="flex-1 min-w-0">
-                        <p class="text-xs font-semibold">@if ($p)<x-character.link :name="$p->name" /> <span class="font-normal text-muted">· <x-character.summary :vocation="(int) $p->vocation" :level="$p->level" /></span>@else Personagem removido @endif</p>
+                        <p class="text-xs font-semibold">@if ($p)<x-character.link :name="$p->name" /> <span class="font-normal text-muted">· <x-character.summary :vocation="(int) $p->vocation" :level="$p->level" /></span>@else Character removed @endif</p>
                         @if ($app->message)<p class="mt-0.5 text-[11px] break-words">"{{ $app->message }}"</p>@endif
                         <p class="text-[10px] text-muted"><x-date :value="$app->created_at" format="relative" /></p>
                     </div>
@@ -54,8 +54,8 @@
                     <p class="font-semibold">You don't have characters who can apply.</p>
                     <p class="mt-1">To apply, the character needs:</p>
                     <ul class="mt-1 list-disc pl-5">
-                        <li>ser desta conta e não estar em nenhuma guilda;</li>
-                        <li>não ter outra candidatura pendente (uma por vez, em qualquer guilda);</li>
+                        <li>belong to this account and have no guild;</li>
+                        <li>have no other pending application (one at a time, across all guilds);</li>
                         <li>not scheduled for exclusion.</li>
                     </ul>
                 </x-alert>

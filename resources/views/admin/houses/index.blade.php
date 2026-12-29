@@ -7,7 +7,7 @@
 @endphp
 
 @section('header')
-    <x-admin.page-header title="Casas" :crumbs="['Jogadores' => null]"
+    <x-admin.page-header title="Houses" :crumbs="['Jogadores' => null]"
         description="Who has each house, rent, auctions and owner changes marked. Dumping or transferring is valid at the next server reset." />
 @endsection
 
@@ -21,7 +21,7 @@
 
     @unless ($settings['transferOnRestart'])
         <x-alert type="warning" icon="triangle-alert" title="Changing houses by panel is off">
-            O config.lua do servidor está com togglehouseTransferOnRestart = false. Com isso, despejar e transferir só funcionam dentro do jogo.
+            House transfers on restart are disabled in the Canary configuration. Evictions and transfers are only available in-game.
         </x-alert>
     @endunless
 

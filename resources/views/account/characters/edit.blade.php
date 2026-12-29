@@ -18,7 +18,7 @@
                     <tr><th>Hide to Client:</th><td><x-checkbox name="hidden" unchecked="0" :checked="old('hidden', $option?->hidden)" hint='Add to the client list when "Show Hidden Characters" is unchecked.'>check to hide this character</x-checkbox></td></tr>
                     <tr>
                         <th class="align-top">Comment:</th>
-                        <td><x-textarea name="comment" :value="$character->comment" maxlength="255" rows="6" placeholder="Write a comment about your character..." hint="[tamanho máx.: 255 caracteres, 50 linhas (ENTERs)]" /></td>
+                        <td><x-textarea name="comment" :value="$character->comment" maxlength="255" rows="6" placeholder="Write a comment about your character..." hint="[maximum: 255 characters, 50 lines]" /></td>
                     </tr>
                 </tbody>
             </x-table>

@@ -76,7 +76,7 @@
                 </div>
                 <x-search-bar :action="route('admin.coins')" :value="$search" placeholder="Account or description" input-class="w-44" :keep="['direction' => $direction, 'large' => $large]" :active="$from || $to || $source || $coin_type">
                     <x-input type="date" name="from" :value="$from" aria-label="A partir de" data-tooltip="A partir de" class="w-36" />
-                    <x-input type="date" name="to" :value="$to" aria-label="Until" data-tooltip="Até" class="w-36" />
+                    <x-input type="date" name="to" :value="$to" aria-label="Until" data-tooltip="Until" class="w-36" />
                     <x-select name="source" :options="$sources" :selected="$source" placeholder="All origins" aria-label="Origem" class="w-44" />
                     <x-select name="coin_type" :options="App\Support\CoinLedger::COIN_TYPES" :selected="$coin_type" placeholder="All types" aria-label="Coin type" class="w-44" />
                 </x-search-bar>
@@ -129,7 +129,7 @@
                             <tr>
                                 <td class="text-muted">{{ $loop->iteration }}</td>
                                 <td><a href="{{ route('admin.players.show', ['account' => $row->id, 'tab' => 'coins']) }}" class="rt-link">{{ $row->name }}</a></td>
-                                <td class="whitespace-nowrap text-right" title="{{ App\Support\DisplayNumber::format($row->coins_transferable) }} transferíveis · {{ App\Support\DisplayNumber::format($row->coins) }} não transferíveis">
+                                <td class="whitespace-nowrap text-right" title="{{ App\Support\DisplayNumber::format($row->coins_transferable) }} transferable · {{ App\Support\DisplayNumber::format($row->coins) }} non-transferable">
                                     <span class="font-semibold"><x-coin :size="14" /><x-number :value="$row->total" /></span>
                                     <span class="block text-[10px] text-muted"><x-number :value="$row->coins_transferable" /> transf.</span>
                                 </td>

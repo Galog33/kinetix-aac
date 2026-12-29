@@ -84,7 +84,7 @@
                                 @endif
                             </span>
                             @unless ($notice->dismissible)<span>· can't close</span>@endunless
-                            <span>· {{ $notice->author?->name ?? 'equipe' }}</span>
+                            <span>· {{ $notice->author?->name ?? 'staff' }}</span>
                             <span class="ml-auto flex flex-wrap gap-1.5">
                                 <x-button variant="secondary" size="sm" icon="pencil" :href="route('admin.notices', ['edit' => $notice->id])">Edit</x-button>
                                 <form method="POST" action="{{ route('admin.notices.end', $notice) }}" data-confirm="Take this notice off the site now?">
@@ -93,7 +93,7 @@
                                 </form>
                                 <form method="POST" action="{{ route('admin.notices.destroy', $notice) }}" data-confirm="Delete this warning? It also disappears from the history.">
                                     @csrf @method('DELETE')
-                                    <x-button variant="danger" size="sm" icon="trash-2" aria-label="Delete" data-tooltip="Excluir" />
+                                    <x-button variant="danger" size="sm" icon="trash-2" aria-label="Delete" data-tooltip="Delete" />
                                 </form>
                             </span>
                         </div>

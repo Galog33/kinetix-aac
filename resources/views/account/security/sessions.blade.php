@@ -27,7 +27,7 @@
         </div>
 
         <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
-            <p class="text-[10px] text-muted">Game client: <strong>{{ $clientSessions }}</strong> {{ $clientSessions === 1 ? 'login active' : 'logins ativos' }}. Encerrar as outras sessões também desconecta o client na próxima entrada.</p>
+            <p class="text-[10px] text-muted">Game client: <strong>{{ $clientSessions }}</strong> {{ $clientSessions === 1 ? 'login active' : 'active logins' }}. Ending other sessions also signs the client out at the next login.</p>
             <form method="POST" action="{{ route('account.sessions.others') }}" data-confirm="Shut down all the other sessions?">@csrf @method('DELETE')
                 <x-button variant="danger" size="sm" :disabled="$sessions->count() < 2 && ! $clientSessions">Close all others</x-button>
             </form>

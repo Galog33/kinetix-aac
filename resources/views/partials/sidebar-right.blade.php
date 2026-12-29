@@ -24,7 +24,7 @@
         </div>
         <div class="relative p-4 text-center">
             <div class="relative flex items-center justify-center gap-1 font-mono text-2xl font-bold text-white">
-                @foreach (['d' => 'dias', 'h' => 'hrs', 'm' => 'mins', 's' => 'segs'] as $unit => $label)
+                @foreach (['d' => 'days', 'h' => 'hrs', 'm' => 'mins', 's' => 'secs'] as $unit => $label)
                     @if (! $loop->first)<span class="text-amber-400 countdown-pulse-fast mb-3 countdown-text-glow">:</span>@endif
                     <div class="flex flex-col items-center">
                         <span class="tabular-nums countdown-text-glow {{ $unit === 's' ? 'countdown-pulse-subtle' : '' }}" data-cd="{{ $unit }}">--</span>

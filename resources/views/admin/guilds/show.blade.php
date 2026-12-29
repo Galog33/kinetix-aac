@@ -12,7 +12,7 @@
 
     @if ($guild->locked_at)
         <x-alert type="warning" icon="lock" title="Profile locked by the staff">
-            Since <x-date :value="$guild->locked_at" />. Líder e vice não mudam descrição, mensagem do dia nem logo.{{ $guild->locked_reason ? ' Reason: '.$guild->locked_reason : '' }}
+            Since <x-date :value="$guild->locked_at" />. The leader and vice-leader cannot change the description, message of the day or logo.{{ $guild->locked_reason ? ' Reason: '.$guild->locked_reason : '' }}
         </x-alert>
     @endif
 
@@ -43,7 +43,7 @@
                             <p class="whitespace-pre-line break-words text-xs">{{ $text }}</p>
                             @if ($canModerate)
                                 <x-disclosure :title="'Apagar '.mb_strtolower($label)" class="mt-1">
-                                    <form method="POST" action="{{ route('admin.guilds.clear', [$guild->id, $field]) }}" class="space-y-2" data-confirm="Apagar {{ mb_strtolower($label) }} desta guilda?">
+                                    <form method="POST" action="{{ route('admin.guilds.clear', [$guild->id, $field]) }}" class="space-y-2" data-confirm="Clear {{ mb_strtolower($label) }} from this guild?">
                                         @csrf
                                         <x-field name="reason" :id="'reason-'.$field" label="Reason" mark="required" minlength="5" maxlength="255" required placeholder="E.g. Offense to another player" />
                                         <x-button variant="danger" size="sm" icon="eraser">Apagar</x-button>
@@ -90,7 +90,7 @@
                                 <x-button variant="secondary" size="sm" icon="lock-open" block>Liberar perfil</x-button>
                             </form>
                         @else
-                            <x-disclosure title="Travar perfil" summary="Impede líder e vice de mudar descrição, mensagem e logo.">
+                            <x-disclosure title="Lock profile" summary="Prevents the leader and vice-leader from changing the description, message and logo.">
                                 <form method="POST" action="{{ route('admin.guilds.lock', $guild->id) }}" class="space-y-2">
                                     @csrf
                                     <x-field name="reason" id="reason-lock" label="Reason" mark="required" minlength="5" maxlength="255" required placeholder="Show yourself to the leader" />
@@ -100,7 +100,7 @@
                         @endif
 
                         @if ($canBan)
-                            <x-disclosure title="Rename guild" summary="Segue as regras de nome e a lista de nomes proibidos." :open="$errors->has('name')">
+                            <x-disclosure title="Rename guild" summary="Follows the naming rules and forbidden-name list." :open="$errors->has('name')">
                                 <form method="POST" action="{{ route('admin.guilds.rename', $guild->id) }}" class="space-y-2" data-confirm="Change the name of this guild?">
                                     @csrf
                                     <x-field name="name" label="New Name" mark="required" maxlength="29" required :value="old('name')" />
@@ -108,9 +108,9 @@
                                     <x-button size="sm" icon="pencil">Renomear</x-button>
                                 </form>
                             </x-disclosure>
-                            <x-disclosure title="Dissolve guild" summary="Apaga membros, ranks, convites, perfil e logo. Não tem volta.">
+                            <x-disclosure title="Dissolve guild" summary="Removes members, ranks, invitations, profile and logo. This cannot be undone.">
                                 <form method="POST" action="{{ route('admin.guilds.dissolve', $guild->id) }}" class="space-y-2"
-                                    data-confirm="Dissolver {{ $guild->name }}? Todos os {{ $guild->members }} membros saem e o perfil é apagado." data-confirm-type="{{ $guild->name }}" data-confirm-variant="danger">
+                                    data-confirm="Dissolve {{ $guild->name }}? All {{ $guild->members }} members leave and the profile is deleted." data-confirm-type="{{ $guild->name }}" data-confirm-variant="danger">
                                     @csrf
                                     <x-field name="reason" id="reason-dissolve" label="Reason" mark="required" minlength="5" maxlength="255" required />
                                     <x-button variant="danger" size="sm" icon="trash-2">Dissolver</x-button>

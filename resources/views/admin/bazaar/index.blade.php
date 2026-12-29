@@ -85,7 +85,7 @@
         </x-admin.card>
     @endif
     @if ($stuck > 0)
-        <x-alert type="warning" icon="triangle-alert" title="{{ $stuck }} {{ $stuck === 1 ? 'auction is' : 'auctions are' }} em Processando há mais de um dia">
+        <x-alert type="warning" icon="triangle-alert" title="{{ $stuck }} {{ $stuck === 1 ? 'auction is' : 'auctions are' }} processing for more than a day">
             The server should have finished. Check if the server is running and its log. <a href="{{ route('admin.bazaar', ['status' => 'processing']) }}" class="rt-link">View auctions</a>
         </x-alert>
     @endif

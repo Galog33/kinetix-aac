@@ -20,7 +20,7 @@
 
 @section('content')
     @if ($pairCount >= 2)
-        <x-alert type="warning" icon="repeat-2" title="{{ $auction->seller_name }} já vendeu {{ $pairCount }} personagens para {{ $auction->bidder_name }}">
+        <x-alert type="warning" icon="repeat-2" title="{{ $auction->seller_name }} has sold {{ $pairCount }} characters to {{ $auction->bidder_name }}">
             It may be normal (friends, guild), but it is also the most common way to pass coins between accounts. Check out the history of the two accounts.
         </x-alert>
     @endif
@@ -35,7 +35,7 @@
                     </tr>
                     <tr>
                         <th>Maior lance</th>
-                        <td>@if ($auction->bidder_name)<a href="{{ route('admin.players.show', ['account' => $auction->bidder_account_id, 'tab' => 'bazaar']) }}" class="rt-link">{{ $auction->bidder_name }}</a>@else Ninguém @endif</td>
+                        <td>@if ($auction->bidder_name)<a href="{{ route('admin.players.show', ['account' => $auction->bidder_account_id, 'tab' => 'bazaar']) }}" class="rt-link">{{ $auction->bidder_name }}</a>@else Nobody @endif</td>
                     </tr>
                     <tr><th>Initial launch</th><td><x-number :value="$auction->start_bid" /></td></tr>
                     <tr><th>Current bid</th><td><x-number :value="$auction->current_bid" /></td></tr>

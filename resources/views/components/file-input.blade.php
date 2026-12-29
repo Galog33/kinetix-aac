@@ -27,7 +27,7 @@
             {{ $button }}
             <input type="file" id="{{ $id }}" name="{{ $name }}" @if ($accept) accept="{{ $accept }}" @endif @if ($max) multiple @endif class="sr-only" data-file {{ $attributes->except('class') }}>
         </x-button>
-        <span class="rt-file-status" aria-live="polite" data-file-status>{{ $max ? '0/'.$max.' arquivos' : 'No file chosen' }}</span>
+        <span class="rt-file-status" aria-live="polite" data-file-status>{{ $max ? '0/'.$max.' files' : 'No file chosen' }}</span>
     </div>
     @if ($preview)<div class="rt-file-preview" data-file-preview></div>@endif
     @if ($hint)<div class="rt-hint">{{ $hint }}</div>@endif

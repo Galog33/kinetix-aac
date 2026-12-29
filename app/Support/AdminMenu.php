@@ -24,7 +24,7 @@ class AdminMenu
 {
     /** grupo => [[rótulo, ícone, rota, permissão ou null, contador ou null]] */
     private const ITEMS = [
-        'Visão geral' => [
+        'Overview' => [
             ['Dashboard', 'layout-dashboard', 'admin.dashboard', null, null],
             ['Health of worlds', 'activity', 'admin.worlds', null, 'worlds'],
         ],
@@ -50,7 +50,7 @@ class AdminMenu
         'Mercado' => [
             ['Char Bazaar', 'store', 'admin.bazaar', StaffPermission::BazaarView, null],
         ],
-        'Conteúdo' => [
+        'Content' => [
             ['News', 'newspaper', 'admin.news', StaffPermission::NewsManage, null],
             ['Changelog', 'scroll-text', 'admin.changelog', StaffPermission::NewsManage, null],
             ['Agenda', 'calendar-clock', 'admin.schedule', StaffPermission::NewsManage, null],

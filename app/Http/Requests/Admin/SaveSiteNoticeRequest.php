@@ -38,7 +38,7 @@ class SaveSiteNoticeRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'link_url.regex' => 'Use um link do site (começando com /) ou um endereço completo com https://.',
+            'link_url.regex' => 'Use a site link (starting with /) or a complete address beginning with https://.',
             'link_label.required_with' => 'Write the link text (e.g. "Find out more").',
             'ends_at.after' => 'The end must be after the beginning (and cannot have passed yet).',
         ];

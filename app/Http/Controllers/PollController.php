@@ -129,7 +129,7 @@ class PollController extends Controller
         return match ($poll->type) {
             'multiple' => match (true) {
                 $picked === [] => 'Choose at least one option.',
-                $poll->max_choices && count($picked) > $poll->max_choices => "Escolha no máximo {$poll->max_choices} opções.",
+                $poll->max_choices && count($picked) > $poll->max_choices => "Choose no more than {$poll->max_choices} options.",
                 default => $picked,
             },
             'ranked' => count($picked) === count($valid) ? $picked : 'Order all options.',

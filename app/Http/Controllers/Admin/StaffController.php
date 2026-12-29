@@ -87,7 +87,7 @@ class StaffController extends Controller
         StaffAuditLog::record('staff.grant', $this->target($account->id, $account->name), $request->input('reason'),
             ['role' => $request->role()->value, 'worlds' => $request->worlds()]);
 
-        return redirect()->route('admin.staff')->with('status', "{$account->name} entrou na equipe como {$request->role()->label()}.");
+        return redirect()->route('admin.staff')->with('status', "{$account->name} joined staff as {$request->role()->label()}.");
     }
 
     public function edit(Request $request, StaffMember $member): View|RedirectResponse

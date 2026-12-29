@@ -56,7 +56,7 @@
                             <td class="text-muted">{{ $ticket->id }}</td>
                             <td class="max-w-md">
                                 <a href="{{ route('admin.tickets.show', $ticket) }}" class="rt-link font-semibold">{{ $ticket->subject }}</a>
-                                <span class="block text-[10px] text-muted">{{ $ticket->categoryLabel() }}@if ($ticket->character_name) · {{ $ticket->character_name }}@endif @if ($ticket->reported_name) · denuncia {{ $ticket->reported_name }} @endif · {{ $ticket->public_messages_count }} {{ $ticket->public_messages_count === 1 ? 'mensagem' : 'mensagens' }}</span>
+                                <span class="block text-[10px] text-muted">{{ $ticket->categoryLabel() }}@if ($ticket->character_name) · {{ $ticket->character_name }}@endif @if ($ticket->reported_name) · report about {{ $ticket->reported_name }} @endif · {{ $ticket->public_messages_count }} {{ $ticket->public_messages_count === 1 ? 'message' : 'messages' }}</span>
                                 @if ($ticket->latestMessage)
                                     <span class="mt-0.5 block max-w-md truncate text-[11px] text-muted">
                                         <x-icon :name="$ticket->latestMessage->from_staff ? 'shield-check' : 'corner-down-right'" class="inline h-3 w-3" />

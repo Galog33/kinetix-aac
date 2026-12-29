@@ -13,7 +13,7 @@
             <tbody>
                 <tr><th>Status:</th><td><x-online-dot :online="$world['up']" label offline-tone="danger" /></td></tr>
                 <tr><th>Online Players:</th><td><x-number :value="$world['online']" /></td></tr>
-                @if ($world['record'] > 0)<tr><th>Recorde Online:</th><td><x-number :value="$world['record']" /> {{ $world['record'] === 1 ? 'jogador' : 'jogadores' }}</td></tr>@endif
+                @if ($world['record'] > 0)<tr><th>Online Record:</th><td><x-number :value="$world['record']" /> {{ $world['record'] === 1 ? 'player' : 'players' }}</td></tr>@endif
                 <tr><th>Location:</th><td>{{ $world['location'] }}</td></tr>
                 <tr><th>PvP Type:</th><td>{{ $world['pvp'] }}</td></tr>
                 @if ($world['created'])<tr><th>Date Created:</th><td><x-date :value="$world['created']" format="M j, Y" /></td></tr>@endif

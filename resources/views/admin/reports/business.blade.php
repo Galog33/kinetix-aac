@@ -116,7 +116,7 @@
             </x-table>
         </x-admin.card>
 
-        <x-admin.card title="Assinaturas" icon="repeat" flush>
+        <x-admin.card title="Subscriptions" icon="repeat" flush>
             <x-table variant="info">
                 <tr><th>Active now</th><td><x-number :value="$subscriptions['active']" /></td></tr>
                 <tr><th>They'll cancel at the end of the cycle.</th><td @class(['text-danger' => $subscriptions['cancelling'] > 0])><x-number :value="$subscriptions['cancelling']" /></td></tr>

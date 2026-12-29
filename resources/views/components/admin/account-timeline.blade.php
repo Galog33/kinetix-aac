@@ -19,7 +19,7 @@
             <input type="hidden" name="tab" value="history">
             @if ($history['kind'] !== '')<input type="hidden" name="kind" value="{{ $history['kind'] }}">@endif
             <x-input type="date" name="from" :value="$history['from']" aria-label="De" data-tooltip="De" class="w-36" />
-            <x-input type="date" name="to" :value="$history['to']" aria-label="Until" data-tooltip="Até" class="w-36" />
+            <x-input type="date" name="to" :value="$history['to']" aria-label="Until" data-tooltip="Until" class="w-36" />
             <x-button size="sm" icon="search" class="h-[30px]">Filtrar</x-button>
             @if ($history['from'] || $history['to'])
                 <x-button variant="secondary" size="sm" icon="x" class="h-[30px]" :href="route('admin.players.show', array_filter(['account' => $accountId, 'tab' => 'history', 'kind' => $history['kind']]))">Clear</x-button>
@@ -50,7 +50,7 @@
         <x-pagination :paginator="$history['items']" label="records" />
         <p class="text-[11px] text-muted">
             Accesses and changes made by the player (password, email, 2FA) only appear from the day this record was turned on.
-            @if ($history['retentionDays'] > 0)Acessos e IPs são apagados depois de {{ $history['retentionDays'] }} dias.@endif
+            @if ($history['retentionDays'] > 0)Access records and IP addresses are cleared after {{ $history['retentionDays'] }} days.@endif
         </p>
     </x-slot:footer>
 </x-admin.card>

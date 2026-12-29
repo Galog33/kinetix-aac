@@ -37,7 +37,7 @@
         <form method="POST" action="{{ route('account.temp-password.issue') }}" class="flex flex-wrap items-end justify-center gap-3">
             @csrf
             <x-form-select name="hours" label="Validade" class="w-40">
-                @foreach ($hours as $h)<option value="{{ $h }}" @selected($h === 24)>{{ $h }} {{ $h === 1 ? 'hora' : 'horas' }}</option>@endforeach
+                @foreach ($hours as $h)<option value="{{ $h }}" @selected($h === 24)>{{ $h }} {{ $h === 1 ? 'hour' : 'hours' }}</option>@endforeach
             </x-form-select>
             <x-button size="lg" icon="key-round">{{ $temp && $temp->isActive() ? 'Generate new password' : 'Generate temporary password' }}</x-button>
         </form>

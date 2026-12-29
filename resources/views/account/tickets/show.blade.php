@@ -18,7 +18,7 @@
             </div>
             <p class="mt-1 text-[10px] text-muted">
                 {{ $ticket->categoryLabel() }}
-                @if ($ticket->character_name) · Personagem: <strong>{{ $ticket->character_name }}</strong>@endif
+                @if ($ticket->character_name) · Character: <strong>{{ $ticket->character_name }}</strong>@endif
                 @if ($ticket->reported_name) · Denunciado: <strong>{{ $ticket->reported_name }}</strong>@endif
                 · Open in <x-date :value="$ticket->created_at" format="long-time" />
             </p>

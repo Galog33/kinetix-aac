@@ -23,7 +23,7 @@
     <p>
         Started in <x-date :value="$w->start" format="long" />
         @if ($w->end) · {{ (int) $w->status === 4 ? 'Terminou' : 'Termina' }} em <x-date :value="$w->end" format="long" />
-        @elseif ($w->duration_days) · Duração: {{ $w->duration_days }} {{ $w->duration_days == 1 ? 'dia' : 'dias' }}
+        @elseif ($w->duration_days) · Duration: {{ $w->duration_days }} {{ $w->duration_days == 1 ? 'day' : 'days' }}
         @endif
     </p>
     @if ($w->frags_limit)<p>{{ $w->frags_limit }} kills para vencer</p>@endif

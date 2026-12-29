@@ -55,13 +55,13 @@ class GuildWarActionController extends Controller
             return back()->withInput()->withErrors(['enemy' => 'Pick another guild.']);
         }
         if (GuildWars::hasOpenWar($guild->id, $enemy->id)) {
-            return back()->withInput()->withErrors(['enemy' => "Já existe uma guerra ativa ou um convite pendente com {$enemy->name}."]);
+            return back()->withInput()->withErrors(['enemy' => "An active war or pending invitation already exists with {$enemy->name}."]);
         }
 
         GuildWars::declare($guild, $enemy, (int) $data['frags'], (int) $data['days']);
         $this->log('war_declared', $guild->id, $guild->name, $enemy->id, $enemy->name, "{$data['frags']} frags, {$data['days']} days");
 
-        return back()->with('status', "Guerra declarada contra {$enemy->name}. A liderança deles tem ".GuildWars::INVITE_HOURS.' hours to respond.');
+        return back()->with('status', "War declared against {$enemy->name}. Their leadership has ".GuildWars::INVITE_HOURS.' hours to respond.');
     }
 
     public function accept(string $name, int $war): RedirectResponse
@@ -71,7 +71,7 @@ class GuildWarActionController extends Controller
             return back()->withErrors(['war' => 'This invitation has expired.']);
         }
         if (GuildWars::hasOpenWar($w->guild1, $w->guild2, activeOnly: true)) {
-            return back()->withErrors(['war' => "Já existe uma guerra ativa com {$w->name1}."]);
+            return back()->withErrors(['war' => "An active war already exists with {$w->name1}."]);
         }
 
         $now = now()->timestamp;
@@ -80,7 +80,7 @@ class GuildWarActionController extends Controller
         }
         $this->log('war_accepted', $w->guild2, $w->name2, $w->guild1, $w->name1);
 
-        return back()->with('status', "Guerra contra {$w->name1} começou. Ela vale no jogo para quem entrar a partir de agora.");
+        return back()->with('status', "The war against {$w->name1} has begun. It takes effect in-game at the next login.");
     }
 
     public function decline(string $name, int $war): RedirectResponse

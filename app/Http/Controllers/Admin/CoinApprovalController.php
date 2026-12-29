@@ -38,7 +38,7 @@ class CoinApprovalController extends Controller
 
         $what = number_format(abs($approval->amount), 0, ',', '.').' coins';
 
-        return back()->with('status', ($approval->amount > 0 ? "{$what} dadas para" : "{$what} tiradas de")." {$approval->account_name}. Pedido aprovado.");
+        return back()->with('status', ($approval->amount > 0 ? "{$what} granted to" : "{$what} removed from")." {$approval->account_name}. Request approved.");
     }
 
     public function reject(Request $request, CoinApproval $approval): RedirectResponse
@@ -47,7 +47,7 @@ class CoinApprovalController extends Controller
         $note = $request->validate(['note' => ['nullable', 'string', 'max:200']])['note'] ?? null;
 
         return $approval->close($request->user(), 'rejected', $note)
-            ? back()->with('status', "Pedido de coins para {$approval->account_name} recusado. Nada mudou na conta.")
+            ? back()->with('status', "Coin request for {$approval->account_name} denied. The account was unchanged.")
             : back()->withErrors(['approval' => 'This request has already been decided by someone else.']);
     }
 

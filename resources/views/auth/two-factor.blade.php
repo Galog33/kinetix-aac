@@ -9,8 +9,8 @@
             @csrf
             <x-icon :name="$method === 'app' ? 'lock' : 'mail'" class="mx-auto mb-2 w-9 h-9 text-gold" />
             <p class="mx-auto mb-3 max-w-md text-xs">
-                @if ($method === 'app') Digite o código de 6 dígitos do seu aplicativo autenticador.
-                @else Enviamos um código de 6 dígitos para <strong>{{ $email }}</strong>. Ele vale por 10 minutos.
+                @if ($method === 'app') Enter the six-digit code from your authenticator app.
+                @else We sent a six-digit code to <strong>{{ $email }}</strong>. It is valid for 10 minutes.
                 @endif
             </p>
             <x-code-input autofocus />

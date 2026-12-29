@@ -30,7 +30,7 @@
         @endif
         @if ($details)
             <input type="text" name="{{ $field('description') }}" value="{{ $row['description'] ?? '' }}" maxlength="300"
-                placeholder="Short description (optional)" aria-label="Descrição da opção {{ $number }}" class="rt-input rt-input-sm" data-option-description>
+                placeholder="Short description (optional)" aria-label="Option description {{ $number }}" class="rt-input rt-input-sm" data-option-description>
         @endif
     </div>
     <div class="rt-option-row-actions">

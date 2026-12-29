@@ -3,7 +3,7 @@
 @section('title', 'Edit job')
 
 @section('header')
-    <x-admin.page-header :title="$accountName" :crumbs="['Sistema' => null, 'Equipe' => route('admin.staff')]">
+    <x-admin.page-header :title="$accountName" :crumbs="['System' => null, 'Staff' => route('admin.staff')]">
         <x-slot:badges><x-badge variant="gold" soft>{{ $member->role->label() }}</x-badge></x-slot:badges>
         <x-slot:meta>
             <x-admin.meta icon="globe">Worlds: {{ $member->worldsLabel() }}</x-admin.meta>
@@ -38,10 +38,10 @@
 
         <x-admin.card title="Remove from the staff" icon="user-minus">
             <form method="POST" action="{{ route('admin.staff.destroy', $member) }}" class="space-y-3"
-                data-confirm="Retirar {{ $accountName }} da equipe? A conta perde o acesso ao painel na hora.">
+                data-confirm="Remove {{ $accountName }} from staff? The account loses panel access immediately.">
                 @csrf
                 @method('DELETE')
-                <p class="text-xs">A conta continua existindo e jogando normalmente; ela só perde o acesso ao painel.</p>
+                <p class="text-xs">The account can continue playing normally and loses access to the staff panel.</p>
                 <x-field name="reason" id="revoke-reason" label="Reason" maxlength="255" mark="optional" hint="Fica no log de auditoria." />
                 <x-button variant="danger" icon="user-minus">Remove from the staff</x-button>
             </form>

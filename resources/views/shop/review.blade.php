@@ -16,12 +16,12 @@
                 @if ($item['coins'])<tr><th>{{ config('ot.shop.coins_name') }}</th><td><span class="inline-flex items-center gap-1"><x-coin /><x-number :value="$item['coins']" /></span></td></tr>@endif
                 @if ($item['days'])<tr><th>VIP Time</th><td>{{ $item['days'] }} days</td></tr>@endif
                 <tr><th>Account</th><td>{{ auth()->user()->name }}</td></tr>
-                <tr><th>Amount</th><td class="text-sm font-bold">{{ \App\Support\Shop::money($item['price']) }}{{ $item['type'] === 'subscription' ? ' / mês' : '' }}</td></tr>
+                <tr><th>Amount</th><td class="text-sm font-bold">{{ \App\Support\Shop::money($item['price']) }}{{ $item['type'] === 'subscription' ? ' / month' : '' }}</td></tr>
             </tbody>
         </x-table>
 
         <x-card class="mb-3 text-[11px] space-y-1">
-            <p>Payment is made on the secure page of <strong>Stripe</strong>. Os dados do pagamento não passam pelo nosso site.</p>
+            <p>Payment is made on the secure page of <strong>Stripe</strong>. Payment details do not pass through our website.</p>
             @if ($item['coins'])<p>Os {{ config('ot.shop.coins_name') }} They enter the account as soon as the payment is confirmed.</p>@endif
             @if ($item['days'])<p>VIP time is credited when payment is confirmed and no account character is online. If you are playing, it enters right after you quit the game.</p>@endif
             @if ($item['type'] === 'subscription')<p>The subscription is charged every month until you cancel on the Subscriptions page. Canceling, the benefits continue until the end of the month already paid.</p>@endif

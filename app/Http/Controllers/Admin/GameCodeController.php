@@ -76,7 +76,7 @@ class GameCodeController extends Controller
         ]);
 
         return redirect()->route('admin.codes')
-            ->with('status', $codes->count() === 1 ? 'Code created.' : "{$codes->count()} códigos criados.")
+            ->with('status', $codes->count() === 1 ? 'Code created.' : "{$codes->count()} codes created.")
             ->with('created_codes', $codes->pluck('code')->all())
             ->with('created_batch', $data['batch']);
     }

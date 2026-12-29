@@ -4,7 +4,7 @@
 
 @section('header')
     <x-admin.page-header title="Pendencies" :crumbs="['Jogadores' => null]"
-        description="What the staff asked for and the player himself solves by the site. To create, open the account chip, Pendências tab." />
+        description="What the staff asked for and the player himself solves by the site. To create, open the account chip, Requirements tab." />
 @endsection
 
 @section('content')
@@ -43,7 +43,7 @@
             @if ($requirements->hasPages())
                 <x-pagination :paginator="$requirements" label="to-dos" class="mb-2" />
             @endif
-            <p class="text-[11px] text-muted">Troca de nome vencida bloqueia o personagem por nome (namelock) até o jogador trocar; cancelar a pendência retira o bloqueio.</p>
+            <p class="text-[11px] text-muted">An expired name-change requirement locks the character until the player changes the name; canceling the requirement removes the lock.</p>
         </x-slot:footer>
     </x-admin.card>
 @endsection

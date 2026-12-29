@@ -4,7 +4,7 @@
 
 @section('header')
     <x-admin.page-header :title="$report->exception ?? 'Report #'.$report->id" :crumbs="['Suporte' => null, 'Erros do client' => route('admin.crash-reports')]"
-        description="Relatório #{{ $report->id }}.">
+        description="Report #{{ $report->id }}.">
         <x-slot:badges>
             <x-badge :variant="$report->full ? 'success' : 'neutral'" soft>{{ $report->full ? 'Complete' : 'Minimum data only' }}</x-badge>
         </x-slot:badges>

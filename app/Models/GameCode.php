@@ -89,7 +89,7 @@ class GameCode extends Model
     {
         $parts = [];
         if ($this->vip_days) {
-            $parts[] = "{$this->vip_days} ".($this->vip_days === 1 ? 'dia' : 'dias').' de VIP';
+            $parts[] = "{$this->vip_days} ".($this->vip_days === 1 ? 'day' : 'days').' of VIP';
         }
         if ($this->coins) {
             $parts[] = number_format($this->coins, 0, ',', '.').' '.config('ot.shop.coins_name');

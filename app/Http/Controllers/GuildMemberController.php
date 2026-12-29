@@ -54,7 +54,7 @@ class GuildMemberController extends Controller
             GuildEvent::record($guild->id, 'rank_changed', $member->name, $rank->name);
         }
 
-        return back()->with('status', "Alterações de {$member->name} salvas.".$this->onlineNotice($member));
+        return back()->with('status', "Changes to {$member->name} saved.".$this->onlineNotice($member));
     }
 
     public function destroy(string $name, int $player): RedirectResponse
@@ -66,7 +66,7 @@ class GuildMemberController extends Controller
         Guilds::db()->table('guild_membership')->where('player_id', $member->id)->where('guild_id', $guild->id)->delete();
         GuildEvent::record($guild->id, 'kicked', $member->name);
 
-        return back()->with('status', "{$member->name} foi expulso da guilda.".$this->onlineNotice($member));
+        return back()->with('status', "{$member->name} was expelled from the guild.".$this->onlineNotice($member));
     }
 
     /** O Canary só lê a guilda no login: avisa quando a mudança fica para o próximo login. */

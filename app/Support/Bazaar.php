@@ -161,7 +161,7 @@ class Bazaar
             $range('Charm Points', 'charm'),
             $range('Boss Points', 'boss'),
             $f['status'] !== null ? ['label' => 'Situation: '.$statusFilters[$f['status']][0], 'params' => ['status']] : null,
-            $f['bought'] ? ['label' => 'Apenas comprados', 'params' => ['bought']] : null,
+            $f['bought'] ? ['label' => 'Purchased only', 'params' => ['bought']] : null,
         ]));
     }
 

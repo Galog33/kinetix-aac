@@ -58,7 +58,7 @@ class AccountFreezeController extends Controller
         $freeze = AccountFreezes::freeze($account, $request->validated(), $request->user());
 
         return redirect()->route('admin.players.show', $account->id)
-            ->with('status', "Conta congelada ({$freeze->levelLabel()}). O jogador foi avisado no ticket #{$freeze->ticket_id}.");
+            ->with('status', "Account frozen ({$freeze->levelLabel()}). The player was notified in ticket #{$freeze->ticket_id}.");
     }
 
     public function lift(Request $request, AccountFreeze $freeze): RedirectResponse

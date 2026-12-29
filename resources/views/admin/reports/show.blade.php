@@ -93,7 +93,7 @@
 
             <x-admin.card title="Encerrar o caso" icon="check-check">
                 <form method="POST" action="{{ route('admin.reports.resolve') }}" class="space-y-3"
-                    data-confirm="Responder e fechar as {{ $tickets->count() }} denúncia(s) de {{ $name }}?">
+                    data-confirm="Reply to and close the {{ $tickets->count() }} report(s) about {{ $name }}?">
                     @csrf
                     <input type="hidden" name="name" value="{{ $name }}">
                     <div class="grid gap-2">

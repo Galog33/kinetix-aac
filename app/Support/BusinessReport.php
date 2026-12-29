@@ -190,7 +190,7 @@ class BusinessReport
             ->sortByDesc('revenue')->take(self::TOP_BUYERS)->values();
         $names = Account::whereIn('id', $top->pluck('account_id'))->pluck('name', 'id');
 
-        return $top->each(fn (object $row) => $row->name = $names[$row->account_id] ?? "Conta {$row->account_id}");
+        return $top->each(fn (object $row) => $row->name = $names[$row->account_id] ?? "Account {$row->account_id}");
     }
 
     /**

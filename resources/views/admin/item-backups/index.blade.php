@@ -50,7 +50,7 @@
                 @if ($days > 0)
                     From time to time, the site copies the items you played. It only saves a new copy when something changed, and erases those that go from {{ $days }} days (the last stays always).
                 @else
-                    As cópias automáticas estão desligadas (OT_ITEM_BACKUP_DAYS=0).
+                    Automatic backups are disabled (OT_ITEM_BACKUP_DAYS=0).
                 @endif
             </p>
         </x-slot:footer>

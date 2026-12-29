@@ -284,13 +284,13 @@ class Shop
         FraudAlert::raise('dispute', 'dispute:'.($dispute['id'] ?? $dispute['charge'] ?? '?'), $order?->account_id, 'danger',
             $order ? "Pagamento do pedido #{$order->id} contestado no banco ({$amount})" : "Disputed payment in Stripe without a request found ( {$amount} )",
             array_filter(['Pedido' => $order ? "#{$order->id} {$order->product_name}" : null, 'Coins do pedido' => $order?->coins,
-                'Motivo dado pelo banco' => $reason, 'Cobrança no Stripe' => $dispute['charge'] ?? null]));
+                'Bank reason' => $reason, 'Stripe charge' => $dispute['charge'] ?? null]));
 
         if ($order && config('ot.fraud.freeze_on_dispute') && ! AccountFreeze::activeFor($order->account_id) && ($account = Account::find($order->account_id))) {
             AccountFreezes::freeze($account, [
                 'level' => 'economy',
-                'reason' => "Contestação de pagamento no Stripe (pedido #{$order->id}, motivo: {$reason})",
-                'player_message' => "Olá! O pagamento do pedido #{$order->id} foi contestado junto ao banco ou à operadora do cartão. "
+                'reason' => "Stripe payment dispute (order #{$order->id}, reason: {$reason})",
+                'player_message' => "Hello! Payment for order #{$order->id} was disputed with the bank or card issuer. "
                     .'While this is being analyzed, your account value actions are blocked. If the contest was a mistake, answer this ticket.',
                 'review_days' => 7,
             ]);

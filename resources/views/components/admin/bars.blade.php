@@ -24,6 +24,6 @@
         @endforeach
     </div>
     @if ($from || $to)
-        <p class="mt-1 flex justify-between text-[10px] text-muted"><span>{{ $from }}</span><span>Máximo: @if ($money){{ App\Support\Shop::money($peak) }}@else<x-number :value="$peak" />@endif</span><span>{{ $to }}</span></p>
+        <p class="mt-1 flex justify-between text-[10px] text-muted"><span>{{ $from }}</span><span>Maximum: @if ($money){{ App\Support\Shop::money($peak) }}@else<x-number :value="$peak" />@endif</span><span>{{ $to }}</span></p>
     @endif
 </div>

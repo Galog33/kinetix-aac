@@ -88,7 +88,7 @@ class TicketController extends Controller
             return $ticket;
         });
 
-        return redirect()->route('account.tickets.show', $ticket)->with('status', "Ticket #{$ticket->id} aberto. A equipe responderá por aqui.");
+        return redirect()->route('account.tickets.show', $ticket)->with('status', "Ticket #{$ticket->id} opened. Staff will reply here.");
     }
 
     /** Mostra um anexo só para o dono do ticket. */

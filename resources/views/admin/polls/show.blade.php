@@ -25,7 +25,7 @@
         <x-slot:meta>
             <x-admin.meta icon="vote"><strong><x-number :value="$total" /></strong> votes</x-admin.meta>
             <x-admin.meta icon="list"><strong>{{ $poll->options->count() }}</strong> options</x-admin.meta>
-            <x-admin.meta icon="list-checks">{{ $poll->typeLabel() }}@if ($poll->type === 'multiple' && $poll->max_choices) (até {{ $poll->max_choices }})@endif</x-admin.meta>
+            <x-admin.meta icon="list-checks">{{ $poll->typeLabel() }}@if ($poll->type === 'multiple' && $poll->max_choices) (up to {{ $poll->max_choices }})@endif</x-admin.meta>
             <x-admin.meta icon="shield">{{ $poll->rules() ? ucfirst(implode(', ', $poll->rules())) : 'Any account votes' }}</x-admin.meta>
             @if ($poll->featured)<x-admin.meta icon="star">Em destaque no site e no client</x-admin.meta>@endif
             @if ($poll->rewardLabel())<x-admin.meta icon="gift">{{ ucfirst($poll->rewardLabel()) }} · <x-number :value="$rewardsPaid" /> Coins paid so far</x-admin.meta>@endif
@@ -57,7 +57,7 @@
                 @if ($poll->type === 'quiz' && $poll->correctOption())
                     <p class="mt-2 text-[11px] text-muted"><strong class="text-success"><x-number :value="$voters ? ($counts[$poll->correctOption()->id] ?? 0) / $voters * 100 : 0" :decimals="1" />%</strong> acertaram.</p>
                 @endif
-                @if ($poll->type === 'multiple')<p class="mt-2 text-[11px] text-muted"><x-number :value="$counts->sum()" /> choices of <x-number :value="$voters" /> contas; as porcentagens são sobre as contas.</p>@endif
+                @if ($poll->type === 'multiple')<p class="mt-2 text-[11px] text-muted"><x-number :value="$counts->sum()" /> choices of <x-number :value="$voters" /> accounts; percentages are based on accounts.</p>@endif
             @endif
             @if ($poll->status() === 'open' && $poll->results_visibility !== 'always')
                 <p class="mt-3 text-[11px] text-muted">On the site, the result only appears {{ $poll->results_visibility === 'after_close' ? 'when the poll is over' : 'for those who have voted or after the poll has finished' }}.</p>
@@ -99,7 +99,7 @@
                 @endif
             </div>
             <x-slot:footer>
-                <form method="POST" action="{{ route('admin.polls.destroy', $poll) }}" data-confirm="Excluir a enquete &quot;{{ $poll->title }}&quot; e todos os {{ $total }} votos? Não dá para desfazer.">
+                <form method="POST" action="{{ route('admin.polls.destroy', $poll) }}" data-confirm="Delete the poll &quot;{{ $poll->title }}&quot; and all {{ $total }} votes? This cannot be undone.">
                     @csrf
                     @method('DELETE')
                     <x-button variant="danger" size="sm" icon="trash-2">Delete poll</x-button>

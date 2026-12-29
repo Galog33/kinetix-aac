@@ -24,10 +24,10 @@
         </x-alert>
     @elseif ($summary['stale'])
         <x-alert type="warning" title="Retratos parados">
-            The last one is from {{ $summary['latest']->taken_at->format('d/m/Y H:i') }}. O agendador do site pode estar desligado; enquanto isso o painel não sabe se o mundo caiu.
+            The last one is from {{ $summary['latest']->taken_at->format('d/m/Y H:i') }}. The website scheduler may be stopped; the panel cannot detect world outages during that time.
         </x-alert>
     @elseif ($summary['downSince'])
-        <x-alert type="error" title="{{ $world->name }} está fora do ar">
+        <x-alert type="error" title="{{ $world->name }} is offline">
             The game door hasn't answered since {{ $summary['downSince']->format('d/m H:i') }} ({{ $duration((int) $summary['downSince']->diffInMinutes(now())) }}).
         </x-alert>
     @endif

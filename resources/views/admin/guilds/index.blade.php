@@ -9,7 +9,7 @@
 
 @section('content')
     @if ($recent->isNotEmpty())
-        <x-admin.card :title="'To review · changed profiles in the last '.App\Support\GuildModeration::REVIEW_DAYS.' dias'" icon="eye" flush>
+        <x-admin.card :title="'To review · changed profiles in the last '.App\Support\GuildModeration::REVIEW_DAYS.' days'" icon="eye" flush>
             <ul class="divide-y divide-line">
                 @foreach ($recent as $guild)
                     <li class="flex items-start gap-3 p-3">

@@ -33,7 +33,7 @@ class GuildLeadershipController extends Controller
             return $fail('Choose a guild\'s vice-leader. Promote the character to vice-leader first if you need to.');
         }
         if (CharacterDeletion::where('player_id', $heir->id)->exists()) {
-            return $fail("{$heir->name} está agendado para exclusão e não pode liderar a guilda.");
+            return $fail("{$heir->name} is scheduled for deletion and cannot lead the guild.");
         }
 
         $oldLeader = Guilds::db()->table('players')->where('id', $guild->ownerid)->value('name');
@@ -41,7 +41,7 @@ class GuildLeadershipController extends Controller
         GuildEvent::record($guild->id, 'leadership', $heir->name, actor: $oldLeader);
         $online = $heir->online || ($members->firstWhere('id', (int) $guild->ownerid)?->online ?? false);
 
-        return redirect()->route('guilds.show', $guild->name)->with('status', "{$heir->name} agora é o líder de {$guild->name}."
+        return redirect()->route('guilds.show', $guild->name)->with('status', "{$heir->name} is now the leader of {$guild->name}."
             .($online ? ' For those who are online, the new rank is valid in the next login.' : ''));
     }
 
@@ -64,6 +64,6 @@ class GuildLeadershipController extends Controller
 
         Guilds::dissolve($guild);
 
-        return redirect()->route('guilds')->with('status', "A guilda {$guild->name} foi dissolvida.");
+        return redirect()->route('guilds')->with('status', "The guild {$guild->name} was dissolved.");
     }
 }

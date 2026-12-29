@@ -6,7 +6,7 @@
 @section('content')
     <x-panel title="Overview of the Worlds" icon="users">
         @if ($world['record'] > 0)
-            <p class="mb-3 text-xs">Recorde Geral: <strong><x-number :value="$world['record']" /> {{ $world['record'] === 1 ? 'jogador' : 'jogadores' }}</strong> online at the same time.</p>
+            <p class="mb-3 text-xs">Overall Record: <strong><x-number :value="$world['record']" /> {{ $world['record'] === 1 ? 'player' : 'players' }}</strong> online at the same time.</p>
         @endif
 
         <x-table scroll>

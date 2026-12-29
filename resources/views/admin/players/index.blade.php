@@ -23,7 +23,7 @@
     <x-admin.card title="Accounts created per day" icon="chart-column">
         <div class="rt-admin-daybars h-20" role="img" aria-label="Accounts created per day in the last 30 days">
             @foreach ($overview['daily'] as $day)
-                <span title="{{ $day['date']->format('d/m') }}: {{ $day['total'] }} {{ $day['total'] === 1 ? 'conta' : 'contas' }}" style="height: {{ max(4, round($day['total'] / $maxDay * 100)) }}%" @class(['is-empty' => $day['total'] === 0])></span>
+                <span title="{{ $day['date']->format('d/m') }}: {{ $day['total'] }} {{ $day['total'] === 1 ? 'account' : 'accounts' }}" style="height: {{ max(4, round($day['total'] / $maxDay * 100)) }}%" @class(['is-empty' => $day['total'] === 0])></span>
             @endforeach
         </div>
         <p class="mt-1 flex justify-between gap-2 text-[10px] text-muted">

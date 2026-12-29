@@ -15,7 +15,7 @@
             <p class="mb-2 text-xs font-semibold">Invitations received</p>
             @forelse ($received as $w)
                 <x-guild-war.invite :war="$w" :opponent="$w->name1">
-                    <form method="POST" action="{{ route('guilds.wars.accept', [$guild->name, $w->id]) }}" data-confirm="Aceitar a guerra contra {{ $w->name1 }}? Ela começa agora e dura {{ $w->duration_days }} dias.">
+                    <form method="POST" action="{{ route('guilds.wars.accept', [$guild->name, $w->id]) }}" data-confirm="Accept the war against {{ $w->name1 }}? It begins now and lasts {{ $w->duration_days }} days.">
                         @csrf
                         <x-button variant="success" size="sm" icon="check">Aceitar</x-button>
                     </form>
@@ -31,7 +31,7 @@
             <p class="mb-2 mt-3 text-xs font-semibold">Invitations sent</p>
             @forelse ($sent as $w)
                 <x-guild-war.invite :war="$w" :opponent="$w->name2">
-                    <form method="POST" action="{{ route('guilds.wars.cancel', [$guild->name, $w->id]) }}" data-confirm="Cancelar o convite de guerra para {{ $w->name2 }}?">
+                    <form method="POST" action="{{ route('guilds.wars.cancel', [$guild->name, $w->id]) }}" data-confirm="Cancel the war invitation to {{ $w->name2 }}?">
                         @csrf
                         <x-button variant="secondary" size="sm" icon="x">Cancel</x-button>
                     </form>
@@ -48,7 +48,7 @@
                         <x-field name="frags" type="number" label="Kills para vencer" :value="old('frags', 100)" :min="$fragsMin" :max="$fragsMax" required hint="Entre {{ $fragsMin }} e {{ $fragsMax }}." />
                         <x-field name="days" type="number" label="Duration (days)" :value="old('days', 30)" :min="$daysMin" :max="$daysMax" required hint="Entre {{ $daysMin }} e {{ $daysMax }}." />
                     </div>
-                    <p class="text-[11px] text-muted">The other guild has {{ $inviteHours }} horas para aceitar. A guerra acaba quando um lado chega ao limite de kills ou quando o prazo termina; no jogo, ela vale para quem entrar depois de começar.</p>
+                    <p class="text-[11px] text-muted">The other guild has {{ $inviteHours }} hours to accept. The war ends when either side reaches the kill limit or the deadline passes; in-game participation starts on the next login.</p>
                     <div class="flex justify-end"><x-button icon="swords">Declare War</x-button></div>
                 </form>
             </x-card>

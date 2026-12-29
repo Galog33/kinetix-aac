@@ -54,7 +54,7 @@
                             <td class="align-top">
                                 <div class="flex gap-1.5">
                                     <x-button variant="secondary" size="sm" icon="pencil" :href="route('admin.ticket-replies', ['edit' => $reply->id])">Edit</x-button>
-                                    <form method="POST" action="{{ route('admin.ticket-replies.destroy', $reply) }}" data-confirm="Excluir a mensagem &quot;{{ $reply->title }}&quot;? As respostas já enviadas não mudam.">
+                                    <form method="POST" action="{{ route('admin.ticket-replies.destroy', $reply) }}" data-confirm="Delete the reply &quot;{{ $reply->title }}&quot;? Previously sent replies are unaffected.">
                                         @csrf @method('DELETE')
                                         <x-button variant="danger" size="sm" icon="trash-2">Delete</x-button>
                                     </form>

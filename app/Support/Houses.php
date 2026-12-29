@@ -170,7 +170,7 @@ class Houses
         $other = self::db()->table('houses')->where('id', '!=', $house->id)
             ->where(fn (Builder $q) => $q->where('owner', $player->id)->orWhere('new_owner', $player->id))->value('name');
         if ($other) {
-            return [null, "{$player->name} já tem (ou vai receber) a casa {$other}."];
+            return [null, "{$player->name} already owns (or will receive) the house {$other}."];
         }
 
         return [$player, null];

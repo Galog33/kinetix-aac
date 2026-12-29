@@ -65,7 +65,7 @@
         <x-admin.card title="Mudar de dono" icon="arrow-right-left">
             @if ((int) $house->new_owner >= 0)
                 <form method="POST" action="{{ route('admin.houses.cancel', $house->id) }}" class="flex flex-wrap items-center justify-between gap-2"
-                    data-confirm="Desmarcar {{ (int) $house->new_owner === 0 ? 'o despejo' : 'transfer' }}? A casa continua como está.">
+                    data-confirm="Cancel {{ (int) $house->new_owner === 0 ? 'the eviction' : 'the transfer' }}? The house remains as it is.">
                     @csrf
                     <p class="text-xs text-muted">You've already got a change scheduled.</p>
                     <x-button variant="secondary" size="sm" icon="undo-2">Desmarcar</x-button>
@@ -73,7 +73,7 @@
             @else
                 <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
                     <form method="POST" action="{{ route('admin.houses.transfer', $house->id) }}" class="space-y-2"
-                        data-confirm="Passar {{ $house->name }} para outro personagem na próxima reinicialização?">
+                        data-confirm="Transfer {{ $house->name }} to another character at the next restart?">
                         @csrf
                         <p class="text-xs font-semibold">Transfer to another character</p>
                         <x-field name="character" label="Character" mark="required" maxlength="30" required placeholder="Exact name" icon="user" />
@@ -82,7 +82,7 @@
                     </form>
                     @if ((int) $house->owner > 0)
                         <form method="POST" action="{{ route('admin.houses.evict', $house->id) }}" class="space-y-2"
-                            data-confirm="Despejar {{ $house->owner_name }} de {{ $house->name }}? A casa fica livre na próxima reinicialização." data-confirm-variant="danger">
+                            data-confirm="Evict {{ $house->owner_name }} from {{ $house->name }}? The house becomes available at the next restart." data-confirm-variant="danger">
                             @csrf
                             <p class="text-xs font-semibold">Despejar o dono</p>
                             <x-field name="reason" id="evict-reason" label="Reason" mark="required" minlength="5" maxlength="255" required placeholder="E.g. House used to cheat other players" />
