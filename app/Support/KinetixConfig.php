@@ -5,7 +5,7 @@ namespace App\Support;
 /**
  * O que o jogador pode saber do config.toml de um mundo do Kinetix (`World::$kinetixConfig`): tipo de PvP e rates.
  *
- * O arquivo também guarda a senha do banco. Por isso só as seções [world] e [rates] são lidas, e delas só estes campos.
+ * O arquivo também guarda a senha do banco. Por isso só as seções [world], [rates] e [data] são lidas, e delas só estes campos.
  * O que falta no arquivo tem o mesmo padrão do servidor (crates/kinetix-server/src/config.rs).
  */
 class KinetixConfig
@@ -66,6 +66,42 @@ class KinetixConfig
         ];
     }
 
+    /** Hora do server save (HH:MM), ou null se o mundo não for do Kinetix ou o arquivo não puder ser lido. */
+    public static function saveTime(World $world): ?string
+    {
+        return preg_match('/^\h*globalServerSaveTime\h*=\h*["\'](\d{1,2}:\d{2})/m', self::dataFile($world, 'settings.toml'), $m) ? $m[1] : null;
+    }
+
+    /**
+     * Minutos de descanso que devolvem um de stamina: até 39 horas e acima disso. Null se não devolver ou não for conhecido.
+     *
+     * @return ?array{common: int, bonus: int}
+     */
+    public static function restingStamina(World $world): ?array
+    {
+        $file = self::dataFile($world, 'systems/daily-reward/daily-reward.toml');
+        $common = (int) self::number($file, 'stamina_minutes');
+        $bonus = (int) self::number($file, 'bonus_stamina_minutes');
+
+        return $common > 0 && $bonus > 0 ? ['common' => $common, 'bonus' => $bonus] : null;
+    }
+
+    /** Texto de um arquivo da pasta de dados do mundo ([data] folder, relativa ao config.toml), ou vazio. */
+    private static function dataFile(World $world, string $name): string
+    {
+        $sections = self::sections($world);
+        if (! isset($sections['world'])) {
+            return '';
+        }
+        $folder = preg_match('/^\h*folder\h*=\h*["\']([^"\']+)["\']/m', $sections['data'] ?? '', $m) ? $m[1] : 'data';
+        if (! preg_match('#^([A-Za-z]:)?[/\\\\]#', $folder)) {
+            $folder = dirname((string) $world->kinetixConfig).'/'.$folder;
+        }
+        $path = $folder.'/'.$name;
+
+        return is_file($path) && is_readable($path) ? (string) file_get_contents($path) : '';
+    }
+
     /** @return array<int, array{from: int, to: ?int, multiplier: float}> */
     private static function stages(string $rates): array
     {
@@ -96,7 +132,7 @@ class KinetixConfig
         return preg_match('/'.$start.$key.'\h*=\h*'.self::NUMBER.'/m', $text, $m) ? (float) str_replace('_', '', $m[1]) : null;
     }
 
-    /** @return array<string, string> texto de [world] e [rates], sem comentários */
+    /** @return array<string, string> texto de [world], [rates] e [data], sem comentários */
     private static function sections(World $world): array
     {
         $path = $world->kinetixConfig;
@@ -109,7 +145,7 @@ class KinetixConfig
         foreach (preg_split('/\R/', (string) file_get_contents($path)) as $line) {
             $line = preg_replace('/#.*$/', '', $line);
             if (preg_match('/^\h*\[+\h*([A-Za-z0-9_.-]+)\h*\]+\h*$/', $line, $m)) {
-                $current = in_array($m[1], ['world', 'rates'], true) ? $m[1] : null;
+                $current = in_array($m[1], ['world', 'rates', 'data'], true) ? $m[1] : null;
                 if ($current !== null) {
                     $found[$current] ??= '';
                 }

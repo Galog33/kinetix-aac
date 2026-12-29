@@ -6,6 +6,7 @@ use App\Support\CanaryWorld;
 use App\Support\KinetixConfig;
 use App\Support\Worlds;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\File;
 use Tests\TestCase;
 
 /** PvP e rates da página do mundo, lidos do config.toml de cada mundo do Kinetix. */
@@ -102,6 +103,39 @@ class WorldRatesKinetixTest extends TestCase
         $this->get('/serverinfo')->assertOk()
             ->assertSeeInOrder(['Auroria', 'Optional PvP', '3x', 'Belaria', 'Hardcore PvP', '5x', 'Celesta', 'Rates não disponíveis'])
             ->assertSee(route('worlds.show', 'Belaria'))
-            ->assertDontSee('Rates do Servidor')->assertDontSee('em zona de proteção')->assertDontSee('Comandos de Casa');
+            ->assertDontSee('Rates do Servidor')->assertDontSee('em zona de proteção')->assertDontSee('level 100')
+            // Estes mundos não têm pasta de dados.
+            ->assertDontSee('Server save')->assertDontSee('Em área de descanso')
+            ->assertSee('Comandos de Casa')->assertSee('A cada 30 dias')->assertSee('42:00 ~ 39:01');
+    }
+
+    public function test_server_info_has_frags_only_where_the_world_marks_who_kills(): void
+    {
+        foreach (['open' => true, 'retro-open' => true, 'optional' => false, 'hardcore' => false, 'retro-hardcore' => false] as $type => $marks) {
+            config(['ot.worlds.kinetix_config' => $this->toml("[world]\npvp = \"{$type}\"\n")]);
+            $page = $this->get('/serverinfo')->assertOk();
+            $marks ? $page->assertSee('Red Skull') : $page->assertDontSee('Red Skull');
+        }
+    }
+
+    public function test_server_info_reads_the_data_folder_of_the_world(): void
+    {
+        $folder = sys_get_temp_dir().DIRECTORY_SEPARATOR.uniqid('kinetix-data');
+        File::ensureDirectoryExists($folder.'/systems/daily-reward');
+        file_put_contents($folder.'/settings.toml', "# globalServerSaveTime = \"01:00:00\"\nglobalServerSaveTime = \"05:30:00\"\n");
+        file_put_contents($folder.'/systems/daily-reward/daily-reward.toml', "[resting]\nstamina_minutes = 4\nbonus_stamina_minutes = 8\n");
+        $absolute = $this->toml("[world]\n[data]\nfolder = \"".str_replace('\\', '/', $folder)."\"\n");
+        $relative = $this->toml("[world]\n[data]\nfolder = \"".basename($folder)."\"\n");
+
+        try {
+            foreach ([$absolute, $relative] as $path) {
+                config(['ot.worlds.kinetix_config' => $path]);
+                $this->get('/serverinfo')->assertOk()
+                    ->assertSee('05:30')->assertDontSee('01:00')->assertSee('Red Skull')
+                    ->assertSeeInOrder(['Em área de descanso', 'A cada 4 min', 'A cada 8 min']);
+            }
+        } finally {
+            File::deleteDirectory($folder);
+        }
     }
 }

@@ -60,30 +60,14 @@
                 <p class="mt-2 text-[11px]"><strong>Nota:</strong> se você ficar offline por mais de {{ $house['inactivity'] }} dias, perderá sua casa.</p>
             @endif
             <p class="mt-3 mb-1 text-xs font-semibold">Comandos de Casa</p>
-            <x-table>
-                <thead><tr><th>Comando</th><th>Descrição</th></tr></thead>
-                <tbody>
-                    <tr><td class="font-mono"><x-copy value='aleta sio' label="Copiar comando" /></td><td>Abre a lista de convidados da casa</td></tr>
-                    <tr><td class="font-mono"><x-copy value='aleta som' label="Copiar comando" /></td><td>Abre a lista de sub-donos da casa</td></tr>
-                    <tr><td class="font-mono"><x-copy value='aleta grav' label="Copiar comando" /></td><td>Abre a lista de quem pode abrir a porta em frente</td></tr>
-                    <tr><td class="font-mono"><x-copy value='alana sio "nome"' label="Copiar comando" /></td><td>Expulsa um jogador da casa</td></tr>
-                    <tr><td class="font-mono"><x-copy value='alana sio' label="Copiar comando" /></td><td>Sai da casa</td></tr>
-                </tbody>
-            </x-table>
+            <x-world.house-commands />
         </x-panel>
     @endif
 
     @if ($stamina['enabled'])
         <x-panel title="Stamina" icon="hourglass">
             <p class="mb-1 text-xs font-semibold">Efeitos de Stamina</p>
-            <x-table>
-                <thead><tr><th>Faixa de Stamina</th><th>Efeito</th></tr></thead>
-                <tbody>
-                    <tr><td>42:00 ~ 39:01</td><td>EXP bônus (+50%, só Conta VIP)</td></tr>
-                    <tr><td>39:00 ~ 14:01</td><td>EXP normal</td></tr>
-                    <tr><td>14:00 ~ 00:00</td><td>EXP reduzida (-50%)</td></tr>
-                </tbody>
-            </x-table>
+            <x-world.stamina-effects />
             <p class="mt-3 mb-1 text-xs font-semibold">Regeneração</p>
             <x-table>
                 <thead><tr><th>Condição</th><th>Regeneração</th></tr></thead>

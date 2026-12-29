@@ -18,11 +18,17 @@ class InfoPageController extends Controller
         // O resto da página vem do config.lua do Canary, que não vale para os mundos do Kinetix.
         $worlds = Worlds::all();
         if ($worlds->contains(fn (World $world) => $world->kinetixConfig !== null)) {
-            return view('pages.serverinfo-worlds', ['worlds' => $worlds->map(fn (World $world) => [
-                'name' => $world->name,
-                'pvp' => CanaryWorld::pvpTypeName($world),
-                'rates' => KinetixConfig::rates($world),
-            ])]);
+            return view('pages.serverinfo-worlds', [
+                'worlds' => $worlds->map(fn (World $world) => [
+                    'name' => $world->name,
+                    'pvp' => CanaryWorld::pvpTypeName($world),
+                    'rates' => KinetixConfig::rates($world),
+                    'saveTime' => KinetixConfig::saveTime($world),
+                ]),
+                'resting' => KinetixConfig::restingStamina(Worlds::default()),
+                // Open PvP e Retro Open PvP: os outros tipos não marcam quem mata.
+                'skulls' => $worlds->contains(fn (World $world) => in_array(CanaryWorld::pvpType($world), [0, 3], true)),
+            ]);
         }
 
         $c = ServerInfo::config();
