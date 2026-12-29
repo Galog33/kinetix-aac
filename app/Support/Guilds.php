@@ -14,7 +14,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
-/** Consultas e regras de guilda sobre as tabelas do Canary. */
+/** Consultas e regras de guilda. O que só lê serve aos dois servidores (GuildTables); o que muda é só do Canary. */
 class Guilds
 {
     public const NAME_MIN = 3;
@@ -41,25 +41,26 @@ class Guilds
 
     public static function findByName(string $name): ?object
     {
-        return static::db()->table('guilds')->whereRaw('LOWER(name) = ?', [mb_strtolower($name)])->first();
+        return GuildTables::from('guilds')->whereRaw('LOWER(name) = ?', [mb_strtolower($name)])->first();
     }
 
     /** Membros com rank, ordenados do maior rank para o menor. */
     public static function members(int $guildId): Collection
     {
-        $rows = static::db()->table('guild_membership')
+        $own = GuildTables::isReadOnly();
+        $rows = GuildTables::from('guild_membership')
             ->tap(fn ($q) => GameWorld::joinCharacters($q, 'guild_membership.player_id'))
-            ->join('guild_ranks', 'guild_ranks.id', '=', 'guild_membership.rank_id')
+            ->tap(fn ($q) => GuildTables::join($q, 'guild_ranks', 'guild_ranks.id', 'guild_membership.rank_id'))
             ->where('guild_membership.guild_id', $guildId)
             ->where('players.deletion', 0)
-            ->orderByDesc('guild_ranks.level')->orderBy('guild_ranks.id')->orderBy('players.name')
+            ->orderByDesc('guild_ranks.level')->when($own, fn ($q) => $q->orderBy('guild_ranks.place'))->orderBy('guild_ranks.id')->orderBy('players.name')
             ->get(['players.id', 'players.name', 'players.level', 'players.vocation', 'players.account_id',
-                'guild_membership.rank_id', 'guild_ranks.name as rank', 'guild_ranks.level as rank_level', 'guild_membership.nick']);
+                'guild_membership.rank_id', 'guild_ranks.name as rank', 'guild_ranks.level as rank_level', 'guild_membership.nick', ...($own ? ['guild_membership.joined_at'] : [])]);
         $online = PlayerOnline::whereIn('player_id', $rows->pluck('id'))->pluck('player_id')->all();
-        $joins = GuildMemberJoin::where('guild_id', $guildId)->whereIn('player_id', $rows->pluck('id'))->pluck('joined_at', 'player_id');
+        $joins = $own ? [] : GuildMemberJoin::where('guild_id', $guildId)->whereIn('player_id', $rows->pluck('id'))->pluck('joined_at', 'player_id');
 
         return $rows->each(function ($m) use ($online, $joins) {
-            $m->joined_at = $joins[$m->id] ?? null;
+            $m->joined_at = isset($m->joined_at) ? (int) $m->joined_at : ($joins[$m->id] ?? null);
             $m->rank_id = (int) $m->rank_id;
             $m->rank_level = (int) $m->rank_level;
             $m->online = in_array($m->id, $online, true);
@@ -93,9 +94,9 @@ class Guilds
     /** Maior nível de rank que algum personagem da conta tem na guilda (0 = nenhum). */
     public static function accountRankLevel(int $guildId, int $accountId): int
     {
-        return (int) static::db()->table('guild_membership')
+        return (int) GuildTables::from('guild_membership')
             ->tap(fn ($q) => GameWorld::joinCharacters($q, 'guild_membership.player_id'))
-            ->join('guild_ranks', 'guild_ranks.id', '=', 'guild_membership.rank_id')
+            ->tap(fn ($q) => GuildTables::join($q, 'guild_ranks', 'guild_ranks.id', 'guild_membership.rank_id'))
             ->where('guild_membership.guild_id', $guildId)->where('players.account_id', $accountId)
             ->max('guild_ranks.level');
     }
@@ -123,12 +124,13 @@ class Guilds
     /**
      * Nome da guilda que algum destes personagens lidera, ou null.
      * `guilds.ownerid` apaga a guilda em cascata quando o personagem é excluído, então o líder não pode ser excluído.
+     * No Kinetix pode: como no oficial, os vice-líderes elegem outro.
      *
      * @param  iterable<int>  $playerIds
      */
     public static function ledBy(iterable $playerIds): ?string
     {
-        return static::db()->table('guilds')->whereIn('ownerid', collect($playerIds)->all())->value('name');
+        return GuildTables::isReadOnly() ? null : static::db()->table('guilds')->whereIn('ownerid', collect($playerIds)->all())->value('name');
     }
 
     /**
@@ -143,6 +145,24 @@ class Guilds
             ->map(fn ($id) => (int) $id)->all();
 
         return $characters->reject(fn ($c) => in_array((int) $c->id, $blocked, true))->values();
+    }
+
+    /** Nome da guildhall da guilda, ou null. */
+    public static function hall(int $guildId): ?string
+    {
+        return static::hallOf($guildId)?->name;
+    }
+
+    /** Guildhall da guilda (id e name), ou null. */
+    public static function hallOf(int $guildId): ?object
+    {
+        if (! GuildTables::isReadOnly()) {
+            return static::db()->table('houses')->where('guildid', $guildId)->first(['id', 'name']);
+        }
+        $id = static::db()->table(GameWorld::database().'.houses')->where('guild_id', $guildId)->orderBy('id')->value('id');
+        $name = $id === null ? null : (KinetixHouses::plans()[(int) $id]['name'] ?? null);
+
+        return $name === null ? null : (object) ['id' => (int) $id, 'name' => $name];
     }
 
     /** A guilda aceita candidaturas novas? (padrão: sim, enquanto a liderança não fechar) */
@@ -293,7 +313,7 @@ class Guilds
      */
     public static function invites(int $guildId): Collection
     {
-        return static::db()->table('guild_invites')
+        return GuildTables::from('guild_invites')
             ->tap(fn ($q) => GameWorld::joinCharacters($q, 'guild_invites.player_id'))
             ->where('guild_invites.guild_id', $guildId)->where('players.deletion', 0)
             ->orderBy('guild_invites.date')->orderBy('players.name')
@@ -308,9 +328,9 @@ class Guilds
      */
     public static function invitesForAccount(int $accountId): Collection
     {
-        return static::db()->table('guild_invites')
+        return GuildTables::from('guild_invites')
             ->tap(fn ($q) => GameWorld::joinCharacters($q, 'guild_invites.player_id'))
-            ->join('guilds', 'guilds.id', '=', 'guild_invites.guild_id')
+            ->tap(fn ($q) => GuildTables::join($q, 'guilds', 'guilds.id', 'guild_invites.guild_id'))
             ->where('players.account_id', $accountId)->where('players.deletion', 0)
             ->orderByDesc('guild_invites.date')
             ->get(['players.id as player_id', 'players.name as player_name', 'guilds.name as guild_name', 'guild_invites.date'])

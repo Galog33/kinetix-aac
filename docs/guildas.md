@@ -6,6 +6,30 @@ Base to build the complete guild system for the site. Combines three sources:
 2. how the **server (Canary, `meu-server/canary/canary-main`)** reads and writes guilds — this becomes a mandatory rule, because the site and the game use the same database;
 3. how **Official Tibia / RubinOT** works (reference for screens), adapted for our server.
 
+> **Kinetix world (2026-12-29):** there the guild is founded and managed **in the game**, in the client's guild window, and
+> the website only shows it. The sections below apply to Canary worlds. See section 0.
+
+---
+
+## 0. Kinetix worlds: read-only
+
+The server keeps guilds in memory while it is running. If the website wrote to the database, the game would not see the
+change and could overwrite it.
+
+| Piece | Role |
+|---|---|
+| `App\Support\GuildTables` | `isReadOnly()` tells whether the world is a Kinetix one; `from()`, `join()` and `log()` return the Kinetix tables with Canary column names, so the pages use a single query |
+| `App\Support\GuildEmblem` | Draws the emblem made in the game: pattern, two colors and symbol (`public/images/guild/symbols.png`, 32 symbols of 32x32) |
+| `App\Support\GuildLogEntry` | Text and icon for each of the 36 guild log types |
+| `EnsureGuildsOnSite` (middleware) | On every route that changes a guild, staff ones included: on Kinetix it redirects back with a notice |
+| `GuildPolicy` | On Kinetix nobody can edit; the log stays members-only |
+| `x-guild.in-game`, `x-guild-war.fees`, `x-guild.logo :emblem` | Notice, war fees and emblem (examples in `/dev/ui`) |
+
+- **Shows:** list, search, emblem, description, members, invitees, guild hall, wars (active, declared, history, fees and
+  prize), 30-day log (members) and the invitations in My Account.
+- **Staff:** sees the guild in the panel, but cannot clear texts, rename or disband.
+- **Tests:** `tests/Feature/GuildKinetixTest.php`.
+
 ---
 
 ## 1. What already exists on the site

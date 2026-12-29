@@ -5,6 +5,7 @@
 @section('content')
     <x-panel title="{{ __('Guildas') }}" icon="shield">
         <x-status />
+        @if ($readOnly)<x-guild.in-game class="mb-3" />@endif
         <form method="GET" action="{{ route('guilds') }}" class="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-3 items-end">
             <div>
                 <label class="block text-xs text-muted mb-1">{{ __('Mundo') }}</label>
@@ -20,7 +21,7 @@
 
     <x-panel :title="$search !== '' ? __('Resultado da busca') : __('Guildas Ativas em :world', ['world' => $gameWorld->name])" icon="users">
         <x-slot:actions>
-            @auth<x-button variant="success" size="sm" :href="route('guilds.create')">{{ __('Criar Guilda') }}</x-button>@endauth
+            @if (! $readOnly && auth()->check())<x-button variant="success" size="sm" :href="route('guilds.create')">{{ __('Criar Guilda') }}</x-button>@endif
         </x-slot:actions>
 
         @if ($guilds->isEmpty())
@@ -31,9 +32,12 @@
                     <tbody>
                         @foreach ($guilds as $i => $g)
                             <tr>
-                                <td class="py-2 px-3 align-top"><a href="{{ route('guilds.show', $g->name) }}" class="inline-flex"><x-guild.logo :name="$g->name" :src="$g->logo" /></a></td>
+                                <td class="py-2 px-3 align-top"><a href="{{ route('guilds.show', $g->name) }}" class="inline-flex"><x-guild.logo :name="$g->name" :src="$g->logo" :emblem="$g->emblem ?? 0" /></a></td>
                                 <td class="py-2 px-3 align-top">
-                                    <div class="font-bold text-sm">{{ $g->name }}</div>
+                                    <div class="flex flex-wrap items-center gap-1.5 text-sm font-bold">{{ $g->name }}
+                                        @if ($readOnly && ! $g->is_active)<x-badge variant="warning" soft icon="hourglass">{{ __('Em formação') }}</x-badge>@endif
+                                        @if ($readOnly && $g->applications_open)<x-badge variant="success" soft icon="door-open">{{ __('Aceitando candidaturas') }}</x-badge>@endif
+                                    </div>
                                     <div class="text-muted line-clamp-3 break-words">{{ $g->summary !== '' ? $g->summary : '-' }}</div>
                                     <div class="mt-0.5 text-[10px] text-muted">{{ $g->members }} {{ $g->members == 1 ? __('membro') : __('membros') }}</div>
                                 </td>

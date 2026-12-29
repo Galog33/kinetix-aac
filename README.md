@@ -153,7 +153,7 @@ The entire interface is built with Blade components in `resources/views/componen
 | `x-table` | Table: list with header or `variant="info"` (label → value) |
 | `x-coin` | Server Coin Icon (default: transferable; `:transferable="false"` for non-transferable; `size` in multiples of 12) |
 | `x-pagination` | Numbered Pagination |
-| `x-news.article`, `x-shop.steps`, `x-shop.not-configured`, `x-guild.logo`, `x-guild-war.card`, `x-ticket.status`, `x-account.profile-form` | Domain Components (previously partials `_*.blade.php`) |
+| `x-news.article`, `x-shop.steps`, `x-shop.not-configured`, `x-guild.logo`, `x-guild.in-game`, `x-guild-war.card`, `x-guild-war.fees`, `x-ticket.status`, `x-account.profile-form` | Domain Components (previously partials `_*.blade.php`) |
 | `x-icon` | [Lucide](https://lucide.dev/icons) icons via Blade Icons (`<x-icon name="crown" />`); brand logos in `resources/svg/brands` |
 
 With `APP_ENV=local`, the catalog of all components is located in **`/dev/ui`**.

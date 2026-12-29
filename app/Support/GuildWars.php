@@ -10,7 +10,8 @@ use Illuminate\Support\Collection;
  * Guerras de guilda (guild_wars / guildwar_kills do Canary). Regras em docs/guildas.md, seção 3.7.
  *
  * O site cria o convite e responde a ele; quem encerra é o jogo (limite de frags no death.lua,
- * fim do tempo no globalevent UpdateGuildWarStatus). A rendição é feita pelo site.
+ * fim do tempo no globalevent UpdateGuildWarStatus). A rendição é feita pelo site. Num mundo do Kinetix tudo
+ * acontece no jogo, que guarda também o desfecho, as taxas e o prêmio.
  */
 class GuildWars
 {
@@ -23,6 +24,17 @@ class GuildWars
     public const CANCELLED = 3;
 
     public const ENDED = 4;
+
+    /** Como a guerra terminou, nos números do Kinetix (guild_wars.outcome). */
+    public const OUTCOME_LIMIT = 1;
+
+    public const OUTCOME_TIME = 2;
+
+    public const OUTCOME_SURRENDER = 3;
+
+    public const OUTCOME_DISBANDED = 4;
+
+    public const OUTCOME_REFUSED = 5;
 
     public const FRAGS_MIN = 10;
 
@@ -42,9 +54,8 @@ class GuildWars
      */
     public static function list(callable $filter): Collection
     {
-        $db = Guilds::db();
-        $rows = $filter($db->table('guild_wars'))->orderByDesc('started')->orderByDesc('id')->get();
-        $counts = $db->table('guildwar_kills')->whereIn('warid', $rows->pluck('id'))
+        $rows = $filter(GuildTables::from('guild_wars'))->orderByDesc('started')->orderByDesc('id')->get();
+        $counts = GuildTables::from('guildwar_kills')->whereIn('warid', $rows->pluck('id'))
             ->selectRaw('warid, killerguild, count(*) as total')->groupBy('warid', 'killerguild')->get()
             ->groupBy('warid');
 
@@ -57,12 +68,22 @@ class GuildWars
             $w->kills2 = (int) ($byGuild[$w->guild2] ?? 0);
             $w->start = Carbon::createFromTimestamp($w->started)->setTimezone(config('app.timezone'))->locale('pt_BR');
             $w->end = $w->ended ? Carbon::createFromTimestamp($w->ended)->setTimezone(config('app.timezone'))->locale('pt_BR') : null;
-            $w->expires = $w->status === self::INVITE ? $w->start->copy()->addHours(self::INVITE_HOURS) : null;
+            $w->expires = $w->status === self::INVITE && ! isset($w->accepted) ? $w->start->copy()->addHours(self::INVITE_HOURS) : null;
             $w->expired = $w->expires?->isPast() ?? false;
             $w->surrendered = null;
+            $w->disbanded = null;
+            $w->prize = (int) ($w->prize ?? 0);
             $w->winner = null;
             $w->byLimit = false;
-            if ($w->status === self::ENDED) {
+            if ($w->status === self::ENDED && isset($w->outcome)) {
+                $w->byLimit = (int) $w->outcome === self::OUTCOME_LIMIT;
+                $w->winner = match ((int) $w->winner_id) {
+                    $w->guild1 => $w->name1, $w->guild2 => $w->name2, default => null
+                };
+                $loser = $w->winner === null ? null : ($w->winner === $w->name1 ? $w->name2 : $w->name1);
+                $w->surrendered = (int) $w->outcome === self::OUTCOME_SURRENDER ? $loser : null;
+                $w->disbanded = (int) $w->outcome === self::OUTCOME_DISBANDED ? $loser : null;
+            } elseif ($w->status === self::ENDED) {
                 $surrender = (int) ($w->surrender_guild ?? 0);
                 if ($surrender) {
                     $w->surrendered = $surrender === $w->guild1 ? $w->name1 : $w->name2;

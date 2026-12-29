@@ -11,6 +11,7 @@ use App\Policies\GuildPolicy;
 use App\Support\GameWorld;
 use App\Support\GuildLogo;
 use App\Support\Guilds;
+use App\Support\GuildTables;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
@@ -20,50 +21,56 @@ class GuildController extends Controller
     public function index(Request $request)
     {
         $search = trim(mb_substr((string) $request->query('name', ''), 0, 30));
-        $guilds = Guilds::db()->table('guilds')
+        $readOnly = GuildTables::isReadOnly();
+        $guilds = GuildTables::from('guilds')
             ->when($search !== '', fn ($q) => $q->where('name', 'like', '%'.str_replace(['%', '_'], ['\%', '\_'], $search).'%'))
             ->orderBy('name')
-            ->select('id', 'name', 'motd', 'level')
-            ->selectSub(fn ($q) => $q->from('guild_membership')->whereColumn('guild_membership.guild_id', 'guilds.id')->selectRaw('count(*)'), 'members')
+            ->select(['id', 'name', ...($readOnly ? ['description', 'emblem', 'is_active', 'applications_open'] : ['motd', 'level'])])
+            ->selectSub(GuildTables::countMembers('guild_id', 'guilds.id'), 'members')
             ->paginate(15)->withQueryString();
 
         // Resumo da lista: a descrição (ou o MOTD, se não houver) e o logo enviado pela guilda.
-        $profiles = GuildProfile::whereIn('guild_id', $guilds->pluck('id'))->get()->keyBy('guild_id');
-        $guilds->getCollection()->each(function ($g) use ($profiles) {
+        $profiles = $readOnly ? collect() : GuildProfile::whereIn('guild_id', $guilds->pluck('id'))->get()->keyBy('guild_id');
+        $guilds->getCollection()->each(function ($g) use ($profiles, $readOnly) {
             $profile = $profiles[$g->id] ?? null;
-            $g->summary = $profile?->description ?: trim((string) $g->motd);
+            // A mensagem do jogo é só dos membros: no Kinetix, que tem descrição própria, ela não aparece aqui.
+            $g->summary = $readOnly ? trim((string) $g->description) : ($profile?->description ?: trim((string) $g->motd));
             $g->logo = $profile?->logoUrl($g->name);
         });
 
-        return view('guilds.index', compact('guilds', 'search'));
+        return view('guilds.index', compact('guilds', 'search', 'readOnly'));
     }
 
     public function show(Request $request, string $name)
     {
         $guild = Guilds::findByName($name) ?? abort(404);
         $members = Guilds::members($guild->id);
-        $db = Guilds::db();
+        $readOnly = GuildTables::isReadOnly();
 
         $accountId = $request->user()?->id;
-        $profile = GuildProfile::where('guild_id', $guild->id)->first();
+        $profile = $readOnly ? null : GuildProfile::where('guild_id', $guild->id)->first();
+        $isMember = Gate::allows('guild.events', $guild);
 
         return view('guilds.show', [
             'guild' => $guild,
             'members' => $members,
             'founded' => Carbon::createFromTimestamp($guild->creationdata)->locale('pt_BR')->translatedFormat('j \d\e M. \d\e Y'),
-            'hall' => $db->table('houses')->where('guildid', $guild->id)->value('name'),
+            'hall' => Guilds::hall((int) $guild->id),
             'leader' => $members->firstWhere('id', $guild->ownerid),
+            'readOnly' => $readOnly,
+            // No Kinetix a mensagem é a que os membros leem no canal da guilda.
+            'motd' => $readOnly && ! $isMember ? '' : trim((string) $guild->motd),
             'canManage' => Gate::allows('guild.members', $guild),
-            'canViewEvents' => Gate::allows('guild.events', $guild),
+            'canViewEvents' => $isMember,
             'canInvite' => Gate::allows('guild.invite', $guild),
-            'description' => $profile?->description,
+            'description' => $readOnly ? $guild->description : $profile?->description,
             'logo' => $profile?->logoUrl($guild->name),
             'invites' => Guilds::invites($guild->id),
             'accountId' => $accountId,
             // Personagens da conta nesta guilda: mudam o próprio título e saem (menos o líder, que passa a liderança ou dissolve).
-            'ownMembers' => $accountId ? $members->where('account_id', $accountId)->values() : collect(),
+            'ownMembers' => $accountId && ! $readOnly ? $members->where('account_id', $accountId)->values() : collect(),
             'nickMax' => Guilds::NICK_MAX,
-            'activeWars' => $db->table('guild_wars')->where('status', 1)->where(fn ($q) => $q->where('guild1', $guild->id)->orWhere('guild2', $guild->id))->count(),
+            'activeWars' => GuildTables::from('guild_wars')->where('status', 1)->where(fn ($q) => $q->where('guild1', $guild->id)->orWhere('guild2', $guild->id))->count(),
         ]);
     }
 

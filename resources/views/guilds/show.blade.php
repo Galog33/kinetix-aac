@@ -10,17 +10,26 @@
         <div class="mb-3 flex flex-wrap gap-2">
             <x-back-link :href="route('guilds')">{{ __('Voltar para Guildas') }}</x-back-link>
             <x-button variant="secondary" size="sm" icon="swords" :href="route('guilds.wars', $guild->name)">{{ __('Guerras') }}{{ $activeWars ? " ({$activeWars})" : '' }}</x-button>
-            @auth<x-button variant="secondary" size="sm" icon="user-plus" :href="route('guilds.applications', $guild->name)">{{ __('Candidaturas') }}</x-button>@endauth
+            @if (! $readOnly && auth()->check())<x-button variant="secondary" size="sm" icon="user-plus" :href="route('guilds.applications', $guild->name)">{{ __('Candidaturas') }}</x-button>@endif
             @if ($canViewEvents)<x-button variant="secondary" size="sm" icon="scroll-text" :href="route('guilds.events', $guild->name)">{{ __('Registro') }}</x-button>@endif
             @if ($canManage)<x-button size="sm" icon="settings" :href="route('guilds.manage', $guild->name)">{{ __('Gerenciar') }}</x-button>@endif
         </div>
 
+        @if ($readOnly)
+            @if (! $leader)
+                <x-alert type="warning" class="mb-3">{{ __('A guilda está sem líder. Os vice-líderes estão elegendo um deles.') }} @if ($guild->ends_at){{ __('Prazo:') }} <x-date :value="(int) $guild->ends_at" />.@endif</x-alert>
+            @elseif ($guild->ends_at)
+                <x-alert type="warning" class="mb-3">{{ $guild->is_active ? __('Falta líder ou vice-líder com Premium. Se ninguém for posto no lugar, a guilda acaba em') : __('Guilda em formação: ela ainda junta os vice-líderes. Se não conseguir, acaba em') }} <x-date :value="(int) $guild->ends_at" />.</x-alert>
+            @endif
+        @endif
+
         <div class="flex flex-col sm:flex-row gap-4">
-            <x-guild.logo :name="$guild->name" :src="$logo" size="gd-logo-lg" />
+            <x-guild.logo :name="$guild->name" :src="$logo" :emblem="$guild->emblem ?? 0" size="gd-logo-lg" />
             <div class="min-w-0 flex-1">
                 <h3 class="text-base font-bold">{{ $guild->name }}</h3>
                 <p class="text-[11px] text-muted">{{ __('Mundo:') }} {{ $gameWorld->name }} | {{ __('Fundada em:') }} {{ $founded }}</p>
-                @if (trim($guild->motd) !== '')<p class="mt-2 text-xs italic">"{{ $guild->motd }}"</p>@endif
+                @if ($readOnly && $guild->applications_open)<p class="mt-1"><x-badge variant="success" soft icon="door-open">{{ __('Aceitando candidaturas') }}</x-badge></p>@endif
+                @if ($motd !== '')<p class="mt-2 text-xs italic">"{{ $motd }}"</p>@endif
             </div>
         </div>
 
@@ -36,6 +45,7 @@
                 <p class="whitespace-pre-line break-words text-xs">{{ $description }}</p>
             </x-card>
         @endif
+        @if ($readOnly)<x-guild.in-game class="mt-3" />@endif
     </x-panel>
 
     <x-panel :title="__('Membros da Guilda (:count)', ['count' => $members->count()])" icon="users" class="gd-members">
@@ -102,13 +112,13 @@
                 <x-empty compact>{{ __('Nenhum convite pendente.') }}</x-empty>
             @else
                 <x-table>
-                    <thead><tr><th>{{ __('Personagem') }}</th><th>{{ __('Convidado em') }}</th><th class="text-right">{{ __('Ações') }}</th></tr></thead>
+                    <thead><tr><th>{{ __('Personagem') }}</th><th>{{ __('Convidado em') }}</th>@unless ($readOnly)<th class="text-right">{{ __('Ações') }}</th>@endunless</tr></thead>
                     <tbody>
                         @foreach ($invites as $invite)
                             <tr>
                                 <td><x-character.link :name="$invite->name" /> <span class="text-muted">· <x-character.summary :level="$invite->level" /></span></td>
                                 <td><x-date :value="$invite->invited_at" format="date" /></td>
-                                <td class="text-right">
+                                @unless ($readOnly)<td class="text-right">
                                     <div class="flex justify-end gap-1.5">
                                         @if ($accountId && (int) $invite->account_id === (int) $accountId)
                                             <form method="POST" action="{{ route('guilds.invites.accept', [$guild->name, $invite->id]) }}">@csrf<x-button variant="success" size="sm">{{ __('Aceitar') }}</x-button></form>
@@ -117,12 +127,12 @@
                                             <form method="POST" action="{{ route('guilds.invites.destroy', [$guild->name, $invite->id]) }}" data-confirm="{{ __('Cancelar o convite de :name?', ['name' => $invite->name]) }}">@csrf @method('DELETE')<x-button variant="danger" size="sm">{{ __('Cancelar') }}</x-button></form>
                                         @endif
                                     </div>
-                                </td>
+                                </td>@endunless
                             </tr>
                         @endforeach
                     </tbody>
                 </x-table>
-                @if ($invites->contains(fn ($i) => (int) $i->account_id === (int) $accountId))
+                @if (! $readOnly && $invites->contains(fn ($i) => (int) $i->account_id === (int) $accountId))
                     <p class="mt-2 text-[10px] text-muted">{{ __('Para aceitar, o personagem precisa estar fora do jogo.') }}</p>
                 @endif
             @endif

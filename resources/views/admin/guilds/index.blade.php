@@ -8,12 +8,13 @@
 @endsection
 
 @section('content')
+    @if ($readOnly)<x-alert type="info">{{ __('As guildas deste mundo mudam só dentro do jogo. O painel mostra, mas não apaga textos, renomeia nem dissolve.') }}</x-alert>@endif
     @if ($recent->isNotEmpty())
         <x-admin.card :title="__('Para revisar · perfis alterados nos últimos :days dias', ['days' => App\Support\GuildModeration::REVIEW_DAYS])" icon="eye" flush>
             <ul class="divide-y divide-line">
                 @foreach ($recent as $guild)
                     <li class="flex items-start gap-3 p-3">
-                        <x-guild.logo :name="$guild->name" :src="$guild->logo" />
+                        <x-guild.logo :name="$guild->name" :src="$guild->logo" :emblem="$guild->emblem ?? 0" />
                         <div class="min-w-0 flex-1">
                             <a href="{{ route('admin.guilds.show', $guild->id) }}" class="rt-link font-semibold">{{ $guild->name }}</a>
                             <span class="text-[11px] text-muted">· {{ __('mudou') }} <x-date :value="$guild->changed_at" format="relative" /></span>
@@ -35,7 +36,7 @@
         <x-slot:toolbar>
             <div class="mr-auto flex flex-wrap gap-1.5">
                 <x-admin.chip :href="route('admin.guilds', ['search' => $search ?: null])" :active="! $locked">{{ __('Todas') }}</x-admin.chip>
-                <x-admin.chip :href="route('admin.guilds', ['search' => $search ?: null, 'locked' => 1])" :active="$locked">{{ __('Perfil travado') }}</x-admin.chip>
+                @unless ($readOnly)<x-admin.chip :href="route('admin.guilds', ['search' => $search ?: null, 'locked' => 1])" :active="$locked">{{ __('Perfil travado') }}</x-admin.chip>@endunless
             </div>
             <x-search-bar :action="route('admin.guilds')" :value="$search" placeholder="{{ __('Guilda ou líder') }}" input-class="w-44"
                 :keep="['locked' => $locked ? 1 : null, 'sort' => $sort, 'dir' => $dir]" />
@@ -59,7 +60,7 @@
                         <tr data-href="{{ route('admin.guilds.show', $guild->id) }}" class="cursor-pointer">
                             <td>
                                 <span class="flex items-center gap-2">
-                                    <x-guild.logo :name="$guild->name" :src="$guild->logo" />
+                                    <x-guild.logo :name="$guild->name" :src="$guild->logo" :emblem="$guild->emblem ?? 0" />
                                     <a href="{{ route('admin.guilds.show', $guild->id) }}" class="rt-link font-semibold">{{ $guild->name }}</a>
                                 </span>
                             </td>

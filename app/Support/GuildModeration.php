@@ -27,7 +27,7 @@ class GuildModeration
      */
     public static function paginate(array $f): LengthAwarePaginator
     {
-        $locked = $f['locked'] ? GuildProfile::whereNotNull('locked_at')->pluck('guild_id')->all() : null;
+        $locked = $f['locked'] ? (GuildTables::isReadOnly() ? [] : GuildProfile::whereNotNull('locked_at')->pluck('guild_id')->all()) : null;
         $guilds = self::base()
             ->when($f['search'] !== '', function (Builder $q) use ($f) {
                 $like = '%'.addcslashes($f['search'], '%_\\').'%';
@@ -49,6 +49,9 @@ class GuildModeration
      */
     public static function recentChanges(int $limit = 12): Collection
     {
+        if (GuildTables::isReadOnly()) {
+            return collect(); // a página da guilda muda no jogo, que não separa o que foi alterado
+        }
         $latest = GuildEvent::whereIn('type', self::PROFILE_EVENTS)->where('created_at', '>=', now()->subDays(self::REVIEW_DAYS))
             ->selectRaw('guild_id, MAX(created_at) as changed_at')->groupBy('guild_id')
             ->orderByDesc('changed_at')->limit($limit)->pluck('changed_at', 'guild_id');
@@ -78,24 +81,25 @@ class GuildModeration
     /** Guilda com o nome do líder e o total de membros. */
     private static function base(): Builder
     {
-        return Guilds::db()->table('guilds')
+        return GuildTables::from('guilds')
             ->leftJoin('players as leader', 'leader.id', '=', 'guilds.ownerid')
             ->select(['guilds.*', 'leader.name as leader_name', 'leader.account_id as leader_account'])
-            ->selectSub(fn ($q) => $q->from('guild_membership')->whereColumn('guild_membership.guild_id', 'guilds.id')->selectRaw('count(*)'), 'members');
+            ->selectSub(GuildTables::countMembers('guild_id', 'guilds.id'), 'members');
     }
 
     /** Junta descrição, logo, trava do perfil do site e o que a guilda preencheu (profile_parts) a cada guilda. */
     private static function attachProfiles(Collection $guilds): void
     {
-        $profiles = GuildProfile::whereIn('guild_id', $guilds->pluck('id'))->get()->keyBy('guild_id');
-        $guilds->each(function (object $g) use ($profiles) {
+        $own = GuildTables::isReadOnly();
+        $profiles = $own ? collect() : GuildProfile::whereIn('guild_id', $guilds->pluck('id'))->get()->keyBy('guild_id');
+        $guilds->each(function (object $g) use ($profiles, $own) {
             $profile = $profiles[$g->id] ?? null;
-            $g->description = $profile?->description;
+            $g->description = $own ? $g->description : $profile?->description;
             $g->logo = $profile?->logoUrl($g->name);
             $g->locked_at = $profile?->locked_at;
             $g->locked_reason = $profile?->locked_reason;
             $g->members = (int) $g->members;
-            $g->profile_parts = array_keys(array_filter(['Logo' => $g->logo, 'Descrição' => $g->description, 'Mensagem' => trim((string) $g->motd)]));
+            $g->profile_parts = array_keys(array_filter(['Logo' => $g->logo, 'Emblema' => $own && $g->emblem, 'Descrição' => $g->description, 'Mensagem' => trim((string) $g->motd)]));
         });
     }
 }

@@ -27,16 +27,18 @@
         @endif
     </p>
     @if ($w->frags_limit)<p>{{ $w->frags_limit }} {{ __('kills para vencer') }}</p>@endif
+    @if (isset($w->fee1))<x-guild-war.fees :war="$w" />@endif
     <p class="text-xs text-ink"><strong>{{ $w->name1 }}</strong>: {{ $w->kills1 }} kills — <strong>{{ $w->name2 }}</strong>: {{ $w->kills2 }} kills</p>
     @if ((int) $w->status === 4)
         <p class="inline-flex items-center gap-1 text-xs text-ink">
             @if ($w->winner)
-                <x-icon name="trophy" class="w-3.5 h-3.5 text-coin" />{{ __('A guilda') }} <strong>{{ $w->winner }}</strong> {{ __('venceu') }}{{ $w->surrendered ? ' '.__('por rendição de').' '.$w->surrendered : '' }}!
+                <x-icon name="trophy" class="w-3.5 h-3.5 text-coin" />{{ __('A guilda') }} <strong>{{ $w->winner }}</strong> {{ __('venceu') }}{{ $w->surrendered ? ' '.__('por rendição de').' '.$w->surrendered : '' }}{{ $w->disbanded ? ' '.__('porque a outra guilda acabou') : '' }}!
             @else
                 <strong>{{ __('Empate.') }}</strong>
             @endif
         </p>
     @endif
+    @if ($w->prize)<p>{{ __('Prêmio:') }} <x-gold :value="$w->prize" /></p>@endif
     @if ($details)
         <p class="pt-1"><a href="{{ route('guild-wars.show', $w->id) }}" class="rt-link inline-flex items-center gap-0.5">{{ __('Detalhes') }}<x-icon name="chevron-right" class="w-3 h-3" /></a></p>
     @endif

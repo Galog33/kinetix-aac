@@ -116,14 +116,14 @@
                 @foreach ($guildInvites as $invite)
                     <x-card compact class="flex flex-wrap items-center gap-2">
                         <p class="min-w-0 flex-1 text-xs"><strong>{{ $invite->player_name }}</strong> {{ __('foi convidado para') }} <a href="{{ route('guilds.show', $invite->guild_name) }}" class="rt-link font-semibold">{{ $invite->guild_name }}</a> <span class="text-[10px] text-muted">{{ __('em') }} <x-date :value="$invite->invited_at" format="date" /></span></p>
-                        <div class="flex gap-1.5">
+                        @unless ($guildsInGame)<div class="flex gap-1.5">
                             <form method="POST" action="{{ route('guilds.invites.accept', [$invite->guild_name, $invite->player_id]) }}">@csrf<x-button variant="success" size="sm">{{ __('Aceitar') }}</x-button></form>
                             <form method="POST" action="{{ route('guilds.invites.decline', [$invite->guild_name, $invite->player_id]) }}">@csrf<x-button variant="secondary" size="sm">{{ __('Recusar') }}</x-button></form>
-                        </div>
+                        </div>@endunless
                     </x-card>
                 @endforeach
             </div>
-            <p class="mt-2 text-[10px] text-muted">{{ __('Para aceitar, o personagem precisa estar fora do jogo.') }}</p>
+            <p class="mt-2 text-[10px] text-muted">{{ $guildsInGame ? __('Responda dentro do jogo, na janela de guildas.') : __('Para aceitar, o personagem precisa estar fora do jogo.') }}</p>
         </x-panel>
     @endif
 

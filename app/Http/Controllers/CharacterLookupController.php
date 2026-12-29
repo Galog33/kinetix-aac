@@ -10,6 +10,7 @@ use App\Support\AccountBadges;
 use App\Support\CanaryData;
 use App\Support\DisplayedAchievements;
 use App\Support\GameWorld;
+use App\Support\GuildTables;
 use App\Support\Loyalty;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -36,9 +37,9 @@ class CharacterLookupController extends Controller
         $db = DB::connection('canary');
         $account = Account::find($player->account_id);
 
-        $guild = $db->table('guild_membership')
-            ->join('guilds', 'guilds.id', '=', 'guild_membership.guild_id')
-            ->join('guild_ranks', 'guild_ranks.id', '=', 'guild_membership.rank_id')
+        $guild = GuildTables::from('guild_membership')
+            ->tap(fn ($q) => GuildTables::join($q, 'guilds', 'guilds.id', 'guild_membership.guild_id'))
+            ->tap(fn ($q) => GuildTables::join($q, 'guild_ranks', 'guild_ranks.id', 'guild_membership.rank_id'))
             ->where('guild_membership.player_id', $player->id)
             ->first(['guilds.name as guild', 'guild_ranks.name as rank', 'guild_membership.nick']);
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\GuildEvent;
 use App\Support\Guilds;
+use App\Support\GuildTables;
 use App\Support\GuildWars;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,9 +22,13 @@ class GuildWarActionController extends Controller
         $guild = Guilds::findByName($name) ?? abort(404);
         $wars = GuildWars::list(fn ($q) => $q->where(fn ($q) => $q->where('guild1', $guild->id)->orWhere('guild2', $guild->id)));
         $pending = $wars->filter(fn ($w) => $w->status === GuildWars::INVITE && ! $w->expired);
+        $readOnly = GuildTables::isReadOnly();
 
         return view('guilds.wars', [
             'guild' => $guild,
+            // No Kinetix, os membros acompanham as declarações; responder é dentro do jogo.
+            'declared' => $readOnly && $request->user() && Gate::allows('guild.events', $guild) ? $pending->values() : collect(),
+            'readOnly' => $readOnly,
             'canManage' => $request->user() && Gate::allows('guild.wars', $guild),
             'received' => $pending->where('guild2', (int) $guild->id)->values(),
             'sent' => $pending->where('guild1', (int) $guild->id)->values(),
