@@ -90,4 +90,18 @@ class WorldRatesKinetixTest extends TestCase
             $this->get(route('worlds.show', 'Kinetix'))->assertOk()->assertDontSee('Rates do Mundo');
         }
     }
+
+    public function test_server_info_lists_each_world_without_the_config_of_canary(): void
+    {
+        config(['ot.client.canary_config' => base_path('tests/fixtures/canary/config.lua'), 'ot.worlds.list' => [
+            ['id' => 1, 'name' => 'Auroria', 'kinetix_config' => $this->toml("[world]\npvp = \"optional\"\n[rates]\nskill = 3.0\n")],
+            ['id' => 2, 'name' => 'Belaria', 'kinetix_config' => $this->toml("[world]\npvp = \"hardcore\"\n[rates]\nskill = 5.0\n")],
+            ['id' => 3, 'name' => 'Celesta', 'kinetix_config' => 'nao-existe.toml'],
+        ]]);
+
+        $this->get('/serverinfo')->assertOk()
+            ->assertSeeInOrder(['Auroria', 'Optional PvP', '3x', 'Belaria', 'Hardcore PvP', '5x', 'Celesta', 'Rates não disponíveis'])
+            ->assertSee(route('worlds.show', 'Belaria'))
+            ->assertDontSee('Rates do Servidor')->assertDontSee('em zona de proteção')->assertDontSee('Comandos de Casa');
+    }
 }

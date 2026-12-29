@@ -3,8 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Support\CanaryWorld;
+use App\Support\KinetixConfig;
 use App\Support\Loyalty;
 use App\Support\ServerInfo;
+use App\Support\World;
+use App\Support\Worlds;
 use Illuminate\Http\Request;
 
 /** Páginas informativas da Biblioteca: Info do Servidor, VIP, Guia e Download. */
@@ -12,6 +15,16 @@ class InfoPageController extends Controller
 {
     public function serverInfo()
     {
+        // O resto da página vem do config.lua do Canary, que não vale para os mundos do Kinetix.
+        $worlds = Worlds::all();
+        if ($worlds->contains(fn (World $world) => $world->kinetixConfig !== null)) {
+            return view('pages.serverinfo-worlds', ['worlds' => $worlds->map(fn (World $world) => [
+                'name' => $world->name,
+                'pvp' => CanaryWorld::pvpTypeName($world),
+                'rates' => KinetixConfig::rates($world),
+            ])]);
+        }
+
         $c = ServerInfo::config();
         $num = fn (string $key, $default = null) => isset($c[$key]) && is_numeric($c[$key]) ? $c[$key] + 0 : $default;
 
