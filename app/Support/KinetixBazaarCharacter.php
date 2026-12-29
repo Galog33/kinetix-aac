@@ -54,7 +54,7 @@ class KinetixBazaarCharacter implements BazaarCharacter
     /** O registro do site com o que o jogo sabe por cima. */
     private function describe(object $player): object
     {
-        $level = self::levelFor((int) $this->character->experience);
+        $level = self::levelFor($this->character->experience);
         $skills = $this->own('character_skills')->get()->keyBy('skill');
         $blessings = $this->own('character_blessings')->pluck('amount', 'blessing');
         [$health, $mana, $capacity] = self::GAINS[BazaarCharacterDetails::BASE_VOCATION[(int) $this->character->vocation] ?? 0] ?? [5, 5, 10];
@@ -87,19 +87,9 @@ class KinetixBazaarCharacter implements BazaarCharacter
     }
 
     /** Nível de quem tem essa experiência: o maior cuja experiência já foi alcançada. */
-    public static function levelFor(int $experience): int
+    public static function levelFor(int|string $experience): int
     {
-        [$reached, $beyond] = [1, 20_000];
-        while ($beyond - $reached > 1) {
-            $middle = intdiv($reached + $beyond, 2);
-            if (intdiv($middle ** 3 - 6 * $middle ** 2 + 17 * $middle - 12, 3) * 50 <= $experience) {
-                $reached = $middle;
-            } else {
-                $beyond = $middle;
-            }
-        }
-
-        return $reached;
+        return KinetixPlayerStats::levelFor($experience);
     }
 
     public function player(): object

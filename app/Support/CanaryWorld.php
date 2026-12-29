@@ -52,7 +52,11 @@ class CanaryWorld
     /** Valor de `worldType` no config.lua do mundo, ou null se o arquivo não estiver configurado. */
     public static function configWorldType(?World $world = null): ?string
     {
-        $path = ($world ?? Worlds::default())->canaryConfig;
+        $world ??= Worlds::default();
+        if ($native = KinetixConfig::read($world)) {
+            return $native['pvp'];
+        }
+        $path = $world->canaryConfig;
         if (! $path || ! is_file($path)) {
             return null;
         }

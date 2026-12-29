@@ -238,6 +238,7 @@ return [
         // Banco do mundo no Kinetix, no mesmo MySQL das contas (o usuário CANARY_DB_USERNAME precisa poder ler).
         // Vazio = mundo do Canary. Hoje só o Char Bazaar lê daqui.
         'database' => env('OT_WORLD_DATABASE'),
+        'kinetix_config' => env('OT_KINETIX_CONFIG'),
         'list' => [],
     ],
 

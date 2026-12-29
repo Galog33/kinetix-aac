@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Support\CanaryWorld;
+use App\Support\KinetixConfig;
 use App\Support\Loyalty;
 use App\Support\ServerInfo;
 use Illuminate\Http\Request;
@@ -12,18 +13,20 @@ class InfoPageController extends Controller
 {
     public function serverInfo()
     {
-        $c = ServerInfo::config();
+        $native = KinetixConfig::read();
+        $c = $native === null ? ServerInfo::config() : [];
         $num = fn (string $key, $default = null) => isset($c[$key]) && is_numeric($c[$key]) ? $c[$key] + 0 : $default;
 
         return view('pages.serverinfo', [
-            'configured' => $c !== [],
+            'configured' => $native !== null || $c !== [],
+            'native' => $native !== null,
             'saveTime' => isset($c['globalServerSaveTime']) ? substr((string) $c['globalServerSaveTime'], 0, 5) : null,
             'worldType' => CanaryWorld::pvpTypeName(),
             'protectionLevel' => $num('protectionLevel'),
             'lowLevelBonus' => $num('lowLevelBonusExp', 0),
-            'useStages' => (bool) ($c['rateUseStages'] ?? false),
-            'stages' => ServerInfo::stages(),
-            'rates' => array_filter([
+            'useStages' => $native !== null || (bool) ($c['rateUseStages'] ?? false),
+            'stages' => $native['stages'] ?? ServerInfo::stages(),
+            'rates' => $native['rates'] ?? array_filter([
                 'Experiência' => $num('rateExp'), 'Skill' => $num('rateSkill'), 'Magic Level' => $num('rateMagic'),
                 'Loot' => $num('rateLoot'), 'Spawn' => $num('rateSpawn'),
             ], fn ($v) => $v !== null),
@@ -34,7 +37,7 @@ class InfoPageController extends Controller
                 'byAccount' => $c['houseOwnedByAccount'] ?? null,
             ],
             'stamina' => [
-                'enabled' => (bool) ($c['staminaSystem'] ?? true),
+                'enabled' => $native === null && (bool) ($c['staminaSystem'] ?? true),
                 'pz' => (bool) ($c['staminaPz'] ?? false),
                 'trainer' => (bool) ($c['staminaTrainer'] ?? false),
                 'orangeDelay' => $num('staminaOrangeDelay', 1),

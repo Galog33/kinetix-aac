@@ -54,7 +54,7 @@ class Highscores
     public static function get(string $category, int $vocation, array $worldTypes = []): array
     {
         sort($worldTypes);
-        $key = 'highscores:'.$category.':'.$vocation.':'.implode(',', $worldTypes);
+        $key = 'highscores:'.(KinetixPlayerStats::database() ?? 'canary').':'.$category.':'.$vocation.':'.implode(',', $worldTypes);
 
         // Só arrays e números no cache: o cache do Laravel não desserializa objetos (cache.serializable_classes).
         $cached = Cache::remember($key, now()->addMinutes((int) config('ot.highscores.cache_minutes', 5)), fn () => [
@@ -80,27 +80,47 @@ class Highscores
         }
 
         [, $column] = self::CATEGORIES[$category];
+        $database = KinetixPlayerStats::database();
+        $experience = 'players.experience';
+        $voc = 'players.vocation';
         $q = DB::connection('canary')->table('players')
-            ->select('players.id', 'players.name', 'players.vocation', 'players.level')
-            ->selectRaw("{$column} as value")
+            ->select('players.id', 'players.name', 'players.level')
             ->where('players.deletion', 0)
             ->where('players.group_id', '<', (int) config('ot.highscores.max_group_id', 4))
             ->whereNotIn('players.name', (array) config('ot.highscores.hidden_names', []));
+
+        if ($database !== null) {
+            $q->leftJoin("{$database}.characters as native", fn ($join) => $join
+                ->on('native.id', '=', 'players.id')->on('native.account_id', '=', 'players.account_id'));
+            $experience = 'COALESCE(native.experience, players.experience)';
+            $voc = 'COALESCE(native.vocation, players.vocation)';
+            $q->addSelect('native.experience as native_experience');
+            $skill = array_search(substr($column, strlen('players.')), KinetixPlayerStats::COLUMNS, true);
+            if ($category === 'experience') {
+                $column = $experience;
+            } elseif ($skill !== false) {
+                $q->leftJoin("{$database}.character_skills as native_skill", fn ($join) => $join
+                    ->on('native_skill.character_id', '=', 'native.id')->where('native_skill.skill', $skill));
+                $default = $skill === 0 ? 0 : 10;
+                $column = "CASE WHEN native.id IS NULL THEN {$column} ELSE COALESCE(native_skill.level, {$default}) END";
+            }
+        }
+        $q->selectRaw("{$voc} as vocation, {$column} as value");
 
         if (str_starts_with($column, 'player_charms.')) {
             $q->join('player_charms', 'player_charms.player_id', '=', 'players.id');
         }
         if ($ids = self::VOCATIONS[$vocation][1] ?? null) {
-            $q->whereIn('players.vocation', $ids);
+            $q->whereIn(DB::raw($voc), $ids);
         }
 
         // Desempate como no tibia.com: quem tem mais experiência fica na frente.
-        return $q->orderByDesc('value')->orderByDesc('players.experience')->orderBy('players.name')
+        return $q->orderByDesc('value')->orderByDesc(DB::raw($experience))->orderBy('players.name')
             ->limit(self::LIMIT)->get()
             ->map(fn ($r) => (object) [
                 'name' => $r->name,
                 'vocation' => config('ot.vocations')[$r->vocation] ?? 'Desconhecida',
-                'level' => (int) $r->level,
+                'level' => isset($r->native_experience) ? KinetixPlayerStats::levelFor($r->native_experience) : (int) $r->level,
                 'value' => (int) $r->value,
             ]);
     }

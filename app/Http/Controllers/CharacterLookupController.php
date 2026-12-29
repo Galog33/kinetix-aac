@@ -10,6 +10,7 @@ use App\Support\AccountBadges;
 use App\Support\CanaryData;
 use App\Support\CanaryKv;
 use App\Support\DisplayedAchievements;
+use App\Support\KinetixPlayerStats;
 use App\Support\Loyalty;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -33,6 +34,7 @@ class CharacterLookupController extends Controller
             return view('characters.show', ['name' => $name, 'character' => null]);
         }
 
+        $player = KinetixPlayerStats::overlay(collect([$player]))->first();
         $db = DB::connection('canary');
         $account = Account::find($player->account_id);
 
@@ -56,6 +58,7 @@ class CharacterLookupController extends Controller
                 ->where('group_id', '<', (int) config('ot.highscores.max_group_id', 4)))
                 ->orWhere('id', $player->id))
             ->orderByDesc('level')->orderBy('name')->get();
+        $others = KinetixPlayerStats::overlay($others)->sortBy([['level', 'desc'], ['name', 'asc']])->values();
         $online = PlayerOnline::whereIn('player_id', $others->pluck('id'))->pluck('player_id')->all();
 
         $vip = $account && ($account->premdays > 0 || $account->lastday > time());

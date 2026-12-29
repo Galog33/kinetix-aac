@@ -11,6 +11,7 @@ use App\Models\Ticket;
 use App\Support\AccountBadges;
 use App\Support\CanaryKv;
 use App\Support\Guilds;
+use App\Support\KinetixPlayerStats;
 use App\Support\Loyalty;
 use App\Support\TwoFactor;
 use Illuminate\Http\Request;
@@ -24,7 +25,7 @@ class AccountController extends Controller
         /** @var Account $account */
         $account = $request->user();
 
-        $players = $account->players()->where('deletion', 0)->orderBy('name')->get();
+        $players = KinetixPlayerStats::overlay($account->players()->where('deletion', 0)->orderBy('name')->get());
         CharacterOption::ensureMain($account->id, $players->pluck('id')->all());
         $online = PlayerOnline::whereIn('player_id', $players->pluck('id'))->pluck('player_id')->all();
         $options = CharacterOption::whereIn('player_id', $players->pluck('id'))->get()->keyBy('player_id');

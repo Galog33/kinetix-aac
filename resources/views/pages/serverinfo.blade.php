@@ -9,7 +9,7 @@
 
 @section('content')
     @unless ($configured)
-        <x-alert type="error">O config.lua do servidor não está configurado (OT_CANARY_CONFIG). Os valores abaixo podem estar incompletos.</x-alert>
+        <x-alert type="error">O config.lua ou config.toml do servidor não está configurado (OT_CANARY_CONFIG ou OT_KINETIX_CONFIG). Os valores abaixo podem estar incompletos.</x-alert>
     @endunless
 
     <x-panel title="Informações Gerais" icon="book-open">
@@ -36,7 +36,14 @@
                     </x-table>
                 @endforeach
             </div>
-            @isset($rates['Loot'])<p class="mt-2 text-xs">Loot: <strong>{{ $mult($rates['Loot']) }}</strong> · Spawn: <strong>{{ $mult($rates['Spawn'] ?? 1) }}</strong></p>@endisset
+            @if ($native)
+                <x-table class="max-w-sm">
+                    <thead><tr><th>Rate</th><th class="text-right">Multiplicador</th></tr></thead>
+                    <tbody>@foreach ($rates as $label => $v)<tr><td>{{ $label }}</td><td class="text-right font-semibold">{{ $mult($v) }}</td></tr>@endforeach</tbody>
+                </x-table>
+            @else
+                @isset($rates['Loot'])<p class="mt-2 text-xs">Loot: <strong>{{ $mult($rates['Loot']) }}</strong> · Spawn: <strong>{{ $mult($rates['Spawn'] ?? 1) }}</strong></p>@endisset
+            @endif
         @elseif ($rates)
             <x-table class="max-w-sm">
                 <thead><tr><th>Rate</th><th class="text-right">Multiplicador</th></tr></thead>

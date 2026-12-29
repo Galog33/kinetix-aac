@@ -24,10 +24,11 @@ final readonly class World
         public int $creationTimestamp,
         /** Banco do mundo no Kinetix (no mesmo MySQL das contas), ou null se o mundo é do Canary. */
         public ?string $database = null,
+        public ?string $kinetixConfig = null,
     ) {}
 
     /**
-     * @param  array{id?: int, slug?: string, name: string, game_host?: string, game_port?: int, location?: string, region?: string, pvp_type?: ?string, canary_config?: ?string, created_at?: ?string, creation_timestamp?: int, database?: ?string}  $data
+     * @param  array{id?: int, slug?: string, name: string, game_host?: string, game_port?: int, location?: string, region?: string, pvp_type?: ?string, canary_config?: ?string, created_at?: ?string, creation_timestamp?: int, database?: ?string, kinetix_config?: ?string}  $data
      */
     public static function fromArray(array $data): self
     {
@@ -46,12 +47,15 @@ final readonly class World
             createdAt: ($data['created_at'] ?? null) ?: null,
             creationTimestamp: (int) ($data['creation_timestamp'] ?? 0),
             database: ($data['database'] ?? null) ?: null,
+            kinetixConfig: ($data['kinetix_config'] ?? null) ?: null,
         );
     }
 
     /** Pasta raiz do servidor (onde fica o config.lua), ou null se não configurada. */
     public function serverPath(): ?string
     {
-        return $this->canaryConfig !== null && is_dir(dirname($this->canaryConfig)) ? dirname($this->canaryConfig) : null;
+        $path = $this->kinetixConfig ?? $this->canaryConfig;
+
+        return $path !== null && is_dir(dirname($path)) ? dirname($path) : null;
     }
 }
