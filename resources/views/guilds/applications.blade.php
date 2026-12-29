@@ -11,7 +11,7 @@
         <x-status />
         <x-alert error="application" class="mb-3" />
         <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <x-back-link :href="route('guilds.show', $guild->name)">Voltar para a Guilda</x-back-link>
+            <x-back-link :href="route('guilds.show', $guild->name)">{{ __('Voltar para a Guilda') }}</x-back-link>
             <div class="flex flex-wrap items-center gap-2">
                 <x-badge :variant="$open ? 'success' : 'neutral'" soft :icon="$open ? 'check' : 'lock'">{{ $open ? 'Aceitando candidaturas' : 'Candidaturas fechadas' }}</x-badge>
                 @if ($canManage)
@@ -24,7 +24,7 @@
         </div>
 
         @if ($canManage)
-            <p class="mb-2 text-xs font-semibold">Candidaturas pendentes</p>
+            <p class="mb-2 text-xs font-semibold">{{ __('Candidaturas pendentes') }}</p>
             @forelse ($pending as $app)
                 @php
                     $p = $players[$app->player_id] ?? null;
@@ -42,40 +42,40 @@
                     </form>
                 </div>
             @empty
-                <x-empty compact>Nenhuma candidatura pendente.</x-empty>
+                <x-empty compact>{{ __('Nenhuma candidatura pendente.') }}</x-empty>
             @endforelse
-            <p class="mt-2 text-[10px] text-muted">Só dá para aceitar personagens que estão fora do jogo.</p>
+            <p class="mt-2 text-[10px] text-muted">{{ __('Só dá para aceitar personagens que estão fora do jogo.') }}</p>
         @else
-            <p class="mb-2 text-xs font-semibold">Candidatar-se a {{ $guild->name }}</p>
+            <p class="mb-2 text-xs font-semibold">{{ __('Candidatar-se a') }} {{ $guild->name }}</p>
             @if (! $open)
-                <x-alert type="info">{{ $guild->name }} não está aceitando candidaturas agora. Tente mais tarde ou fale com a liderança.</x-alert>
+                <x-alert type="info">{{ $guild->name }} {{ __('não está aceitando candidaturas agora. Tente mais tarde ou fale com a liderança.') }}</x-alert>
             @elseif ($characters->isEmpty())
                 <x-alert type="warning">
-                    <p class="font-semibold">Você não tem personagens que possam se candidatar.</p>
-                    <p class="mt-1">Para se candidatar, o personagem precisa:</p>
+                    <p class="font-semibold">{{ __('Você não tem personagens que possam se candidatar.') }}</p>
+                    <p class="mt-1">{{ __('Para se candidatar, o personagem precisa:') }}</p>
                     <ul class="mt-1 list-disc pl-5">
                         <li>ser desta conta e não estar em nenhuma guilda;</li>
                         <li>não ter outra candidatura pendente (uma por vez, em qualquer guilda);</li>
-                        <li>não estar agendado para exclusão.</li>
+                        <li>{{ __('não estar agendado para exclusão.') }}</li>
                     </ul>
                 </x-alert>
             @else
                 <form method="POST" action="{{ route('guilds.apply', $guild->name) }}" class="space-y-3">
                     @csrf
-                    <x-form-select name="player" label="Personagem">
+                    <x-form-select name="player" label="{{ __('Personagem') }}">
                         @foreach ($characters as $c)<option value="{{ $c->id }}" @selected((int) old('player') === $c->id)>{{ $c->name }} (level {{ $c->level }})</option>@endforeach
                     </x-form-select>
-                    <x-textarea name="message" label="Mensagem" mark="optional" rows="3" maxlength="255" placeholder="Conte um pouco sobre você para a liderança." />
-                    <div class="flex justify-end"><x-button>Enviar Candidatura</x-button></div>
+                    <x-textarea name="message" label="{{ __('Mensagem') }}" mark="optional" rows="3" maxlength="255" placeholder="{{ __('Conte um pouco sobre você para a liderança.') }}" />
+                    <div class="flex justify-end"><x-button>{{ __('Enviar Candidatura') }}</x-button></div>
                 </form>
             @endif
         @endif
     </x-panel>
 
     @if ($mine->isNotEmpty())
-        <x-panel title="Minhas Candidaturas" icon="ticket">
+        <x-panel title="{{ __('Minhas Candidaturas') }}" icon="ticket">
             <x-table>
-                <thead><tr><th>Personagem</th><th>Enviada</th><th>Situação</th><th></th></tr></thead>
+                <thead><tr><th>{{ __('Personagem') }}</th><th>{{ __('Enviada') }}</th><th>{{ __('Situação') }}</th><th></th></tr></thead>
                 <tbody>
                     @foreach ($mine as $app)
                         <tr>
@@ -84,7 +84,7 @@
                             <td>{{ $statusLabel[$app->status] ?? $app->status }}@if ($app->decided_by) <span class="text-muted">por {{ $app->decided_by }}</span>@endif</td>
                             <td class="text-right">
                                 @if ($app->status === 'pending')
-                                    <form method="POST" action="{{ route('guilds.applications.withdraw', [$guild->name, $app->id]) }}">@csrf<button class="rt-link text-[10px]">Cancelar</button></form>
+                                    <form method="POST" action="{{ route('guilds.applications.withdraw', [$guild->name, $app->id]) }}">@csrf<button class="rt-link text-[10px]">{{ __('Cancelar') }}</button></form>
                                 @endif
                             </td>
                         </tr>

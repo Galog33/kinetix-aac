@@ -16,8 +16,8 @@
 --}}
 <header {{ $attributes->class('rt-admin-head') }}>
     @if ($crumbs)
-        <nav aria-label="Você está em" class="rt-admin-crumbs mb-1">
-            <a href="{{ route('admin.dashboard') }}">Painel</a>
+        <nav aria-label="{{ __('Você está em') }}" class="rt-admin-crumbs mb-1">
+            <a href="{{ route('admin.dashboard') }}">{{ __('Painel') }}</a>
             @foreach ($crumbs as $label => $href)
                 <x-icon name="chevron-right" class="h-3 w-3" />
                 @if ($href)<a href="{{ $href }}">{{ $label }}</a>@else<span>{{ $label }}</span>@endif

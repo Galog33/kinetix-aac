@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'Notícias e Atualizações') | {{ config('ot.name') }}</title>
+    <title>@yield('title', __('Notícias e Atualizações')) | {{ config('ot.name') }}</title>
     <meta name="description" content="@yield('description', config('ot.name').' — últimas notícias e atualizações do servidor.')">
     <link rel="icon" href="/images/brand/icon.png">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -29,7 +29,7 @@
 
                 <div class="flex-1 min-w-0">
                     @if ($siteNotices)
-                        <div class="mb-3 space-y-2" aria-label="Avisos do servidor">
+                        <div class="mb-3 space-y-2" aria-label="{{ __('Avisos do servidor') }}">
                             @foreach ($siteNotices as $notice)
                                 <x-site-notice :notice="$notice" />
                             @endforeach

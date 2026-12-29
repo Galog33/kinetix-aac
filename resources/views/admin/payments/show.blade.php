@@ -10,7 +10,7 @@
                 @can('coins.manage')
                     <form method="POST" action="{{ route('admin.payments.credit', $order) }}" data-confirm="Tentar creditar agora o que falta do pedido #{{ $order->id }}?">
                         @csrf
-                        <x-button variant="success" size="sm" icon="refresh-cw">Creditar agora</x-button>
+                        <x-button variant="success" size="sm" icon="refresh-cw">{{ __('Creditar agora') }}</x-button>
                     </form>
                 @endcan
             @endif
@@ -18,7 +18,7 @@
         <x-slot:meta>
             <x-admin.meta icon="package">{{ $order->product_name }}</x-admin.meta>
             <x-admin.meta icon="wallet"><strong>{{ App\Support\Shop::money((int) $order->amount, $order->currency) }}</strong></x-admin.meta>
-            <x-admin.meta icon="calendar">Criado em <x-date :value="$order->created_at" empty="—" /></x-admin.meta>
+            <x-admin.meta icon="calendar">{{ __('Criado em') }} <x-date :value="$order->created_at" empty="—" /></x-admin.meta>
         </x-slot:meta>
     </x-admin.page-header>
 @endsection
@@ -49,18 +49,18 @@
             <x-table variant="info">
                 <tbody>
                     <tr>
-                        <th>Conta</th>
+                        <th>{{ __('Conta') }}</th>
                         <td>
                             @if ($account)
                                 <a href="{{ route('admin.players.show', ['account' => $account->id, 'tab' => 'payments']) }}" class="rt-link font-semibold">{{ $account->name }}</a>
                             @else
-                                Conta #{{ $order->account_id }} (não existe mais)
+                                {{ __('Conta #') }}{{ $order->account_id }} (não existe mais)
                             @endif
                         </td>
                     </tr>
                     <tr><th>Produto</th><td>{{ $order->product_name }} <span class="text-muted">({{ App\Models\ShopOrder::TYPES[$order->product_type] ?? $order->product_type }})</span></td></tr>
-                    <tr><th>Valor</th><td>{{ App\Support\Shop::money((int) $order->amount, $order->currency) }}</td></tr>
-                    <tr><th>Criado em</th><td><x-date :value="$order->created_at" empty="—" /></td></tr>
+                    <tr><th>{{ __('Valor') }}</th><td>{{ App\Support\Shop::money((int) $order->amount, $order->currency) }}</td></tr>
+                    <tr><th>{{ __('Criado em') }}</th><td><x-date :value="$order->created_at" empty="—" /></td></tr>
                     <tr><th>Pago em</th><td><x-date :value="$order->paid_at" empty="—" /></td></tr>
                     @if ($subscription)
                         <tr><th>Assinatura</th><td>{{ App\Support\Shop::subscription($subscription->product_id)['name'] ?? $subscription->product_id }} ({{ $subscription->isActive() ? 'ativa' : 'encerrada' }})</td></tr>
@@ -69,7 +69,7 @@
             </x-table>
         </x-admin.card>
 
-        <x-admin.card title="Crédito na conta" icon="coins" flush>
+        <x-admin.card title="{{ __('Crédito na conta') }}" icon="coins" flush>
             <x-table variant="info">
                 <tbody>
                     @if ($order->coins)
@@ -78,22 +78,22 @@
                             <td>
                                 @if ($order->coins_credited_at)<x-badge variant="success" soft>Creditadas em <x-date :value="$order->coins_credited_at" /></x-badge>
                                 @elseif ($order->status === 'paid')<x-badge variant="danger" soft>Falta creditar</x-badge>
-                                @else<span class="text-muted">Só depois do pagamento</span>@endif
+                                @else<span class="text-muted">{{ __('Só depois do pagamento') }}</span>@endif
                             </td>
                         </tr>
                     @endif
                     @if ($order->vip_days)
                         <tr>
-                            <th>{{ $order->vip_days }} dias de VIP</th>
+                            <th>{{ $order->vip_days }} {{ __('dias de VIP') }}</th>
                             <td>
                                 @if ($order->vip_credited_at)<x-badge variant="success" soft>Creditado em <x-date :value="$order->vip_credited_at" /></x-badge>
-                                @elseif ($order->status === 'paid')<x-badge variant="danger" soft>Falta creditar</x-badge> <span class="text-[11px] text-muted">Entra quando a conta sair do jogo.</span>
-                                @else<span class="text-muted">Só depois do pagamento</span>@endif
+                                @elseif ($order->status === 'paid')<x-badge variant="danger" soft>Falta creditar</x-badge> <span class="text-[11px] text-muted">{{ __('Entra quando a conta sair do jogo.') }}</span>
+                                @else<span class="text-muted">{{ __('Só depois do pagamento') }}</span>@endif
                             </td>
                         </tr>
                     @endif
                     @if (! $order->coins && ! $order->vip_days)
-                        <tr><th>Crédito</th><td class="text-muted">Este produto não dá coins nem VIP.</td></tr>
+                        <tr><th>{{ __('Crédito') }}</th><td class="text-muted">{{ __('Este produto não dá coins nem VIP.') }}</td></tr>
                     @endif
                 </tbody>
             </x-table>
@@ -109,9 +109,9 @@
                             <th>{{ $label }}</th>
                             <td class="break-all font-mono text-[11px]">
                                 @if ($id)
-                                    <x-copy :value="$id" label="Copiar ID" />
+                                    <x-copy :value="$id" label="{{ __('Copiar ID') }}" />
                                     @if ($path !== 'checkout/sessions')
-                                        <a href="{{ $stripeUrl }}/{{ $path }}/{{ $id }}" target="_blank" rel="noopener" class="rt-link ml-1 whitespace-nowrap font-sans">Abrir no Stripe <x-icon name="external-link" class="inline h-3 w-3" /></a>
+                                        <a href="{{ $stripeUrl }}/{{ $path }}/{{ $id }}" target="_blank" rel="noopener" class="rt-link ml-1 whitespace-nowrap font-sans">{{ __('Abrir no Stripe') }} <x-icon name="external-link" class="inline h-3 w-3" /></a>
                                     @endif
                                 @else
                                     —
@@ -123,9 +123,9 @@
             </x-table>
         </x-admin.card>
 
-        <x-admin.card title="Outros pedidos da conta" icon="history" flush>
+        <x-admin.card title="{{ __('Outros pedidos da conta') }}" icon="history" flush>
             @if ($otherOrders->isEmpty())
-                <x-admin.empty icon="receipt">Este é o único pedido da conta.</x-admin.empty>
+                <x-admin.empty icon="receipt">{{ __('Este é o único pedido da conta.') }}</x-admin.empty>
             @else
                 <x-table>
                     <tbody>
@@ -140,12 +140,12 @@
                     </tbody>
                 </x-table>
             @endif
-            <x-slot:footer><p class="text-[11px] text-muted">Total pago por esta conta: <strong>{{ $accountTotal }}</strong></p></x-slot:footer>
+            <x-slot:footer><p class="text-[11px] text-muted">{{ __('Total pago por esta conta:') }} <strong>{{ $accountTotal }}</strong></p></x-slot:footer>
         </x-admin.card>
     </div>
 
     @if ($history->isNotEmpty())
-        <x-admin.card title="Ações da equipe neste pedido" icon="scroll-text" flush>
+        <x-admin.card title="{{ __('Ações da equipe neste pedido') }}" icon="scroll-text" flush>
             <x-admin.audit-table :logs="$history" />
         </x-admin.card>
     @endif

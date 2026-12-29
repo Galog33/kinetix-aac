@@ -1,18 +1,18 @@
 @extends('layouts.app')
 
-@section('title', 'Pendências da Conta')
+@section('title', __('Pendências da Conta'))
 
 @section('content')
-    <x-panel title="Pendências da Conta" icon="list-checks">
+    <x-panel title="{{ __('Pendências da Conta') }}" icon="list-checks">
         <x-status />
-        <x-back-link :href="route('account')" class="mb-3">Voltar para Conta</x-back-link>
+        <x-back-link :href="route('account')" class="mb-3">{{ __('Voltar para Conta') }}</x-back-link>
 
         @if ($pending->isEmpty())
             <x-empty icon="circle-check">
-                Nenhuma pendência. Está tudo em dia com a sua conta.
+                {{ __('Nenhuma pendência. Está tudo em dia com a sua conta.') }}
             </x-empty>
         @else
-            <p class="mb-3 text-xs text-muted">A equipe pediu as ações abaixo. Resolva cada uma até o prazo.</p>
+            <p class="mb-3 text-xs text-muted">{{ __('A equipe pediu as ações abaixo. Resolva cada uma até o prazo.') }}</p>
             <div class="space-y-2">
                 @foreach ($pending as $requirement)
                     <x-card class="space-y-2">
@@ -23,14 +23,14 @@
                         </div>
                         <p class="whitespace-pre-line text-xs">{{ $requirement->message }}</p>
                         <p class="text-[10px] text-muted">
-                            Prazo: <x-date :value="$requirement->due_at" />. {{ $requirement->isOverdue() && $requirement->type === 'rename_character'
+                            {{ __('Prazo:') }} <x-date :value="$requirement->due_at" />. {{ $requirement->isOverdue() && $requirement->type === 'rename_character'
                                 ? 'O prazo venceu e o personagem está bloqueado até você trocar o nome.'
                                 : 'Se o prazo vencer: '.$requirement->consequence() }}
                         </p>
                         <div class="flex flex-wrap gap-2 border-t border-line pt-2">
                             @switch($requirement->type)
                                 @case('rename_character')
-                                    <x-button size="sm" icon="pencil-line" :href="route('account.requirements.rename', $requirement)">Trocar o nome</x-button>
+                                    <x-button size="sm" icon="pencil-line" :href="route('account.requirements.rename', $requirement)">{{ __('Trocar o nome') }}</x-button>
                                     @break
                                 @case('acknowledge_warning')
                                     <form method="POST" action="{{ route('account.requirements.acknowledge', $requirement) }}">
@@ -39,7 +39,7 @@
                                     </form>
                                     @break
                                 @case('enable_two_factor')
-                                    <x-button size="sm" icon="shield-check" :href="route('account.manage').'#2fa'">Ativar agora</x-button>
+                                    <x-button size="sm" icon="shield-check" :href="route('account.manage').'#2fa'">{{ __('Ativar agora') }}</x-button>
                                     @break
                             @endswitch
                         </div>
@@ -52,7 +52,7 @@
     @if ($history->isNotEmpty())
         <x-panel title="Resolvidas" icon="history">
             <x-table scroll>
-                <thead><tr><th>Pendência</th><th>Resultado</th><th>Data</th></tr></thead>
+                <thead><tr><th>{{ __('Pendência') }}</th><th>{{ __('Resultado') }}</th><th>{{ __('Data') }}</th></tr></thead>
                 <tbody>
                     @foreach ($history as $requirement)
                         <tr>

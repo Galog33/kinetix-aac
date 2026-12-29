@@ -1,10 +1,10 @@
 @extends('layouts.admin')
 
-@section('title', 'Guildas')
+@section('title', __('Guildas'))
 
 @section('header')
-    <x-admin.page-header title="Guildas" :crumbs="['Jogadores' => null]"
-        description="Revise nomes, descrições, mensagens do dia e logos. Dá para apagar texto, tirar o logo, travar o perfil, renomear e dissolver." />
+    <x-admin.page-header title="{{ __('Guildas') }}" :crumbs="['Jogadores' => null]"
+        description="{{ __('Revise nomes, descrições, mensagens do dia e logos. Dá para apagar texto, tirar o logo, travar o perfil, renomear e dissolver.') }}" />
 @endsection
 
 @section('content')
@@ -34,22 +34,22 @@
     <x-admin.card flush>
         <x-slot:toolbar>
             <div class="mr-auto flex flex-wrap gap-1.5">
-                <x-admin.chip :href="route('admin.guilds', ['search' => $search ?: null])" :active="! $locked">Todas</x-admin.chip>
+                <x-admin.chip :href="route('admin.guilds', ['search' => $search ?: null])" :active="! $locked">{{ __('Todas') }}</x-admin.chip>
                 <x-admin.chip :href="route('admin.guilds', ['search' => $search ?: null, 'locked' => 1])" :active="$locked">Perfil travado</x-admin.chip>
             </div>
-            <x-search-bar :action="route('admin.guilds')" :value="$search" placeholder="Guilda ou líder" input-class="w-44"
+            <x-search-bar :action="route('admin.guilds')" :value="$search" placeholder="{{ __('Guilda ou líder') }}" input-class="w-44"
                 :keep="['locked' => $locked ? 1 : null, 'sort' => $sort, 'dir' => $dir]" />
         </x-slot:toolbar>
 
         @if ($guilds->isEmpty())
-            <x-admin.empty icon="shield">Nenhuma guilda encontrada.</x-admin.empty>
+            <x-admin.empty icon="shield">{{ __('Nenhuma guilda encontrada.') }}</x-admin.empty>
         @else
             <x-table scroll>
                 <thead>
                     <tr>
-                        <x-table.sort column="name" :sort="$sort" :direction="$dir">Guilda</x-table.sort>
-                        <th>Líder</th>
-                        <x-table.sort column="members" :sort="$sort" :direction="$dir" first="desc">Membros</x-table.sort>
+                        <x-table.sort column="name" :sort="$sort" :direction="$dir">{{ __('Guilda') }}</x-table.sort>
+                        <th>{{ __('Líder') }}</th>
+                        <x-table.sort column="members" :sort="$sort" :direction="$dir" first="desc">{{ __('Membros') }}</x-table.sort>
                         <x-table.sort column="created" :sort="$sort" :direction="$dir" first="desc">Fundada</x-table.sort>
                         <th>Perfil</th>
                     </tr>
@@ -85,7 +85,7 @@
             </x-table>
         @endif
         @if ($guilds->hasPages())
-            <x-slot:footer><x-pagination :paginator="$guilds" label="Páginas de guildas" /></x-slot:footer>
+            <x-slot:footer><x-pagination :paginator="$guilds" label="{{ __('Páginas de guildas') }}" /></x-slot:footer>
         @endif
     </x-admin.card>
 @endsection

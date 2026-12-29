@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Guia para iniciantes')
+@section('title', __('Guia para iniciantes'))
 
 @php
     $name = config('ot.name');
@@ -14,37 +14,37 @@
 @endphp
 
 @section('content')
-    <x-panel title="Guia para Iniciantes" icon="book-open">
-        <p class="text-xs">Bem-vindo ao {{ $name }}! Este guia mostra o caminho para começar a sua aventura.</p>
-        <p class="mt-2 text-xs">Antes de começar, confira as rates do servidor, o mundo e as regras do jogo.</p>
+    <x-panel title="{{ __('Guia para Iniciantes') }}" icon="book-open">
+        <p class="text-xs">{{ __('Bem-vindo ao') }} {{ $name }}{{ __('! Este guia mostra o caminho para começar a sua aventura.') }}</p>
+        <p class="mt-2 text-xs">{{ __('Antes de começar, confira as rates do servidor, o mundo e as regras do jogo.') }}</p>
         <div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs">
-            <a href="{{ route('serverinfo') }}" class="rt-link underline">Rates e informações do servidor</a>
-            <a href="{{ route('worlds') }}" class="rt-link underline">Mundos do jogo</a>
-            <a href="{{ route('legal.show', 'rules') }}" class="rt-link underline">Regras do jogo</a>
+            <a href="{{ route('serverinfo') }}" class="rt-link underline">{{ __('Rates e informações do servidor') }}</a>
+            <a href="{{ route('worlds') }}" class="rt-link underline">{{ __('Mundos do jogo') }}</a>
+            <a href="{{ route('legal.show', 'rules') }}" class="rt-link underline">{{ __('Regras do jogo') }}</a>
         </div>
     </x-panel>
 
     <x-panel title="Passo 1: Baixar o Client" icon="download">
-        <p class="mb-3 text-xs">Baixe o client do {{ $name }} para Windows e extraia em uma pasta do seu computador.</p>
+        <p class="mb-3 text-xs">Baixe o client do {{ $name }} {{ __('para Windows e extraia em uma pasta do seu computador.') }}</p>
         <x-button variant="success" icon="download" :href="route('download')">Baixar Client</x-button>
     </x-panel>
 
-    <x-panel title="Passo 2: Criar uma Conta" icon="user-plus">
-        <p class="mb-2 text-xs">Crie a sua conta no site. Você vai precisar de:</p>
+    <x-panel title="{{ __('Passo 2: Criar uma Conta') }}" icon="user-plus">
+        <p class="mb-2 text-xs">{{ __('Crie a sua conta no site. Você vai precisar de:') }}</p>
         <ul class="mb-3 list-disc space-y-1 pl-5 text-xs">
-            <li>Um endereço de e-mail válido</li>
-            <li>Um nome de conta único</li>
-            <li>Uma senha forte</li>
+            <li>{{ __('Um endereço de e-mail válido') }}</li>
+            <li>{{ __('Um nome de conta único') }}</li>
+            <li>{{ __('Uma senha forte') }}</li>
         </ul>
         @guest
-            <x-button icon="user-plus" :href="route('register')">Criar Conta</x-button>
+            <x-button icon="user-plus" :href="route('register')">{{ __('Criar Conta') }}</x-button>
         @else
-            <x-button icon="user-plus" :href="route('account.characters.create')">Criar Personagem</x-button>
+            <x-button icon="user-plus" :href="route('account.characters.create')">{{ __('Criar Personagem') }}</x-button>
         @endguest
     </x-panel>
 
-    <x-panel title="Passo 3: Escolher sua Vocação" icon="users">
-        <p class="mb-3 text-xs">Ao chegar ao level 8, você escolhe uma das vocações:</p>
+    <x-panel title="{{ __('Passo 3: Escolher sua Vocação') }}" icon="users">
+        <p class="mb-3 text-xs">{{ __('Ao chegar ao level 8, você escolhe uma das vocações:') }}</p>
         <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             @foreach ($vocations as [$voc, $ico, $desc])
                 <x-card compact>
@@ -56,8 +56,8 @@
     </x-panel>
 
     @if (config('ot.guide.cities'))
-        <x-panel title="Passo 4: Explorar o Mundo" icon="map">
-            <p class="mb-2 text-xs">Depois de escolher a vocação, conheça as principais cidades:</p>
+        <x-panel title="{{ __('Passo 4: Explorar o Mundo') }}" icon="map">
+            <p class="mb-2 text-xs">{{ __('Depois de escolher a vocação, conheça as principais cidades:') }}</p>
             <ul class="space-y-1 text-xs">
                 @foreach (config('ot.guide.cities') as [$city, $about])
                     <li class="flex gap-2"><span class="text-muted">•</span><span><strong>{{ $city }}</strong> - {{ $about }}</span></li>
@@ -66,7 +66,7 @@
         </x-panel>
     @endif
 
-    <x-panel title="Dicas Úteis" icon="sparkles">
+    <x-panel title="{{ __('Dicas Úteis') }}" icon="sparkles">
         <ul class="space-y-1.5 text-xs">
             @foreach (['Leve sempre supplies (potions e runas) quando for caçar.', 'Entre em uma guilda para fazer amigos e conseguir ajuda.', 'Pegue a recompensa diária todos os dias.'] as $tip)
                 <li class="flex gap-2"><span class="font-bold text-success">✓</span>{{ $tip }}</li>
@@ -76,7 +76,7 @@
         </ul>
     </x-panel>
 
-    <x-panel title="Dicas por Vocação" icon="award">
+    <x-panel title="{{ __('Dicas por Vocação') }}" icon="award">
         <div class="grid gap-3 sm:grid-cols-2">
             @foreach ($vocations as [$voc, $ico, , $tips])
                 <div>

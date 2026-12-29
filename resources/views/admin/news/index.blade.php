@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Notícias')
+@section('title', __('Notícias'))
 
 @php
     $newLabel = ['article' => 'Nova notícia', 'ticker' => 'Nova atualização', 'hint' => 'Nova dica'][$newType];
@@ -14,11 +14,11 @@
 @endphp
 
 @section('header')
-    <x-admin.page-header title="Notícias" :crumbs="['Conteúdo' => null]" description="Notícias completas, atualizações rápidas, dicas e o Compendium do client.">
+    <x-admin.page-header title="{{ __('Notícias') }}" :crumbs="['Conteúdo' => null]" description="{{ __('Notícias completas, atualizações rápidas, dicas e o Compendium do client.') }}">
         <x-slot:actions>
             <x-button variant="success" size="sm" :href="route('admin.news.create', ['type' => $newType])" icon="plus">{{ $newLabel }}</x-button>
         </x-slot:actions>
-        <x-slot:tabs><x-admin.tabs :tabs="$tabs" :current="$tab" label="Tipos de publicação" /></x-slot:tabs>
+        <x-slot:tabs><x-admin.tabs :tabs="$tabs" :current="$tab" label="{{ __('Tipos de publicação') }}" /></x-slot:tabs>
     </x-admin.page-header>
 @endsection
 
@@ -26,12 +26,12 @@
     <x-admin.card flush>
         <x-slot:actions>
             <div class="mr-auto flex flex-wrap gap-1.5">
-                <x-admin.chip :href="route('admin.news', array_filter(['type' => $tab, 'search' => $search]))" :active="$status === ''" :count="$counts['']">Todas</x-admin.chip>
+                <x-admin.chip :href="route('admin.news', array_filter(['type' => $tab, 'search' => $search]))" :active="$status === ''" :count="$counts['']">{{ __('Todas') }}</x-admin.chip>
                 @foreach ($statuses as $key => $label)
                     <x-admin.chip :href="route('admin.news', array_filter(['type' => $tab, 'status' => $key, 'search' => $search]))" :active="$status === $key" :count="$counts[$key]">{{ $label }}</x-admin.chip>
                 @endforeach
             </div>
-            <x-search-bar :action="route('admin.news')" :value="$search" placeholder="Título ou resumo" :keep="['type' => $tab, 'status' => $status]" />
+            <x-search-bar :action="route('admin.news')" :value="$search" placeholder="{{ __('Título ou resumo') }}" :keep="['type' => $tab, 'status' => $status]" />
         </x-slot:actions>
 
         @if ($news->isEmpty())
@@ -40,11 +40,11 @@
             <x-table scroll class="min-w-max">
                 <thead>
                     <tr>
-                        <th>Publicação</th>
-                        <th>Tipo</th>
-                        <th>Situação</th>
-                        <th>Data</th>
-                        <th class="text-right"><span class="sr-only">Ações</span></th>
+                        <th>{{ __('Publicação') }}</th>
+                        <th>{{ __('Tipo') }}</th>
+                        <th>{{ __('Situação') }}</th>
+                        <th>{{ __('Data') }}</th>
+                        <th class="text-right"><span class="sr-only">{{ __('Ações') }}</span></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -76,7 +76,7 @@
                                     <span class="text-muted">Sem data</span>
                                 @endif
                                 @if ($item->expires_at)
-                                    <span class="block text-muted">Até <x-date :value="$item->expires_at" format="date" /></span>
+                                    <span class="block text-muted">{{ __('Até') }} <x-date :value="$item->expires_at" format="date" /></span>
                                 @endif
                             </td>
                             <td class="whitespace-nowrap text-right">
@@ -85,10 +85,10 @@
                                         @if ($item->status() === 'published')
                                             <x-button variant="secondary" size="sm" :href="url($item->url())" icon="external-link" target="_blank" aria-label="Ver {{ $item->title }} no site" title="Ver no site" />
                                         @else
-                                            <x-button variant="secondary" size="sm" :href="route('admin.news.preview', $item)" icon="eye" target="_blank" aria-label="Pré-visualizar {{ $item->title }}" title="Pré-visualizar" />
+                                            <x-button variant="secondary" size="sm" :href="route('admin.news.preview', $item)" icon="eye" target="_blank" aria-label="Pré-visualizar {{ $item->title }}" title="{{ __('Pré-visualizar') }}" />
                                         @endif
                                     @endif
-                                    <x-button size="sm" :href="route('admin.news.edit', $item)" icon="pencil" aria-label="Editar {{ $item->title }}" title="Editar" />
+                                    <x-button size="sm" :href="route('admin.news.edit', $item)" icon="pencil" aria-label="Editar {{ $item->title }}" title="{{ __('Editar') }}" />
                                 </div>
                             </td>
                         </tr>
@@ -97,7 +97,7 @@
             </x-table>
         @endif
         @if ($news->hasPages())
-            <x-slot:footer><x-pagination :paginator="$news" label="publicações" /></x-slot:footer>
+            <x-slot:footer><x-pagination :paginator="$news" label="{{ __('publicações') }}" /></x-slot:footer>
         @endif
     </x-admin.card>
 @endsection

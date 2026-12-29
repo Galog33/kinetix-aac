@@ -19,13 +19,13 @@
 @endphp
 <div {{ $attributes->class('space-y-3') }}>
     @if (! $last)
-        <p class="text-xs text-muted">Ainda não há votos.</p>
+        <p class="text-xs text-muted">{{ __('Ainda não há votos.') }}</p>
     @else
         <x-alert :type="$winners->count() === 1 ? 'success' : 'info'">
             @if ($winners->count() === 1)
                 <strong>{{ $winners->first() }}</strong>
                 @if ($open)
-                    está na frente{{ count($rounds) === 1 ? '' : ' depois de '.count($rounds).' rodadas' }}.
+                    {{ __('está na frente') }}{{ count($rounds) === 1 ? '' : ' depois de '.count($rounds).' rodadas' }}.
                 @else
                     {{ count($rounds) === 1 ? 'venceu já na 1ª rodada' : 'venceu na '.count($rounds).'ª rodada' }}.
                 @endif
@@ -38,7 +38,7 @@
 
         @if (count($rounds) > 1)
             <div>
-                <p class="mb-1 text-[11px] font-semibold">Como foi a apuração</p>
+                <p class="mb-1 text-[11px] font-semibold">{{ __('Como foi a apuração') }}</p>
                 <ol class="space-y-1 text-[11px]">
                     @foreach ($rounds as $i => $round)
                         <li>
@@ -50,7 +50,7 @@
                         </li>
                     @endforeach
                 </ol>
-                <p class="mt-1 text-[10px] text-muted">A cada rodada sai a opção menos votada, e quem a tinha em 1º passa a contar para a próxima opção da sua lista, até alguma passar de 50%.</p>
+                <p class="mt-1 text-[10px] text-muted">{{ __('A cada rodada sai a opção menos votada, e quem a tinha em 1º passa a contar para a próxima opção da sua lista, até alguma passar de 50%.') }}</p>
             </div>
         @endif
     @endif

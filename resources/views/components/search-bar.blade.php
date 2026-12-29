@@ -30,5 +30,5 @@
     {{ $slot }}
     <x-input type="search" :name="$name" :value="$value" :maxlength="$maxlength" :placeholder="$placeholder" :aria-label="$label ?? $placeholder" :class="$inputClass" />
     <x-button size="sm" icon="search" :aria-label="$button ? null : 'Buscar'" class="h-[30px]">{{ $button }}</x-button>
-    @if ((string) $value !== '' || $active)<a href="{{ $clearUrl }}" class="rt-search-bar-clear"><x-icon name="x" class="w-3 h-3" />Limpar</a>@endif
+    @if ((string) $value !== '' || $active)<a href="{{ $clearUrl }}" class="rt-search-bar-clear"><x-icon name="x" class="w-3 h-3" />{{ __('Limpar') }}</a>@endif
 </form>

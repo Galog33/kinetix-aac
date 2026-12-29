@@ -11,16 +11,16 @@
     <x-admin.coin-ledger :rows="$ledger" :show-account="false" />
 --}}
 @if (collect($rows instanceof Illuminate\Contracts\Pagination\Paginator ? $rows->items() : $rows)->isEmpty())
-    <x-admin.empty icon="coins">Nenhuma movimentação de coins.</x-admin.empty>
+    <x-admin.empty icon="coins">{{ __('Nenhuma movimentação de coins.') }}</x-admin.empty>
 @else
     <x-table scroll {{ $attributes->class('min-w-max') }}>
         <thead>
             <tr>
-                <th>Data</th>
-                @if ($showAccount)<th>Conta</th>@endif
-                <th>Descrição</th>
-                <th>Tipo</th>
-                <th class="text-right">Valor</th>
+                <th>{{ __('Data') }}</th>
+                @if ($showAccount)<th>{{ __('Conta') }}</th>@endif
+                <th>{{ __('Descrição') }}</th>
+                <th>{{ __('Tipo') }}</th>
+                <th class="text-right">{{ __('Valor') }}</th>
             </tr>
         </thead>
         <tbody>

@@ -10,9 +10,9 @@
         $links[] = ['chevrons-right', $cur < $last ? $last : null, 'Última Página'];
     @endphp
     <div class="py-3 flex flex-col items-center gap-2">
-        <div class="text-[10px] text-muted">Mostrando <x-number :value="$paginator->firstItem()" />-<x-number :value="$paginator->lastItem()" /> de <x-number :value="$paginator->total()" /> {{ $label }}</div>
+        <div class="text-[10px] text-muted">Mostrando <x-number :value="$paginator->firstItem()" />-<x-number :value="$paginator->lastItem()" /> {{ __('de') }} <x-number :value="$paginator->total()" /> {{ $label }}</div>
         @if ($paginator->hasPages())
-            <nav class="flex flex-wrap items-center justify-center gap-1" aria-label="Páginas">
+            <nav class="flex flex-wrap items-center justify-center gap-1" aria-label="{{ __('Páginas') }}">
                 @foreach ($links as $link)
                     @php
                         [$ico, $target, $text] = $link;

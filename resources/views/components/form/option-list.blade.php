@@ -43,8 +43,8 @@
     </template>
 
     <div class="mt-2 flex flex-wrap items-center gap-2">
-        <x-button type="button" variant="secondary" size="sm" icon="plus" data-option-add>Adicionar opção</x-button>
-        <span class="text-[11px] text-muted"><span data-option-count>{{ count($rows) }}</span> de {{ $max }}</span>
+        <x-button type="button" variant="secondary" size="sm" icon="plus" data-option-add>{{ __('Adicionar opção') }}</x-button>
+        <span class="text-[11px] text-muted"><span data-option-count>{{ count($rows) }}</span> {{ __('de') }} {{ $max }}</span>
     </div>
     @if ($hint)<div class="rt-hint">{{ $hint }}</div>@endif
     <x-form.error :name="$name" />

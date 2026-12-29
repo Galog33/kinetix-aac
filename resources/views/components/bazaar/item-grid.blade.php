@@ -34,7 +34,7 @@
             @endforeach
         </ul>
         @if ($items instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator)
-            <div class="px-3 pb-3"><x-pagination :paginator="$items" label="itens" /></div>
+            <div class="px-3 pb-3"><x-pagination :paginator="$items" label="{{ __('itens') }}" /></div>
         @endif
     @else
         <p class="p-3 text-xs text-muted">{{ request($search) ? 'Nenhum item encontrado.' : $empty }}</p>

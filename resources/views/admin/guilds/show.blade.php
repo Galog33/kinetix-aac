@@ -11,8 +11,8 @@
     <x-alert error="guild" />
 
     @if ($guild->locked_at)
-        <x-alert type="warning" icon="lock" title="Perfil travado pela equipe">
-            Desde <x-date :value="$guild->locked_at" />. Líder e vice não mudam descrição, mensagem do dia nem logo.{{ $guild->locked_reason ? ' Motivo: '.$guild->locked_reason : '' }}
+        <x-alert type="warning" icon="lock" title="{{ __('Perfil travado pela equipe') }}">
+            {{ __('Desde') }} <x-date :value="$guild->locked_at" />. Líder e vice não mudam descrição, mensagem do dia nem logo.{{ $guild->locked_reason ? ' Motivo: '.$guild->locked_reason : '' }}
         </x-alert>
     @endif
 
@@ -25,11 +25,11 @@
                         <p class="text-[11px] font-semibold uppercase text-muted">Logo</p>
                         <p class="text-xs">{{ $guild->logo ? 'Enviado pela guilda.' : 'Escudo padrão (sem logo).' }}</p>
                         @if ($canModerate && $guild->logo)
-                            <x-disclosure title="Remover logo" class="mt-1">
-                                <form method="POST" action="{{ route('admin.guilds.logo.remove', $guild->id) }}" class="space-y-2" data-confirm="Remover o logo desta guilda?">
+                            <x-disclosure title="{{ __('Remover logo') }}" class="mt-1">
+                                <form method="POST" action="{{ route('admin.guilds.logo.remove', $guild->id) }}" class="space-y-2" data-confirm="{{ __('Remover o logo desta guilda?') }}">
                                     @csrf
-                                    <x-field name="reason" id="reason-logo" label="Motivo" mark="required" minlength="5" maxlength="255" required placeholder="Ex.: Imagem ofensiva" />
-                                    <x-button variant="danger" size="sm" icon="image-off">Remover logo</x-button>
+                                    <x-field name="reason" id="reason-logo" label="{{ __('Motivo') }}" mark="required" minlength="5" maxlength="255" required placeholder="{{ __('Ex.: Imagem ofensiva') }}" />
+                                    <x-button variant="danger" size="sm" icon="image-off">{{ __('Remover logo') }}</x-button>
                                 </form>
                             </x-disclosure>
                         @endif
@@ -45,13 +45,13 @@
                                 <x-disclosure :title="'Apagar '.mb_strtolower($label)" class="mt-1">
                                     <form method="POST" action="{{ route('admin.guilds.clear', [$guild->id, $field]) }}" class="space-y-2" data-confirm="Apagar {{ mb_strtolower($label) }} desta guilda?">
                                         @csrf
-                                        <x-field name="reason" :id="'reason-'.$field" label="Motivo" mark="required" minlength="5" maxlength="255" required placeholder="Ex.: Ofensa a outro jogador" />
+                                        <x-field name="reason" :id="'reason-'.$field" label="{{ __('Motivo') }}" mark="required" minlength="5" maxlength="255" required placeholder="{{ __('Ex.: Ofensa a outro jogador') }}" />
                                         <x-button variant="danger" size="sm" icon="eraser">Apagar</x-button>
                                     </form>
                                 </x-disclosure>
                             @endif
                         @else
-                            <p class="text-xs text-muted">Vazia.</p>
+                            <p class="text-xs text-muted">{{ __('Vazia.') }}</p>
                         @endif
                     </div>
                 @endforeach
@@ -59,16 +59,16 @@
         </x-admin.card>
 
         <div class="space-y-3">
-            <x-admin.card title="Guilda" icon="shield" flush>
+            <x-admin.card title="{{ __('Guilda') }}" icon="shield" flush>
                 <x-table variant="info">
-                    <tr><th>Líder</th><td>
+                    <tr><th>{{ __('Líder') }}</th><td>
                         @if ($guild->leader_name)
                             <a href="{{ route('admin.players.show', $guild->leader_account) }}" class="rt-link">{{ $guild->leader_name }}</a>
                         @else
                             —
                         @endif
                     </td></tr>
-                    <tr><th>Membros</th><td><x-number :value="$guild->members" /></td></tr>
+                    <tr><th>{{ __('Membros') }}</th><td><x-number :value="$guild->members" /></td></tr>
                     <tr><th>Fundada</th><td><x-date :value="(int) $guild->creationdata" format="date" empty="—" /></td></tr>
                     <tr><th>Guildhall</th><td>
                         @if ($hall)
@@ -77,7 +77,7 @@
                             —
                         @endif
                     </td></tr>
-                    <tr><th>Página pública</th><td><a href="{{ route('guilds.show', $guild->name) }}" class="rt-link" target="_blank" rel="noopener">Abrir no site</a></td></tr>
+                    <tr><th>{{ __('Página pública') }}</th><td><a href="{{ route('guilds.show', $guild->name) }}" class="rt-link" target="_blank" rel="noopener">{{ __('Abrir no site') }}</a></td></tr>
                 </x-table>
             </x-admin.card>
 
@@ -85,7 +85,7 @@
                 <x-admin.card title="Moderar" icon="shield-alert">
                     <div class="space-y-3">
                         @if ($guild->locked_at)
-                            <form method="POST" action="{{ route('admin.guilds.lock', $guild->id) }}" data-confirm="Liberar o perfil? Líder e vice voltam a poder editar.">
+                            <form method="POST" action="{{ route('admin.guilds.lock', $guild->id) }}" data-confirm="{{ __('Liberar o perfil? Líder e vice voltam a poder editar.') }}">
                                 @csrf
                                 <x-button variant="secondary" size="sm" icon="lock-open" block>Liberar perfil</x-button>
                             </form>
@@ -93,26 +93,26 @@
                             <x-disclosure title="Travar perfil" summary="Impede líder e vice de mudar descrição, mensagem e logo.">
                                 <form method="POST" action="{{ route('admin.guilds.lock', $guild->id) }}" class="space-y-2">
                                     @csrf
-                                    <x-field name="reason" id="reason-lock" label="Motivo" mark="required" minlength="5" maxlength="255" required placeholder="Aparece para o líder" />
+                                    <x-field name="reason" id="reason-lock" label="{{ __('Motivo') }}" mark="required" minlength="5" maxlength="255" required placeholder="{{ __('Aparece para o líder') }}" />
                                     <x-button variant="secondary" size="sm" icon="lock">Travar</x-button>
                                 </form>
                             </x-disclosure>
                         @endif
 
                         @if ($canBan)
-                            <x-disclosure title="Renomear guilda" summary="Segue as regras de nome e a lista de nomes proibidos." :open="$errors->has('name')">
-                                <form method="POST" action="{{ route('admin.guilds.rename', $guild->id) }}" class="space-y-2" data-confirm="Trocar o nome desta guilda?">
+                            <x-disclosure title="{{ __('Renomear guilda') }}" summary="Segue as regras de nome e a lista de nomes proibidos." :open="$errors->has('name')">
+                                <form method="POST" action="{{ route('admin.guilds.rename', $guild->id) }}" class="space-y-2" data-confirm="{{ __('Trocar o nome desta guilda?') }}">
                                     @csrf
-                                    <x-field name="name" label="Nome novo" mark="required" maxlength="29" required :value="old('name')" />
-                                    <x-field name="reason" id="reason-rename" label="Motivo" mark="required" minlength="5" maxlength="255" required />
+                                    <x-field name="name" label="{{ __('Nome novo') }}" mark="required" maxlength="29" required :value="old('name')" />
+                                    <x-field name="reason" id="reason-rename" label="{{ __('Motivo') }}" mark="required" minlength="5" maxlength="255" required />
                                     <x-button size="sm" icon="pencil">Renomear</x-button>
                                 </form>
                             </x-disclosure>
-                            <x-disclosure title="Dissolver guilda" summary="Apaga membros, ranks, convites, perfil e logo. Não tem volta.">
+                            <x-disclosure title="{{ __('Dissolver guilda') }}" summary="Apaga membros, ranks, convites, perfil e logo. Não tem volta.">
                                 <form method="POST" action="{{ route('admin.guilds.dissolve', $guild->id) }}" class="space-y-2"
                                     data-confirm="Dissolver {{ $guild->name }}? Todos os {{ $guild->members }} membros saem e o perfil é apagado." data-confirm-type="{{ $guild->name }}" data-confirm-variant="danger">
                                     @csrf
-                                    <x-field name="reason" id="reason-dissolve" label="Motivo" mark="required" minlength="5" maxlength="255" required />
+                                    <x-field name="reason" id="reason-dissolve" label="{{ __('Motivo') }}" mark="required" minlength="5" maxlength="255" required />
                                     <x-button variant="danger" size="sm" icon="trash-2">Dissolver</x-button>
                                 </form>
                             </x-disclosure>
@@ -125,10 +125,10 @@
 
     <x-admin.card :title="'Membros ('.$members->count().')'" icon="users" flush>
         @if ($members->isEmpty())
-            <x-admin.empty icon="users">Nenhum membro.</x-admin.empty>
+            <x-admin.empty icon="users">{{ __('Nenhum membro.') }}</x-admin.empty>
         @else
             <x-table scroll>
-                <thead><tr><th>Personagem</th><th>Rank</th><th>Level</th><th>Online</th></tr></thead>
+                <thead><tr><th>{{ __('Personagem') }}</th><th>Rank</th><th>Level</th><th>Online</th></tr></thead>
                 <tbody>
                     @foreach ($members as $member)
                         <tr>
@@ -144,9 +144,9 @@
     </x-admin.card>
 
     <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
-        <x-admin.card title="Registro da guilda" icon="scroll-text" flush>
+        <x-admin.card title="{{ __('Registro da guilda') }}" icon="scroll-text" flush>
             @if ($events->isEmpty())
-                <x-admin.empty icon="scroll-text">Nada registrado pelo site.</x-admin.empty>
+                <x-admin.empty icon="scroll-text">{{ __('Nada registrado pelo site.') }}</x-admin.empty>
             @else
                 <x-timeline>
                     @foreach ($events as $event)
@@ -156,9 +156,9 @@
             @endif
         </x-admin.card>
 
-        <x-admin.card title="Ações da equipe" icon="history" flush>
+        <x-admin.card title="{{ __('Ações da equipe') }}" icon="history" flush>
             @if ($staffLog->isEmpty())
-                <x-admin.empty icon="history">Nenhuma ação da equipe nesta guilda.</x-admin.empty>
+                <x-admin.empty icon="history">{{ __('Nenhuma ação da equipe nesta guilda.') }}</x-admin.empty>
             @else
                 <x-timeline>
                     @foreach ($staffLog as $log)

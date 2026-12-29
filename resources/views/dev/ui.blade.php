@@ -4,6 +4,8 @@
 
 {{-- Catálogo vivo dos componentes (só existe com APP_ENV=local). Ao criar um componente novo, adicione um exemplo aqui. --}}
 @section('content')
+    <x-panel title="Idioma"><x-language-switch /></x-panel>
+
     <x-panel title="Botões (x-button)" icon="sparkles">
         <div class="space-y-3">
             @foreach (['md', 'sm', 'lg'] as $size)

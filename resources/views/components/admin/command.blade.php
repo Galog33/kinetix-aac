@@ -15,21 +15,21 @@
 @php
     $remoteIcons = ['user', 'swords', 'life-buoy', 'receipt', 'user-search', 'package-search'];
 @endphp
-<x-modal id="admin-command" title="Busca rápida" icon="search" size="lg" data-command data-command-url="{{ $url }}" {{ $attributes->class('rt-command') }}>
-    <x-input type="search" data-command-input placeholder="Página, conta, personagem, e-mail, #ticket ou nº do pedido" aria-label="Buscar no painel"
+<x-modal id="admin-command" title="{{ __('Busca rápida') }}" icon="search" size="lg" data-command data-command-url="{{ $url }}" {{ $attributes->class('rt-command') }}>
+    <x-input type="search" data-command-input placeholder="{{ __('Página, conta, personagem, e-mail, #ticket ou nº do pedido') }}" aria-label="{{ __('Buscar no painel') }}"
         autocomplete="off" spellcheck="false" autofocus role="combobox" aria-expanded="true" aria-controls="admin-command-list" class="w-full" />
 
-    <div id="admin-command-list" role="listbox" aria-label="Resultados" class="rt-command-list">
+    <div id="admin-command-list" role="listbox" aria-label="{{ __('Resultados') }}" class="rt-command-list">
         <div data-command-pages>
-            <p class="rt-command-group" data-command-group-title>Páginas</p>
+            <p class="rt-command-group" data-command-group-title>{{ __('Páginas') }}</p>
             @foreach ($groups as $group => $items)
                 @foreach ($items as $item)
                     @if ($item['href'] !== null)
                         <a href="{{ $item['href'] }}" class="rt-command-item" role="option" data-command-page
-                            data-command-text="{{ mb_strtolower($item['label'].' '.$group) }}">
+                            data-command-text="{{ mb_strtolower($item['label'].' '.$group.' '.__($item['label']).' '.__($group)) }}">
                             <x-icon :name="$item['icon']" class="rt-command-icon" />
-                            <span class="rt-command-label">{{ $item['label'] }}</span>
-                            <span class="rt-command-hint">{{ $group }}</span>
+                            <span class="rt-command-label">{{ __($item['label']) }}</span>
+                            <span class="rt-command-hint">{{ __($group) }}</span>
                         </a>
                     @endif
                 @endforeach
@@ -44,6 +44,6 @@
     @endforeach
 
     <x-slot:footer>
-        <p class="rt-command-keys"><kbd>↑</kbd><kbd>↓</kbd> escolher <kbd>Enter</kbd> abrir <kbd>Esc</kbd> fechar</p>
+        <p class="rt-command-keys"><kbd>↑</kbd><kbd>↓</kbd> {{ __('escolher') }} <kbd>Enter</kbd> {{ __('abrir') }} <kbd>Esc</kbd> {{ __('fechar') }}</p>
     </x-slot:footer>
 </x-modal>

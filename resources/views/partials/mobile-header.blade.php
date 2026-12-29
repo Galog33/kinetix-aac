@@ -1,7 +1,7 @@
 {{-- Cabeçalho fixo (só < lg) + gaveta com o menu --}}
 <header class="lg:hidden fixed top-0 left-0 right-0 z-50 bg-gradient-to-b from-secondary to-secondary-dark border-b border-[var(--box-header-border)] shadow-lg">
     <div class="flex items-center justify-between px-3 py-2">
-        <button type="button" data-drawer-open aria-label="Abrir menu" class="w-10 h-10 flex items-center justify-center rounded bg-box border border-box-border text-[var(--box-header-text)] hover:bg-hover transition-colors">
+        <button type="button" data-drawer-open aria-label="{{ __('Abrir menu') }}" class="w-10 h-10 flex items-center justify-center rounded bg-box border border-box-border text-[var(--box-header-text)] hover:bg-hover transition-colors">
             <x-icon name="menu" class="w-5 h-5" />
         </button>
         <a href="{{ route('home') }}" class="flex-shrink-0"><img src="/images/layout/header/logo.webp" alt="{{ config('ot.name') }}" width="94" height="42" class="h-10 w-auto site-logo"></a>
@@ -24,7 +24,7 @@
     <div data-drawer-close class="absolute inset-0 bg-black/60"></div>
     <div class="absolute left-0 top-0 bottom-0 w-[250px] max-w-[85vw] overflow-y-auto p-3 pt-4 shadow-2xl" style="background:url('/images/layout/background/background-artwork.webp') left top/cover">
 
-        <button type="button" data-drawer-close aria-label="Fechar menu" class="mb-3 ml-auto flex w-8 h-8 items-center justify-center rounded text-white/80 hover:text-white"><x-icon name="x" class="w-5 h-5" /></button>
+        <button type="button" data-drawer-close aria-label="{{ __('Fechar menu') }}" class="mb-3 ml-auto flex w-8 h-8 items-center justify-center rounded text-white/80 hover:text-white"><x-icon name="x" class="w-5 h-5" /></button>
         @include('partials.sidebar-left')
     </div>
 </div>

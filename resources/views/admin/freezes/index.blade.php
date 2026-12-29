@@ -1,10 +1,10 @@
 @extends('layouts.admin')
 
-@section('title', 'Contas congeladas')
+@section('title', __('Contas congeladas'))
 
 @section('header')
-    <x-admin.page-header title="Contas congeladas" :crumbs="['Jogadores' => null]"
-        description="Contas travadas enquanto a equipe investiga. Para congelar, abra a ficha da conta, aba Segurança." />
+    <x-admin.page-header title="{{ __('Contas congeladas') }}" :crumbs="['Jogadores' => null]"
+        description="{{ __('Contas travadas enquanto a equipe investiga. Para congelar, abra a ficha da conta, aba Segurança.') }}" />
 @endsection
 
 @section('content')
@@ -23,9 +23,9 @@
             <x-table scroll class="min-w-max">
                 <thead>
                     <tr>
-                        <th>Conta</th>
-                        <th>Nível</th>
-                        <th>Motivo</th>
+                        <th>{{ __('Conta') }}</th>
+                        <th>{{ __('Nível') }}</th>
+                        <th>{{ __('Motivo') }}</th>
                         <th>Congelada</th>
                         <th>{{ $filter === 'lifted' ? 'Liberada' : 'Revisar até' }}</th>
                         <th>Ticket</th>
@@ -72,9 +72,9 @@
         @endif
         <x-slot:footer>
             @if ($freezes->hasPages())
-                <x-pagination :paginator="$freezes" label="contas" class="mb-2" />
+                <x-pagination :paginator="$freezes" label="{{ __('contas') }}" class="mb-2" />
             @endif
-            <p class="text-[11px] text-muted">Congelar não derruba quem já está dentro do jogo: o bloqueio vale a partir do próximo login.</p>
+            <p class="text-[11px] text-muted">{{ __('Congelar não derruba quem já está dentro do jogo: o bloqueio vale a partir do próximo login.') }}</p>
         </x-slot:footer>
     </x-admin.card>
 @endsection

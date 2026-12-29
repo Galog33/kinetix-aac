@@ -1,16 +1,16 @@
 @extends('layouts.app')
 
-@section('title', 'Notícias e Atualizações')
+@section('title', __('Notícias e Atualizações'))
 
 @section('content')
-    <h1 class="sr-only">{{ config('ot.name') }} — Últimas Notícias e Atualizações do Servidor</h1>
+    <h1 class="sr-only">{{ config('ot.name') }} {{ __('— Últimas Notícias e Atualizações do Servidor') }}</h1>
 
     @if ($featuredPoll)
         <x-poll.featured :poll="$featuredPoll" :voted="$featuredVoted" />
     @endif
 
     {{-- Últimas Atualizações --}}
-    <x-panel title="Últimas Atualizações" icon="radio" body-class="tk-tickerBody">
+    <x-panel title="{{ __('Últimas Atualizações') }}" icon="radio" body-class="tk-tickerBody">
         <div class="overflow-x-auto tk-tickerList">
             <table role="presentation" class="w-full table-fixed text-xs tk-tickerTable">
                 <tbody>
@@ -24,13 +24,13 @@
                             </div>
                         </td>
                         <td class="py-1.5 px-1 w-8">
-                            <button type="button" aria-label="Expandir atualização" aria-expanded="false" aria-controls="ticker-{{ $item->id }}" class="p-1 text-muted">
+                            <button type="button" aria-label="{{ __('Expandir atualização') }}" aria-expanded="false" aria-controls="ticker-{{ $item->id }}" class="p-1 text-muted">
                                 <x-icon name="chevron-right" class="w-3.5 h-3.5 transition-transform" />
                             </button>
                         </td>
                     </tr>
                 @empty
-                    <tr><td class="py-3 px-3 text-muted">Nenhuma atualização publicada.</td></tr>
+                    <tr><td class="py-3 px-3 text-muted">{{ __('Nenhuma atualização publicada.') }}</td></tr>
                 @endforelse
                 </tbody>
             </table>
@@ -38,21 +38,21 @@
     </x-panel>
 
     {{-- Notícias (uma por vez) --}}
-    <x-panel title="Notícias" icon="newspaper" tabindex="-1" aria-label="Notícias">
+    <x-panel title="{{ __('Notícias') }}" icon="newspaper" tabindex="-1" aria-label="{{ __('Notícias') }}">
         <div class="space-y-4">
             @forelse ($articles as $article)
                 <x-news.article :article="$article" />
             @empty
-                <div class="bg-surface border border-line rounded p-3">Nenhuma notícia publicada ainda.</div>
+                <div class="bg-surface border border-line rounded p-3">{{ __('Nenhuma notícia publicada ainda.') }}</div>
             @endforelse
 
             @if ($articles->lastPage() > 1 || $articles->total() > 0)
-                <nav aria-label="Notícias" class="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
-                    <x-button icon="chevron-left" :href="$articles->previousPageUrl()" :disabled="$articles->onFirstPage()" type="button">Publicação anterior</x-button>
+                <nav aria-label="{{ __('Notícias') }}" class="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+                    <x-button icon="chevron-left" :href="$articles->previousPageUrl()" :disabled="$articles->onFirstPage()" type="button">{{ __('Publicação anterior') }}</x-button>
 
                     <span class="text-xs text-muted" aria-live="polite">{{ $articles->currentPage() }} / {{ $articles->lastPage() }}</span>
 
-                    <x-button icon-right="chevron-right" :href="$articles->nextPageUrl()" :disabled="! $articles->hasMorePages()" type="button">Próxima publicação</x-button>
+                    <x-button icon-right="chevron-right" :href="$articles->nextPageUrl()" :disabled="! $articles->hasMorePages()" type="button">{{ __('Próxima publicação') }}</x-button>
                 </nav>
             @endif
         </div>

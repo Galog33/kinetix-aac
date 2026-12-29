@@ -1,11 +1,11 @@
 @extends('layouts.admin')
 
-@section('title', 'Enquetes')
+@section('title', __('Enquetes'))
 
 @section('header')
-    <x-admin.page-header title="Enquetes" :crumbs="['Conteúdo' => null]" description="Votações abertas aos jogadores no site.">
+    <x-admin.page-header title="{{ __('Enquetes') }}" :crumbs="['Conteúdo' => null]" description="{{ __('Votações abertas aos jogadores no site.') }}">
         <x-slot:actions>
-            <x-button variant="success" size="sm" :href="route('admin.polls.create')" icon="plus">Nova enquete</x-button>
+            <x-button variant="success" size="sm" :href="route('admin.polls.create')" icon="plus">{{ __('Nova enquete') }}</x-button>
         </x-slot:actions>
     </x-admin.page-header>
 @endsection
@@ -14,32 +14,32 @@
     <x-admin.card flush>
         <x-slot:actions>
             <div class="mr-auto flex flex-wrap gap-1.5">
-                <x-admin.chip :href="route('admin.polls', array_filter(['search' => $search]))" :active="$status === ''" :count="$counts['']">Todas</x-admin.chip>
+                <x-admin.chip :href="route('admin.polls', array_filter(['search' => $search]))" :active="$status === ''" :count="$counts['']">{{ __('Todas') }}</x-admin.chip>
                 @foreach ($statuses as $key => $label)
                     <x-admin.chip :href="route('admin.polls', array_filter(['status' => $key, 'search' => $search]))" :active="$status === $key" :count="$counts[$key] ?? 0">{{ $label }}</x-admin.chip>
                 @endforeach
             </div>
-            <x-search-bar :action="route('admin.polls')" :value="$search" placeholder="Buscar pelo título" :keep="['status' => $status]" />
+            <x-search-bar :action="route('admin.polls')" :value="$search" placeholder="{{ __('Buscar pelo título') }}" :keep="['status' => $status]" />
         </x-slot:actions>
 
         @if ($polls->isEmpty())
             <x-admin.empty icon="vote">
                 @if ($counts[''] === 0)
-                    Nenhuma enquete criada ainda. Enquetes aparecem em /polls e cada conta vota uma vez.
-                    <span class="mt-2 block"><x-button variant="success" size="sm" :href="route('admin.polls.create')" icon="plus">Criar a primeira enquete</x-button></span>
+                    {{ __('Nenhuma enquete criada ainda. Enquetes aparecem em /polls e cada conta vota uma vez.') }}
+                    <span class="mt-2 block"><x-button variant="success" size="sm" :href="route('admin.polls.create')" icon="plus">{{ __('Criar a primeira enquete') }}</x-button></span>
                 @else
-                    Nenhuma enquete encontrada com esses filtros.
+                    {{ __('Nenhuma enquete encontrada com esses filtros.') }}
                 @endif
             </x-admin.empty>
         @else
             <x-table scroll class="min-w-max">
                 <thead>
                     <tr>
-                        <th>Enquete</th>
-                        <th>Situação</th>
-                        <th>Período</th>
-                        <th>Resultado</th>
-                        <th class="text-right"><span class="sr-only">Ações</span></th>
+                        <th>{{ __('Enquete') }}</th>
+                        <th>{{ __('Situação') }}</th>
+                        <th>{{ __('Período') }}</th>
+                        <th>{{ __('Resultado') }}</th>
+                        <th class="text-right"><span class="sr-only">{{ __('Ações') }}</span></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -51,7 +51,7 @@
                                 @if ($poll->featured)<x-badge variant="gold" soft icon="star">Destaque</x-badge>@endif
                                 @if ($poll->reward_coins > 0)<x-badge variant="gold" soft icon="gift">{{ $poll->reward_coins }} coins</x-badge>@endif
                                 <span class="block text-[11px] text-muted">
-                                    {{ $poll->typeLabel() }} · {{ $poll->options->count() }} opções · {{ $poll->rules() ? implode(', ', $poll->rules()) : 'qualquer conta vota' }}
+                                    {{ $poll->typeLabel() }} · {{ $poll->options->count() }} {{ __('opções ·') }} {{ $poll->rules() ? implode(', ', $poll->rules()) : 'qualquer conta vota' }}
                                 </span>
                             </td>
                             <td>
@@ -60,7 +60,7 @@
                             </td>
                             <td class="whitespace-nowrap text-[11px]">
                                 <span class="block"><x-date :value="$poll->starts_at" /></span>
-                                <span class="block text-muted">até <x-date :value="$poll->ends_at" /></span>
+                                <span class="block text-muted">{{ __('até') }} <x-date :value="$poll->ends_at" /></span>
                                 @if ($poll->status() === 'open')
                                     <x-progress :value="$poll->progress()" :label="$poll->progress().'% do período'" class="mt-1 w-28" />
                                 @endif
@@ -76,8 +76,8 @@
                                     @if ($poll->status() !== 'scheduled')
                                         <x-button variant="secondary" size="sm" :href="route('polls.show', $poll)" icon="external-link" target="_blank" aria-label="Ver {{ $poll->title }} no site" title="Ver no site" />
                                     @endif
-                                    <x-button variant="secondary" size="sm" :href="route('admin.polls.edit', $poll)" icon="pencil" aria-label="Editar {{ $poll->title }}" title="Editar" />
-                                    <x-button size="sm" :href="route('admin.polls.show', $poll)" icon="chart-bar" aria-label="Resultado de {{ $poll->title }}" title="Resultado" />
+                                    <x-button variant="secondary" size="sm" :href="route('admin.polls.edit', $poll)" icon="pencil" aria-label="Editar {{ $poll->title }}" title="{{ __('Editar') }}" />
+                                    <x-button size="sm" :href="route('admin.polls.show', $poll)" icon="chart-bar" aria-label="Resultado de {{ $poll->title }}" title="{{ __('Resultado') }}" />
                                 </div>
                             </td>
                         </tr>
@@ -86,7 +86,7 @@
             </x-table>
         @endif
         @if ($polls->hasPages())
-            <x-slot:footer><x-pagination :paginator="$polls" label="enquetes" /></x-slot:footer>
+            <x-slot:footer><x-pagination :paginator="$polls" label="{{ __('enquetes') }}" /></x-slot:footer>
         @endif
     </x-admin.card>
 @endsection

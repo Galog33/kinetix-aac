@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Minhas Assinaturas')
+@section('title', __('Minhas Assinaturas'))
 
 @php
     $plan = $subscription ? \App\Support\Shop::subscription($subscription->product_id) : null;
@@ -8,18 +8,18 @@
 @endphp
 
 @section('content')
-    <x-panel title="Minhas Assinaturas" icon="refresh">
+    <x-panel title="{{ __('Minhas Assinaturas') }}" icon="refresh">
         <x-status />
         <x-alert error="shop" class="mb-3" />
-        <a href="{{ route('account.manage') }}" class="rt-link mb-3 inline-flex items-center gap-1 text-[11px]"><x-icon name="chevron-left" class="w-3 h-3" />Voltar para Conta</a>
+        <a href="{{ route('account.manage') }}" class="rt-link mb-3 inline-flex items-center gap-1 text-[11px]"><x-icon name="chevron-left" class="w-3 h-3" />{{ __('Voltar para Conta') }}</a>
 
         <x-card class="mb-4 flex items-center gap-3">
             <x-icon name="crown" class="w-7 h-7 shrink-0 text-coin" />
             <div>
-                <p class="text-sm font-semibold">Tempo restante da conta</p>
+                <p class="text-sm font-semibold">{{ __('Tempo restante da conta') }}</p>
                 <p class="text-[11px] text-muted">
                     @if ($freePremium) VIP liberado para todos no servidor
-                    @elseif ($vipEndsAt) {{ (int) ceil(now()->diffInDays($vipEndsAt)) }} dias de VIP (até {{ $fmt($vipEndsAt) }})
+                    @elseif ($vipEndsAt) {{ (int) ceil(now()->diffInDays($vipEndsAt)) }} {{ __('dias de VIP (até') }} {{ $fmt($vipEndsAt) }})
                     @else Sem tempo VIP ativo
                     @endif
                 </p>
@@ -37,23 +37,23 @@
                 </div>
                 <x-table variant="info" class="mt-3">
                     <tbody>
-                        <tr><th>Situação</th><td class="font-semibold {{ $subscription->status === 'past_due' ? 'text-danger' : 'text-success' }}">{{ $subscription->status === 'past_due' ? 'Pagamento pendente' : 'Ativa' }}</td></tr>
+                        <tr><th>{{ __('Situação') }}</th><td class="font-semibold {{ $subscription->status === 'past_due' ? 'text-danger' : 'text-success' }}">{{ $subscription->status === 'past_due' ? 'Pagamento pendente' : 'Ativa' }}</td></tr>
                         @if ($subscription->current_period_end)
                             <tr><th>{{ $subscription->cancel_at_period_end ? 'Termina em' : 'Próxima cobrança' }}</th><td>{{ $fmt($subscription->current_period_end) }}</td></tr>
                         @endif
-                        <tr><th>Renovação automática</th><td>{{ $subscription->cancel_at_period_end ? 'Cancelada' : 'Ligada' }}</td></tr>
+                        <tr><th>{{ __('Renovação automática') }}</th><td>{{ $subscription->cancel_at_period_end ? 'Cancelada' : 'Ligada' }}</td></tr>
                     </tbody>
                 </x-table>
                 @unless ($subscription->cancel_at_period_end)
-                    <form method="POST" action="{{ route('shop.subscriptions.cancel') }}" class="mt-3 flex justify-center" data-confirm="Cancelar a renovação da assinatura? O VIP continua até o fim do período já pago.">
+                    <form method="POST" action="{{ route('shop.subscriptions.cancel') }}" class="mt-3 flex justify-center" data-confirm="{{ __('Cancelar a renovação da assinatura? O VIP continua até o fim do período já pago.') }}">
                         @csrf
-                        <x-button variant="danger" size="sm">Cancelar renovação</x-button>
+                        <x-button variant="danger" size="sm">{{ __('Cancelar renovação') }}</x-button>
                     </form>
                 @endunless
             </x-card>
         @else
             <x-empty icon="refresh">
-                Você não tem nenhuma assinatura ativa.
+                {{ __('Você não tem nenhuma assinatura ativa.') }}
                 <x-slot:action><x-button size="sm" :href="route('shop.subscriptions')">Ver planos</x-button></x-slot:action>
             </x-empty>
         @endif

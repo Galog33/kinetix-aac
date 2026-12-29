@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Equipe')
+@section('title', __('Equipe'))
 
 @php
     $staff = array_filter($groups, fn ($g) => $g['kind'] === 'staff');
@@ -9,7 +9,7 @@
 
 @section('content')
     <x-panel :title="'Equipe '.config('ot.name')" icon="users">
-        <p class="text-xs">Conheça quem mantém o {{ config('ot.name') }} funcionando: atendendo reports, organizando eventos e ajudando jogadores todos os dias.</p>
+        <p class="text-xs">{{ __('Conheça quem mantém o') }} {{ config('ot.name') }} {{ __('funcionando: atendendo reports, organizando eventos e ajudando jogadores todos os dias.') }}</p>
 
         <div class="mt-3 grid grid-cols-2 sm:grid-cols-5 gap-2">
             @foreach ($groups as $g)
@@ -39,12 +39,12 @@
                             @endforeach
                         </div>
                     @else
-                        <p class="mt-1.5 text-[11px] text-muted">Nenhum membro no momento.</p>
+                        <p class="mt-1.5 text-[11px] text-muted">{{ __('Nenhum membro no momento.') }}</p>
                     @endif
                 </div>
             @endforeach
         </x-panel>
     @endforeach
 
-    <p class="px-1 text-center text-[11px] italic text-muted">Desejamos a todos a melhor experiência de jogo. Atenciosamente, a equipe {{ config('ot.name') }}.</p>
+    <p class="px-1 text-center text-[11px] italic text-muted">{{ __('Desejamos a todos a melhor experiência de jogo. Atenciosamente, a equipe') }} {{ config('ot.name') }}.</p>
 @endsection

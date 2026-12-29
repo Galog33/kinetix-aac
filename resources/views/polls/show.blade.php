@@ -16,7 +16,7 @@
 @section('content')
     <x-panel :title="$poll->title" icon="newspaper">
         <x-status />
-        <x-back-link :href="route('polls')" class="mb-3">Voltar para Enquetes</x-back-link>
+        <x-back-link :href="route('polls')" class="mb-3">{{ __('Voltar para Enquetes') }}</x-back-link>
 
         <x-card class="mb-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -39,8 +39,8 @@
             <form method="POST" action="{{ route('polls.vote', $poll) }}" class="mb-4 space-y-2">
                 @csrf
                 <p class="text-xs font-semibold">{{ $poll->votingHint() }}</p>
-                @if ($voted)<p class="text-[11px] text-muted">Você já votou. Pode mudar o voto até a enquete terminar.</p>@endif
-                @if (! $voted && $poll->rewardLabel())<p class="text-[11px] text-muted">Recompensa: <x-coin :transferable="false" /> {{ $poll->rewardLabel() }}, creditada na hora na sua conta.</p>@endif
+                @if ($voted)<p class="text-[11px] text-muted">{{ __('Você já votou. Pode mudar o voto até a enquete terminar.') }}</p>@endif
+                @if (! $voted && $poll->rewardLabel())<p class="text-[11px] text-muted">{{ __('Recompensa:') }} <x-coin :transferable="false" /> {{ $poll->rewardLabel() }}{{ __(', creditada na hora na sua conta.') }}</p>@endif
 
                 @if ($poll->type === 'ranked')
                     <ol class="rt-option-list-items" data-rank-list>
@@ -75,14 +75,14 @@
             </form>
         @elseif ($open && ! $voted)
             <x-card as="p" class="mb-3 text-center text-xs">
-                @guest <a href="{{ route('login') }}" class="rt-link font-semibold">Entre na sua conta</a> para votar.
+                @guest <a href="{{ route('login') }}" class="rt-link font-semibold">{{ __('Entre na sua conta') }}</a> {{ __('para votar.') }}
                 @else {{ $reason }}
                 @endguest
             </x-card>
         @endif
 
         @if ($reward > 0)
-            <x-alert type="success" class="mb-3">Você recebeu <x-coin :transferable="false" /> <x-number :value="$reward" /> coins por participar desta enquete.</x-alert>
+            <x-alert type="success" class="mb-3">{{ __('Você recebeu') }} <x-coin :transferable="false" /> <x-number :value="$reward" /> {{ __('coins por participar desta enquete.') }}</x-alert>
         @endif
 
         @if ($revealAnswer)
@@ -90,7 +90,7 @@
                 @if ($voted)
                     <strong>{{ in_array($correct->id, $ballot, true) ? 'Você acertou!' : 'Não foi dessa vez.' }}</strong>
                 @endif
-                A resposta certa é <strong>{{ $correct->text }}</strong>.
+                {{ __('A resposta certa é') }} <strong>{{ $correct->text }}</strong>.
                 @if ($poll->explanation)<span class="mt-1 block whitespace-pre-line">{{ $poll->explanation }}</span>@endif
             </x-alert>
         @endif
@@ -101,7 +101,7 @@
                 <x-poll.ranked :options="$poll->options" :result="$ranked" :ballot="$ballot" :open="$poll->isOpen()" />
             @else
                 <x-poll.results :options="$poll->options" :counts="$counts" :my-vote="$ballot" :total="$voters" :correct="$revealAnswer ? $correct->id : null" />
-                @if ($poll->type === 'multiple')<p class="mt-2 text-[10px] text-muted">Cada conta pode escolher mais de uma opção, então as porcentagens somam mais de 100%.</p>@endif
+                @if ($poll->type === 'multiple')<p class="mt-2 text-[10px] text-muted">{{ __('Cada conta pode escolher mais de uma opção, então as porcentagens somam mais de 100%.') }}</p>@endif
             @endif
         @else
             <p class="text-[11px] text-muted">

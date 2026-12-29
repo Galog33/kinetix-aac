@@ -14,9 +14,9 @@
         <ul class="list-disc pl-4">
             @foreach ($requirements as $requirement)
                 <li>{{ $requirement->typeLabel() }}@if ($requirement->player_name): {{ $requirement->player_name }}@endif
-                    <span class="text-[10px]">(@if ($requirement->isOverdue()){{ 'prazo vencido' }}@else{{ 'até' }} <x-date :value="$requirement->due_at" />@endif)</span></li>
+                    <span class="text-[10px]">(@if ($requirement->isOverdue()){{ __('prazo vencido') }}@else{{ __('até') }} <x-date :value="$requirement->due_at" />@endif)</span></li>
             @endforeach
         </ul>
-        <p class="mt-2"><x-button size="sm" icon="list-checks" :href="route('account.requirements')">Resolver pendências</x-button></p>
+        <p class="mt-2"><x-button size="sm" icon="list-checks" :href="route('account.requirements')">{{ __('Resolver pendências') }}</x-button></p>
     </x-alert>
 @endif

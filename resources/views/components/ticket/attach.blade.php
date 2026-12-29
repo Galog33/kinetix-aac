@@ -8,5 +8,5 @@
 
     <x-ticket.attach />
 --}}
-<x-file-input name="attachments[]" label="Anexos" mark="optional" accept="image/jpeg,image/png,image/gif,image/webp" :max="$max" :max-kb="2048"
+<x-file-input name="attachments[]" label="{{ __('Anexos') }}" mark="optional" accept="image/jpeg,image/png,image/gif,image/webp" :max="$max" :max-kb="2048"
     button="Anexar Imagem" icon="image-plus" preview :hint="'Até '.$max.' imagens (JPEG, PNG, GIF, WebP). Máximo 2MB cada.'" {{ $attributes }} />

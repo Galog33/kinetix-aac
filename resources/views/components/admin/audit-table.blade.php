@@ -19,11 +19,11 @@
     <x-table scroll {{ $attributes }}>
         <thead>
             <tr>
-                <th class="whitespace-nowrap">Data</th>
+                <th class="whitespace-nowrap">{{ __('Data') }}</th>
                 <th>Quem</th>
-                <th>Ação</th>
+                <th>{{ __('Ação') }}</th>
                 <th>Alvo</th>
-                <th>Motivo</th>
+                <th>{{ __('Motivo') }}</th>
                 <th>IP</th>
             </tr>
         </thead>
@@ -43,7 +43,7 @@
                         @if ($log->world)<x-badge variant="info" soft class="ml-1">{{ $log->world }}</x-badge>@endif
                         @if ($details = $log->details())
                             <details class="rt-admin-details">
-                                <summary>Detalhes</summary>
+                                <summary>{{ __('Detalhes') }}</summary>
                                 <dl>
                                     @foreach ($details as $label => $value)
                                         <dt>{{ $label }}</dt><dd>{{ $value }}</dd>
@@ -59,7 +59,7 @@
                             {{ $log->target_label ?? '—' }}
                         @endif
                         @if ($log->target_type && $log->target_id && $canAudit)
-                            <a href="{{ route('admin.audit', ['target' => $log->target_type.':'.$log->target_id]) }}" class="ml-1 text-muted hover:text-link" title="Histórico deste alvo no log" aria-label="Histórico deste alvo no log"><x-icon name="history" class="inline h-3 w-3" /></a>
+                            <a href="{{ route('admin.audit', ['target' => $log->target_type.':'.$log->target_id]) }}" class="ml-1 text-muted hover:text-link" title="{{ __('Histórico deste alvo no log') }}" aria-label="{{ __('Histórico deste alvo no log') }}"><x-icon name="history" class="inline h-3 w-3" /></a>
                         @endif
                     </td>
                     <td class="max-w-xs whitespace-normal">{{ $log->reason ?? '—' }}</td>

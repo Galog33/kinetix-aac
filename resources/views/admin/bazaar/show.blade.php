@@ -10,10 +10,10 @@
             <x-button variant="secondary" size="sm" :href="route('bazaar.show', $auction->id)" icon="external-link" target="_blank">Ver no site</x-button>
         </x-slot:actions>
         <x-slot:meta>
-            <x-admin.meta icon="hash">Leilão {{ $auction->id }}</x-admin.meta>
+            <x-admin.meta icon="hash">{{ __('Leilão') }} {{ $auction->id }}</x-admin.meta>
             <x-admin.meta icon="user"><x-character.summary :vocation="$vocation" :level="$auction->level" /></x-admin.meta>
-            <x-admin.meta><x-coin :size="14" />Lance atual: <strong><x-number :value="$auction->bid_value" /></strong></x-admin.meta>
-            <x-admin.meta icon="gavel"><strong>{{ $bids->count() }}</strong> contas deram lance</x-admin.meta>
+            <x-admin.meta><x-coin :size="14" />{{ __('Lance atual:') }} <strong><x-number :value="$auction->bid_value" /></strong></x-admin.meta>
+            <x-admin.meta icon="gavel"><strong>{{ $bids->count() }}</strong> {{ __('contas deram lance') }}</x-admin.meta>
         </x-slot:meta>
     </x-admin.page-header>
 @endsection
@@ -21,12 +21,12 @@
 @section('content')
     @if ($pairCount >= 2)
         <x-alert type="warning" icon="repeat-2" title="{{ $auction->seller_name }} já vendeu {{ $pairCount }} personagens para {{ $auction->bidder_name }}">
-            Pode ser normal (amigos, guild), mas também é o jeito mais comum de passar coins entre contas. Confira o histórico das duas contas.
+            {{ __('Pode ser normal (amigos, guild), mas também é o jeito mais comum de passar coins entre contas. Confira o histórico das duas contas.') }}
         </x-alert>
     @endif
 
     <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
-        <x-admin.card title="Leilão" icon="store" flush>
+        <x-admin.card title="{{ __('Leilão') }}" icon="store" flush>
             <x-table variant="info">
                 <tbody>
                     <tr>
@@ -37,10 +37,10 @@
                         <th>Maior lance</th>
                         <td>@if ($auction->bidder_name)<a href="{{ route('admin.players.show', ['account' => $auction->bidder_account_id, 'tab' => 'bazaar']) }}" class="rt-link">{{ $auction->bidder_name }}</a>@else Ninguém @endif</td>
                     </tr>
-                    <tr><th>Lance inicial</th><td><x-number :value="$auction->start_bid" /></td></tr>
-                    <tr><th>Lance atual</th><td><x-number :value="$auction->current_bid" /></td></tr>
-                    <tr><th>Taxa de anúncio</th><td><x-number :value="$auction->fee" /></td></tr>
-                    <tr><th>Comissão</th><td>{{ $auction->commission_percent }}% @if ($auction->current_bid)<span class="text-muted">(<x-number :value="$commission" /> coins)</span>@endif</td></tr>
+                    <tr><th>{{ __('Lance inicial') }}</th><td><x-number :value="$auction->start_bid" /></td></tr>
+                    <tr><th>{{ __('Lance atual') }}</th><td><x-number :value="$auction->current_bid" /></td></tr>
+                    <tr><th>{{ __('Taxa de anúncio') }}</th><td><x-number :value="$auction->fee" /></td></tr>
+                    <tr><th>{{ __('Comissão') }}</th><td>{{ $auction->commission_percent }}% @if ($auction->current_bid)<span class="text-muted">(<x-number :value="$commission" /> coins)</span>@endif</td></tr>
                     @if ($auction->current_bid)
                         <tr><th>Vendedor recebe</th><td class="font-semibold"><x-number :value="$auction->current_bid - $commission" /> coins {{ (int) $auction->status === 3 ? '' : 'se terminar assim' }}</td></tr>
                     @endif
@@ -60,7 +60,7 @@
     </div>
 
     @if ($sellerOther->isNotEmpty())
-        <x-admin.card title="Outros leilões do vendedor" icon="history" flush>
+        <x-admin.card title="{{ __('Outros leilões do vendedor') }}" icon="history" flush>
             <x-table scroll class="min-w-max">
                 <tbody>
                     @foreach ($sellerOther as $other)
@@ -78,10 +78,10 @@
 
     <x-admin.card title="Lances" icon="gavel" flush>
         @if ($bids->isEmpty())
-            <x-admin.empty icon="gavel">Ninguém deu lance.</x-admin.empty>
+            <x-admin.empty icon="gavel">{{ __('Ninguém deu lance.') }}</x-admin.empty>
         @else
             <x-table scroll class="min-w-max">
-                <thead><tr><th>Conta</th><th class="text-right">Lance máximo</th><th class="text-right">Coins reservadas</th><th>Data</th></tr></thead>
+                <thead><tr><th>{{ __('Conta') }}</th><th class="text-right">{{ __('Lance máximo') }}</th><th class="text-right">Coins reservadas</th><th>{{ __('Data') }}</th></tr></thead>
                 <tbody>
                     @foreach ($bids as $bid)
                         <tr>
