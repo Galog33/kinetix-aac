@@ -2937,5 +2937,14 @@
   "A guerra contra :whom foi perdida. Recebido: :gold gold.": "The war against :whom was lost. Received: :gold gold.",
   "A guerra contra :whom foi vencida. Recebido: :gold gold.": "The war against :whom was won. Received: :gold gold.",
   "A guerra contra :whom terminou empatada. Recebido: :gold gold.": "The war against :whom ended in a draw. Received: :gold gold.",
-  "Aluguel de :detail pago: :gold gold.": "The rent of :detail was paid: :gold gold."
+  "Aluguel de :detail pago: :gold gold.": "The rent of :detail was paid: :gold gold.",
+  ":who mudou a promoção automática do cargo :detail.": ":who changed the automatic promotion to the rank :detail.",
+  ":who anunciou o evento :detail.": ":who announced the event :detail.",
+  ":who mudou o evento :detail.": ":who changed the event :detail.",
+  ":who cancelou o evento :detail.": ":who cancelled the event :detail.",
+  ":who foi promovido automaticamente para :detail.": ":who was promoted automatically to :detail.",
+  "Eventos da Guilda": "Guild Events",
+  "Só membros": "Members only",
+  "Já começou": "Has begun",
+  "Anunciado por": "Announced by"
 }

@@ -231,8 +231,13 @@ body {
     background: linear-gradient(145deg, var(--color-secondary-light), var(--color-secondary-dark)); border: 2px solid var(--color-goldenrod); box-shadow: inset 0 1px 0 #ffffff33;
 }
 .gd-logo-lg { width: 64px; height: 64px; font-size: 30px; }
-/* Símbolo do emblema feito no jogo: um quadro de 32 px da faixa (App\Support\GuildEmblem) */
-.gd-symbol { width: 32px; height: 32px; background: url('/images/guild/symbols.png') no-repeat; }
+/* Emblema feito no jogo: chão, padrão, tecido e símbolo, um sobre o outro. Cores e quadros vêm de App\Support\GuildEmblem */
+.gd-emblem { position: relative; overflow: hidden; }
+.gd-emblem > *, .gd-emblem::after { grid-area: 1 / 1; }
+.gd-pattern { position: absolute; inset: 0; mask-image: url('/images/guild/patterns.png'); mask-repeat: no-repeat; }
+.gd-emblem::after { content: ''; position: absolute; inset: 0; background: url('/images/guild/cloth.png') 0 0 / 100% 100%; }
+.gd-symbol { position: relative; z-index: 1; width: 66.667%; height: 66.667%; background-image: url('/images/guild/symbols.png'); background-repeat: no-repeat; }
+.gd-figure { width: 100%; height: 100%; background-image: url('/images/guild/figures.png'); }
 .gd-logo-img { object-fit: contain; background: none; border-color: transparent; box-shadow: none; }
 /* "Ocultar offline" da lista de membros: só CSS, pelo checkbox dentro do mesmo painel */
 .gd-members:has(.gd-hide-offline:checked) .gd-offline { display: none; }

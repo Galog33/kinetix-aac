@@ -33,6 +33,7 @@ class GuildKinetixTest extends TestCase
         'guild_members' => "character_id, guild_id, rank_id, nick default '', joined_at default '2026-12-02 15:00:00'",
         'guild_invitations' => 'character_id, guild_id, invited_at',
         'guild_log' => "id, guild_id, happened_at, kind, who default '', whom default '', gold default 0, detail default ''",
+        'guild_events' => "id, guild_id, title, text default '', starts_at, is_public default 0, announced_by default ''",
         'guild_wars' => "id, guild_id, enemy_id, guild_name, enemy_name, offered_at default '2026-12-03 12:00:00', turn_id default 0, is_accepted default 0, started_at, ends_at, days default 7, kill_limit default 10, guild_fee default 0, enemy_fee default 0, comment default '', outcome, winner_id, prize default 0",
         'guild_war_kills' => 'id, war_id, guild_id, killer, victim, killed_at',
     ];
@@ -146,6 +147,25 @@ class GuildKinetixTest extends TestCase
         $this->actingAs($this->outsider)->get(route('guilds.events', 'Rose Guard'))->assertForbidden();
     }
 
+    public function test_events_are_for_everyone_or_only_for_members(): void
+    {
+        $this->own('guild_events', ['id' => 1, 'guild_id' => 7, 'title' => 'Open hunt', 'starts_at' => '2026-12-31 23:00:00', 'is_public' => 1, 'announced_by' => 'Rose Chief', 'text' => 'Bring <b>runes</b>']);
+        $this->own('guild_events', ['id' => 2, 'guild_id' => 7, 'title' => 'Secret council', 'starts_at' => '2026-12-29 11:00:00']);
+        $this->own('guild_events', ['id' => 3, 'guild_id' => 8, 'title' => 'Green party', 'starts_at' => '2026-12-31 23:00:00', 'is_public' => 1]);
+        $page = route('guilds.show', 'Rose Guard');
+
+        $this->get($page)->assertOk()->assertSee('Open hunt')->assertSee('31/12/2026 20:00')->assertSee('Bring <b>runes</b>')
+            ->assertDontSee('Secret council')->assertDontSee('Green party');
+        $this->actingAs($this->outsider)->get($page)->assertDontSee('Secret council');
+        $this->actingAs($this->leader)->get($page)->assertSeeInOrder(['Secret council', 'Só membros', 'Já começou', 'Open hunt']);
+
+        foreach ([37 => 'Officer', 38 => 'Open hunt', 39 => 'Open hunt', 40 => 'Open hunt', 41 => 'Officer'] as $kind => $detail) {
+            $this->own('guild_log', ['id' => $kind, 'guild_id' => 7, 'happened_at' => '2026-12-29 10:00:00', 'kind' => $kind, 'who' => 'Rose Chief', 'detail' => $detail]);
+        }
+        $this->get(route('guilds.events', 'Rose Guard'))->assertOk()->assertSeeInOrder(['promovido automaticamente para Officer', 'cancelou o evento Open hunt',
+            'mudou o evento Open hunt', 'anunciou o evento Open hunt', 'mudou a promoção automática do cargo Officer'])->assertDontSee('Mudança na guilda.');
+    }
+
     public function test_every_way_to_change_a_guild_is_closed(): void
     {
         $this->actingAs($this->leader);
@@ -253,8 +273,13 @@ class GuildKinetixTest extends TestCase
         $this->assertSame('rgb(255,0,0)', GuildEmblem::color(94));
         $this->assertSame('rgb(0,0,255)', GuildEmblem::color(88));
         $this->assertSame('rgb(36,36,36)', GuildEmblem::color(114));
-        $this->assertNull(GuildEmblem::background(0));
-        $this->assertSame('background: linear-gradient(rgb(255,0,0),rgb(255,0,0)) 100% 0% / 50% 100% no-repeat, rgb(255,255,255)', GuildEmblem::background((2 << 24) | (94 << 8) | 1));
-        $this->assertSame([0, 31, null, null], array_map(GuildEmblem::symbol(...), [1, 32, 33, 0]));
+        $this->assertNull(GuildEmblem::field(0));
+        $this->assertNull(GuildEmblem::field(21 << 24));
+        $field = GuildEmblem::field((20 << 24) | (94 << 8) | 1);
+        $this->assertSame('background: rgb(255,255,255)', $field['ground']);
+        $this->assertSame('background: rgb(255,0,0); mask-position: 100% 0; mask-size: 2000% 100%', $field['pattern']);
+        $this->assertSame(['gd-symbol', 'gd-symbol', 'gd-symbol gd-figure', 'gd-symbol gd-figure', null, null],
+            array_map(fn (int $symbol) => GuildEmblem::symbol($symbol)['class'] ?? null, [1, 32, 33, 46, 47, 0]));
+        $this->assertSame('background-position: 100% 0; background-size: 1400% 100%', GuildEmblem::symbol(46)['style']);
     }
 }
