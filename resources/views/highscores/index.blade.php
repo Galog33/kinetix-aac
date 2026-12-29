@@ -8,7 +8,7 @@
 @endphp
 
 @section('content')
-    <x-panel title="Ranking" icon="trophy">
+    <x-panel :title="__('Ranking')" icon="trophy">
         <form method="GET" action="{{ route('highscores') }}" data-autosubmit data-loading-target="#hs-results">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
@@ -42,7 +42,7 @@
                         <x-checkbox name="type[]" :value="$key" :checked="in_array($key, $types, true)">{{ $label }}</x-checkbox>
                     @endforeach
                 </div>
-                <noscript><x-button size="sm">Filtrar</x-button></noscript>
+                <noscript><x-button size="sm">{{ __('Filtrar') }}</x-button></noscript>
             </div>
 
             <div class="flex items-center justify-between mt-3 pt-3 border-t border-line">
@@ -92,17 +92,17 @@
                 </x-table>
 
             <div class="py-3 flex flex-col items-center gap-2">
-                <div class="text-[10px] text-muted">Mostrando <x-number :value="$players->firstItem()" />-<x-number :value="$players->lastItem()" /> {{ __('de') }} <x-number :value="$players->total()" /> characters</div>
+                <div class="text-[10px] text-muted">{{ __('Mostrando') }} <x-number :value="$players->firstItem()" />-<x-number :value="$players->lastItem()" /> {{ __('de') }} <x-number :value="$players->total()" /> {{ __('characters') }}</div>
                 @if ($players->hasPages())
                     @php
                         $cur = $players->currentPage(); $last = $players->lastPage();
                         $from = max(1, min($cur - 2, $last - 4)); $to = min($last, $from + 4);
                     @endphp
                     @php
-                        $links = [['chevrons-left', $cur > 1 ? 1 : null, 'Primeira Página'], ['chevron-left', $cur > 1 ? $cur - 1 : null, 'Página Anterior']];
+                        $links = [['chevrons-left', $cur > 1 ? 1 : null, __('Primeira Página')], ['chevron-left', $cur > 1 ? $cur - 1 : null, __('Página Anterior')]];
                         foreach (range($from, $to) as $n) { $links[] = [null, $n === $cur ? null : $n, (string) $n, $n === $cur]; }
-                        $links[] = ['chevron-right', $cur < $last ? $cur + 1 : null, 'Próxima Página'];
-                        $links[] = ['chevrons-right', $cur < $last ? $last : null, 'Última Página'];
+                        $links[] = ['chevron-right', $cur < $last ? $cur + 1 : null, __('Próxima Página')];
+                        $links[] = ['chevrons-right', $cur < $last ? $last : null, __('Última Página')];
                     @endphp
                     <nav class="flex flex-wrap items-center justify-center gap-1" aria-label="{{ __('Páginas') }}">
                         @foreach ($links as $link)

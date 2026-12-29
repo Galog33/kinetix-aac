@@ -3,9 +3,9 @@
     Já está nos layouts (app e admin): não inclua em views.
 
     Quem usa:
-    <form data-confirm="Excluir a notícia?"> / <x-button data-confirm="..."> / <a data-confirm="...">
+    <form data-confirm="{{ __('Excluir a notícia?') }}"> / <x-button data-confirm="..."> / <a data-confirm="...">
     Opcionais no mesmo elemento: data-confirm-title, data-confirm-button (texto do botão),
-    data-confirm-variant (primary|success|danger), data-confirm-type="Texto" (o botão só libera depois de
+    data-confirm-variant (primary|success|danger), data-confirm-type="{{ __('Texto') }}" (o botão só libera depois de
     digitar esse texto, ex.: o nome da guilda, para ações sem volta). Sem eles, o botão do modal copia o texto e a cor
     do botão que enviou o formulário (botão vermelho = confirmação vermelha).
     No JS: await confirmDialog({ message, title, confirmText, variant, typeToConfirm }) e alertDialog({ message, title, tone }).

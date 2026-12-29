@@ -22,18 +22,18 @@
     <p>{{ __('Mundo:') }} {{ $gameWorld->name ?: '—' }}</p>
     <p>
         {{ __('Começou em') }} <x-date :value="$w->start" format="long" />
-        @if ($w->end) · {{ (int) $w->status === 4 ? 'Terminou' : 'Termina' }} em <x-date :value="$w->end" format="long" />
-        @elseif ($w->duration_days) · Duração: {{ $w->duration_days }} {{ $w->duration_days == 1 ? 'dia' : 'dias' }}
+        @if ($w->end) · {{ (int) $w->status === 4 ? __('Terminou') : __('Termina') }} {{ __('em') }} <x-date :value="$w->end" format="long" />
+        @elseif ($w->duration_days) · {{ __('Duração:') }} {{ $w->duration_days }} {{ $w->duration_days == 1 ? __('dia') : __('dias') }}
         @endif
     </p>
-    @if ($w->frags_limit)<p>{{ $w->frags_limit }} kills para vencer</p>@endif
+    @if ($w->frags_limit)<p>{{ $w->frags_limit }} {{ __('kills para vencer') }}</p>@endif
     <p class="text-xs text-ink"><strong>{{ $w->name1 }}</strong>: {{ $w->kills1 }} kills — <strong>{{ $w->name2 }}</strong>: {{ $w->kills2 }} kills</p>
     @if ((int) $w->status === 4)
         <p class="inline-flex items-center gap-1 text-xs text-ink">
             @if ($w->winner)
-                <x-icon name="trophy" class="w-3.5 h-3.5 text-coin" />{{ __('A guilda') }} <strong>{{ $w->winner }}</strong> venceu{{ $w->surrendered ? ' por rendição de '.$w->surrendered : '' }}!
+                <x-icon name="trophy" class="w-3.5 h-3.5 text-coin" />{{ __('A guilda') }} <strong>{{ $w->winner }}</strong> {{ __('venceu') }}{{ $w->surrendered ? ' '.__('por rendição de').' '.$w->surrendered : '' }}!
             @else
-                <strong>Empate.</strong>
+                <strong>{{ __('Empate.') }}</strong>
             @endif
         </p>
     @endif

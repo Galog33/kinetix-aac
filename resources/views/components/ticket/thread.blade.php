@@ -19,7 +19,7 @@
                 <span class="flex items-center gap-1 font-semibold">
                     <x-icon :name="$message->internal ? 'sticky-note' : ($message->from_staff ? 'shield-check' : 'user')" class="w-3 h-3" />
                     @if ($message->internal)
-                        <span title="{{ __('Só a equipe vê esta nota') }}">Nota interna</span> <span class="font-normal text-muted">({{ $message->author }})</span>
+                        <span title="{{ __('Só a equipe vê esta nota') }}">{{ __('Nota interna') }}</span> <span class="font-normal text-muted">({{ $message->author }})</span>
                     @elseif ($message->from_staff)
                         {{ __('Equipe') }}
                         @if ($staffNames)<span class="font-normal text-muted">({{ $message->author }})</span>@endif

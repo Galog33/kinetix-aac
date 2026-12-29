@@ -15,7 +15,7 @@
                 </form>
             </x-card>
         @else
-            <x-alert type="error" icon="triangle-alert" title="{{ __('Aviso') }}" class="mb-3 text-[11px]"><p>{{ __('Você está prestes a agendar') }} <strong>{{ $character->name }}</strong> {{ __('para exclusão. O personagem será excluído permanentemente após o período de espera') }}{{ $days > 0 ? " de {$days} ".($days === 1 ? 'dia' : 'dias') : '' }}. Você pode cancelar esta operação antes da data de exclusão.</p></x-alert>
+            <x-alert type="error" icon="triangle-alert" title="{{ __('Aviso') }}" class="mb-3 text-[11px]"><p>{{ __('Você está prestes a agendar') }} <strong>{{ $character->name }}</strong> {{ __('para exclusão. O personagem será excluído permanentemente após o período de espera') }}{{ $days > 0 ? ' '.__('de').' '.$days.' '.($days === 1 ? __('dia') : __('dias')) : '' }}. {{ __('Você pode cancelar esta operação antes da data de exclusão.') }}</p></x-alert>
 
             <form method="POST" action="{{ route('account.characters.destroy', $character->id) }}" data-require-filled>
                 @csrf

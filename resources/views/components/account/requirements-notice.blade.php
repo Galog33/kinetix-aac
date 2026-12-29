@@ -10,7 +10,7 @@
 @if ($requirements->isNotEmpty())
     @php($overdue = $requirements->contains(fn ($r) => $r->isOverdue()))
     <x-alert :type="$overdue ? 'error' : 'warning'" icon="list-checks"
-        :title="$requirements->count() === 1 ? 'Você tem 1 pendência na conta' : 'Você tem '.$requirements->count().' pendências na conta'" {{ $attributes->class('mb-4') }}>
+        :title="$requirements->count() === 1 ? __('Você tem 1 pendência na conta') : __('Você tem :count pendências na conta', ['count' => $requirements->count()])" {{ $attributes->class('mb-4') }}>
         <ul class="list-disc pl-4">
             @foreach ($requirements as $requirement)
                 <li>{{ $requirement->typeLabel() }}@if ($requirement->player_name): {{ $requirement->player_name }}@endif

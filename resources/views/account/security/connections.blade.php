@@ -29,7 +29,7 @@
                     <div class="flex-1 min-w-0">
                         <p class="text-xs font-semibold">{{ $label }}</p>
                         @if ($conn)
-                            <p class="flex items-center gap-1 text-[10px] text-success"><x-icon name="circle-check" class="w-3 h-3" />{{ __('Conectado') }}{{ $conn->provider_name ? ' como '.$conn->provider_name : '' }}</p>
+                            <p class="flex items-center gap-1 text-[10px] text-success"><x-icon name="circle-check" class="w-3 h-3" />{{ __('Conectado') }}{{ $conn->provider_name ? ' '.__('como').' '.$conn->provider_name : '' }}</p>
                         @else
                             <p class="flex items-center gap-1 text-[10px] text-muted"><x-icon name="circle-x" class="w-3 h-3" />{{ __('Não Conectado') }}</p>
                         @endif

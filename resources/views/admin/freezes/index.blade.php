@@ -3,7 +3,7 @@
 @section('title', __('Contas congeladas'))
 
 @section('header')
-    <x-admin.page-header title="{{ __('Contas congeladas') }}" :crumbs="['Jogadores' => null]"
+    <x-admin.page-header title="{{ __('Contas congeladas') }}" :crumbs="[__('Jogadores') => null]"
         description="{{ __('Contas travadas enquanto a equipe investiga. Para congelar, abra a ficha da conta, aba Segurança.') }}" />
 @endsection
 
@@ -18,7 +18,7 @@
         </x-slot:actions>
 
         @if ($freezes->isEmpty())
-            <x-admin.empty icon="snowflake">{{ $filter === 'lifted' ? 'Nenhuma conta liberada ainda.' : 'Nenhuma conta em análise.' }}</x-admin.empty>
+            <x-admin.empty icon="snowflake">{{ $filter === 'lifted' ? __('Nenhuma conta liberada ainda.') : __('Nenhuma conta em análise.') }}</x-admin.empty>
         @else
             <x-table scroll class="min-w-max">
                 <thead>
@@ -26,8 +26,8 @@
                         <th>{{ __('Conta') }}</th>
                         <th>{{ __('Nível') }}</th>
                         <th>{{ __('Motivo') }}</th>
-                        <th>Congelada</th>
-                        <th>{{ $filter === 'lifted' ? 'Liberada' : 'Revisar até' }}</th>
+                        <th>{{ __('Congelada') }}</th>
+                        <th>{{ $filter === 'lifted' ? __('Liberada') : __('Revisar até') }}</th>
                         <th>Ticket</th>
                     </tr>
                 </thead>
@@ -39,7 +39,7 @@
                             <td class="max-w-xs whitespace-normal text-[11px]">{{ $freeze->reason }}</td>
                             <td class="whitespace-nowrap text-[11px]">
                                 <x-date :value="$freeze->created_at" />
-                                <span class="block text-muted">por {{ $freeze->frozenBy?->name ?? '—' }}</span>
+                                <span class="block text-muted">{{ __('por') }} {{ $freeze->frozenBy?->name ?? '—' }}</span>
                             </td>
                             <td class="whitespace-nowrap text-[11px]">
                                 @if ($freeze->isActive())
@@ -50,7 +50,7 @@
                                     @endif
                                 @else
                                     <x-date :value="$freeze->lifted_at" />
-                                    <span class="block text-muted">por {{ $freeze->liftedBy?->name ?? '—' }}</span>
+                                    <span class="block text-muted">{{ __('por') }} {{ $freeze->liftedBy?->name ?? '—' }}</span>
                                     @if ($freeze->lift_reason)<span class="block max-w-xs whitespace-normal text-muted">“{{ $freeze->lift_reason }}”</span>@endif
                                 @endif
                             </td>

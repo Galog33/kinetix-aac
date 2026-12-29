@@ -1,10 +1,10 @@
 @extends('layouts.app')
 
-@section('title', $character ? $character->name : 'Personagens')
+@section('title', $character ? $character->name : __('Personagens'))
 
 @section('content')
     <x-panel title="{{ __('Buscar Personagem') }}" icon="search">
-        <x-search-bar :action="route('characters')" name="name" :value="$name" placeholder="{{ __('Nome do personagem') }}" button="Buscar" :maxlength="30" input-class="min-w-0 flex-1" class="flex-nowrap" />
+        <x-search-bar :action="route('characters')" name="name" :value="$name" placeholder="{{ __('Nome do personagem') }}" :button="__('Buscar')" :maxlength="30" input-class="min-w-0 flex-1" class="flex-nowrap" />
     </x-panel>
 
     @if ($name !== '' && ! $character)
@@ -22,13 +22,13 @@
                     <tr><th>{{ __('Nível:') }}</th><td class="font-bold">{{ $character->level }}</td></tr>
                     <tr><th>{{ __('Mundo:') }}</th><td>{{ $gameWorld->name }}</td></tr>
                     @if ($town)<tr><th>{{ __('Residência:') }}</th><td>{{ $town }}</td></tr>@endif
-                    @if ($house)<tr><th>Casa:</th><td>{{ $house }}</td></tr>@endif
+                    @if ($house)<tr><th>{{ __('Casa:') }}</th><td>{{ $house }}</td></tr>@endif
                     @if ($guild)
-                        <tr><th>{{ __('Guilda:') }}</th><td>{{ $guild->rank }} da <a href="{{ route('guilds', ['name' => $guild->guild]) }}" class="rt-link">{{ $guild->guild }}</a>@if ($guild->nick) ({{ $guild->nick }})@endif</td></tr>
+                        <tr><th>{{ __('Guilda:') }}</th><td>{{ $guild->rank }} {{ __('da') }} <a href="{{ route('guilds', ['name' => $guild->guild]) }}" class="rt-link">{{ $guild->guild }}</a>@if ($guild->nick) ({{ $guild->nick }})@endif</td></tr>
                     @endif
-                    <tr><th>{{ __('Último Login:') }}</th><td>{{ $character->lastlogin ? $date($character->lastlogin) : 'Nunca entrou' }}</td></tr>
+                    <tr><th>{{ __('Último Login:') }}</th><td>{{ $character->lastlogin ? $date($character->lastlogin) : __('Nunca entrou') }}</td></tr>
                     @if (trim($character->comment) !== '')<tr><th>{{ __('Comentário:') }}</th><td class="whitespace-pre-line break-words">{{ $character->comment }}</td></tr>@endif
-                    <tr><th>{{ __('Status da Conta:') }}</th><td>@if ($vip)<span class="font-semibold text-success">{{ __('Conta VIP') }}</span>@else Conta Gratuita @endif</td></tr>
+                    <tr><th>{{ __('Status da Conta:') }}</th><td>@if ($vip)<span class="font-semibold text-success">{{ __('Conta VIP') }}</span>@else {{ __('Conta Gratuita') }} @endif</td></tr>
                 </tbody>
             </x-table>
         </x-panel>
@@ -42,10 +42,10 @@
                             <tr>
                                 <td class="whitespace-nowrap text-muted">{{ $date($d->time) }}</td>
                                 <td>
-                                    Morto no level <strong>{{ $d->level }}</strong> por
+                                    {{ __('Morto no level') }} <strong>{{ $d->level }}</strong> {{ __('por') }}
                                     @if ($d->is_player)<x-character.link :name="$d->killed_by" />@else{{ $d->killed_by }}@endif
                                     @if ($d->mostdamage_by && $d->mostdamage_by !== $d->killed_by)
-                                        (maior dano por @if ($d->mostdamage_is_player)<x-character.link :name="$d->mostdamage_by" />@else{{ $d->mostdamage_by }}@endif)
+                                        {{ __('(maior dano por') }} @if ($d->mostdamage_is_player)<x-character.link :name="$d->mostdamage_by" />@else{{ $d->mostdamage_by }}@endif)
                                     @endif
                                 </td>
                             </tr>
@@ -60,7 +60,7 @@
                 <div class="space-y-2">
                     @foreach ($displayedAchievements as $achievement)
                         <x-card compact class="flex items-start gap-2">
-                            <span class="flex shrink-0 pt-0.5" title="Grau {{ $achievement['grade'] }}">
+                            <span class="flex shrink-0 pt-0.5" title="{{ __('Grau :achievement', ['achievement' => $achievement['grade']]) }}">
                                 @for ($i = 0; $i < $achievement['grade']; $i++)<x-icon name="star" class="w-4 h-4 fill-current text-coin" />@endfor
                             </span>
                             <span class="text-xs">
@@ -118,9 +118,9 @@
                                 <td>{{ $gameWorld->name }}</td>
                                 <td class="text-center">
                                     @if ($current)
-                                        <span class="text-[10px] italic text-muted">vendo</span>
+                                        <span class="text-[10px] italic text-muted">{{ __('vendo') }}</span>
                                     @else
-                                        <a href="{{ route('characters', ['name' => $p->name]) }}" class="chr-view">Ver</a>
+                                        <a href="{{ route('characters', ['name' => $p->name]) }}" class="chr-view">{{ __('Ver') }}</a>
                                     @endif
                                 </td>
                             </tr>

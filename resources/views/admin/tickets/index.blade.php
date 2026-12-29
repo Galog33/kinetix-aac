@@ -3,7 +3,7 @@
 @section('title', 'Tickets')
 
 @section('header')
-    <x-admin.page-header title="Tickets" :crumbs="['Suporte' => null]" description="{{ __('Pedidos de ajuda dos jogadores. Na fila, primeiro os fora do prazo, depois a maior prioridade e quem espera há mais tempo.') }}" />
+    <x-admin.page-header :title="__('Tickets')" :crumbs="[__('Suporte') => null]" description="{{ __('Pedidos de ajuda dos jogadores. Na fila, primeiro os fora do prazo, depois a maior prioridade e quem espera há mais tempo.') }}" />
 @endsection
 
 @section('content')
@@ -12,7 +12,7 @@
         <x-admin.kpi label="{{ __('Fora do prazo') }}" icon="alarm-clock" :href="route('admin.tickets', ['late' => 1])" hint="{{ __('Prazo da prioridade estourado') }}" :alert="$stats['late'] > 0">{{ $stats['late'] }}</x-admin.kpi>
         <x-admin.kpi label="{{ __('Respondidos hoje') }}" icon="message-square-reply" hint="{{ __('Tickets com resposta da equipe') }}">{{ $stats['answeredToday'] }}</x-admin.kpi>
         <x-admin.kpi label="{{ __('1ª resposta') }}" icon="timer" hint="{{ __('Média dos últimos 30 dias') }}">{{ $stats['firstResponse'] ?? '—' }}</x-admin.kpi>
-        <x-admin.kpi label="{{ __('Satisfação') }}" icon="star" :hint="$stats['ratings'] ? $stats['ratings'].' '.($stats['ratings'] === 1 ? 'avaliação' : 'avaliações').' em 30 dias' : 'Sem avaliações em 30 dias'">{{ $stats['rating'] !== null ? App\Support\DisplayNumber::format($stats['rating'], 1).' / 5' : '—' }}</x-admin.kpi>
+        <x-admin.kpi label="{{ __('Satisfação') }}" icon="star" :hint="$stats['ratings'] ? ($stats['ratings'] === 1 ? __(':number avaliação em 30 dias', ['number' => $stats['ratings']]) : __(':number avaliações em 30 dias', ['number' => $stats['ratings']])) : __('Sem avaliações em 30 dias')">{{ $stats['rating'] !== null ? App\Support\DisplayNumber::format($stats['rating'], 1).' / 5' : '—' }}</x-admin.kpi>
     </div>
 
     <x-admin.card flush>
@@ -26,7 +26,7 @@
                 @endforeach
                 <x-admin.chip :href="route('admin.tickets', array_filter(['status' => 'all', 'category' => $category, 'search' => $search]))" :active="$status === '' && $owner === ''" :count="$counts->sum()">{{ __('Todos') }}</x-admin.chip>
                 <span class="mx-1 w-px self-stretch bg-line" aria-hidden="true"></span>
-                <x-admin.chip :href="route('admin.tickets', array_filter(['status' => 'all', 'owner' => 'mine']))" :active="$owner === 'mine'" :count="$mineCount">Comigo</x-admin.chip>
+                <x-admin.chip :href="route('admin.tickets', array_filter(['status' => 'all', 'owner' => 'mine']))" :active="$owner === 'mine'" :count="$mineCount">{{ __('Comigo') }}</x-admin.chip>
                 <x-admin.chip :href="route('admin.tickets', array_filter(['owner' => 'none', 'category' => $category, 'search' => $search]))" :active="$owner === 'none'">{{ __('Sem responsável') }}</x-admin.chip>
             </div>
             <x-search-bar :action="route('admin.tickets')" :value="$search" placeholder="{{ __('Número, título, conta ou personagem') }}" :keep="['status' => $status === '' ? 'all' : $status, 'late' => $late, 'owner' => $owner]" :active="(string) $category !== ''">
@@ -35,7 +35,7 @@
         </x-slot:actions>
 
         @if ($tickets->isEmpty())
-            <x-admin.empty icon="life-buoy">{{ $status === 'open' && $search === '' && $category === '' && $owner === '' ? ($late ? 'Nenhum ticket fora do prazo.' : 'Nenhum ticket esperando resposta.') : 'Nenhum ticket encontrado.' }}</x-admin.empty>
+            <x-admin.empty icon="life-buoy">{{ $status === 'open' && $search === '' && $category === '' && $owner === '' ? ($late ? __('Nenhum ticket fora do prazo.') : __('Nenhum ticket esperando resposta.')) : __('Nenhum ticket encontrado.') }}</x-admin.empty>
         @else
             <x-table scroll class="min-w-max">
                 <thead>
@@ -56,7 +56,7 @@
                             <td class="text-muted">{{ $ticket->id }}</td>
                             <td class="max-w-md">
                                 <a href="{{ route('admin.tickets.show', $ticket) }}" class="rt-link font-semibold">{{ $ticket->subject }}</a>
-                                <span class="block text-[10px] text-muted">{{ $ticket->categoryLabel() }}@if ($ticket->character_name) · {{ $ticket->character_name }}@endif @if ($ticket->reported_name) · denuncia {{ $ticket->reported_name }} @endif · {{ $ticket->public_messages_count }} {{ $ticket->public_messages_count === 1 ? 'mensagem' : 'mensagens' }}</span>
+                                <span class="block text-[10px] text-muted">{{ $ticket->categoryLabel() }}@if ($ticket->character_name) · {{ $ticket->character_name }}@endif @if ($ticket->reported_name) · {{ __('denuncia') }} {{ $ticket->reported_name }} @endif · {{ $ticket->public_messages_count }} {{ $ticket->public_messages_count === 1 ? __('mensagem') : __('mensagens') }}</span>
                                 @if ($ticket->latestMessage)
                                     <span class="mt-0.5 block max-w-md truncate text-[11px] text-muted">
                                         <x-icon :name="$ticket->latestMessage->from_staff ? 'shield-check' : 'corner-down-right'" class="inline h-3 w-3" />
@@ -66,7 +66,7 @@
                             </td>
                             <td>
                                 {{ $accounts[$ticket->account_id] ?? ($ticket->account_id ? '#'.$ticket->account_id : '—') }}
-                                @if ($ticket->isGuest())<x-badge variant="purple" soft icon="key-round" class="ml-1">Sem login</x-badge>@endif
+                                @if ($ticket->isGuest())<x-badge variant="purple" soft icon="key-round" class="ml-1">{{ __('Sem login') }}</x-badge>@endif
                             </td>
                             <td><x-ticket.status :ticket="$ticket" /></td>
                             <td class="whitespace-nowrap"><x-ticket.deadline :ticket="$ticket" /></td>

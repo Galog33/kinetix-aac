@@ -8,12 +8,12 @@
         <div class="flex items-center gap-2">
             <div class="flex items-center gap-1">
                 @foreach ([['boss', 'Boss', 'skull'], ['creature', 'Creature', 'swords']] as [$key, $label, $ico])
-                    <div class="relative w-10 h-10 rounded border-2 border-steel overflow-visible" title="Boosted {{ $label }}: {{ $server[$key]['boostname'] ?? '—' }}">
+                    <div class="relative w-10 h-10 rounded border-2 border-steel overflow-visible" title="{{ __('Boosted :label: :key', ['label' => $label, 'key' => $server[$key]['boostname'] ?? '—']) }}">
                         <div class="absolute -top-1.5 left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-steel flex items-center justify-center z-10 text-on-dark"><x-icon :name="$ico" class="w-2.5 h-2.5" /></div>
                     </div>
                 @endforeach
             </div>
-            <a href="{{ auth()->check() ? '/account' : '/login' }}" aria-label="{{ auth()->check() ? 'Minha Conta' : 'Login' }}" class="w-10 h-10 flex items-center justify-center rounded bg-box border border-box-border text-[var(--box-header-text)] hover:bg-hover transition-colors">
+            <a href="{{ auth()->check() ? '/account' : '/login' }}" aria-label="{{ auth()->check() ? __('Minha Conta') : 'Login' }}" class="w-10 h-10 flex items-center justify-center rounded bg-box border border-box-border text-[var(--box-header-text)] hover:bg-hover transition-colors">
                 <x-icon name="user" class="w-5 h-5" />
             </a>
         </div>

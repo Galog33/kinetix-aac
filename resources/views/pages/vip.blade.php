@@ -19,7 +19,7 @@
                 <thead>
                     <tr>
                         <th>{{ __('Benefício') }}</th>
-                        <th class="w-32 text-center"><span class="inline-flex items-center gap-1"><x-icon name="user" class="w-3 h-3" />Gratuita</span></th>
+                        <th class="w-32 text-center"><span class="inline-flex items-center gap-1"><x-icon name="user" class="w-3 h-3" />{{ __('Gratuita') }}</span></th>
                         <th class="vp-col-vip w-32 text-center"><span class="inline-flex items-center gap-1"><x-icon name="crown" class="w-3 h-3" />VIP</span></th>
                     </tr>
                 </thead>
@@ -49,13 +49,13 @@
         <x-panel title="{{ __('Informações de Loyalty') }}" icon="award">
             <ul class="mb-3 list-disc space-y-1 pl-5 text-xs">
                 @if ($rules['per_creation_day'] > 0)
-                    <li>{{ __('Cada dia de existência da conta concede') }} {{ $rules['per_creation_day'] }} {{ $rules['per_creation_day'] === 1 ? 'ponto' : 'pontos' }} de loyalty.</li>
+                    <li>{{ __('Cada dia de existência da conta concede') }} {{ $rules['per_creation_day'] }} {{ $rules['per_creation_day'] === 1 ? __('ponto') : __('pontos') }} {{ __('de loyalty.') }}</li>
                 @endif
                 @if ($rules['per_premium_purchased'] > 0)
-                    <li>{{ __('Cada dia de VIP comprado concede') }} {{ $rules['per_premium_purchased'] }} {{ $rules['per_premium_purchased'] === 1 ? 'ponto' : 'pontos' }} {{ __('de loyalty, assim que a compra é creditada.') }}</li>
+                    <li>{{ __('Cada dia de VIP comprado concede') }} {{ $rules['per_premium_purchased'] }} {{ $rules['per_premium_purchased'] === 1 ? __('ponto') : __('pontos') }} {{ __('de loyalty, assim que a compra é creditada.') }}</li>
                 @endif
                 @if ($rules['per_premium_spent'] > 0)
-                    <li>{{ __('Cada dia de VIP usado concede') }} {{ $rules['per_premium_spent'] }} {{ $rules['per_premium_spent'] === 1 ? 'ponto' : 'pontos' }} de loyalty.</li>
+                    <li>{{ __('Cada dia de VIP usado concede') }} {{ $rules['per_premium_spent'] }} {{ $rules['per_premium_spent'] === 1 ? __('ponto') : __('pontos') }} {{ __('de loyalty.') }}</li>
                 @endif
                 <li>{{ __('Os pontos definem o título e o bônus nas skills, conforme a tabela abaixo.') }}</li>
                 <li>{{ __('O bônus vale para todos os personagens da conta e não pode ser transferido.') }}</li>
@@ -66,7 +66,7 @@
             @if ($mine)
                 <x-card class="mb-3 grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-[11px]">
                     <div><p class="text-muted">{{ __('Seus pontos') }}</p><p class="text-sm font-bold"><x-number :value="$mine['points']" /></p></div>
-                    <div><p class="text-muted">{{ __('Título') }}</p><p class="font-semibold">{{ $mine['title'] ?? 'Nenhum' }}</p></div>
+                    <div><p class="text-muted">{{ __('Título') }}</p><p class="font-semibold">{{ $mine['title'] ?? __('Nenhum') }}</p></div>
                     <div><p class="text-muted">{{ __('Bônus nas skills') }}</p><p class="font-semibold">{{ $fmtPct($mine['bonus']) }}</p></div>
                     <div><p class="text-muted">{{ __('Próximo título') }}</p><p class="font-semibold">{!! $mine['next'] ? e($mine['next']['name']).'<br><span class="font-normal text-muted">faltam '.e(App\Support\DisplayNumber::format($mine['next']['points'] - $mine['points'])).' pontos</span>' : '—' !!}</p></div>
                 </x-card>

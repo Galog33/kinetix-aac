@@ -1,15 +1,15 @@
 @extends('layouts.admin')
 
-@section('title', 'Agenda')
+@section('title', __('Agenda'))
 
 @php
     $local = fn ($date) => $date?->format('Y-m-d\TH:i');
-    $stateBadges = ['active' => ['Agora', 'success'], 'scheduled' => ['Marcado', 'info']];
-    $durations = ['30 min' => 1 / 48, '1 hora' => 1 / 24, '2 horas' => 1 / 12, '1 dia' => 1, '2 dias' => 2, '7 dias' => 7];
+    $stateBadges = ['active' => [__('Agora'), 'success'], 'scheduled' => [__('Marcado'), 'info']];
+    $durations = ['30 min' => 1 / 48, __('1 hora') => 1 / 24, __('2 horas') => 1 / 12, __('1 dia') => 1, __('2 dias') => 2, __('7 dias') => 7];
 @endphp
 
 @section('header')
-    <x-admin.page-header title="Agenda" :crumbs="['Conteúdo' => null]"
+    <x-admin.page-header :title="__('Agenda')" :crumbs="[__('Conteúdo') => null]"
         description="{{ __('Eventos e manutenções com dia e hora marcados. Aparecem no calendário do site e do client do jogo, e o aviso no topo do site entra e sai sozinho.') }}">
         <x-slot:actions>
             <x-button variant="secondary" size="sm" icon="calendar-days" :href="route('events')">{{ __('Ver calendário') }}</x-button>
@@ -20,7 +20,7 @@
 @section('content')
     <x-alert type="info">{{ __('A agenda só avisa os jogadores. Ligar o evento ou parar o servidor continua sendo feito no Canary.') }}</x-alert>
 
-    <x-admin.card :title="$editing ? 'Editar' : 'Marcar na agenda'" :icon="$editing ? 'pencil' : 'calendar-plus'">
+    <x-admin.card :title="$editing ? __('Editar') : __('Marcar na agenda')" :icon="$editing ? 'pencil' : 'calendar-plus'">
         <form method="POST" action="{{ $editing ? route('admin.schedule.update', $editing) : route('admin.schedule.store') }}" class="space-y-3">
             @csrf
             @if ($editing) @method('PUT') @endif
@@ -52,7 +52,7 @@
                 @if ($source)
                     <x-button variant="secondary" size="sm" :href="route('admin.schedule')">{{ __('Cancelar') }}</x-button>
                 @endif
-                <x-button size="sm" :icon="$editing ? 'save' : 'calendar-plus'">{{ $editing ? 'Salvar' : 'Marcar' }}</x-button>
+                <x-button size="sm" :icon="$editing ? 'save' : 'calendar-plus'">{{ $editing ? __('Salvar') : __('Marcar') }}</x-button>
             </div>
         </form>
     </x-admin.card>
@@ -62,7 +62,7 @@
             <x-admin.empty icon="calendar-clock">{{ __('Nada marcado.') }}</x-admin.empty>
         @else
             <x-table scroll>
-                <thead><tr><th>{{ __('Evento') }}</th><th>{{ __('Quando') }}</th><th>{{ __('Aviso') }}</th><th>Por</th><th>{{ __('Ações') }}</th></tr></thead>
+                <thead><tr><th>{{ __('Evento') }}</th><th>{{ __('Quando') }}</th><th>{{ __('Aviso') }}</th><th>{{ __('Por') }}</th><th>{{ __('Ações') }}</th></tr></thead>
                 <tbody>
                     @foreach ($upcoming as $event)
                         <tr>
@@ -75,7 +75,7 @@
                             <td class="align-top whitespace-nowrap">
                                 <x-date :value="$event->starts_at" /><span class="block text-muted">{{ __('até') }} <x-date :value="$event->ends_at" /></span>
                             </td>
-                            <td class="align-top whitespace-nowrap">{{ $noticeHours[$event->notice_hours] ?? 'Sem aviso' }}</td>
+                            <td class="align-top whitespace-nowrap">{{ $noticeHours[$event->notice_hours] ?? __('Sem aviso') }}</td>
                             <td class="align-top">{{ $event->author?->name ?? '—' }}</td>
                             <td class="align-top">
                                 <div class="flex gap-1.5">
@@ -83,12 +83,12 @@
                                     @if ($event->state() === 'active')
                                         <form method="POST" action="{{ route('admin.schedule.end', $event) }}" data-confirm="{{ __('Encerrar agora? O aviso sai do site.') }}">
                                             @csrf
-                                            <x-button variant="secondary" size="sm" icon="square">Encerrar</x-button>
+                                            <x-button variant="secondary" size="sm" icon="square">{{ __('Encerrar') }}</x-button>
                                         </form>
                                     @endif
                                     <form method="POST" action="{{ route('admin.schedule.destroy', $event) }}" data-confirm="{{ __('Excluir da agenda? Some do calendário do site.') }}">
                                         @csrf @method('DELETE')
-                                        <x-button variant="danger" size="sm" icon="trash-2" aria-label="{{ __('Excluir') }}" data-tooltip="Excluir" />
+                                        <x-button variant="danger" size="sm" icon="trash-2" aria-label="{{ __('Excluir') }}" :data-tooltip="__('Excluir')" />
                                     </form>
                                 </div>
                             </td>
@@ -100,9 +100,9 @@
     </x-admin.card>
 
     @if ($ended->isNotEmpty())
-        <x-admin.card title="Encerrados" icon="history" flush>
+        <x-admin.card :title="__('Encerrados')" icon="history" flush>
             <x-table scroll>
-                <thead><tr><th>{{ __('Evento') }}</th><th>{{ __('Tipo') }}</th><th>{{ __('Quando') }}</th><th>Por</th><th><span class="sr-only">{{ __('Ações') }}</span></th></tr></thead>
+                <thead><tr><th>{{ __('Evento') }}</th><th>{{ __('Tipo') }}</th><th>{{ __('Quando') }}</th><th>{{ __('Por') }}</th><th><span class="sr-only">{{ __('Ações') }}</span></th></tr></thead>
                 <tbody>
                     @foreach ($ended as $event)
                         <tr>

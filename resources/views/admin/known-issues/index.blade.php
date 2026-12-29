@@ -1,14 +1,14 @@
 @extends('layouts.admin')
 
-@section('title', 'Problemas conhecidos')
+@section('title', __('Problemas conhecidos'))
 
 @section('header')
-    <x-admin.page-header title="Problemas conhecidos" :crumbs="['Suporte' => null]"
+    <x-admin.page-header :title="__('Problemas conhecidos')" :crumbs="[__('Suporte') => null]"
         description="{{ __('Avisos que o jogador vê no suporte antes de abrir ticket. Ligue os tickets sobre o mesmo problema a ele: ao resolver, todos recebem a resposta.') }}" />
 @endsection
 
 @section('content')
-    <x-admin.card :title="$editing ? 'Editar problema' : 'Publicar problema'" :icon="$editing ? 'pencil' : 'plus'">
+    <x-admin.card :title="$editing ? __('Editar problema') : __('Publicar problema')" :icon="$editing ? 'pencil' : 'plus'">
         <form method="POST" action="{{ $editing ? route('admin.known-issues.update', $editing) : route('admin.known-issues.store') }}" class="space-y-3">
             @csrf
             @if ($editing) @method('PUT') @endif
@@ -24,7 +24,7 @@
                 @if ($editing)
                     <x-button variant="secondary" size="sm" :href="route('admin.known-issues')">{{ __('Cancelar') }}</x-button>
                 @endif
-                <x-button size="sm" :icon="$editing ? 'save' : 'megaphone'">{{ $editing ? 'Salvar' : 'Publicar' }}</x-button>
+                <x-button size="sm" :icon="$editing ? 'save' : 'megaphone'">{{ $editing ? __('Salvar') : __('Publicar') }}</x-button>
             </div>
         </form>
     </x-admin.card>
@@ -34,7 +34,7 @@
             <x-admin.empty icon="circle-check">{{ __('Nenhum problema conhecido em aberto.') }}</x-admin.empty>
         @else
             <x-table scroll>
-                <thead><tr><th>Problema</th><th>{{ __('Categoria') }}</th><th>Tickets</th><th>Resolver</th></tr></thead>
+                <thead><tr><th>{{ __('Problema') }}</th><th>{{ __('Categoria') }}</th><th>Tickets</th><th>{{ __('Resolver') }}</th></tr></thead>
                 <tbody>
                     @foreach ($open as $issue)
                         <tr>
@@ -50,13 +50,13 @@
                                 </span>
                             </td>
                             <td class="align-top whitespace-nowrap">{{ $issue->categoryLabel() }}</td>
-                            <td class="align-top">{{ $issue->tickets_count }} em andamento</td>
+                            <td class="align-top">{{ $issue->tickets_count }} {{ __('em andamento') }}</td>
                             <td class="align-top">
                                 <form method="POST" action="{{ route('admin.known-issues.resolve', $issue) }}" class="flex flex-wrap items-center gap-1.5"
-                                    data-confirm="Marcar como resolvido e responder {{ $issue->tickets_count }} ticket(s)?">
+                                    data-confirm="{{ __('Marcar como resolvido e responder :tickets_count ticket(s)?', ['tickets_count' => $issue->tickets_count]) }}">
                                     @csrf
                                     <x-input name="message" maxlength="2000" placeholder="{{ __('Mensagem extra (opcional)') }}" aria-label="{{ __('Mensagem extra') }}" class="w-60" />
-                                    <x-button variant="success" size="sm" icon="check">Resolvido</x-button>
+                                    <x-button variant="success" size="sm" icon="check">{{ __('Resolvido') }}</x-button>
                                 </form>
                             </td>
                         </tr>
@@ -67,9 +67,9 @@
     </x-admin.card>
 
     @if ($resolved->isNotEmpty())
-        <x-admin.card title="Resolvidos" icon="circle-check" flush>
+        <x-admin.card :title="__('Resolvidos')" icon="circle-check" flush>
             <x-table scroll>
-                <thead><tr><th>Problema</th><th>{{ __('Categoria') }}</th><th>Tickets</th><th>Resolvido em</th></tr></thead>
+                <thead><tr><th>{{ __('Problema') }}</th><th>{{ __('Categoria') }}</th><th>Tickets</th><th>{{ __('Resolvido em') }}</th></tr></thead>
                 <tbody>
                     @foreach ($resolved as $issue)
                         <tr>

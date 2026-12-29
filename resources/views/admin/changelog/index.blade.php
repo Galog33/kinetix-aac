@@ -3,9 +3,9 @@
 @section('title', 'Changelog')
 
 @section('header')
-    <x-admin.page-header title="Changelog" :crumbs="['Conteúdo' => null]" description="{{ __('Versões do cliente e do servidor com a lista de alterações.') }}">
+    <x-admin.page-header title="Changelog" :crumbs="[__('Conteúdo') => null]" description="{{ __('Versões do cliente e do servidor com a lista de alterações.') }}">
         <x-slot:actions>
-            <x-button variant="secondary" size="sm" :href="route('changelog')" icon="external-link" target="_blank">Ver no site</x-button>
+            <x-button variant="secondary" size="sm" :href="route('changelog')" icon="external-link" target="_blank">{{ __('Ver no site') }}</x-button>
             <x-button variant="success" size="sm" :href="route('admin.changelog.create')" icon="plus">{{ __('Nova versão') }}</x-button>
         </x-slot:actions>
     </x-admin.page-header>

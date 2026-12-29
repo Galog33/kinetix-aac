@@ -18,7 +18,7 @@
         </form>
     </x-panel>
 
-    <x-panel :title="$search !== '' ? 'Resultado da busca' : 'Guildas Ativas em '.$gameWorld->name" icon="users">
+    <x-panel :title="$search !== '' ? __('Resultado da busca') : __('Guildas Ativas em :world', ['world' => $gameWorld->name])" icon="users">
         <x-slot:actions>
             @auth<x-button variant="success" size="sm" :href="route('guilds.create')">{{ __('Criar Guilda') }}</x-button>@endauth
         </x-slot:actions>
@@ -35,9 +35,9 @@
                                 <td class="py-2 px-3 align-top">
                                     <div class="font-bold text-sm">{{ $g->name }}</div>
                                     <div class="text-muted line-clamp-3 break-words">{{ $g->summary !== '' ? $g->summary : '-' }}</div>
-                                    <div class="mt-0.5 text-[10px] text-muted">{{ $g->members }} {{ $g->members == 1 ? 'membro' : 'membros' }}</div>
+                                    <div class="mt-0.5 text-[10px] text-muted">{{ $g->members }} {{ $g->members == 1 ? __('membro') : __('membros') }}</div>
                                 </td>
-                                <td class="py-2 px-3 align-top text-right"><x-button size="sm" :href="route('guilds.show', $g->name)">Ver</x-button></td>
+                                <td class="py-2 px-3 align-top text-right"><x-button size="sm" :href="route('guilds.show', $g->name)">{{ __('Ver') }}</x-button></td>
                             </tr>
                         @endforeach
                     </tbody>

@@ -24,13 +24,13 @@
                 <div class="flex flex-wrap gap-1">
                     @if ($poll->type !== 'single')<x-badge variant="info" soft>{{ $poll->typeLabel() }}</x-badge>@endif
                     @if ($poll->rewardLabel())<x-badge variant="gold" soft icon="gift">{{ $poll->rewardLabel() }}</x-badge>@endif
-                    <x-badge :variant="$open ? 'success' : 'neutral'" class="uppercase">{{ $open ? 'Aberta' : 'Encerrada' }}</x-badge>
+                    <x-badge :variant="$open ? 'success' : 'neutral'" class="uppercase">{{ $open ? __('Aberta') : __('Encerrada') }}</x-badge>
                 </div>
             </div>
             <p class="mt-1 text-[10px] text-muted">
                 <x-date :value="$poll->starts_at" format="j M Y, H:i" /> - <x-date :value="$poll->ends_at" format="j M Y, H:i" />
-                • {{ $voters }} {{ $voters === 1 ? 'voto' : 'votos' }}
-                @if ($poll->rules()) • Para votar: {{ implode(', ', $poll->rules()) }}@endif
+                • {{ $voters }} {{ $voters === 1 ? __('voto') : __('votos') }}
+                @if ($poll->rules()) • {{ __('Para votar:') }} {{ implode(', ', $poll->rules()) }}@endif
             </p>
             @if ($poll->description)<div class="mt-2 whitespace-pre-line text-xs">{{ $poll->description }}</div>@endif
         </x-card>
@@ -56,8 +56,8 @@
                                     </span>
                                 </span>
                                 <span class="rt-option-row-actions">
-                                    <x-button type="button" variant="secondary" size="sm" icon="arrow-up" data-rank-up aria-label="Subir {{ $o->text }}" title="Subir" />
-                                    <x-button type="button" variant="secondary" size="sm" icon="arrow-down" data-rank-down aria-label="Descer {{ $o->text }}" title="Descer" />
+                                    <x-button type="button" variant="secondary" size="sm" icon="arrow-up" data-rank-up :aria-label="__('Subir :o', ['o' => $o->text])" :title="__('Subir')" />
+                                    <x-button type="button" variant="secondary" size="sm" icon="arrow-down" data-rank-down :aria-label="__('Descer :o', ['o' => $o->text])" :title="__('Descer')" />
                                 </span>
                             </li>
                         @endforeach
@@ -71,7 +71,7 @@
                     </div>
                 @endif
                 <x-form.error name="option" />
-                <div class="flex justify-end"><x-button>{{ $voted ? 'Trocar voto' : 'Votar' }}</x-button></div>
+                <div class="flex justify-end"><x-button>{{ $voted ? __('Trocar voto') : __('Votar') }}</x-button></div>
             </form>
         @elseif ($open && ! $voted)
             <x-card as="p" class="mb-3 text-center text-xs">
@@ -88,7 +88,7 @@
         @if ($revealAnswer)
             <x-alert :type="! $voted ? 'info' : (in_array($correct->id, $ballot, true) ? 'success' : 'warning')" class="mb-3">
                 @if ($voted)
-                    <strong>{{ in_array($correct->id, $ballot, true) ? 'Você acertou!' : 'Não foi dessa vez.' }}</strong>
+                    <strong>{{ in_array($correct->id, $ballot, true) ? __('Você acertou!') : __('Não foi dessa vez.') }}</strong>
                 @endif
                 {{ __('A resposta certa é') }} <strong>{{ $correct->text }}</strong>.
                 @if ($poll->explanation)<span class="mt-1 block whitespace-pre-line">{{ $poll->explanation }}</span>@endif
@@ -96,7 +96,7 @@
         @endif
 
         @if ($showResults)
-            <p class="mb-2 text-xs font-semibold">{{ $open ? 'Resultado parcial' : 'Resultado' }}</p>
+            <p class="mb-2 text-xs font-semibold">{{ $open ? __('Resultado parcial') : __('Resultado') }}</p>
             @if ($poll->type === 'ranked')
                 <x-poll.ranked :options="$poll->options" :result="$ranked" :ballot="$ballot" :open="$poll->isOpen()" />
             @else
@@ -105,7 +105,7 @@
             @endif
         @else
             <p class="text-[11px] text-muted">
-                {{ $voted ? 'Seu voto foi registrado. ' : '' }}{{ $poll->results_visibility === 'after_close' ? 'O resultado aparece quando a enquete terminar.' : 'O resultado aparece depois que você votar ou quando a enquete terminar.' }}
+                {{ $voted ? __('Seu voto foi registrado.').' ' : '' }}{{ $poll->results_visibility === 'after_close' ? 'O resultado aparece quando a enquete terminar.' : __('O resultado aparece depois que você votar ou quando a enquete terminar.') }}
             </p>
         @endif
     </x-panel>

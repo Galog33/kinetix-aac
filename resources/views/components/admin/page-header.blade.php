@@ -10,7 +10,7 @@
 
     Slots: badges (selos ao lado do título), meta (<x-admin.meta>), actions (botões), tabs (<x-admin.tabs>)
 
-    <x-admin.page-header title="Pagamentos" :crumbs="['Financeiro' => null]" description="Pedidos da loja e assinaturas.">
+    <x-admin.page-header :title="__('Pagamentos')" :crumbs="['Financeiro' => null]" :description="__('Pedidos da loja e assinaturas.')">
         <x-slot:actions><x-button size="sm" icon="download">Exportar</x-button></x-slot:actions>
     </x-admin.page-header>
 --}}

@@ -14,15 +14,15 @@
     $canAudit = $viewer?->can('audit.view');
 @endphp
 @if (collect($logs)->isEmpty())
-    <p {{ $attributes->class('py-6 text-center text-xs text-muted') }}>Nenhuma ação registrada.</p>
+    <p {{ $attributes->class('py-6 text-center text-xs text-muted') }}>{{ __('Nenhuma ação registrada.') }}</p>
 @else
     <x-table scroll {{ $attributes }}>
         <thead>
             <tr>
                 <th class="whitespace-nowrap">{{ __('Data') }}</th>
-                <th>Quem</th>
+                <th>{{ __('Quem') }}</th>
                 <th>{{ __('Ação') }}</th>
-                <th>Alvo</th>
+                <th>{{ __('Alvo') }}</th>
                 <th>{{ __('Motivo') }}</th>
                 <th>IP</th>
             </tr>
@@ -33,7 +33,7 @@
                     <td class="whitespace-nowrap"><x-date :value="$log->created_at" /></td>
                     <td>
                         @if ($log->account_id && $canAudit)
-                            <a href="{{ route('admin.audit', ['actor' => $log->account_id]) }}" class="rt-link" title="Ver tudo o que {{ $log->actor?->name }} fez">{{ $log->actor?->name ?? '#'.$log->account_id }}</a>
+                            <a href="{{ route('admin.audit', ['actor' => $log->account_id]) }}" class="rt-link" title="{{ __('Ver tudo o que :name fez', ['name' => $log->actor?->name]) }}">{{ $log->actor?->name ?? '#'.$log->account_id }}</a>
                         @else
                             {{ $log->actor?->name ?? 'Terminal' }}
                         @endif

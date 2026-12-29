@@ -1,14 +1,14 @@
 @extends('layouts.admin')
 
-@section('title', $poll->exists ? 'Editar enquete' : 'Nova enquete')
+@section('title', $poll->exists ? __('Editar enquete') : __('Nova enquete'))
 
 @php
     $local = fn ($date) => $date?->setTimezone(config('app.timezone'))->format('Y-m-d\TH:i');
-    $crumbs = ['Conteúdo' => null, 'Enquetes' => route('admin.polls')] + ($poll->exists ? [$poll->title => route('admin.polls.show', $poll)] : []);
+    $crumbs = [__('Conteúdo') => null, __('Enquetes') => route('admin.polls')] + ($poll->exists ? [$poll->title => route('admin.polls.show', $poll)] : []);
 @endphp
 
 @section('header')
-    <x-admin.page-header :title="$poll->exists ? 'Editar enquete' : 'Nova enquete'" :crumbs="$crumbs"
+    <x-admin.page-header :title="$poll->exists ? __('Editar enquete') : __('Nova enquete')" :crumbs="$crumbs"
         description="{{ __('Escolha como se vota, quem pode votar e quando o resultado aparece no site.') }}" />
 @endsection
 
@@ -31,9 +31,9 @@
                             description="{{ __('Cada conta escolhe uma opção. Bom para sim/não e decisões diretas.') }}" :checked="$poll->type === 'single'" />
                         <x-form.choice name="type" value="multiple" icon="list-checks" title="{{ __('Múltipla escolha') }}"
                             description="{{ __('Cada conta marca várias opções, com ou sem limite. Bom para listas de desejos.') }}" :checked="$poll->type === 'multiple'" />
-                        <x-form.choice name="type" value="ranked" icon="list-ordered" title="Ranking"
+                        <x-form.choice name="type" value="ranked" icon="list-ordered" :title="__('Ranking')"
                             description="{{ __('Cada conta ordena as opções; vence quem tem apoio da maioria, por eliminação.') }}" :checked="$poll->type === 'ranked'" />
-                        <x-form.choice name="type" value="quiz" icon="graduation-cap" title="Quiz"
+                        <x-form.choice name="type" value="quiz" icon="graduation-cap" :title="__('Quiz')"
                             description="{{ __('Uma resposta certa; quem responde vê se acertou e a explicação. Bom para eventos.') }}" :checked="$poll->type === 'quiz'" />
                     </div>
                     <x-form.error name="type" />
@@ -46,7 +46,7 @@
         </x-admin.card>
 
         <div class="grid grid-cols-1 gap-4 xl:grid-cols-[2fr_1fr]">
-            <x-admin.card title="Pergunta" icon="vote">
+            <x-admin.card :title="__('Pergunta')" icon="vote">
                 <div class="space-y-3">
                     <x-field name="title" label="{{ __('Título') }}" :value="$poll->title" maxlength="120" mark="required" required />
                     <x-textarea name="description" label="{{ __('Descrição') }}" :value="$poll->description" rows="3" maxlength="2000" mark="optional"
@@ -86,7 +86,7 @@
                             <x-field name="ends_at" type="datetime-local" label="{{ __('Fim') }}" :value="$local($poll->ends_at)" mark="required" required />
                             <div class="mt-1.5 flex flex-wrap items-center gap-1">
                                 <span class="text-[10px] text-muted">{{ __('Duração:') }}</span>
-                                @foreach ([1 => '1 dia', 3 => '3 dias', 7 => '7 dias', 14 => '14 dias', 30 => '30 dias'] as $days => $label)
+                                @foreach ([1 => __('1 dia'), 3 => __('3 dias'), 7 => __('7 dias'), 14 => __('14 dias'), 30 => __('30 dias')] as $days => $label)
                                     <button type="button" class="rt-admin-chip" data-date-add="{{ $days }}" data-date-from="starts_at" data-date-to="ends_at" data-date-now="{{ $local(now()) }}">{{ $label }}</button>
                                 @endforeach
                             </div>
@@ -94,7 +94,7 @@
                     </div>
                 </x-admin.card>
 
-                <x-admin.card title="Quem vota" icon="shield-check">
+                <x-admin.card :title="__('Quem vota')" icon="shield-check">
                     <div class="space-y-3">
                         <x-field name="min_level" type="number" label="{{ __('Level mínimo') }}" :value="$poll->min_level" min="0" max="5000"
                             hint="{{ __('Algum personagem da conta precisa ter esse level. 0 = sem exigência.') }}" />
@@ -104,7 +104,7 @@
                     </div>
                 </x-admin.card>
 
-                <x-admin.card title="Engajamento" icon="sparkles">
+                <x-admin.card :title="__('Engajamento')" icon="sparkles">
                     <div class="space-y-3">
                         <x-checkbox name="featured" unchecked="0" :checked="old('featured', $poll->featured)"
                             hint="{{ __('Aparece no topo da página inicial e como aviso na tela de login do client enquanto estiver aberta.') }}">{{ __('Enquete em destaque') }}</x-checkbox>
@@ -130,7 +130,7 @@
         </div>
 
         <div class="rt-admin-savebar">
-            <x-button variant="success" icon="save">{{ $poll->exists ? 'Salvar alterações' : 'Criar enquete' }}</x-button>
+            <x-button variant="success" icon="save">{{ $poll->exists ? __('Salvar alterações') : __('Criar enquete') }}</x-button>
             <x-button variant="secondary" :href="$poll->exists ? route('admin.polls.show', $poll) : route('admin.polls')">{{ __('Cancelar') }}</x-button>
         </div>
     </form>

@@ -22,7 +22,7 @@
         @if ($voted)
             <x-button variant="secondary" size="sm" :href="route('polls.show', $poll)" icon="check">{{ __('Você já votou') }}</x-button>
         @else
-            <x-button variant="success" size="sm" :href="route('polls.show', $poll)" icon="vote">{{ $poll->type === 'quiz' ? 'Responder' : 'Votar' }}</x-button>
+            <x-button variant="success" size="sm" :href="route('polls.show', $poll)" icon="vote">{{ $poll->type === 'quiz' ? __('Responder') : __('Votar') }}</x-button>
         @endif
     </div>
 </x-panel>

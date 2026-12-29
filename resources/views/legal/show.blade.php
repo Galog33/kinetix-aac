@@ -3,7 +3,7 @@
 @section('title', $doc['title'])
 
 @php
-    $badges = ['required' => ['Obrigatório', 'purple'], 'forbidden' => ['Não permitido', 'danger']];
+    $badges = ['required' => [__('Obrigatório'), 'purple'], 'forbidden' => [__('Não permitido'), 'danger']];
     $number = 0;
 @endphp
 

@@ -1,13 +1,13 @@
 @extends('layouts.admin')
 
-@section('title', $news->exists ? 'Editar publicação' : 'Nova publicação')
+@section('title', $news->exists ? __('Editar publicação') : __('Nova publicação'))
 
 @php
     $local = fn ($date) => $date?->setTimezone(config('app.timezone'))->format('Y-m-d\TH:i');
 @endphp
 
 @section('header')
-    <x-admin.page-header :title="$news->exists ? $news->title : 'Nova publicação'" :crumbs="['Conteúdo' => null, 'Notícias' => route('admin.news')]">
+    <x-admin.page-header :title="$news->exists ? $news->title : __('Nova publicação')" :crumbs="[__('Conteúdo') => null, __('Notícias') => route('admin.news')]">
         @if ($news->exists)
             <x-slot:badges><x-badge :variant="$news->statusVariant()" soft>{{ $news->statusLabel() }}</x-badge></x-slot:badges>
         @endif
@@ -15,7 +15,7 @@
             @if ($news->exists && $news->type === 'article')
                 <x-button variant="secondary" size="sm" :href="route('admin.news.preview', $news)" icon="eye" target="_blank">{{ __('Pré-visualizar') }}</x-button>
                 @if ($news->status() === 'published')
-                    <x-button variant="secondary" size="sm" :href="url($news->url())" icon="external-link" target="_blank">Ver no site</x-button>
+                    <x-button variant="secondary" size="sm" :href="url($news->url())" icon="external-link" target="_blank">{{ __('Ver no site') }}</x-button>
                 @endif
             @endif
         </x-slot:actions>
@@ -57,7 +57,7 @@
                     </div>
 
                     <div data-show-if="type=article">
-                        <x-textarea name="summary" id="summary-article" label="Resumo" :value="$news->summary" rows="3" maxlength="2000" mark="optional"
+                        <x-textarea name="summary" id="summary-article" :label="__('Resumo')" :value="$news->summary" rows="3" maxlength="2000" mark="optional"
                             hint="{{ __('Uma ou duas frases sobre a notícia. Usado quando ela aparece em listas.') }}" />
                     </div>
                     <div data-show-if="type=ticker">
@@ -70,7 +70,7 @@
                     </div>
                     <div data-show-if="type=hint">
                         <x-field name="image" label="{{ __('Imagem') }}" :value="$news->image" maxlength="255" mark="optional" placeholder="/images/hints/montaria.png"
-                            hint="Caminho de uma imagem do site (começando em /) ou endereço completo (https://...)." />
+                            :hint="__('Caminho de uma imagem do site (começando em /) ou endereço completo (https://...).')" />
                     </div>
                 </div>
             </x-admin.card>
@@ -78,7 +78,7 @@
             <div class="space-y-4">
                 <x-admin.card title="{{ __('Publicação') }}" icon="calendar-clock">
                     <div class="space-y-3">
-                        <x-form-select name="status" label="{{ __('Situação') }}" :options="['draft' => 'Rascunho (não aparece em lugar nenhum)', 'published' => 'Publicada']" :selected="$news->published_at ? 'published' : 'draft'" />
+                        <x-form-select name="status" label="{{ __('Situação') }}" :options="['draft' => __('Rascunho (não aparece em lugar nenhum)'), 'published' => __('Publicada')]" :selected="$news->published_at ? 'published' : 'draft'" />
                         <x-field name="published_at" type="datetime-local" label="{{ __('Data de publicação') }}" :value="$local($news->published_at)"
                             hint="{{ __('Vazia = agora. Uma data futura deixa a publicação agendada.') }}" />
                         <div data-show-if="type=hint">
@@ -89,7 +89,7 @@
                 </x-admin.card>
 
                 <div data-show-if="type=article,ticker">
-                    <x-admin.card title="No site" icon="globe">
+                    <x-admin.card :title="__('No site')" icon="globe">
                         <div class="space-y-3">
                             <x-form-select name="category" label="{{ __('Categoria') }}" :options="$categories" :selected="$news->category" hint="{{ __('Define o ícone ao lado do título.') }}" />
                             <div data-show-if="type=article">
@@ -100,12 +100,12 @@
                     </x-admin.card>
                 </div>
 
-                <x-admin.card title="Compendium do client" icon="book-open">
+                <x-admin.card :title="__('Compendium do client')" icon="book-open">
                     <div class="space-y-3">
                         <p class="text-[11px] text-muted">{{ __('Janela de notícias e guias dentro do OTClient. Só aparece lá o que estiver publicado e com uma categoria escolhida.') }}</p>
                         <x-form-select name="compendium" label="{{ __('Categoria no Compendium') }}" :options="$compendiumCategories" :selected="$news->compendium"
                             placeholder="{{ __('Não aparece no Compendium') }}" />
-                        <x-form-select name="compendium_parent_id" label="Grupo" :options="$compendiumGroups" :selected="$news->compendium_parent_id"
+                        <x-form-select name="compendium_parent_id" :label="__('Grupo')" :options="$compendiumGroups" :selected="$news->compendium_parent_id"
                             placeholder="{{ __('Nenhum (aparece solta na lista)') }}" mark="optional"
                             hint="{{ __('Coloca esta publicação dentro de outra no Compendium (ex.: capítulos de um guia). Ela passa a usar a categoria do grupo.') }}" />
                     </div>
@@ -114,7 +114,7 @@
         </div>
 
         <div class="rt-admin-savebar">
-            <x-button variant="success" icon="save">{{ $news->exists ? 'Salvar alterações' : 'Criar publicação' }}</x-button>
+            <x-button variant="success" icon="save">{{ $news->exists ? __('Salvar alterações') : __('Criar publicação') }}</x-button>
             <x-button variant="secondary" :href="route('admin.news', ['type' => $news->type])">{{ __('Cancelar') }}</x-button>
             @if ($news->exists)
                 <span class="text-[11px] text-on-dark/60">{{ __('Última alteração') }} <x-date :value="$news->updated_at" format="relative" /></span>
@@ -124,7 +124,7 @@
     </form>
 
     @if ($news->exists)
-        <form id="delete-news" method="POST" action="{{ route('admin.news.destroy', $news) }}" data-confirm="Excluir &quot;{{ $news->title }}&quot;? Não dá para desfazer.">
+        <form id="delete-news" method="POST" action="{{ route('admin.news.destroy', $news) }}" data-confirm="{{ __('Excluir ":title"? Não dá para desfazer.', ['title' => $news->title]) }}">
             @csrf
             @method('DELETE')
         </form>

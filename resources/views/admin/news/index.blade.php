@@ -3,18 +3,18 @@
 @section('title', __('Notícias'))
 
 @php
-    $newLabel = ['article' => 'Nova notícia', 'ticker' => 'Nova atualização', 'hint' => 'Nova dica'][$newType];
+    $newLabel = ['article' => __('Nova notícia'), 'ticker' => __('Nova atualização'), 'hint' => __('Nova dica')][$newType];
     $empty = [
-        '' => 'Nenhuma publicação encontrada com esses filtros.',
-        'article' => 'Nenhuma notícia encontrada com esses filtros.',
-        'ticker' => 'Nenhuma atualização rápida encontrada com esses filtros.',
-        'hint' => 'Nenhuma dica do client encontrada com esses filtros.',
-        'compendium' => 'Nada no Compendium com esses filtros. Escolha uma categoria do Compendium ao editar uma notícia.',
+        '' => __('Nenhuma publicação encontrada com esses filtros.'),
+        'article' => __('Nenhuma notícia encontrada com esses filtros.'),
+        'ticker' => __('Nenhuma atualização rápida encontrada com esses filtros.'),
+        'hint' => __('Nenhuma dica do client encontrada com esses filtros.'),
+        'compendium' => __('Nada no Compendium com esses filtros. Escolha uma categoria do Compendium ao editar uma notícia.'),
     ][$tab];
 @endphp
 
 @section('header')
-    <x-admin.page-header title="{{ __('Notícias') }}" :crumbs="['Conteúdo' => null]" description="{{ __('Notícias completas, atualizações rápidas, dicas e o Compendium do client.') }}">
+    <x-admin.page-header title="{{ __('Notícias') }}" :crumbs="[__('Conteúdo') => null]" description="{{ __('Notícias completas, atualizações rápidas, dicas e o Compendium do client.') }}">
         <x-slot:actions>
             <x-button variant="success" size="sm" :href="route('admin.news.create', ['type' => $newType])" icon="plus">{{ $newLabel }}</x-button>
         </x-slot:actions>
@@ -63,7 +63,7 @@
                             </td>
                             <td>
                                 @if ($item->status() === 'published' && $item->isExpired())
-                                    <x-badge variant="neutral" soft>Expirada</x-badge>
+                                    <x-badge variant="neutral" soft>{{ __('Expirada') }}</x-badge>
                                 @else
                                     <x-badge :variant="$item->statusVariant()" soft>{{ $item->statusLabel() }}</x-badge>
                                 @endif
@@ -73,7 +73,7 @@
                                     <span class="block"><x-date :value="$item->published_at" /></span>
                                     <span class="block text-muted"><x-date :value="$item->published_at" format="relative" /></span>
                                 @else
-                                    <span class="text-muted">Sem data</span>
+                                    <span class="text-muted">{{ __('Sem data') }}</span>
                                 @endif
                                 @if ($item->expires_at)
                                     <span class="block text-muted">{{ __('Até') }} <x-date :value="$item->expires_at" format="date" /></span>
@@ -83,12 +83,12 @@
                                 <div class="inline-flex items-center gap-1">
                                     @if ($item->type === 'article')
                                         @if ($item->status() === 'published')
-                                            <x-button variant="secondary" size="sm" :href="url($item->url())" icon="external-link" target="_blank" aria-label="Ver {{ $item->title }} no site" title="Ver no site" />
+                                            <x-button variant="secondary" size="sm" :href="url($item->url())" icon="external-link" target="_blank" :aria-label="__('Ver :title no site', ['title' => $item->title])" :title="__('Ver no site')" />
                                         @else
-                                            <x-button variant="secondary" size="sm" :href="route('admin.news.preview', $item)" icon="eye" target="_blank" aria-label="Pré-visualizar {{ $item->title }}" title="{{ __('Pré-visualizar') }}" />
+                                            <x-button variant="secondary" size="sm" :href="route('admin.news.preview', $item)" icon="eye" target="_blank" :aria-label="__('Pré-visualizar :title', ['title' => $item->title])" title="{{ __('Pré-visualizar') }}" />
                                         @endif
                                     @endif
-                                    <x-button size="sm" :href="route('admin.news.edit', $item)" icon="pencil" aria-label="Editar {{ $item->title }}" title="{{ __('Editar') }}" />
+                                    <x-button size="sm" :href="route('admin.news.edit', $item)" icon="pencil" :aria-label="__('Editar :title', ['title' => $item->title])" title="{{ __('Editar') }}" />
                                 </div>
                             </td>
                         </tr>

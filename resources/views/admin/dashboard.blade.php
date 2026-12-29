@@ -7,13 +7,13 @@
 @endphp
 
 @section('header')
-    <x-admin.page-header :title="$greeting.', '.($member->account?->name ?? 'equipe')" description="{{ __('Resumo do servidor e o que está esperando a equipe.') }}">
+    <x-admin.page-header :title="$greeting.', '.($member->account?->name ?? __('equipe'))" description="{{ __('Resumo do servidor e o que está esperando a equipe.') }}">
         <x-slot:meta>
             <x-admin.meta icon="shield-check">{{ $member->role->label() }}</x-admin.meta>
             <x-admin.meta icon="globe">{{ __('Mundos:') }} {{ $member->worldsLabel() }}</x-admin.meta>
-            <x-admin.meta icon="activity">{{ __('Você:') }} <strong>{{ $mine['today'] }}</strong> {{ $mine['today'] === 1 ? 'ação' : 'ações' }} {{ __('hoje,') }} {{ $mine['month'] }} {{ __('em 30 dias') }}</x-admin.meta>
+            <x-admin.meta icon="activity">{{ __('Você:') }} <strong>{{ $mine['today'] }}</strong> {{ $mine['today'] === 1 ? __('ação') : __('ações') }} {{ __('hoje,') }} {{ $mine['month'] }} {{ __('em 30 dias') }}</x-admin.meta>
             @if ($mine['tickets'])
-                <x-admin.meta icon="life-buoy"><a href="{{ route('admin.tickets', ['owner' => 'mine']) }}" class="rt-link"><strong>{{ $mine['tickets'] }}</strong> {{ $mine['tickets'] === 1 ? 'ticket aberto' : 'tickets abertos' }} {{ __('com você') }}</a></x-admin.meta>
+                <x-admin.meta icon="life-buoy"><a href="{{ route('admin.tickets', ['owner' => 'mine']) }}" class="rt-link"><strong>{{ $mine['tickets'] }}</strong> {{ $mine['tickets'] === 1 ? __('ticket aberto') : __('tickets abertos') }} {{ __('com você') }}</a></x-admin.meta>
             @endif
         </x-slot:meta>
         @if ($shortcuts)
@@ -60,7 +60,7 @@
                             <p class="mb-1 flex justify-between text-[11px]"><span class="font-semibold">{{ __('Contas criadas por dia') }}</span><a href="{{ route('admin.players') }}" class="rt-link">{{ __('Contas') }}</a></p>
                             <div class="rt-admin-daybars h-16" role="img" aria-label="{{ __('Contas criadas por dia nos últimos 30 dias') }}">
                                 @foreach ($accountsDaily as $day)
-                                    <span title="{{ $day['date']->format('d/m') }}: {{ $day['total'] }} {{ $day['total'] === 1 ? 'conta' : 'contas' }}" style="height: {{ max(4, round($day['total'] / $maxAccounts * 100)) }}%" @class(['is-empty' => $day['total'] === 0])></span>
+                                    <span title="{{ $day['date']->format('d/m') }}: {{ $day['total'] }} {{ $day['total'] === 1 ? __('conta') : __('contas') }}" style="height: {{ max(4, round($day['total'] / $maxAccounts * 100)) }}%" @class(['is-empty' => $day['total'] === 0])></span>
                                 @endforeach
                             </div>
                         </div>
@@ -129,7 +129,7 @@
         <div class="space-y-4">
             @if ($latestOrders !== null)
                 <x-admin.card title="{{ __('Últimas vendas') }}" icon="receipt" flush>
-                    <x-slot:actions><x-button variant="secondary" size="sm" :href="route('admin.payments')" icon-right="chevron-right">Ver tudo</x-button></x-slot:actions>
+                    <x-slot:actions><x-button variant="secondary" size="sm" :href="route('admin.payments')" icon-right="chevron-right">{{ __('Ver tudo') }}</x-button></x-slot:actions>
                     @if ($latestOrders->isEmpty())
                         <x-admin.empty icon="receipt">{{ __('Nenhuma venda ainda.') }}</x-admin.empty>
                     @else
@@ -165,7 +165,7 @@
 
     @if ($recent !== null)
         <x-admin.card title="{{ __('Últimas ações da equipe') }}" icon="scroll-text" flush>
-            <x-slot:actions><x-button variant="secondary" size="sm" :href="route('admin.audit', ['views' => '0'])" icon-right="chevron-right">Ver tudo</x-button></x-slot:actions>
+            <x-slot:actions><x-button variant="secondary" size="sm" :href="route('admin.audit', ['views' => '0'])" icon-right="chevron-right">{{ __('Ver tudo') }}</x-button></x-slot:actions>
             <x-admin.audit-table :logs="$recent" />
         </x-admin.card>
     @endif

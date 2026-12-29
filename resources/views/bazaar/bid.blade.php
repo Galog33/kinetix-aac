@@ -30,7 +30,7 @@
                     <p class="text-[10px] uppercase tracking-[.12em] text-muted">{{ __('Personagem') }}</p>
                     <x-character.link :name="$a->name" class="text-sm font-semibold" />
                     <dl class="mt-4 grid grid-cols-3 gap-3">
-                        @foreach (['Nível' => $a->level, 'Vocação' => $a->vocation_name, 'Mundo' => $world] as $label => $value)
+                        @foreach ([__('Nível') => $a->level, __('Vocação') => $a->vocation_name, __('Mundo') => $world] as $label => $value)
                             <div>
                                 <dt class="text-[10px] uppercase tracking-[.12em] text-muted">{{ $label }}</dt>
                                 <dd class="text-sm font-semibold">{{ $value }}</dd>
@@ -41,7 +41,7 @@
             </div>
 
             <x-alert type="warning" class="mt-4 text-[11px]">
-                A reserva de <strong><x-number :value="$reserve" /> coins</strong> (10% do lance máximo, mínimo {{ config('ot.bazaar.reserve_minimum') }}) será descontada do seu saldo como depósito. Se outro jogador fizer um lance maior, o depósito será devolvido à sua conta. Se você vencer, paga só o necessário para ficar na frente, até esse limite.
+                {{ __('A reserva de') }} <strong><x-number :value="$reserve" /> coins</strong> {{ __('(10% do lance máximo, mínimo') }} {{ config('ot.bazaar.reserve_minimum') }}) {{ __('será descontada do seu saldo como depósito. Se outro jogador fizer um lance maior, o depósito será devolvido à sua conta. Se você vencer, paga só o necessário para ficar na frente, até esse limite.') }}
                 <strong>{{ __('Lances não podem ser cancelados.') }}</strong>
             </x-alert>
 

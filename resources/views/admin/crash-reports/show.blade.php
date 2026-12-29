@@ -1,12 +1,12 @@
 @extends('layouts.admin')
 
-@section('title', 'Erro do client #'.$report->id)
+@section('title', __('Erro do client #').$report->id)
 
 @section('header')
-    <x-admin.page-header :title="$report->exception ?? 'Relatório #'.$report->id" :crumbs="['Suporte' => null, 'Erros do client' => route('admin.crash-reports')]"
-        description="Relatório #{{ $report->id }}.">
+    <x-admin.page-header :title="$report->exception ?? __('Relatório #:id', ['id' => $report->id])" :crumbs="[__('Suporte') => null, __('Erros do client') => route('admin.crash-reports')]"
+        :description="__('Relatório #:id.', ['id' => $report->id])">
         <x-slot:badges>
-            <x-badge :variant="$report->full ? 'success' : 'neutral'" soft>{{ $report->full ? 'Completo' : 'Só dados mínimos' }}</x-badge>
+            <x-badge :variant="$report->full ? 'success' : 'neutral'" soft>{{ $report->full ? __('Completo') : __('Só dados mínimos') }}</x-badge>
         </x-slot:badges>
         <x-slot:meta>
             <x-admin.meta icon="calendar-clock"><x-date :value="$report->created_at" /></x-admin.meta>

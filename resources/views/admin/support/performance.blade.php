@@ -3,7 +3,7 @@
 @section('title', __('Desempenho do suporte'))
 
 @section('header')
-    <x-admin.page-header title="{{ __('Desempenho do suporte') }}" :crumbs="['Suporte' => null]"
+    <x-admin.page-header title="{{ __('Desempenho do suporte') }}" :crumbs="[__('Suporte') => null]"
         description="{{ __('Quanto o jogador espera pela primeira resposta, quantos tickets saem no prazo, as notas que a equipe recebe e o trabalho de cada pessoa.') }}" />
 @endsection
 
@@ -22,14 +22,14 @@
     @endif
 
     <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <x-admin.kpi label="Tickets abertos" icon="inbox"
-            :hint="App\Support\DisplayNumber::format($stats['answered']).' com resposta'"><x-number :value="$stats['opened']" /></x-admin.kpi>
+        <x-admin.kpi :label="__('Tickets abertos')" icon="inbox"
+            :hint="__(':number com resposta', ['number' => App\Support\DisplayNumber::format($stats['answered'])])"><x-number :value="$stats['opened']" /></x-admin.kpi>
         <x-admin.kpi label="{{ __('Primeira resposta') }}" icon="timer" hint="{{ __('Tempo mediano') }}"
             :alert="$stats['onTime'] !== null && $stats['onTime'] < 80">{{ $stats['firstResponse'] === null ? '—' : App\Support\DisplayDuration::minutes($stats['firstResponse']) }}</x-admin.kpi>
         <x-admin.kpi label="{{ __('Respondidos no prazo') }}" icon="alarm-clock" hint="{{ __('Prazo por prioridade') }}"
             :alert="$stats['onTime'] !== null && $stats['onTime'] < 80">{{ $stats['onTime'] === null ? '—' : $stats['onTime'].'%' }}</x-admin.kpi>
         <x-admin.kpi label="{{ __('Nota dos jogadores') }}" icon="star"
-            :hint="$stats['ratings'] ? App\Support\DisplayNumber::format($stats['ratings']).' '.($stats['ratings'] === 1 ? 'avaliação' : 'avaliações') : 'Nenhuma avaliação'"
+            :hint="$stats['ratings'] ? ($stats['ratings'] === 1 ? __(':number avaliação', ['number' => App\Support\DisplayNumber::format($stats['ratings'])]) : __(':number avaliações', ['number' => App\Support\DisplayNumber::format($stats['ratings'])])) : __('Nenhuma avaliação')"
             :alert="$stats['rating'] !== null && $stats['rating'] < 3.5">
             @if ($stats['rating'] === null)
                 —
@@ -44,17 +44,17 @@
             :from="$stats['daily'][0]['label']" :to="end($stats['daily'])['label']" />
     </x-admin.card>
 
-    <x-admin.card title="Por pessoa" icon="users" flush>
+    <x-admin.card :title="__('Por pessoa')" icon="users" flush>
         <x-table scroll class="min-w-max">
             <thead>
                 <tr>
                     <th>{{ __('Equipe') }}</th>
-                    <th class="text-right" data-tooltip="Mensagens enviadas aos jogadores">{{ __('Respostas') }}</th>
-                    <th class="text-right" data-tooltip="Tickets diferentes em que respondeu">Tickets</th>
-                    <th class="text-right">Fechados</th>
-                    <th class="text-right" data-tooltip="Tickets em que foi a primeira pessoa da equipe a responder">{{ __('1ª resposta') }}</th>
-                    <th class="text-right" data-tooltip="Metade das primeiras respostas desta pessoa saiu em até esse tempo">{{ __('Tempo da 1ª') }}</th>
-                    <th class="text-right" data-tooltip="Nota dos tickets em que foi a última pessoa da equipe a falar">Nota</th>
+                    <th class="text-right" data-tooltip="{{ __('Mensagens enviadas aos jogadores') }}">{{ __('Respostas') }}</th>
+                    <th class="text-right" data-tooltip="{{ __('Tickets diferentes em que respondeu') }}">Tickets</th>
+                    <th class="text-right">{{ __('Fechados') }}</th>
+                    <th class="text-right" data-tooltip="{{ __('Tickets em que foi a primeira pessoa da equipe a responder') }}">{{ __('1ª resposta') }}</th>
+                    <th class="text-right" data-tooltip="{{ __('Metade das primeiras respostas desta pessoa saiu em até esse tempo') }}">{{ __('Tempo da 1ª') }}</th>
+                    <th class="text-right" data-tooltip="{{ __('Nota dos tickets em que foi a última pessoa da equipe a falar') }}">{{ __('Nota') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -102,7 +102,7 @@
             @else
                 <x-table>
                     <thead>
-                        <tr><th>{{ __('Categoria') }}</th><th class="text-right">Abertos</th><th class="text-right">{{ __('1ª resposta') }}</th><th class="text-right">{{ __('No prazo') }}</th></tr>
+                        <tr><th>{{ __('Categoria') }}</th><th class="text-right">{{ __('Abertos') }}</th><th class="text-right">{{ __('1ª resposta') }}</th><th class="text-right">{{ __('No prazo') }}</th></tr>
                     </thead>
                     <tbody>
                         @foreach ($stats['categories'] as $category)
@@ -122,7 +122,7 @@
                     </tbody>
                 </x-table>
             @endif
-            <x-slot:footer><p class="text-[11px] text-muted">Prazos: {{ $deadlines }}.</p></x-slot:footer>
+            <x-slot:footer><p class="text-[11px] text-muted">{{ __('Prazos:') }} {{ $deadlines }}.</p></x-slot:footer>
         </x-admin.card>
 
         <x-admin.card title="{{ __('Avaliações ruins') }}" icon="thumbs-down" flush>
@@ -130,7 +130,7 @@
                 <x-admin.empty icon="star">{{ __('Nenhuma nota') }} {{ App\Support\SupportStats::LOW_RATING }} {{ __('ou menor no período.') }}</x-admin.empty>
             @else
                 <x-table>
-                    <thead><tr><th>Ticket</th><th>Nota</th><th>Atendido por</th></tr></thead>
+                    <thead><tr><th>Ticket</th><th>{{ __('Nota') }}</th><th>{{ __('Atendido por') }}</th></tr></thead>
                     <tbody>
                         @foreach ($stats['lowRatings'] as $row)
                             <tr>

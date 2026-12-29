@@ -18,9 +18,9 @@
             <div>
                 <p class="text-sm font-semibold">{{ __('Tempo restante da conta') }}</p>
                 <p class="text-[11px] text-muted">
-                    @if ($freePremium) VIP liberado para todos no servidor
+                    @if ($freePremium) {{ __('VIP liberado para todos no servidor') }}
                     @elseif ($vipEndsAt) {{ (int) ceil(now()->diffInDays($vipEndsAt)) }} {{ __('dias de VIP (até') }} {{ $fmt($vipEndsAt) }})
-                    @else Sem tempo VIP ativo
+                    @else {{ __('Sem tempo VIP ativo') }}
                     @endif
                 </p>
             </div>
@@ -31,17 +31,17 @@
                 <div class="flex flex-wrap items-start justify-between gap-2">
                     <div>
                         <p class="text-sm font-bold">{{ $plan['name'] ?? $subscription->product_id }}</p>
-                        <p class="text-[11px] text-muted">{{ $plan ? $plan['days'].' dias de VIP por mês'.($plan['coins'] ? ' + '.App\Support\DisplayNumber::format($plan['coins']).' '.config('ot.shop.coins_name') : '') : '' }}</p>
+                        <p class="text-[11px] text-muted">{{ $plan ? $plan['days'].' '.__('dias de VIP por mês').($plan['coins'] ? ' + '.App\Support\DisplayNumber::format($plan['coins']).' '.config('ot.shop.coins_name') : '') : '' }}</p>
                     </div>
-                    @if ($plan)<span class="sh-price sh-price-inline">{{ \App\Support\Shop::money($plan['price']) }} / mês</span>@endif
+                    @if ($plan)<span class="sh-price sh-price-inline">{{ \App\Support\Shop::money($plan['price']) }} / {{ __('mês') }}</span>@endif
                 </div>
                 <x-table variant="info" class="mt-3">
                     <tbody>
-                        <tr><th>{{ __('Situação') }}</th><td class="font-semibold {{ $subscription->status === 'past_due' ? 'text-danger' : 'text-success' }}">{{ $subscription->status === 'past_due' ? 'Pagamento pendente' : 'Ativa' }}</td></tr>
+                        <tr><th>{{ __('Situação') }}</th><td class="font-semibold {{ $subscription->status === 'past_due' ? 'text-danger' : 'text-success' }}">{{ $subscription->status === 'past_due' ? __('Pagamento pendente') : __('Ativa') }}</td></tr>
                         @if ($subscription->current_period_end)
-                            <tr><th>{{ $subscription->cancel_at_period_end ? 'Termina em' : 'Próxima cobrança' }}</th><td>{{ $fmt($subscription->current_period_end) }}</td></tr>
+                            <tr><th>{{ $subscription->cancel_at_period_end ? __('Termina em') : __('Próxima cobrança') }}</th><td>{{ $fmt($subscription->current_period_end) }}</td></tr>
                         @endif
-                        <tr><th>{{ __('Renovação automática') }}</th><td>{{ $subscription->cancel_at_period_end ? 'Cancelada' : 'Ligada' }}</td></tr>
+                        <tr><th>{{ __('Renovação automática') }}</th><td>{{ $subscription->cancel_at_period_end ? __('Cancelada') : __('Ligada') }}</td></tr>
                     </tbody>
                 </x-table>
                 @unless ($subscription->cancel_at_period_end)
@@ -54,7 +54,7 @@
         @else
             <x-empty icon="refresh">
                 {{ __('Você não tem nenhuma assinatura ativa.') }}
-                <x-slot:action><x-button size="sm" :href="route('shop.subscriptions')">Ver planos</x-button></x-slot:action>
+                <x-slot:action><x-button size="sm" :href="route('shop.subscriptions')">{{ __('Ver planos') }}</x-button></x-slot:action>
             </x-empty>
         @endif
     </x-panel>

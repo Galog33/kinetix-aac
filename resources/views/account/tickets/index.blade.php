@@ -4,7 +4,7 @@
 
 @section('content')
     @if ($knownIssues->isNotEmpty())
-        <x-panel title="Problemas Conhecidos" icon="triangle-alert">
+        <x-panel :title="__('Problemas Conhecidos')" icon="triangle-alert">
             <x-support.known-issues :issues="$knownIssues" />
         </x-panel>
     @endif
@@ -26,7 +26,7 @@
             </div>
             <div>
                 <label for="f-dir" class="block text-[10px] text-muted mb-0.5">{{ __('Direção') }}</label>
-                <x-select id="f-dir" name="dir"><option value="desc">Decrescente</option><option value="asc" @selected($dir === 'asc')>Crescente</option></x-select>
+                <x-select id="f-dir" name="dir"><option value="desc">{{ __('Decrescente') }}</option><option value="asc" @selected($dir === 'asc')>{{ __('Crescente') }}</option></x-select>
             </div>
             <x-button size="sm" class="h-[30px] col-span-2 sm:col-span-1">{{ __('Aplicar Filtros') }}</x-button>
         </x-card>

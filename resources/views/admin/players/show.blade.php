@@ -3,10 +3,10 @@
 @section('title', $account['name'])
 
 @section('header')
-    <x-admin.page-header :title="$account['name']" :crumbs="['Jogadores' => null, 'Contas' => route('admin.players')]">
+    <x-admin.page-header :title="$account['name']" :crumbs="[__('Jogadores') => null, __('Contas') => route('admin.players')]">
         <x-slot:badges>
-            @if ($ban)<x-badge variant="danger" icon="gavel">Banida</x-badge>@endif
-            @if ($freeze)<x-badge :variant="$freeze->blocksGame() ? 'danger' : 'warning'" icon="snowflake">Congelada · {{ $freeze->levelLabel() }}</x-badge>@endif
+            @if ($ban)<x-badge variant="danger" icon="gavel">{{ __('Banida') }}</x-badge>@endif
+            @if ($freeze)<x-badge :variant="$freeze->blocksGame() ? 'danger' : 'warning'" icon="snowflake">{{ __('Congelada') }} · {{ $freeze->levelLabel() }}</x-badge>@endif
             @if ($account['vip_days'] > 0)<x-badge variant="gold" soft icon="crown">VIP {{ $account['vip_days'] }} {{ __('dias') }}</x-badge>@endif
             @if ($account['staff'])<x-badge variant="info" soft>{{ $account['staff']->role->label() }}</x-badge>@endif
             @if ($characters->contains('online', true))<x-badge variant="success" soft icon="wifi">Online</x-badge>@endif
@@ -22,7 +22,7 @@
                 <x-button variant="danger" size="sm" :href="route('admin.players.show', ['account' => $account['id'], 'tab' => 'security']).'#banir'" icon="gavel">{{ __('Banir conta') }}</x-button>
             @endif
             @if ($canAdjustCoins)
-                <x-button size="sm" :href="route('admin.players.show', ['account' => $account['id'], 'tab' => 'coins'])" icon="coins">Ajustar coins</x-button>
+                <x-button size="sm" :href="route('admin.players.show', ['account' => $account['id'], 'tab' => 'coins'])" icon="coins">{{ __('Ajustar coins') }}</x-button>
             @endif
         </x-slot:actions>
         <x-slot:meta>
@@ -30,7 +30,7 @@
             <x-admin.meta icon="users"><strong>{{ $counts['characters'] }}</strong> {{ __('personagens') }}</x-admin.meta>
             <x-admin.meta><x-coin :size="14" /><strong><x-number :value="$account['coins_transferable']" /></strong></x-admin.meta>
             <x-admin.meta><x-coin :size="14" :transferable="false" /><strong><x-number :value="$account['coins']" /></strong></x-admin.meta>
-            <x-admin.meta icon="receipt">{{ $paid }} pagos</x-admin.meta>
+            <x-admin.meta icon="receipt">{{ $paid }} {{ __('pagos') }}</x-admin.meta>
             <x-admin.meta icon="calendar">{{ __('Criada em') }} <x-date :value="$account['created']" format="date" empty="—" /></x-admin.meta>
         </x-slot:meta>
         <x-slot:tabs><x-admin.tabs :tabs="$tabs" :current="$tab" label="{{ __('Seções da conta') }}" /></x-slot:tabs>
@@ -40,7 +40,7 @@
 @section('content')
     @if ($ban)
         <x-alert type="error" icon="gavel" title="{{ __('Conta banida') }}">
-            {{ $ban->reason }} {{ __('— desde') }} <x-date :value="$ban->banned_at" empty="—" />, @if ($ban->until)até <x-date :value="$ban->until" />@else{{ 'permanente' }}@endif. Banida por {{ $ban->by }}.
+            {{ $ban->reason }} {{ __('— desde') }} <x-date :value="$ban->banned_at" empty="—" />, @if ($ban->until){{ __('até') }} <x-date :value="$ban->until" />@else{{ __('permanente') }}@endif. {{ __('Banida por') }} {{ $ban->by }}.
             @if ($canModerate)
                 <form method="POST" action="{{ route('admin.players.unban', $account['id']) }}" class="mt-2 flex flex-wrap items-center gap-1.5"
                     data-confirm="{{ __('Retirar o banimento? A conta volta a entrar no jogo na hora.') }}">
@@ -54,11 +54,11 @@
     @endif
 
     @if ($freeze)
-        <x-alert :type="$freeze->isDueForReview() ? 'error' : 'warning'" icon="snowflake" title="Conta congelada para análise ({{ $freeze->levelLabel() }})">
+        <x-alert :type="$freeze->isDueForReview() ? 'error' : 'warning'" icon="snowflake" :title="__('Conta congelada para análise (:levellabel)', ['levellabel' => $freeze->levelLabel()])">
             <p>{{ $freeze->reason }}</p>
             <p class="mt-1 text-[11px]">
-                {{ $freeze->levelDescription() }} Congelada em <x-date :value="$freeze->created_at" empty="—" /> por {{ $freeze->frozenBy?->name ?? '—' }}.
-                {{ __('Revisar até') }} <strong><x-date :value="$freeze->review_at" format="date" /></strong>@if ($freeze->isDueForReview()) (vencido)@endif.
+                {{ $freeze->levelDescription() }} {{ __('Congelada em') }} <x-date :value="$freeze->created_at" empty="—" /> {{ __('por') }} {{ $freeze->frozenBy?->name ?? '—' }}.
+                {{ __('Revisar até') }} <strong><x-date :value="$freeze->review_at" format="date" /></strong>@if ($freeze->isDueForReview()) {{ __('(vencido)') }}@endif.
                 @if ($freeze->ticket_id)
                     @can('tickets.reply')
                         {{ __('Conversa com o jogador no') }} <a href="{{ route('admin.tickets.show', $freeze->ticket_id) }}" class="rt-link">ticket #{{ $freeze->ticket_id }}</a>.
@@ -85,8 +85,8 @@
                 @endforeach
             </ul>
             <p class="mt-1 text-[11px]">
-                Confira os IPs em <a href="{{ route('admin.players.show', ['account' => $account['id'], 'tab' => 'history', 'kind' => 'access']) }}" class="rt-link">{{ __('Histórico › Acessos') }}</a>.
-                @can('payments.view')O alerta é encerrado no <a href="{{ route('admin.fraud') }}" class="rt-link">Antifraude</a>.@endcan
+                {{ __('Confira os IPs em') }} <a href="{{ route('admin.players.show', ['account' => $account['id'], 'tab' => 'history', 'kind' => 'access']) }}" class="rt-link">{{ __('Histórico › Acessos') }}</a>.
+                @can('payments.view'){{ __('O alerta é encerrado no') }} <a href="{{ route('admin.fraud') }}" class="rt-link">{{ __('Antifraude') }}</a>.@endcan
             </p>
         </x-alert>
     @endif
@@ -110,7 +110,7 @@
                         @csrf
                         <x-textarea name="body" rows="2" maxlength="2000" required placeholder="{{ __('Ex.: Jogador avisado no ticket #120 sobre linguagem. Próxima vez, banimento.') }}" aria-label="{{ __('Nova nota') }}" />
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <x-checkbox name="pinned">Fixar no topo</x-checkbox>
+                            <x-checkbox name="pinned">{{ __('Fixar no topo') }}</x-checkbox>
                             <x-button size="sm" icon="notebook-pen">{{ __('Salvar nota') }}</x-button>
                         </div>
                     </form>
@@ -122,13 +122,13 @@
                                 <x-admin.note :note="$note">
                                     <form method="POST" action="{{ route('admin.notes.pin', $note) }}">
                                         @csrf
-                                        <x-button variant="secondary" size="sm" :icon="$note->pinned ? 'pin-off' : 'pin'">{{ $note->pinned ? 'Desafixar' : 'Fixar' }}</x-button>
+                                        <x-button variant="secondary" size="sm" :icon="$note->pinned ? 'pin-off' : 'pin'">{{ $note->pinned ? __('Desafixar') : __('Fixar') }}</x-button>
                                     </form>
                                     @if ($note->canBeDeletedBy(auth()->user()))
                                         <form method="POST" action="{{ route('admin.notes.destroy', $note) }}" data-confirm="{{ __('Apagar esta nota?') }}">
                                             @csrf
                                             @method('DELETE')
-                                            <x-button variant="secondary" size="sm" icon="trash-2" aria-label="Apagar nota" />
+                                            <x-button variant="secondary" size="sm" icon="trash-2" :aria-label="__('Apagar nota')" />
                                         </form>
                                     @endif
                                 </x-admin.note>
@@ -141,7 +141,7 @@
                     @if ($canModerate)
                         <x-slot:actions>
                             <x-button variant="secondary" size="sm" icon="triangle-alert"
-                                :href="route('admin.players.show', ['account' => $account['id'], 'tab' => 'requirements', 'type' => 'acknowledge_warning'])">Advertir</x-button>
+                                :href="route('admin.players.show', ['account' => $account['id'], 'tab' => 'requirements', 'type' => 'acknowledge_warning'])">{{ __('Advertir') }}</x-button>
                         </x-slot:actions>
                     @endif
                     @if ($timeline->isEmpty())
@@ -162,7 +162,7 @@
                         <tbody>
                             <tr><th>{{ __('Número') }}</th><td>{{ $account['id'] }}</td></tr>
                             <tr><th>{{ __('Nome') }}</th><td>{{ $account['name'] }}</td></tr>
-                            <tr><th>E-mail</th><td class="break-all">{{ $account['email'] ?: '—' }}</td></tr>
+                            <tr><th>{{ __('E-mail') }}</th><td class="break-all">{{ $account['email'] ?: '—' }}</td></tr>
                             <tr><th>{{ __('Tipo no jogo') }}</th><td>{{ $account['type'] }}</td></tr>
                             <tr><th>{{ __('Criada em') }}</th><td><x-date :value="$account['created']" empty="—" /></td></tr>
                             <tr><th>{{ __('Último login no site') }}</th><td><x-date :value="$account['web_login']" empty="—" /></td></tr>
@@ -178,16 +178,16 @@
                                 <th>{{ __('Verificação em duas etapas') }}</th>
                                 <td>
                                     @if ($account['two_factor'])
-                                        <x-badge variant="success" soft>{{ $account['two_factor'] === 'app' ? 'App autenticador' : 'E-mail' }}</x-badge>
+                                        <x-badge variant="success" soft>{{ $account['two_factor'] === 'app' ? __('App autenticador') : 'E-mail' }}</x-badge>
                                     @else
-                                        <x-badge variant="warning" soft>Desligada</x-badge>
+                                        <x-badge variant="warning" soft>{{ __('Desligada') }}</x-badge>
                                     @endif
                                 </td>
                             </tr>
-                            <tr><th>{{ __('Situação') }}</th><td>@if ($ban)<x-badge variant="danger" soft>Banida</x-badge>@elseif ($freeze)<x-badge variant="warning" soft>{{ __('Em análise') }}</x-badge>@else<x-badge variant="success" soft>{{ __('Sem banimento') }}</x-badge>@endif</td></tr>
+                            <tr><th>{{ __('Situação') }}</th><td>@if ($ban)<x-badge variant="danger" soft>{{ __('Banida') }}</x-badge>@elseif ($freeze)<x-badge variant="warning" soft>{{ __('Em análise') }}</x-badge>@else<x-badge variant="success" soft>{{ __('Sem banimento') }}</x-badge>@endif</td></tr>
                             <tr><th>{{ __('Banimentos anteriores') }}</th><td>{{ $banHistory->count() }}</td></tr>
                             <tr><th>{{ __('Contas com o mesmo IP') }}</th><td>{{ $sharedIp->pluck('account_id')->unique()->count() }}</td></tr>
-                            <tr><th>{{ __('Equipe do site') }}</th><td>{{ $account['staff'] ? $account['staff']->role->label() : 'Não' }}</td></tr>
+                            <tr><th>{{ __('Equipe do site') }}</th><td>{{ $account['staff'] ? $account['staff']->role->label() : __('Não') }}</td></tr>
                         </tbody>
                     </x-table>
                 </x-admin.card>
@@ -213,7 +213,7 @@
                                 <th>{{ __('Nome') }}</th>
                                 <th class="text-right">{{ __('Nível') }}</th>
                                 <th>{{ __('Vocação') }}</th>
-                                <th>Grupo</th>
+                                <th>{{ __('Grupo') }}</th>
                                 <th>{{ __('Último login') }}</th>
                                 <th>{{ __('Último IP') }}</th>
                                 <th class="text-right">{{ __('Banco') }}</th>
@@ -263,7 +263,7 @@
                     <x-admin.empty icon="receipt">{{ __('A conta nunca comprou na loja.') }}</x-admin.empty>
                 @else
                     <x-table scroll class="min-w-max">
-                        <thead><tr><th>#</th><th>{{ __('Data') }}</th><th>Produto</th><th class="text-right">{{ __('Valor') }}</th><th>{{ __('Situação') }}</th></tr></thead>
+                        <thead><tr><th>#</th><th>{{ __('Data') }}</th><th>{{ __('Produto') }}</th><th class="text-right">{{ __('Valor') }}</th><th>{{ __('Situação') }}</th></tr></thead>
                         <tbody>
                             @foreach ($payments as $order)
                                 <tr @if ($canSeePayments) data-href="{{ route('admin.payments.show', $order) }}" class="cursor-pointer" @endif>
@@ -280,21 +280,21 @@
                     </x-table>
                 @endif
                 @if ($payments->hasPages())
-                    <x-slot:footer><x-pagination :paginator="$payments" label="pedidos" /></x-slot:footer>
+                    <x-slot:footer><x-pagination :paginator="$payments" :label="__('pedidos')" /></x-slot:footer>
                 @endif
             </x-admin.card>
             @break
 
         @case('coins')
             <div @class(['grid grid-cols-1 gap-4', 'xl:grid-cols-[2fr_1fr]' => $canAdjustCoins])>
-                <x-admin.card title="Extrato" icon="list" flush>
+                <x-admin.card :title="__('Extrato')" icon="list" flush>
                     <x-admin.coin-ledger :rows="$ledger" :show-account="false" />
                     @if ($ledger->hasPages())
                         <x-slot:footer><x-pagination :paginator="$ledger" label="{{ __('movimentações') }}" /></x-slot:footer>
                     @endif
                 </x-admin.card>
                 @if ($canAdjustCoins)
-                    <x-admin.card title="Ajustar coins" icon="coins" class="self-start">
+                    <x-admin.card :title="__('Ajustar coins')" icon="coins" class="self-start">
                         <x-admin.coin-adjust-form :account="$accountModel" />
                     </x-admin.card>
                 @endif
@@ -307,7 +307,7 @@
                     <x-admin.empty icon="store">{{ __('A conta nunca colocou um personagem à venda.') }}</x-admin.empty>
                 @else
                     <x-table scroll class="min-w-max">
-                        <thead><tr><th>{{ __('Leilão') }}</th><th>{{ __('Personagem') }}</th><th>{{ __('Situação') }}</th><th class="text-right">Lance</th><th>{{ __('Término') }}</th></tr></thead>
+                        <thead><tr><th>{{ __('Leilão') }}</th><th>{{ __('Personagem') }}</th><th>{{ __('Situação') }}</th><th class="text-right">{{ __('Lance') }}</th><th>{{ __('Término') }}</th></tr></thead>
                         <tbody>
                             @foreach ($sold as $auction)
                                 <tr data-href="{{ route('admin.bazaar.show', $auction->id) }}" class="cursor-pointer">
@@ -328,14 +328,14 @@
                     <x-admin.empty icon="gavel">{{ __('A conta nunca deu lance.') }}</x-admin.empty>
                 @else
                     <x-table scroll class="min-w-max">
-                        <thead><tr><th>{{ __('Leilão') }}</th><th>{{ __('Personagem') }}</th><th>{{ __('Situação') }}</th><th class="text-right">{{ __('Lance máximo') }}</th><th class="text-right">Reservado</th><th>{{ __('Data') }}</th></tr></thead>
+                        <thead><tr><th>{{ __('Leilão') }}</th><th>{{ __('Personagem') }}</th><th>{{ __('Situação') }}</th><th class="text-right">{{ __('Lance máximo') }}</th><th class="text-right">{{ __('Reservado') }}</th><th>{{ __('Data') }}</th></tr></thead>
                         <tbody>
                             @foreach ($bids as $bid)
                                 <tr data-href="{{ route('admin.bazaar.show', $bid->auction_id) }}" class="cursor-pointer">
                                     <td class="text-muted">{{ $bid->auction_id }}</td>
                                     <td>
                                         <a href="{{ route('admin.bazaar.show', $bid->auction_id) }}" class="rt-link font-semibold">{{ $bid->name }}</a>
-                                        @if ($bid->bidder_account_id == $account['id'])<x-badge variant="success" soft class="ml-1">Maior lance</x-badge>@endif
+                                        @if ($bid->bidder_account_id == $account['id'])<x-badge variant="success" soft class="ml-1">{{ __('Maior lance') }}</x-badge>@endif
                                     </td>
                                     <td><x-bazaar.status :status="$bid->status" /></td>
                                     <td class="whitespace-nowrap text-right"><x-number :value="$bid->bid_limit" /></td>
@@ -385,7 +385,7 @@
                             <x-form.label mark="required">{{ __('O que o jogador precisa fazer') }}</x-form.label>
                             <div class="grid gap-2 md:grid-cols-3">
                                 @foreach ($requirementTypes as $key => [$title, $icon, $consequence])
-                                    <x-form.choice name="type" :value="$key" :title="$title" :icon="$icon" :description="'Se vencer: '.$consequence" :checked="$prefill['type'] === $key" />
+                                    <x-form.choice name="type" :value="$key" :title="$title" :icon="$icon" :description="__('Se vencer: :consequence', ['consequence' => __($consequence)])" :checked="$prefill['type'] === $key" />
                                 @endforeach
                             </div>
                             <x-form.error name="type" />
@@ -422,18 +422,18 @@
                                     <td class="whitespace-nowrap"><x-date :value="$r->created_at" empty="—" /><span class="block text-[10px] text-muted">{{ $r->creator?->name ?? '—' }}@if ($r->source_ticket_id) · ticket #{{ $r->source_ticket_id }}@endif</span></td>
                                     <td class="max-w-xs whitespace-normal text-[11px]">
                                         @if ($r->status === 'cancelled')
-                                            {{ __('Cancelada por') }} {{ $r->canceller?->name ?? '—' }} em <x-date :value="$r->resolved_at" empty="—" />
+                                            {{ __('Cancelada por') }} {{ $r->canceller?->name ?? '—' }} {{ __('em') }} <x-date :value="$r->resolved_at" empty="—" />
                                         @elseif ($r->resolution)
                                             {{ $r->resolution }}<span class="block text-[10px] text-muted"><x-date :value="$r->resolved_at" empty="—" /></span>
                                         @elseif ($r->expired_at)
-                                            {{ $r->type === 'rename_character' ? 'Personagem bloqueado por nome (namelock).' : 'Prazo vencido.' }}
+                                            {{ $r->type === 'rename_character' ? __('Personagem bloqueado por nome (namelock).') : __('Prazo vencido.') }}
                                         @else
                                             —
                                         @endif
                                     </td>
                                     <td>
                                         @if ($canModerate && $r->isPending())
-                                            <form method="POST" action="{{ route('admin.requirements.cancel', $r) }}" data-confirm="Cancelar esta pendência?{{ $r->expired_at && $r->type === 'rename_character' ? ' O namelock aplicado por ela é retirado.' : '' }}">
+                                            <form method="POST" action="{{ route('admin.requirements.cancel', $r) }}" data-confirm="{{ __('Cancelar esta pendência?:type', ['type' => $r->expired_at && $r->type === 'rename_character' ? ' '.__('O namelock aplicado por ela é retirado.') : '']) }}">
                                                 @csrf
                                                 <x-button variant="secondary" size="sm" icon="x">{{ __('Cancelar') }}</x-button>
                                             </form>
@@ -449,27 +449,27 @@
 
         @case('support')
             @unless ($canSupport)
-                <x-alert type="info">{{ $account['staff'] ? 'Contas da equipe não podem ser alteradas por aqui.' : 'Seu cargo não faz ações de suporte nas contas.' }}</x-alert>
+                <x-alert type="info">{{ $account['staff'] ? __('Contas da equipe não podem ser alteradas por aqui.') : __('Seu cargo não faz ações de suporte nas contas.') }}</x-alert>
             @else
                 <x-admin.card title="{{ __('Conta') }}" icon="user-cog">
                     <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-                        <x-admin.support-action :action="route('admin.players.support.sessions', $account['id'])" title="{{ __('Encerrar sessões') }}" icon="log-out" button="Encerrar"
-                            description="{{ $support['gameSessions'] }} login(s) do jogo e {{ $support['siteSessions'] }} sessão(ões) no site abertos. O jogador precisa entrar de novo." />
-                        <x-admin.support-action :action="route('admin.players.support.password', $account['id'])" title="{{ __('Enviar link de troca de senha') }}" icon="key-round" button="Enviar"
-                            description="Manda para {{ $account['email'] ?: 'o e-mail da conta' }} o link para criar uma senha nova e encerra as sessões. A equipe nunca vê a senha."
-                            confirm="Enviar o link de troca de senha e encerrar as sessões da conta?" />
-                        <x-admin.support-action :action="route('admin.players.support.two-factor', $account['id'])" title="{{ __('Desligar verificação em duas etapas') }}" icon="shield-off" button="Desligar" variant="danger"
-                            description="{{ $support['twoFactor'] ? 'Ligada ('.($support['twoFactor'] === 'email' ? 'código por e-mail' : 'aplicativo').'). Use só depois de confirmar que é o dono (ex.: Recovery Key, dados da conta).' : 'Está desligada nesta conta.' }}"
-                            confirm="Desligar a verificação em duas etapas? Só faça isso depois de confirmar que é o dono da conta." />
-                        <x-admin.support-action :action="route('admin.players.support.email', $account['id'])" title="Trocar e-mail" icon="mail" button="Trocar" variant="danger"
-                            description="Atual: {{ $account['email'] ?: '—' }}. O endereço antigo e o novo recebem um aviso."
-                            confirm="Trocar o e-mail da conta? Quem tem o e-mail controla a recuperação da conta.">
+                        <x-admin.support-action :action="route('admin.players.support.sessions', $account['id'])" title="{{ __('Encerrar sessões') }}" icon="log-out" :button="__('Encerrar')"
+                            :description="__(':support login(s) do jogo e :support2 sessão(ões) no site abertos. O jogador precisa entrar de novo.', ['support' => $support['gameSessions'], 'support2' => $support['siteSessions']])" />
+                        <x-admin.support-action :action="route('admin.players.support.password', $account['id'])" title="{{ __('Enviar link de troca de senha') }}" icon="key-round" :button="__('Enviar')"
+                            :description="__('Manda para :account o link para criar uma senha nova e encerra as sessões. A equipe nunca vê a senha.', ['account' => $account['email'] ?: __('o e-mail da conta')])"
+                            :confirm="__('Enviar o link de troca de senha e encerrar as sessões da conta?')" />
+                        <x-admin.support-action :action="route('admin.players.support.two-factor', $account['id'])" title="{{ __('Desligar verificação em duas etapas') }}" icon="shield-off" :button="__('Desligar')" variant="danger"
+                            description="{{ $support['twoFactor'] ? __('Ligada (').($support['twoFactor'] === 'email' ? __('código por e-mail') : __('aplicativo')).__('). Use só depois de confirmar que é o dono (ex.: Recovery Key, dados da conta).') : __('Está desligada nesta conta.') }}"
+                            :confirm="__('Desligar a verificação em duas etapas? Só faça isso depois de confirmar que é o dono da conta.')" />
+                        <x-admin.support-action :action="route('admin.players.support.email', $account['id'])" :title="__('Trocar e-mail')" icon="mail" :button="__('Trocar')" variant="danger"
+                            :description="__('Atual: :account. O endereço antigo e o novo recebem um aviso.', ['account' => $account['email'] ?: '—'])"
+                            :confirm="__('Trocar o e-mail da conta? Quem tem o e-mail controla a recuperação da conta.')">
                             <x-input name="email" type="email" maxlength="255" required placeholder="novo@email.com" aria-label="{{ __('Novo e-mail') }}" :value="old('email')" />
                             <x-form.error name="email" />
                         </x-admin.support-action>
                         @if ($support['accountDeletion'])
-                            <x-admin.support-action :action="route('admin.players.support.account-deletion', $account['id'])" title="{{ __('Cancelar exclusão da conta') }}" icon="undo-2" button="Cancelar exclusão"
-                                description="A conta será excluída em {{ $support['accountDeletion']->format('d/m/Y H:i') }}." />
+                            <x-admin.support-action :action="route('admin.players.support.account-deletion', $account['id'])" title="{{ __('Cancelar exclusão da conta') }}" icon="undo-2" :button="__('Cancelar exclusão')"
+                                :description="__('A conta será excluída em :support.', ['support' => $support['accountDeletion']->format('d/m/Y H:i')])" />
                         @endif
                     </div>
                     <x-form.error name="support_reason" class="mt-2" />
@@ -488,19 +488,19 @@
                                         @if ($c->delete_at)<x-badge variant="danger" soft>{{ __('Exclusão em') }} <x-date :value="$c->delete_at" format="date" /></x-badge>@endif
                                     </p>
                                     <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-                                        <x-admin.support-action :action="route('admin.players.support.rename', [$account['id'], $c->id])" title="{{ __('Trocar nome') }}" icon="pencil-line" button="Trocar"
+                                        <x-admin.support-action :action="route('admin.players.support.rename', [$account['id'], $c->id])" title="{{ __('Trocar nome') }}" icon="pencil-line" :button="__('Trocar')"
                                             description="{{ __('Mesmas regras da criação de personagem. Tira o bloqueio de nome, se houver.') }}">
-                                            <x-input name="name" maxlength="30" required placeholder="{{ __('Novo nome') }}" aria-label="Novo nome de {{ $c->name }}" />
+                                            <x-input name="name" maxlength="30" required placeholder="{{ __('Novo nome') }}" :aria-label="__('Novo nome de :name', ['name' => $c->name])" />
                                         </x-admin.support-action>
                                         @if ($support['towns'])
-                                            <x-admin.support-action :action="route('admin.players.support.temple', [$account['id'], $c->id])" title="{{ __('Levar ao templo') }}" icon="landmark" button="Levar"
+                                            <x-admin.support-action :action="route('admin.players.support.temple', [$account['id'], $c->id])" title="{{ __('Levar ao templo') }}" icon="landmark" :button="__('Levar')"
                                                 description="{{ __('Para personagem preso: aparece no templo no próximo login.') }}">
-                                                <x-select name="town_id" :options="$support['towns']" :selected="(string) $c->town_id" aria-label="Cidade de {{ $c->name }}" />
+                                                <x-select name="town_id" :options="$support['towns']" :selected="(string) $c->town_id" :aria-label="__('Cidade de :name', ['name' => $c->name])" />
                                             </x-admin.support-action>
                                         @endif
                                         @if ($c->delete_at)
-                                            <x-admin.support-action :action="route('admin.players.support.deletion', [$account['id'], $c->id])" title="{{ __('Cancelar exclusão') }}" icon="undo-2" button="Cancelar exclusão"
-                                                description="O personagem seria excluído em {{ $c->delete_at->format('d/m/Y H:i') }}." />
+                                            <x-admin.support-action :action="route('admin.players.support.deletion', [$account['id'], $c->id])" title="{{ __('Cancelar exclusão') }}" icon="undo-2" :button="__('Cancelar exclusão')"
+                                                :description="__('O personagem seria excluído em :delete_at.', ['delete_at' => $c->delete_at->format('d/m/Y H:i')])" />
                                         @endif
                                     </div>
                                 </div>
@@ -518,18 +518,18 @@
                     @if (! $ban && ! $account['staff'])
                         <x-admin.card title="{{ __('Banir conta') }}" icon="gavel" id="banir" class="self-start">
                             <form method="POST" action="{{ route('admin.players.ban', $account['id']) }}" class="space-y-3"
-                                data-confirm="Banir a conta {{ $account['name'] }}? Ela não consegue mais entrar no jogo até o fim do prazo.">
+                                data-confirm="{{ __('Banir a conta :account? Ela não consegue mais entrar no jogo até o fim do prazo.', ['account' => $account['name']]) }}">
                                 @csrf
                                 <div class="grid grid-cols-1 gap-3 md:grid-cols-[2fr_1fr]">
                                     <x-form-select name="reason" label="{{ __('Motivo') }}" :options="$punish['reasons']" :selected="old('reason', $punish['reason'])" placeholder="{{ __('Escolha o motivo') }}" mark="required" required
                                         hint="{{ __('O jogador vê este motivo ao tentar entrar.') }}" />
                                     <x-form-select name="days" label="{{ __('Duração') }}" :options="$punish['durations']" :selected="(string) old('days', $punish['suggestedDays'])" mark="required"
-                                        :hint="$banHistory->isEmpty() ? 'Primeiro banimento da conta.' : $banHistory->count().' banimento(s) anterior(es): a duração já vem aumentada.'" />
+                                        :hint="$banHistory->isEmpty() ? __('Primeiro banimento da conta.') : __(':count banimento(s) anterior(es): a duração já vem aumentada.', ['count' => $banHistory->count()])" />
                                 </div>
-                                <x-field name="details" label="Detalhe" maxlength="200" :value="old('details', $punish['details'])" mark="optional"
+                                <x-field name="details" :label="__('Detalhe')" maxlength="200" :value="old('details', $punish['details'])" mark="optional"
                                     hint="{{ __('Vai junto do motivo, ex.: “cavebot em Roshamuul”. Obrigatório em “Outro motivo”.') }}" />
                                 @if ($punish['ips'])
-                                    <x-checkbox name="with_ip" hint="{{ implode(', ', $punish['ips']) }}. Cuidado: bloqueia também quem divide a mesma internet (casa, lan house).">{{ __('Banir também os IPs dos personagens, pelo mesmo prazo') }}</x-checkbox>
+                                    <x-checkbox name="with_ip" :hint="__(':punish. Cuidado: bloqueia também quem divide a mesma internet (casa, lan house).', ['punish' => implode(', ', $punish['ips'])])">{{ __('Banir também os IPs dos personagens, pelo mesmo prazo') }}</x-checkbox>
                                 @endif
                                 <x-button variant="danger" icon="gavel">{{ __('Banir conta') }}</x-button>
                                 <p class="text-[11px] text-muted">{{ __('As sessões do jogo são apagadas. Quem já está dentro do jogo continua até sair.') }}</p>
@@ -547,7 +547,7 @@
                                             data-confirm="{{ __('Retirar o bloqueio de nome? O personagem volta a entrar no jogo com o nome atual.') }}">
                                             @csrf
                                             <x-input name="unban_reason" maxlength="255" required placeholder="{{ __('Motivo') }}" aria-label="{{ __('Motivo para retirar o bloqueio') }}" class="w-48" />
-                                            <x-button variant="secondary" size="sm" icon="lock-open">Retirar</x-button>
+                                            <x-button variant="secondary" size="sm" icon="lock-open">{{ __('Retirar') }}</x-button>
                                         </form>
                                     </li>
                                 @endforeach
@@ -572,7 +572,7 @@
             @if ($canModerate && ! $freeze)
                 <x-admin.card title="{{ __('Congelar conta') }}" icon="snowflake" id="congelar">
                     <form method="POST" action="{{ route('admin.players.freeze', $account['id']) }}" class="space-y-3"
-                        data-confirm="Congelar a conta {{ $account['name'] }}? O jogador recebe a mensagem num ticket e por e-mail.">
+                        data-confirm="{{ __('Congelar a conta :account? O jogador recebe a mensagem num ticket e por e-mail.', ['account' => $account['name']]) }}">
                         @csrf
                         <fieldset>
                             <x-form.label mark="required">{{ __('Nível') }}</x-form.label>
@@ -585,10 +585,10 @@
                         </fieldset>
                         <div class="grid grid-cols-1 gap-3 md:grid-cols-[2fr_1fr]">
                             <x-field name="reason" label="{{ __('Motivo') }}" maxlength="255" mark="required" required hint="{{ __('Só a equipe vê. Fica no log de auditoria.') }}" />
-                            <x-form-select name="review_days" label="Revisar em" :options="$reviewDays" selected="7" hint="{{ __('Depois disso o caso aparece como pendente no painel.') }}" />
+                            <x-form-select name="review_days" :label="__('Revisar em')" :options="$reviewDays" selected="7" hint="{{ __('Depois disso o caso aparece como pendente no painel.') }}" />
                         </div>
                         <x-textarea name="player_message" label="{{ __('Mensagem para o jogador') }}" mark="required" maxlength="2000" rows="4" required
-                            :value="'Olá! Sua conta foi colocada em análise pela equipe e algumas ações ficam bloqueadas até a análise terminar. Se quiser enviar alguma informação que ajude, responda este ticket.'"
+                            :value="__('Olá! Sua conta foi colocada em análise pela equipe e algumas ações ficam bloqueadas até a análise terminar. Se quiser enviar alguma informação que ajude, responda este ticket.')"
                             hint="{{ __('Abre um ticket na conta do jogador com esta mensagem; ele também recebe por e-mail.') }}" />
                         <x-button variant="danger" icon="snowflake">{{ __('Congelar conta') }}</x-button>
                         <p class="text-[11px] text-muted">{{ __('Quem já está dentro do jogo continua até sair: o bloqueio vale a partir do próximo login.') }}</p>
@@ -599,7 +599,7 @@
             @if ($freezeHistory->isNotEmpty())
                 <x-admin.card title="{{ __('Análises anteriores') }}" icon="snowflake" flush>
                     <x-table scroll>
-                        <thead><tr><th>{{ __('Nível') }}</th><th>{{ __('Motivo') }}</th><th>Congelada</th><th>Liberada</th></tr></thead>
+                        <thead><tr><th>{{ __('Nível') }}</th><th>{{ __('Motivo') }}</th><th>{{ __('Congelada') }}</th><th>{{ __('Liberada') }}</th></tr></thead>
                         <tbody>
                             @foreach ($freezeHistory as $f)
                                 <tr>
@@ -619,13 +619,13 @@
                     <x-admin.empty icon="gavel">{{ __('Nenhum banimento anterior.') }}</x-admin.empty>
                 @else
                     <x-table scroll>
-                        <thead><tr><th>{{ __('Motivo') }}</th><th>Banida em</th><th>{{ __('Até') }}</th><th>Por</th></tr></thead>
+                        <thead><tr><th>{{ __('Motivo') }}</th><th>{{ __('Banida em') }}</th><th>{{ __('Até') }}</th><th>{{ __('Por') }}</th></tr></thead>
                         <tbody>
                             @foreach ($banHistory as $b)
                                 <tr>
                                     <td>{{ $b->reason }}</td>
                                     <td class="whitespace-nowrap"><x-date :value="$b->banned_at" empty="—" /></td>
-                                    <td class="whitespace-nowrap"><x-date :value="$b->until" empty="Permanente" /></td>
+                                    <td class="whitespace-nowrap"><x-date :value="$b->until" :empty="__('Permanente')" /></td>
                                     <td>{{ $b->by }}</td>
                                 </tr>
                             @endforeach

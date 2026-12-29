@@ -35,7 +35,7 @@
             <ul class="list-disc pl-5 space-y-0.5">
                 <li>{{ __('O líder não pode ser membro de outra guilda.') }}</li>
                 <li>{{ __('O líder precisa ter pelo menos level') }} {{ config('ot.guilds.min_level', 8) }}.</li>
-                <li>O líder precisa estar fora do jogo; a guilda aparece no jogo no próximo login.</li>
+                <li>{{ __('O líder precisa estar fora do jogo; a guilda aparece no jogo no próximo login.') }}</li>
             </ul>
         </div>
     </x-panel>

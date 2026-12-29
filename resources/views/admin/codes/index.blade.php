@@ -8,9 +8,9 @@
 @endphp
 
 @section('header')
-    <x-admin.page-header title="{{ __('Códigos de resgate') }}" :crumbs="['Financeiro' => null]" description="{{ __('Códigos que dão dias de VIP e/ou coins. O jogador usa em Minha conta › Game Code.') }}">
+    <x-admin.page-header title="{{ __('Códigos de resgate') }}" :crumbs="[__('Financeiro') => null]" description="{{ __('Códigos que dão dias de VIP e/ou coins. O jogador usa em Minha conta › Game Code.') }}">
         <x-slot:actions>
-            <x-button variant="secondary" size="sm" icon="download" :href="route('admin.codes.export', array_filter(['batch' => $batch]))">{{ $batch ? 'Exportar este lote' : 'Exportar CSV' }}</x-button>
+            <x-button variant="secondary" size="sm" icon="download" :href="route('admin.codes.export', array_filter(['batch' => $batch]))">{{ $batch ? __('Exportar este lote') : __('Exportar CSV') }}</x-button>
         </x-slot:actions>
     </x-admin.page-header>
 @endsection
@@ -19,8 +19,8 @@
     <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <x-admin.kpi label="{{ __('Códigos ativos') }}" icon="ticket" :href="route('admin.codes', ['status' => 'active'])" hint="{{ __('Ainda podem ser usados') }}"><x-number :value="$stats['active']" /></x-admin.kpi>
         <x-admin.kpi label="{{ __('Vencem em 7 dias') }}" icon="calendar-clock" hint="{{ __('Ativos com validade perto do fim') }}" :alert="$stats['expiringSoon'] > 0"><x-number :value="$stats['expiringSoon']" /></x-admin.kpi>
-        <x-admin.kpi label="{{ __('Resgates no mês') }}" icon="check-check" :hint="App\Support\DisplayNumber::format($stats['redemptions']).' desde o início'"><x-number :value="$stats['monthRedemptions']" /></x-admin.kpi>
-        <x-admin.kpi label="{{ __('Prêmios dados no mês') }}" icon="gift" :hint="App\Support\DisplayNumber::format($stats['monthVipDays']).' dias de VIP'">
+        <x-admin.kpi label="{{ __('Resgates no mês') }}" icon="check-check" :hint="__(':number desde o início', ['number' => App\Support\DisplayNumber::format($stats['redemptions'])])"><x-number :value="$stats['monthRedemptions']" /></x-admin.kpi>
+        <x-admin.kpi label="{{ __('Prêmios dados no mês') }}" icon="gift" :hint="__(':number dias de VIP', ['number' => App\Support\DisplayNumber::format($stats['monthVipDays'])])">
             <x-coin :size="20" /><x-number :value="$stats['monthCoins']" />
         </x-admin.kpi>
     </div>
@@ -33,7 +33,7 @@
             <div class="mt-2 flex flex-wrap gap-2">
                 <x-button variant="secondary" size="sm" icon="copy" type="button" data-copy="#created-codes">{{ __('Copiar todos') }}</x-button>
                 @if ($createdBatch)
-                    <x-button variant="secondary" size="sm" icon="download" :href="route('admin.codes.export', ['batch' => $createdBatch])">Baixar planilha do lote</x-button>
+                    <x-button variant="secondary" size="sm" icon="download" :href="route('admin.codes.export', ['batch' => $createdBatch])">{{ __('Baixar planilha do lote') }}</x-button>
                 @endif
             </div>
         </x-alert>
@@ -61,7 +61,7 @@
                 <x-admin.empty icon="ticket">{{ __('Nenhum código encontrado.') }}</x-admin.empty>
             @else
                 <x-table scroll class="min-w-max">
-                    <thead><tr><th>{{ __('Código') }}</th><th>{{ __('Prêmio') }}</th><th>Usos</th><th>Validade</th><th>{{ __('Situação') }}</th></tr></thead>
+                    <thead><tr><th>{{ __('Código') }}</th><th>{{ __('Prêmio') }}</th><th>{{ __('Usos') }}</th><th>{{ __('Validade') }}</th><th>{{ __('Situação') }}</th></tr></thead>
                     <tbody>
                         @foreach ($codes as $code)
                             @php($daysLeft = $code->expires_at && $code->expires_at->isFuture() ? (int) ceil(now()->diffInDays($code->expires_at)) : null)
@@ -70,9 +70,9 @@
                                     <x-copy :value="$code->code" label="{{ __('Copiar código') }}"><a href="{{ route('admin.codes.show', $code) }}" class="rt-link font-mono font-semibold">{{ $code->code }}</a></x-copy>
                                     <span class="block text-[10px] text-muted">
                                         @if ($code->note){{ $code->note }} · @endif
-                                        {{ $code->creator?->name ?? 'Comando' }}, <x-date :value="$code->created_at" format="date" />
+                                        {{ $code->creator?->name ?? __('Comando') }}, <x-date :value="$code->created_at" format="date" />
                                         @if ($code->batch && ! $batch)
-                                            · <a href="{{ route('admin.codes', ['batch' => $code->batch]) }}" class="rt-link">lote de {{ $batchSizes[$code->batch] ?? '?' }}</a>
+                                            · <a href="{{ route('admin.codes', ['batch' => $code->batch]) }}" class="rt-link">{{ __('lote de') }} {{ $batchSizes[$code->batch] ?? '?' }}</a>
                                         @endif
                                     </span>
                                 </td>
@@ -82,9 +82,9 @@
                                     <x-progress :value="$code->uses" :max="max(1, $code->max_uses)" class="mt-0.5" />
                                 </td>
                                 <td @class(['whitespace-nowrap', 'font-semibold text-danger' => $daysLeft !== null && $daysLeft <= 7 && $code->status() === 'active'])>
-                                    {{ $code->expires_at?->setTimezone($tz)->format('d/m/Y') ?? 'Não expira' }}
+                                    {{ $code->expires_at?->setTimezone($tz)->format('d/m/Y') ?? __('Não expira') }}
                                     @if ($daysLeft !== null && $code->status() === 'active')
-                                        <span class="block text-[10px] font-normal text-muted">{{ $daysLeft <= 1 ? 'vence hoje ou amanhã' : "faltam {$daysLeft} dias" }}</span>
+                                        <span class="block text-[10px] font-normal text-muted">{{ $daysLeft <= 1 ? __('vence hoje ou amanhã') : __('faltam :days dias', ['days' => $daysLeft]) }}</span>
                                     @endif
                                 </td>
                                 <td><x-badge :variant="$code->statusVariant()" soft>{{ $code->statusLabel() }}</x-badge></td>
@@ -111,12 +111,12 @@
                     <div class="space-y-1.5">
                         <x-radio name="format" value="random" :checked="$format === 'random'" hint="Ex.: 7K2P-QW9M-HX4T">{{ __('Aleatório') }}</x-radio>
                         <x-radio name="format" value="prefix" :checked="$format === 'prefix'" hint="{{ __('Ex.: NATAL-7K2P-QW9M. Bom para lotes de evento.') }}">{{ __('Aleatório com prefixo') }}</x-radio>
-                        <x-radio name="format" value="custom" :checked="$format === 'custom'" hint="{{ __('Ex.: BEMVINDO2026. Um código só, com vários usos.') }}">Personalizado</x-radio>
+                        <x-radio name="format" value="custom" :checked="$format === 'custom'" hint="{{ __('Ex.: BEMVINDO2026. Um código só, com vários usos.') }}">{{ __('Personalizado') }}</x-radio>
                     </div>
                     <x-form.error name="format" />
                 </div>
                 <div data-show-if="format=prefix">
-                    <x-field name="prefix" label="Prefixo" maxlength="10" placeholder="NATAL" hint="{{ __('2 a 10 letras ou números.') }}" />
+                    <x-field name="prefix" :label="__('Prefixo')" maxlength="10" placeholder="NATAL" hint="{{ __('2 a 10 letras ou números.') }}" />
                 </div>
                 <div data-show-if="format=custom">
                     <x-field name="custom_code" label="{{ __('Código') }}" maxlength="32" placeholder="BEMVINDO2026" class="font-mono uppercase" hint="{{ __('O jogador pode digitar com ou sem hífens, em maiúsculas ou minúsculas.') }}" />

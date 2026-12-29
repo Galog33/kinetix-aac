@@ -3,10 +3,10 @@
 @section('title', __('Equipe'))
 
 @section('header')
-    <x-admin.page-header title="{{ __('Equipe') }}" :crumbs="['Sistema' => null]" description="{{ __('Quem tem acesso ao painel e o que cada cargo pode fazer.') }}">
+    <x-admin.page-header title="{{ __('Equipe') }}" :crumbs="[__('Sistema') => null]" description="{{ __('Quem tem acesso ao painel e o que cada cargo pode fazer.') }}">
         <x-slot:actions>
             @can('audit.view')
-                <x-button variant="secondary" size="sm" icon="scroll-text" :href="route('admin.audit')">Log de auditoria</x-button>
+                <x-button variant="secondary" size="sm" icon="scroll-text" :href="route('admin.audit')">{{ __('Log de auditoria') }}</x-button>
             @endcan
         </x-slot:actions>
         <x-slot:meta>
@@ -19,11 +19,11 @@
 
 @section('content')
     <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <x-admin.kpi label="{{ __('Membros') }}" icon="users" :hint="$stats['admins'].' '.($stats['admins'] === 1 ? 'administrador' : 'administradores')">{{ $stats['members'] }}</x-admin.kpi>
+        <x-admin.kpi label="{{ __('Membros') }}" icon="users" :hint="$stats['admins'].' '.($stats['admins'] === 1 ? __('administrador') : __('administradores'))">{{ $stats['members'] }}</x-admin.kpi>
         <x-admin.kpi label="{{ __('Ações em 30 dias') }}" icon="activity" hint="{{ __('Tudo o que a equipe fez no painel') }}"><x-number :value="$stats['actions30']" /></x-admin.kpi>
         <x-admin.kpi label="{{ __('Sem verificação em 2 etapas') }}" icon="shield-alert" :alert="$requireTwoFactor && $stats['withoutTwoFactor'] > 0"
-            :hint="$requireTwoFactor ? 'Não conseguem entrar no painel' : 'Exigência de 2FA desligada neste ambiente'">{{ $stats['withoutTwoFactor'] }}</x-admin.kpi>
-        <x-admin.kpi label="Inativos" icon="moon" :alert="$stats['inactive'] > 0" :hint="'Nenhuma ação há '.$inactiveDays.'+ dias'">{{ $stats['inactive'] }}</x-admin.kpi>
+            :hint="$requireTwoFactor ? __('Não conseguem entrar no painel') : __('Exigência de 2FA desligada neste ambiente')">{{ $stats['withoutTwoFactor'] }}</x-admin.kpi>
+        <x-admin.kpi :label="__('Inativos')" icon="moon" :alert="$stats['inactive'] > 0" :hint="__('Nenhuma ação há :days+ dias', ['days' => $inactiveDays])">{{ $stats['inactive'] }}</x-admin.kpi>
     </div>
 
     <div class="grid grid-cols-1 gap-4 xl:grid-cols-[2fr_1fr]">
@@ -32,9 +32,9 @@
                 <thead>
                     <tr>
                         <th>{{ __('Conta') }}</th>
-                        <th>Cargo</th>
+                        <th>{{ __('Cargo') }}</th>
                         @if ($multiWorld)<th>{{ __('Mundos') }}</th>@endif
-                        <th>Atividade</th>
+                        <th>{{ __('Atividade') }}</th>
                         <th>2FA</th>
                         <th>{{ __('Desde') }}</th>
                         <th class="text-right">{{ __('Ações') }}</th>
@@ -54,7 +54,7 @@
                                             <span class="font-semibold">{{ $accounts[$member->account_id] ?? '#'.$member->account_id }}</span>
                                         @endcan
                                         @if ($member->account_id === $selfId)<x-badge variant="info" soft class="ml-1">{{ __('Você') }}</x-badge>@endif
-                                        @if ($member->added_by)<span class="block text-[10px] text-muted">Adicionado por {{ $accounts[$member->added_by] ?? '#'.$member->added_by }}</span>@endif
+                                        @if ($member->added_by)<span class="block text-[10px] text-muted">{{ __('Adicionado por') }} {{ $accounts[$member->added_by] ?? '#'.$member->added_by }}</span>@endif
                                     </div>
                                 </div>
                             </td>
@@ -66,14 +66,14 @@
                                 @if ($act['last'])
                                     <span title="{{ $act['last']->setTimezone(config('app.timezone'))->format('d/m/Y H:i') }}"><x-date :value="$act['last']" format="relative" /></span>
                                 @else
-                                    <span class="text-muted">Nunca</span>
+                                    <span class="text-muted">{{ __('Nunca') }}</span>
                                 @endif
                                 @if ($act['inactive'])<x-badge variant="warning" soft class="ml-1">{{ __('Inativo') }}</x-badge>@endif
                                 <span class="block text-[10px] text-muted">
                                     @can('audit.view')
-                                        <a href="{{ route('admin.audit', ['actor' => $member->account_id]) }}" class="rt-link">{{ $act['actions30'] }} {{ $act['actions30'] === 1 ? 'ação' : 'ações' }} {{ __('em 30 dias') }}</a>
+                                        <a href="{{ route('admin.audit', ['actor' => $member->account_id]) }}" class="rt-link">{{ $act['actions30'] }} {{ $act['actions30'] === 1 ? __('ação') : __('ações') }} {{ __('em 30 dias') }}</a>
                                     @else
-                                        {{ $act['actions30'] }} {{ $act['actions30'] === 1 ? 'ação' : 'ações' }} {{ __('em 30 dias') }}
+                                        {{ $act['actions30'] }} {{ $act['actions30'] === 1 ? __('ação') : __('ações') }} {{ __('em 30 dias') }}
                                     @endcan
                                 </span>
                             </td>
@@ -81,7 +81,7 @@
                                 @if ($act['twoFactor'])
                                     <x-badge variant="success" soft icon="shield-check">{{ $act['twoFactor'] === 'app' ? 'App' : 'E-mail' }}</x-badge>
                                 @else
-                                    <x-badge variant="danger" soft icon="shield-off">Desligada</x-badge>
+                                    <x-badge variant="danger" soft icon="shield-off">{{ __('Desligada') }}</x-badge>
                                 @endif
                             </td>
                             <td class="whitespace-nowrap"><x-date :value="$member->created_at" format="date" /></td>
@@ -127,7 +127,7 @@
                     <tr>
                         <td>
                             {{ $row['label'] }}
-                            @if ($row['worldScoped'] && $multiWorld)<span class="text-[10px] text-muted">(por mundo)</span>@endif
+                            @if ($row['worldScoped'] && $multiWorld)<span class="text-[10px] text-muted">{{ __('(por mundo)') }}</span>@endif
                         </td>
                         @foreach ($row['grants'] as $granted)
                             <td class="text-center">

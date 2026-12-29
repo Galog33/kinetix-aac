@@ -1,19 +1,19 @@
 @extends('layouts.app')
 
-@section('title', 'Usar Game Code')
+@section('title', __('Usar Game Code'))
 
 @section('content')
-    <x-panel title="Usar Game Code" icon="gift">
+    <x-panel :title="__('Usar Game Code')" icon="gift">
         <x-status />
         <x-back-link :href="route('account')" class="mb-3">{{ __('Voltar para Conta') }}</x-back-link>
-        <x-alert type="info" class="mb-3">{{ __('Resgate um código de jogo por dias VIP ou') }} {{ config('ot.shop.coins_name') }}. O prêmio vai para esta conta e o código não pode ser usado de novo.</x-alert>
+        <x-alert type="info" class="mb-3">{{ __('Resgate um código de jogo por dias VIP ou') }} {{ config('ot.shop.coins_name') }}. {{ __('O prêmio vai para esta conta e o código não pode ser usado de novo.') }}</x-alert>
 
         <form method="POST" action="{{ route('account.game-code') }}" data-require-filled>
             @csrf
             <x-table variant="info">
                 <tbody>
                     <tr>
-                        <th><label for="code" class="inline-flex items-center gap-1"><x-icon name="gift" class="w-3 h-3" />Digite o Game Code</label></th>
+                        <th><label for="code" class="inline-flex items-center gap-1"><x-icon name="gift" class="w-3 h-3" />{{ __('Digite o Game Code') }}</label></th>
                         <td>
                             <x-field name="code" required maxlength="40" autocomplete="off" autofocus class="max-w-xs font-mono uppercase tracking-[.2em]" placeholder="{{ __('DIGITE SEU CÓDIGO AQUI') }}" />
                         </td>

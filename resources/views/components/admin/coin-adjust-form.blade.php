@@ -16,7 +16,7 @@
     $thresholdLabel = App\Support\DisplayNumber::format($threshold);
 @endphp
 <form method="POST" action="{{ route('admin.coins.adjust') }}" {{ $attributes->class('space-y-3') }}
-    data-confirm="{{ $threshold > 0 ? "Confirmar o ajuste de coins? Abaixo de {$thresholdLabel} ele vale na hora; a partir disso vira um pedido que outra pessoa da equipe precisa aprovar." : 'Confirmar o ajuste de coins? Ele vale na hora e fica no log de auditoria.' }}">
+    data-confirm="{{ $threshold > 0 ? __('Confirmar o ajuste de coins? Abaixo de :threshold ele vale na hora; a partir disso vira um pedido que outra pessoa da equipe precisa aprovar.', ['threshold' => $thresholdLabel]) : __('Confirmar o ajuste de coins? Ele vale na hora e fica no log de auditoria.') }}">
     @csrf
     @if ($account)
         <input type="hidden" name="account" value="{{ $account->id }}">
@@ -26,11 +26,11 @@
         <p id="coin-lookup-result" class="-mt-2 text-[11px]" aria-live="polite" hidden></p>
     @endif
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <x-form-select name="operation" label="{{ __('Operação') }}" :options="['add' => 'Dar coins', 'remove' => 'Tirar coins']" selected="add" />
+        <x-form-select name="operation" label="{{ __('Operação') }}" :options="['add' => __('Dar coins'), 'remove' => __('Tirar coins')]" selected="add" />
         <x-field name="amount" type="number" label="{{ __('Quantidade') }}" min="1" max="1000000" mark="required" required
-            :hint="$threshold > 0 ? 'A partir de '.$thresholdLabel.', outra pessoa aprova.' : null" />
+            :hint="$threshold > 0 ? __('A partir de :threshold, outra pessoa aprova.', ['threshold' => $thresholdLabel]) : null" />
     </div>
-    <x-form-select name="column" label="{{ __('Tipo de coin') }}" :options="['coins_transferable' => 'Transferíveis', 'coins' => 'Não transferíveis']" selected="coins_transferable" />
+    <x-form-select name="column" label="{{ __('Tipo de coin') }}" :options="['coins_transferable' => __('Transferíveis'), 'coins' => __('Não transferíveis')]" selected="coins_transferable" />
     <x-field name="reason" label="{{ __('Motivo') }}" maxlength="200" mark="required" required hint="{{ __('Fica no extrato de coins da conta e no log de auditoria.') }}" />
-    <x-button variant="success" icon="coins" block>Aplicar ajuste</x-button>
+    <x-button variant="success" icon="coins" block>{{ __('Aplicar ajuste') }}</x-button>
 </form>

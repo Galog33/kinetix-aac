@@ -12,7 +12,7 @@
             <label class="block text-xs text-muted mb-1">{{ __('Mundo') }}</label>
             <x-select disabled title="{{ __('O servidor tem um único mundo') }}"><option>{{ $gameWorld->name }}</option></x-select>
         </div>
-        <p class="mt-3 text-xs">Total de bans ativos: <strong><x-number :value="$total" /></strong></p>
+        <p class="mt-3 text-xs">{{ __('Total de bans ativos:') }} <strong><x-number :value="$total" /></strong></p>
         <p class="text-[10px] text-muted">{{ __('Última atualização:') }} <x-date :value="$updated" format="d/m/Y, H:i:s" /></p>
     </x-panel>
 

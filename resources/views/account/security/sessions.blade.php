@@ -19,7 +19,7 @@
                     </div>
                     @unless ($s->current)
                         <form method="POST" action="{{ route('account.sessions.destroy', $s->id) }}">@csrf @method('DELETE')
-                            <x-button variant="danger" size="sm">Encerrar</x-button>
+                            <x-button variant="danger" size="sm">{{ __('Encerrar') }}</x-button>
                         </form>
                     @endunless
                 </div>
@@ -27,7 +27,7 @@
         </div>
 
         <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
-            <p class="text-[10px] text-muted">{{ __('Client do jogo:') }} <strong>{{ $clientSessions }}</strong> {{ $clientSessions === 1 ? 'login ativo' : 'logins ativos' }}. Encerrar as outras sessões também desconecta o client na próxima entrada.</p>
+            <p class="text-[10px] text-muted">{{ __('Client do jogo:') }} <strong>{{ $clientSessions }}</strong> {{ $clientSessions === 1 ? __('login ativo') : __('logins ativos') }}. {{ __('Encerrar as outras sessões também desconecta o client na próxima entrada.') }}</p>
             <form method="POST" action="{{ route('account.sessions.others') }}" data-confirm="{{ __('Encerrar todas as outras sessões?') }}">@csrf @method('DELETE')
                 <x-button variant="danger" size="sm" :disabled="$sessions->count() < 2 && ! $clientSessions">{{ __('Encerrar todas as outras') }}</x-button>
             </form>

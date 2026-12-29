@@ -18,7 +18,7 @@
                     <tr><th>{{ __('Ocultar no Client:') }}</th><td><x-checkbox name="hidden" unchecked="0" :checked="old('hidden', $option?->hidden)" hint='{{ __("Some da lista do client quando \"Show Hidden Characters\" estiver desmarcado.") }}'>{{ __('marque para ocultar este personagem') }}</x-checkbox></td></tr>
                     <tr>
                         <th class="align-top">{{ __('Comentário:') }}</th>
-                        <td><x-textarea name="comment" :value="$character->comment" maxlength="255" rows="6" placeholder="{{ __('Escreva um comentário sobre seu personagem...') }}" hint="[tamanho máx.: 255 caracteres, 50 linhas (ENTERs)]" /></td>
+                        <td><x-textarea name="comment" :value="$character->comment" maxlength="255" rows="6" placeholder="{{ __('Escreva um comentário sobre seu personagem...') }}" :hint="__('[tamanho máx.: 255 caracteres, 50 linhas (ENTERs)]')" /></td>
                     </tr>
                 </tbody>
             </x-table>
@@ -36,7 +36,7 @@
             @csrf
             @method('PUT')
             @php $selected = old('displayed_achievements', $option?->displayed_achievements ?? []); @endphp
-            <p class="mb-3 text-xs"><strong data-checked-count>{{ count($selected) }}</strong>/{{ $maxAchievements }} selecionado(s)</p>
+            <p class="mb-3 text-xs"><strong data-checked-count>{{ count($selected) }}</strong>/{{ $maxAchievements }} {{ __('selecionado(s)') }}</p>
             <x-form.error name="displayed_achievements" />
             <div class="space-y-4">
                 @forelse ($achievementGroups as $grade => $items)

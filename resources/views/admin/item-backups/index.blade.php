@@ -1,10 +1,10 @@
 @extends('layouts.admin')
 
-@section('title', 'Itens de '.$character->name)
+@section('title', __('Itens de').' '.$character->name)
 
 @section('header')
-    <x-admin.page-header title="Itens de {{ $character->name }}"
-        :crumbs="['Jogadores' => null, 'Conta '.$accountModel->id => route('admin.players.show', ['account' => $accountModel->id, 'tab' => 'characters'])]"
+    <x-admin.page-header :title="__('Itens de :name', ['name' => $character->name])"
+        :crumbs="[__('Jogadores') => null, __('Conta').' '.$accountModel->id => route('admin.players.show', ['account' => $accountModel->id, 'tab' => 'characters'])]"
         description="{{ __('Cópias dos itens e devoluções feitas pela equipe.') }}" />
 @endsection
 
@@ -28,7 +28,7 @@
             <x-admin.empty icon="archive">{{ __('Nenhuma cópia ainda. A primeira é feita na próxima hora cheia.') }}</x-admin.empty>
         @else
             <x-table>
-                <thead><tr><th>{{ __('Data') }}</th><th class="text-right">{{ __('Itens') }}</th><th>{{ __('Tipo') }}</th><th><span class="sr-only">Comparar</span></th></tr></thead>
+                <thead><tr><th>{{ __('Data') }}</th><th class="text-right">{{ __('Itens') }}</th><th>{{ __('Tipo') }}</th><th><span class="sr-only">{{ __('Comparar') }}</span></th></tr></thead>
                 <tbody>
                     @foreach ($copies as $copy)
                         <tr>
@@ -36,7 +36,7 @@
                             <td class="text-right"><x-number :value="$copy->items" /></td>
                             <td>{{ $copy->reasonLabel() }}</td>
                             <td class="text-right">
-                                <x-button :href="route('admin.players.items.show', [$accountModel->id, $character->id, $copy->id])" size="sm" variant="secondary" icon="git-compare">Comparar</x-button>
+                                <x-button :href="route('admin.players.items.show', [$accountModel->id, $character->id, $copy->id])" size="sm" variant="secondary" icon="git-compare">{{ __('Comparar') }}</x-button>
                             </td>
                         </tr>
                     @endforeach
@@ -50,7 +50,7 @@
                 @if ($days > 0)
                     {{ __('De hora em hora, o site copia os itens de quem jogou. Só guarda uma cópia nova quando algo mudou, e apaga as que passam de') }} {{ $days }} {{ __('dias (a última fica sempre).') }}
                 @else
-                    As cópias automáticas estão desligadas (OT_ITEM_BACKUP_DAYS=0).
+                    {{ __('As cópias automáticas estão desligadas (OT_ITEM_BACKUP_DAYS=0).') }}
                 @endif
             </p>
         </x-slot:footer>
@@ -69,9 +69,9 @@
                             <p class="text-[11px] text-muted">{{ __('Da cópia de') }} <x-date :value="$restore->snapshot_taken_at" /></p>
                             @if ($canRestore && $restore->status === 'waiting' && ! $blocked && $restore->account_id === $accountModel->id)
                                 <form method="POST" action="{{ route('admin.players.items.undo', [$accountModel->id, $character->id, $restore->id]) }}"
-                                    data-confirm="Tirar estes itens da caixa de entrada de {{ $character->name }}?" data-confirm-button="Desfazer">
+                                    data-confirm="{{ __('Tirar estes itens da caixa de entrada de :name?', ['name' => $character->name]) }}" data-confirm-button="{{ __('Desfazer') }}">
                                     @csrf
-                                    <x-button variant="secondary" size="sm" icon="undo-2">Desfazer</x-button>
+                                    <x-button variant="secondary" size="sm" icon="undo-2">{{ __('Desfazer') }}</x-button>
                                 </form>
                             @endif
                         </div>

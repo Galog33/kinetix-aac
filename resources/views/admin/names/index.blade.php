@@ -3,17 +3,17 @@
 @section('title', __('Nomes proibidos'))
 
 @section('header')
-    <x-admin.page-header title="{{ __('Nomes proibidos') }}" :crumbs="['Jogadores' => null]"
+    <x-admin.page-header title="{{ __('Nomes proibidos') }}" :crumbs="[__('Jogadores') => null]"
         description="{{ __('Termos que não podem aparecer em nomes de personagem e de guilda: no site, no client e nas trocas de nome. Maiúsculas e espaços repetidos não contam. Nomes que já existem não mudam sozinhos.') }}" />
 @endsection
 
 @section('content')
     <div class="grid grid-cols-1 gap-3 lg:grid-cols-[3fr_2fr]">
-        <x-admin.card title="Proibir um termo" icon="shield-ban">
+        <x-admin.card :title="__('Proibir um termo')" icon="shield-ban">
             <form method="POST" action="{{ route('admin.names.store') }}" class="space-y-3">
                 @csrf
                 <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <x-field name="term" label="Termo" mark="required" minlength="2" maxlength="30" required placeholder="Ex.: gm, admin, Rook Sample"
+                    <x-field name="term" :label="__('Termo')" mark="required" minlength="2" maxlength="30" required :placeholder="__('Ex.: gm, admin, Rook Sample')"
                         hint="{{ __('Letras sem acento, números e espaços.') }}" />
                     <x-field name="reason" label="{{ __('Motivo') }}" mark="optional" maxlength="120" placeholder="{{ __('Ex.: Finge ser da equipe') }}" />
                 </div>
@@ -27,15 +27,15 @@
                     <x-form.error name="match" />
                 </fieldset>
                 <div class="flex justify-end">
-                    <x-button size="sm" icon="plus">Proibir</x-button>
+                    <x-button size="sm" icon="plus">{{ __('Proibir') }}</x-button>
                 </div>
             </form>
         </x-admin.card>
 
         <x-admin.card title="{{ __('Testar um nome') }}" icon="flask-conical">
             <form method="GET" action="{{ route('admin.names') }}" class="flex gap-2">
-                <x-input name="test" :value="$test" maxlength="30" placeholder="Ex.: Gm Lucas" aria-label="{{ __('Nome para testar') }}" class="min-w-0 flex-1" />
-                <x-button variant="secondary" size="sm" icon="search">Testar</x-button>
+                <x-input name="test" :value="$test" maxlength="30" :placeholder="__('Ex.: Gm Lucas')" aria-label="{{ __('Nome para testar') }}" class="min-w-0 flex-1" />
+                <x-button variant="secondary" size="sm" icon="search">{{ __('Testar') }}</x-button>
             </form>
             @if ($test !== '')
                 @if ($testMatch)
@@ -51,7 +51,7 @@
     </div>
 
     @if ($rule)
-        <x-admin.card :title="'Já usam nomes com “'.$rule->term.'”'" icon="users" flush>
+        <x-admin.card :title="__('Já usam nomes com “:term”', ['term' => $rule->term])" icon="users" flush>
             <x-slot:actions>
                 <x-button variant="secondary" size="sm" icon="x" :href="route('admin.names')">{{ __('Fechar') }}</x-button>
             </x-slot:actions>
@@ -78,15 +78,15 @@
         </x-admin.card>
     @endif
 
-    <x-admin.card :title="'Lista ('.$total.')'" icon="list" flush>
+    <x-admin.card :title="__('Lista (:total)', ['total' => $total])" icon="list" flush>
         <x-slot:toolbar>
             <x-search-bar :action="route('admin.names')" :value="$search" placeholder="{{ __('Buscar termo') }}" />
         </x-slot:toolbar>
         @if ($rules->isEmpty())
-            <x-admin.empty icon="shield-ban">{{ $search !== '' ? 'Nenhum termo encontrado.' : 'Nenhum nome proibido ainda.' }}</x-admin.empty>
+            <x-admin.empty icon="shield-ban">{{ $search !== '' ? __('Nenhum termo encontrado.') : __('Nenhum nome proibido ainda.') }}</x-admin.empty>
         @else
             <x-table scroll>
-                <thead><tr><th>Termo</th><th>Comparar</th><th>{{ __('Motivo') }}</th><th>Por</th><th><span class="sr-only">{{ __('Ações') }}</span></th></tr></thead>
+                <thead><tr><th>{{ __('Termo') }}</th><th>{{ __('Comparar') }}</th><th>{{ __('Motivo') }}</th><th>{{ __('Por') }}</th><th><span class="sr-only">{{ __('Ações') }}</span></th></tr></thead>
                 <tbody>
                     @foreach ($rules as $item)
                         <tr>
@@ -97,9 +97,9 @@
                             <td>
                                 <span class="flex justify-end gap-1.5">
                                     <x-button variant="secondary" size="sm" icon="users" :href="route('admin.names', ['rule' => $item->id])">{{ __('Quem já usa') }}</x-button>
-                                    <form method="POST" action="{{ route('admin.names.destroy', $item) }}" data-confirm="Tirar &quot;{{ $item->term }}&quot; da lista? Nomes com ele voltam a ser aceitos.">
+                                    <form method="POST" action="{{ route('admin.names.destroy', $item) }}" data-confirm="{{ __('Tirar ":term" da lista? Nomes com ele voltam a ser aceitos.', ['term' => $item->term]) }}">
                                         @csrf @method('DELETE')
-                                        <x-button variant="danger" size="sm" icon="trash-2" aria-label="Retirar" data-tooltip="Retirar da lista" />
+                                        <x-button variant="danger" size="sm" icon="trash-2" :aria-label="__('Retirar')" :data-tooltip="__('Retirar da lista')" />
                                     </form>
                                 </span>
                             </td>

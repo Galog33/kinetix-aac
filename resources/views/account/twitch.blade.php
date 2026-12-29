@@ -18,7 +18,7 @@
             <div class="min-w-0 flex-1">
                 @if ($connection)
                     <p class="text-sm font-bold">{{ __('Twitch vinculada') }}</p>
-                    <p class="text-[11px]">Canal: <a href="https://twitch.tv/{{ rawurlencode($connection->provider_name ?? '') }}" target="_blank" rel="noopener noreferrer" class="rt-link font-semibold">{{ $connection->provider_name }}</a></p>
+                    <p class="text-[11px]">{{ __('Canal:') }} <a href="https://twitch.tv/{{ rawurlencode($connection->provider_name ?? '') }}" target="_blank" rel="noopener noreferrer" class="rt-link font-semibold">{{ $connection->provider_name }}</a></p>
                 @else
                     <p class="text-sm font-bold">{{ __('Sua Twitch ainda não está vinculada') }}</p>
                     <p class="text-[11px] text-muted">{{ __('Vincular leva um clique e é o primeiro passo para se inscrever como parceiro.') }}</p>
@@ -31,16 +31,16 @@
                     <x-button variant="danger" size="sm">{{ __('Desvincular') }}</x-button>
                 </form>
             @elseif ($configured)
-                <x-button size="sm" icon="twitch" :href="route('connections.redirect', ['provider' => 'twitch', 'back' => 'twitch'])">Conectar Twitch</x-button>
+                <x-button size="sm" icon="twitch" :href="route('connections.redirect', ['provider' => 'twitch', 'back' => 'twitch'])">{{ __('Conectar Twitch') }}</x-button>
             @else
-                <x-button size="sm" icon="twitch" disabled title="{{ __('Ainda não disponível') }}" href="#">Conectar Twitch</x-button>
+                <x-button size="sm" icon="twitch" disabled title="{{ __('Ainda não disponível') }}" href="#">{{ __('Conectar Twitch') }}</x-button>
             @endif
-            <x-button variant="secondary" size="sm" href="#parceiros">Sou streamer</x-button>
+            <x-button variant="secondary" size="sm" href="#parceiros">{{ __('Sou streamer') }}</x-button>
         </div>
     </x-panel>
 
     <div id="parceiros">
-        <x-panel :title="'Programa de Parceiros '.config('ot.name')" icon="radio">
+        <x-panel :title="__('Programa de Parceiros :server', ['server' => config('ot.name')])" icon="radio">
             <p class="text-xs">{{ __('Faça live do') }} {{ config('ot.name') }} {{ __('e apareça como parceiro do servidor.') }}</p>
             <h3 class="mt-3 text-xs font-bold">{{ __('Como funciona a parceria') }}</h3>
             <ol class="mt-1 list-decimal space-y-0.5 pl-5 text-[11px]">
@@ -48,7 +48,7 @@
                 <li>{{ __('A equipe analisa o seu canal. Você acompanha o status aqui mesmo.') }}</li>
                 <li>{{ __('Aprovado, seu canal passa a ser divulgado como parceiro do servidor.') }}</li>
             </ol>
-            @if (config('ot.twitch.partner_requirements'))<p class="mt-2 text-[10px] text-muted">Requisitos: {{ config('ot.twitch.partner_requirements') }}</p>@endif
+            @if (config('ot.twitch.partner_requirements'))<p class="mt-2 text-[10px] text-muted">{{ __('Requisitos:') }} {{ config('ot.twitch.partner_requirements') }}</p>@endif
 
             @if ($application)
                 <x-card class="mt-3 text-xs">
@@ -68,7 +68,7 @@
             @if (! $application || $application->status === 'rejected')
                 <form method="POST" action="{{ route('account.twitch.apply') }}" class="mt-3 flex justify-end">
                     @csrf
-                    <x-button size="sm" icon="twitch" :disabled="! $open || ! $connection" :title="$connection ? null : 'Vincule a Twitch primeiro'">{{ __('Inscrever meu canal') }}</x-button>
+                    <x-button size="sm" icon="twitch" :disabled="! $open || ! $connection" :title="$connection ? null : __('Vincule a Twitch primeiro')">{{ __('Inscrever meu canal') }}</x-button>
                 </form>
             @endif
         </x-panel>

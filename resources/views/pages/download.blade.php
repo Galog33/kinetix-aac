@@ -8,7 +8,7 @@
 @endphp
 
 @section('content')
-    <x-panel title="Download" icon="download">
+    <x-panel :title="__('Download')" icon="download">
         <p class="mb-3 text-xs">{{ __('O cliente do') }} {{ config('ot.name') }} {{ __('está disponível para Windows. Baixe, extraia e entre com a sua conta.') }}</p>
 
         <div class="dl-card">
@@ -19,7 +19,7 @@
                 <p class="mt-1 text-[11px]">{{ __('O cliente do jogo para o mundo') }} {{ $gameWorld->name }}.</p>
             </div>
             @if ($url)
-                <x-button variant="success" size="lg" icon="download" :href="$url" rel="nofollow">Baixar para Windows</x-button>
+                <x-button variant="success" size="lg" icon="download" :href="$url" rel="nofollow">{{ __('Baixar para Windows') }}</x-button>
             @else
                 <x-button size="lg" disabled href="#">{{ __('Indisponível') }}</x-button>
             @endif
@@ -35,9 +35,9 @@
         </ol>
     </x-panel>
 
-    <x-panel title="Requisitos do Sistema" icon="settings">
+    <x-panel :title="__('Requisitos do Sistema')" icon="settings">
         <x-table scroll>
-                <thead><tr><th>Item</th><th>{{ __('Mínimo') }}</th><th>Recomendado</th></tr></thead>
+                <thead><tr><th>Item</th><th>{{ __('Mínimo') }}</th><th>{{ __('Recomendado') }}</th></tr></thead>
                 <tbody>
                     @foreach (config('ot.download.requirements') as [$item, $min, $rec])
                         <tr><td class="font-semibold">{{ $item }}</td><td>{{ $min }}</td><td>{{ $rec }}</td></tr>

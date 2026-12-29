@@ -1,4 +1,4 @@
-@props(['name', 'index', 'row' => [], 'number' => 1, 'maxlength' => 160, 'placeholder' => 'Opção', 'details' => false, 'correctName' => null, 'correctShowIf' => null, 'error' => false])
+@props(['name', 'index', 'row' => [], 'number' => 1, 'maxlength' => 160, 'placeholder' => __('Opção'), 'details' => false, 'correctName' => null, 'correctShowIf' => null, 'error' => false])
 {{--
     Uma linha do <x-form.option-list> (número, imagem, texto, descrição e botões de ordem/remover). Uso interno do option-list.
 
@@ -30,15 +30,15 @@
         @endif
         @if ($details)
             <input type="text" name="{{ $field('description') }}" value="{{ $row['description'] ?? '' }}" maxlength="300"
-                placeholder="{{ __('Descrição curta (opcional)') }}" aria-label="Descrição da opção {{ $number }}" class="rt-input rt-input-sm" data-option-description>
+                placeholder="{{ __('Descrição curta (opcional)') }}" aria-label="{{ __('Descrição da opção :number', ['number' => $number]) }}" class="rt-input rt-input-sm" data-option-description>
         @endif
     </div>
     <div class="rt-option-row-actions">
         @if ($details)
             <x-button type="button" variant="secondary" size="sm" icon="image-off" data-option-clear-image aria-label="{{ __('Tirar a imagem') }}" title="{{ __('Tirar a imagem') }}" @class(['invisible' => ! $imageUrl]) />
         @endif
-        <x-button type="button" variant="secondary" size="sm" icon="arrow-up" data-option-up aria-label="Subir" title="Subir" />
-        <x-button type="button" variant="secondary" size="sm" icon="arrow-down" data-option-down aria-label="Descer" title="Descer" />
+        <x-button type="button" variant="secondary" size="sm" icon="arrow-up" data-option-up :aria-label="__('Subir')" :title="__('Subir')" />
+        <x-button type="button" variant="secondary" size="sm" icon="arrow-down" data-option-down :aria-label="__('Descer')" :title="__('Descer')" />
         <x-button type="button" variant="danger" size="sm" icon="x" data-option-remove aria-label="{{ __('Remover') }}" title="{{ __('Remover') }}" />
     </div>
 </li>

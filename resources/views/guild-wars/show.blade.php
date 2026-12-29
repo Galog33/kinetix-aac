@@ -20,7 +20,7 @@
                         <li class="flex flex-wrap items-center justify-between gap-2 border-b border-line py-1.5 text-[11px] last:border-b-0">
                             <span>
                                 <x-character.link :name="$k->killer" class="font-semibold" />
-                                matou
+                                {{ __('matou') }}
                                 <x-character.link :name="$k->target" class="font-semibold" />
                             </span>
                             <span class="whitespace-nowrap">{{ $k->when }}</span>

@@ -26,7 +26,7 @@
         <tbody>
             @foreach ($rows as $row)
                 @php($large = $row->amount >= App\Support\CoinLedger::LARGE)
-                <tr @class(['rt-admin-row-alert' => $large]) @if ($large) title="Movimentação alta (a partir de {{ App\Support\DisplayNumber::format(App\Support\CoinLedger::LARGE) }} coins)" @endif>
+                <tr @class(['rt-admin-row-alert' => $large]) @if ($large) title="{{ __('Movimentação alta (a partir de :large coins)', ['large' => App\Support\DisplayNumber::format(App\Support\CoinLedger::LARGE)]) }}" @endif>
                     <td class="whitespace-nowrap">{{ $row->timestamp ? Illuminate\Support\Carbon::parse($row->timestamp)->format('d/m/Y H:i') : '—' }}</td>
                     @if ($showAccount)
                         <td><a href="{{ route('admin.players.show', ['account' => $row->account_id, 'tab' => 'coins']) }}" class="rt-link">{{ $row->account_name ?? '#'.$row->account_id }}</a></td>

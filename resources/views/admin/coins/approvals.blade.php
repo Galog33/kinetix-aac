@@ -3,10 +3,10 @@
 @section('title', __('Aprovações de coins'))
 
 @section('header')
-    <x-admin.page-header title="{{ __('Aprovações de coins') }}" :crumbs="['Financeiro' => null, 'Coins' => route('admin.coins')]"
+    <x-admin.page-header title="{{ __('Aprovações de coins') }}" :crumbs="[__('Financeiro') => null, 'Coins' => route('admin.coins')]"
         :description="$threshold > 0
-            ? 'Ajustes manuais a partir de '.App\Support\DisplayNumber::format($threshold).' coins (dar ou tirar) só valem depois que outra pessoa da equipe aprova. Quem pediu não aprova o próprio pedido.'
-            : 'A aprovação de ajustes de coins está desligada (OT_ADMIN_COINS_APPROVAL=0): todo ajuste vale na hora.'" />
+            ? __('Ajustes manuais a partir de :threshold coins (dar ou tirar) só valem depois que outra pessoa da equipe aprova. Quem pediu não aprova o próprio pedido.', ['threshold' => App\Support\DisplayNumber::format($threshold)])
+            : __('A aprovação de ajustes de coins está desligada (OT_ADMIN_COINS_APPROVAL=0): todo ajuste vale na hora.')" />
 @endsection
 
 @section('content')
@@ -24,7 +24,7 @@
                             <div class="min-w-0">
                                 <a href="{{ route('admin.players.show', ['account' => $approval->account_id, 'tab' => 'coins']) }}" class="rt-link text-sm font-semibold">{{ $approval->account_name }}</a>
                                 <span class="text-muted">{{ __('· conta') }} {{ $approval->account_id }}</span>
-                                <p class="mt-0.5 text-muted">Pedido por <strong class="text-ink">{{ $approval->requester?->name ?? 'equipe' }}</strong> · <x-date :value="$approval->created_at" format="relative" /></p>
+                                <p class="mt-0.5 text-muted">{{ __('Pedido por') }} <strong class="text-ink">{{ $approval->requester?->name ?? __('equipe') }}</strong> · <x-date :value="$approval->created_at" format="relative" /></p>
                             </div>
                             <x-admin.coin-change :amount="$approval->amount" :type="$approval->coinTypeLabel()" class="text-base" />
                         </div>
@@ -45,16 +45,16 @@
                         @elseif ($canDecide)
                             <div class="flex flex-wrap items-start gap-2">
                                 <form method="POST" action="{{ route('admin.coins.approvals.approve', $approval) }}"
-                                    data-confirm="{{ ($approval->amount > 0 ? 'Dar ' : 'Tirar ').App\Support\DisplayNumber::format(abs($approval->amount)).' coins '.($approval->amount > 0 ? 'para ' : 'de ').$approval->account_name.'? Vale na hora.' }}"
-                                    data-confirm-button="Aprovar" data-confirm-variant="success">
+                                    data-confirm="{{ __($approval->amount > 0 ? 'Dar :amount coins para :account? Vale na hora.' : 'Tirar :amount coins de :account? Vale na hora.', ['amount' => App\Support\DisplayNumber::format(abs($approval->amount)), 'account' => $approval->account_name]) }}"
+                                    data-confirm-button="{{ __('Aprovar') }}" data-confirm-variant="success">
                                     @csrf
-                                    <x-button variant="success" size="sm" icon="check">Aprovar</x-button>
+                                    <x-button variant="success" size="sm" icon="check">{{ __('Aprovar') }}</x-button>
                                 </form>
-                                <x-disclosure title="Recusar" class="min-w-0 flex-1">
+                                <x-disclosure :title="__('Recusar')" class="min-w-0 flex-1">
                                     <form method="POST" action="{{ route('admin.coins.approvals.reject', $approval) }}" class="space-y-2">
                                         @csrf
-                                        <x-field name="note" :id="'note-'.$approval->id" label="{{ __('Por que recusar?') }}" maxlength="200" mark="optional" hint="Fica no log de auditoria." />
-                                        <x-button variant="danger" size="sm" icon="ban">Recusar pedido</x-button>
+                                        <x-field name="note" :id="'note-'.$approval->id" label="{{ __('Por que recusar?') }}" maxlength="200" mark="optional" :hint="__('Fica no log de auditoria.')" />
+                                        <x-button variant="danger" size="sm" icon="ban">{{ __('Recusar pedido') }}</x-button>
                                     </form>
                                 </x-disclosure>
                             </div>
@@ -67,13 +67,13 @@
         @endif
     </x-admin.card>
 
-    <x-admin.card title="Decididos" icon="history" flush>
+    <x-admin.card :title="__('Decididos')" icon="history" flush>
         @if ($history->isEmpty())
             <x-admin.empty icon="history">{{ __('Nenhum pedido decidido ainda.') }}</x-admin.empty>
         @else
             <x-table scroll class="min-w-max">
                 <thead>
-                    <tr><th>{{ __('Quando') }}</th><th>{{ __('Conta') }}</th><th class="text-right">Ajuste</th><th>{{ __('Situação') }}</th><th>Pedido por</th><th>Decidido por</th><th>{{ __('Motivo') }}</th></tr>
+                    <tr><th>{{ __('Quando') }}</th><th>{{ __('Conta') }}</th><th class="text-right">{{ __('Ajuste') }}</th><th>{{ __('Situação') }}</th><th>{{ __('Pedido por') }}</th><th>{{ __('Decidido por') }}</th><th>{{ __('Motivo') }}</th></tr>
                 </thead>
                 <tbody>
                     @foreach ($history as $approval)
@@ -87,7 +87,7 @@
                             <td class="max-w-xs whitespace-normal text-muted">
                                 {{ $approval->reason }}
                                 @if ($approval->decision_note)
-                                    <span class="block text-danger">Recusa: {{ $approval->decision_note }}</span>
+                                    <span class="block text-danger">{{ __('Recusa:') }} {{ $approval->decision_note }}</span>
                                 @endif
                             </td>
                         </tr>
@@ -96,7 +96,7 @@
             </x-table>
         @endif
         @if ($history->hasPages())
-            <x-slot:footer><x-pagination :paginator="$history" label="pedidos" /></x-slot:footer>
+            <x-slot:footer><x-pagination :paginator="$history" :label="__('pedidos')" /></x-slot:footer>
         @endif
     </x-admin.card>
 @endsection

@@ -1,11 +1,11 @@
 @extends('layouts.app')
 
-@section('title', 'Pedido #'.$order->id)
+@section('title', __('Pedido #').$order->id)
 
 @section('content')
-    <x-panel :title="'Pedido #'.$order->id" icon="coins">
+    <x-panel :title="__('Pedido #:id', ['id' => $order->id])" icon="coins">
         <x-slot:actions><x-button size="sm" :href="route('shop')">{{ __('Voltar para a Loja') }}</x-button></x-slot:actions>
-        <x-steps :steps="['Escolher', 'Revisar', 'Pagamento']" :current="3" label="{{ __('Etapas da compra') }}" class="mb-4" />
+        <x-steps :steps="[__('Escolher'), __('Revisar'), __('Pagamento')]" :current="3" label="{{ __('Etapas da compra') }}" class="mb-4" />
 
         <x-card class="text-center">
             @if ($order->status === 'paid' && $order->product_type === 'recovery_key')
@@ -33,12 +33,12 @@
 
         <x-table variant="info" class="mt-3">
             <tbody>
-                <tr><th>Produto</th><td>{{ $order->product_name }}</td></tr>
+                <tr><th>{{ __('Produto') }}</th><td>{{ $order->product_name }}</td></tr>
                 <tr><th>{{ __('Valor') }}</th><td>{{ \App\Support\Shop::money($order->amount, $order->currency) }}</td></tr>
                 <tr><th>{{ __('Criado em') }}</th><td><x-date :value="$order->created_at" /></td></tr>
-                @if ($order->paid_at)<tr><th>Pago em</th><td><x-date :value="$order->paid_at" /></td></tr>@endif
+                @if ($order->paid_at)<tr><th>{{ __('Pago em') }}</th><td><x-date :value="$order->paid_at" /></td></tr>@endif
             </tbody>
         </x-table>
-        <p class="mt-2 text-[10px] text-muted">{{ __('Algum problema com a compra?') }} <a href="{{ route('account.tickets.create', ['category' => 'payment']) }}" class="rt-link">Abra um ticket</a> {{ __('informando o número do pedido.') }}</p>
+        <p class="mt-2 text-[10px] text-muted">{{ __('Algum problema com a compra?') }} <a href="{{ route('account.tickets.create', ['category' => 'payment']) }}" class="rt-link">{{ __('Abra um ticket') }}</a> {{ __('informando o número do pedido.') }}</p>
     </x-panel>
 @endsection

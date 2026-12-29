@@ -17,7 +17,7 @@
         <x-table variant="info">
             <tbody>
                 <tr><th><x-icon name="mail" class="w-3 h-3" />{{ __('Endereço de E-mail') }}</th>
-                    <td class="flex items-center justify-between gap-2">{{ $account->email }}<a href="{{ route('account.email') }}" class="text-muted hover:text-link" title="Alterar E-mail" aria-label="Alterar E-mail"><x-icon name="square-pen" class="w-3.5 h-3.5" /></a></td>
+                    <td class="flex items-center justify-between gap-2">{{ $account->email }}<a href="{{ route('account.email') }}" class="text-muted hover:text-link" title="{{ __('Alterar E-mail') }}" aria-label="{{ __('Alterar E-mail') }}"><x-icon name="square-pen" class="w-3.5 h-3.5" /></a></td>
                 </tr>
                 <tr><th><x-icon name="user" class="w-3 h-3" />{{ __('Nome da Conta') }}</th><td>{{ $account->name }}</td></tr>
                 <tr><th><x-icon name="cake" class="w-3 h-3" />{{ __('Data de Nascimento') }}</th><td>{{ $birthDate ?? '—' }}</td></tr>
@@ -25,14 +25,14 @@
                 <tr><th><x-icon name="clock" class="w-3 h-3" />{{ __('Último Login (Website)') }}</th><td>{{ $lastWebLogin ? $fmt(\Illuminate\Support\Carbon::parse($lastWebLogin)->timestamp) : '—' }}</td></tr>
                 <tr><th><x-icon name="crown" class="w-3 h-3" />{{ __('Status da Conta') }}</th>
                     <td>
-                        {{ $vip['active'] ? 'Conta VIP' : 'Conta Gratuita' }}
-                        @if ($vip['active'] && $vip['ends_at']?->isFuture())<span class="text-muted">(até {{ $fmt($vip['ends_at']->timestamp) }})</span>@endif
+                        {{ $vip['active'] ? __('Conta VIP') : __('Conta Gratuita') }}
+                        @if ($vip['active'] && $vip['ends_at']?->isFuture())<span class="text-muted">{{ __('(até') }} {{ $fmt($vip['ends_at']->timestamp) }})</span>@endif
                     </td>
                 </tr>
                 <tr><th><x-icon name="coins" class="w-3 h-3" />Coins</th>
                     <td class="inline-flex flex-wrap items-center gap-1">
                         <strong class="text-coin"><x-number :value="$account->totalCoins()" /></strong><x-coin :transferable="false" />
-                        <span class="text-[10px] text-muted">(Incluindo: <strong class="text-purple"><x-number :value="$account->coins_transferable" /></strong> <x-coin /> {{ __('transferíveis)') }}</span>
+                        <span class="text-[10px] text-muted">{{ __('(Incluindo:') }} <strong class="text-purple"><x-number :value="$account->coins_transferable" /></strong> <x-coin /> {{ __('transferíveis)') }}</span>
                     </td>
                 </tr>
                 <tr><th><x-icon name="star" class="w-3 h-3" />{{ __('Pontos de Lealdade') }}</th><td><strong class="text-coin"><x-number :value="$loyalty" /></strong></td></tr>
@@ -65,7 +65,7 @@
             <div class="flex flex-wrap gap-1.5">
                 <x-button variant="secondary" size="sm" icon="key-round" :href="route('account.password')">{{ __('Alterar Senha') }}</x-button>
                 <x-button variant="secondary" size="sm" icon="clock" :href="route('account.temp-password')">{{ __('Senha Temporária') }}</x-button>
-                <x-button variant="secondary" size="sm" icon="mail" :href="route('account.email')">Alterar E-mail</x-button>
+                <x-button variant="secondary" size="sm" icon="mail" :href="route('account.email')">{{ __('Alterar E-mail') }}</x-button>
                 <x-button variant="secondary" size="sm" icon="shield" :href="route('account.sessions')">{{ __('Sessões Ativas') }}</x-button>
                 <x-button variant="secondary" size="sm" icon="link" :href="route('account.connections')">{{ __('Contas Conectadas') }}</x-button>
             </div>
@@ -80,7 +80,7 @@
     <x-panel title="{{ __('Autenticação de Dois Fatores') }}" icon="shield" id="2fa">
         <x-alert error="twofa" class="mb-3 text-center" />
         @if (! $twofa && ($step === 'app_key' || ($step === 'app_qr' && $secret)))
-            <x-steps :steps="['Recovery Key', 'Escanear o QR code', '2FA ativo']" :current="$step === 'app_key' ? 1 : 2" label="{{ __('Etapas para ativar o 2FA') }}" class="mx-auto mb-4 max-w-md" />
+            <x-steps :steps="['Recovery Key', __('Escanear o QR code'), __('2FA ativo')]" :current="$step === 'app_key' ? 1 : 2" label="{{ __('Etapas para ativar o 2FA') }}" class="mx-auto mb-4 max-w-md" />
         @endif
 
         @if ($twofa)
@@ -88,7 +88,7 @@
                 <span class="grid size-9 place-items-center rounded-full border border-success bg-surface text-success"><x-icon :name="$twofa === 'app' ? 'lock' : 'mail'" class="w-4 h-4" /></span>
                 <div>
                     <p class="text-xs font-semibold text-success">{{ __('2FA Ativado') }}</p>
-                    <p class="text-[10px] text-muted">{{ $twofa === 'app' ? 'O login pede o código do aplicativo autenticador.' : 'O login pede um código enviado para '.$account->email.'.' }}</p>
+                    <p class="text-[10px] text-muted">{{ $twofa === 'app' ? __('O login pede o código do aplicativo autenticador.') : __('O login pede um código enviado para').' '.$account->email.'.' }}</p>
                 </div>
             </div>
             <form method="POST" action="{{ route('account.2fa.disable') }}" class="tf-form">
@@ -96,7 +96,7 @@
                 <p class="text-xs font-semibold">{{ __('Desativar 2FA') }}</p>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <x-field name="password" id="tf-disable-password" type="password" required autocomplete="current-password" placeholder="{{ __('Senha da conta') }}" aria-label="{{ __('Senha da conta') }}" />
-                    <x-field name="code" id="tf-disable-code" required inputmode="numeric" maxlength="6" autocomplete="one-time-code" class="text-center tracking-[.3em]" :placeholder="$twofa === 'app' ? 'Código do app' : 'Código do e-mail'" :aria-label="$twofa === 'app' ? 'Código do app' : 'Código do e-mail'" />
+                    <x-field name="code" id="tf-disable-code" required inputmode="numeric" maxlength="6" autocomplete="one-time-code" class="text-center tracking-[.3em]" :placeholder="$twofa === 'app' ? __('Código do app') : __('Código do e-mail')" :aria-label="$twofa === 'app' ? __('Código do app') : __('Código do e-mail')" />
                 </div>
                 <div class="flex justify-center gap-2">
                     @if ($twofa === 'email')<x-button variant="secondary" size="sm" form="tf-disable-request">{{ __('Enviar código') }}</x-button>@endif
@@ -113,7 +113,7 @@
                     <div class="mb-5 flex items-center justify-center gap-2 sm:gap-3">
                         @for ($i = 0; $i < 4; $i++)
                             @if ($i)<span class="text-muted">-</span>@endif
-                            <x-code-input name="key[]" :digits="false" maxlength="5" :autofocus="! $i" placeholder="XXXXX" aria-label="Parte {{ $i + 1 }} da Recovery Key" />
+                            <x-code-input name="key[]" :digits="false" maxlength="5" :autofocus="! $i" placeholder="XXXXX" :aria-label="__('Parte :number da Recovery Key', ['number' => $i + 1])" />
                         @endfor
                     </div>
                     <div class="flex justify-center gap-2">
@@ -135,9 +135,9 @@
             <form method="POST" action="{{ route('account.2fa.app.confirm') }}" class="tf-form text-center">
                 @csrf
                 @php $otpUri = \App\Support\Totp::uri($secret, $account->name, config('ot.name')); @endphp
-                <p class="text-xs">1. No aplicativo autenticador (Google Authenticator, Authy, Microsoft Authenticator), escaneie o QR code:</p>
-                <div class="tf-qr" data-qr="{{ $otpUri }}" role="img" aria-label="QR code para o aplicativo autenticador"></div>
-                <p class="text-[11px] text-muted">{{ __('Não consegue escanear? Escolha') }} <strong>digitar a chave</strong> no aplicativo, ou no celular <a href="{{ $otpUri }}" class="rt-link">abra direto no aplicativo</a>.</p>
+                <p class="text-xs">{{ __('1. No aplicativo autenticador (Google Authenticator, Authy, Microsoft Authenticator), escaneie o QR code:') }}</p>
+                <div class="tf-qr" data-qr="{{ $otpUri }}" role="img" aria-label="{{ __('QR code para o aplicativo autenticador') }}"></div>
+                <p class="text-[11px] text-muted">{{ __('Não consegue escanear? Escolha') }} <strong>{{ __('digitar a chave') }}</strong> {{ __('no aplicativo, ou no celular') }} <a href="{{ $otpUri }}" class="rt-link">{{ __('abra direto no aplicativo') }}</a>.</p>
                 <p class="rk-key rk-key-sm">{{ trim(chunk_split($secret, 4, ' ')) }}</p>
                 <p class="text-xs">{{ __('2. Digite o código de 6 dígitos que o aplicativo mostrar:') }}</p>
                 <x-code-input autofocus />
@@ -156,16 +156,16 @@
                     <form method="POST" action="{{ route('account.2fa.email.request') }}" class="mt-4 flex justify-center gap-2">
                         @csrf
                         <x-button variant="secondary" form="tf-cancel">{{ __('Cancelar') }}</x-button>
-                        <x-button>Solicitar</x-button>
+                        <x-button>{{ __('Solicitar') }}</x-button>
                     </form>
                 @else
-                    <p class="mx-auto mt-1 max-w-lg text-xs text-muted">{{ __('Digite o código de 6 dígitos que enviamos para') }} <strong>{{ $account->email }}</strong>. Ele vale por 10 minutos.</p>
+                    <p class="mx-auto mt-1 max-w-lg text-xs text-muted">{{ __('Digite o código de 6 dígitos que enviamos para') }} <strong>{{ $account->email }}</strong>. {{ __('Ele vale por 10 minutos.') }}</p>
                     <form method="POST" action="{{ route('account.2fa.email.confirm') }}" class="mt-3 space-y-3">
                         @csrf
                         <x-code-input autofocus />
                         <div class="flex justify-center gap-2">
                             <x-button variant="secondary" form="tf-cancel">{{ __('Cancelar') }}</x-button>
-                            <x-button variant="secondary" form="tf-resend">Reenviar</x-button>
+                            <x-button variant="secondary" form="tf-resend">{{ __('Reenviar') }}</x-button>
                             <x-button>{{ __('Ativar') }}</x-button>
                         </div>
                     </form>
@@ -182,7 +182,7 @@
                 </div>
             </div>
             <div class="space-y-2 border-t border-line pt-3">
-                @foreach ([['app', 'smartphone', 'Aplicativo Autenticador', 'Use apps como Google Authenticator ou Authy'], ['email', 'mail', 'Autenticação por E-mail', 'Receba um código por e-mail ao fazer login']] as [$method, $ico, $title, $desc])
+                @foreach ([['app', 'smartphone', __('Aplicativo Autenticador'), __('Use apps como Google Authenticator ou Authy')], ['email', 'mail', __('Autenticação por E-mail'), __('Receba um código por e-mail ao fazer login')]] as [$method, $ico, $title, $desc])
                     <form method="POST" action="{{ route('account.2fa.start') }}" class="mng-row">
                         @csrf
                         <input type="hidden" name="method" value="{{ $method }}">
@@ -202,7 +202,7 @@
     @endphp
     <x-panel title="{{ __('Informações Pessoais') }}" icon="home" id="perfil">
         <x-slot:actions>
-            <button type="button" class="pi-toggle" data-collapse="#perfil-body" aria-expanded="true" aria-label="Recolher"><x-icon name="chevron-down" class="w-4 h-4 rotate-180" /></button>
+            <button type="button" class="pi-toggle" data-collapse="#perfil-body" aria-expanded="true" aria-label="{{ __('Recolher') }}"><x-icon name="chevron-down" class="w-4 h-4 rotate-180" /></button>
         </x-slot:actions>
         <div id="perfil-body">
             <x-form.error name="profile" class="mb-2 text-center" />
@@ -211,7 +211,7 @@
                     <tbody>
                         <tr><th><x-icon name="user" class="w-3 h-3" />{{ __('Nome Completo') }}</th><td>{{ $profile->full_name }}</td></tr>
                         <tr><th><x-icon name="globe" class="w-3 h-3" />{{ __('País') }}</th><td>{{ $profile->country }}</td></tr>
-                        <tr><th><x-icon name="phone" class="w-3 h-3" />Telefone</th><td>{{ $profile->phone ?: '—' }}</td></tr>
+                        <tr><th><x-icon name="phone" class="w-3 h-3" />{{ __('Telefone') }}</th><td>{{ $profile->phone ?: '—' }}</td></tr>
                         <tr><th><x-icon name="cake" class="w-3 h-3" />{{ __('Data de Nascimento') }}</th><td>{{ $birthDate ?? '—' }}</td></tr>
                     </tbody>
                 </x-table>
@@ -234,16 +234,16 @@
     <x-panel title="{{ __('Produtos Disponíveis') }}" icon="shopping-bag">
         <div class="space-y-2">
             @foreach ([
-                ['refresh-cw', 'Minhas Assinaturas', 'Veja o status da sua assinatura VIP e gerencie ou cancele.', 'Gerenciar', route('account.subscriptions')],
-                ['key-round', 'Serviços Extras', 'Solicite uma Recovery Key se precisar de uma nova.', 'Comprar Recovery Key', route('account.recovery-key')],
-                ['gift', 'Usar Game Code', 'Resgate um código de jogo por dias VIP ou Coins.', 'Resgatar Código', route('account.game-code')],
+                ['refresh-cw', __('Minhas Assinaturas'), __('Veja o status da sua assinatura VIP e gerencie ou cancele.'), __('Gerenciar'), route('account.subscriptions')],
+                ['key-round', __('Serviços Extras'), __('Solicite uma Recovery Key se precisar de uma nova.'), __('Comprar Recovery Key'), route('account.recovery-key')],
+                ['gift', __('Usar Game Code'), __('Resgate um código de jogo por dias VIP ou Coins.'), __('Resgatar Código'), route('account.game-code')],
             ] as [$ico, $title, $desc, $btn, $href])
                 <div class="mng-row">
                     <div class="flex-1">
                         <p class="flex items-center gap-1.5 text-xs font-semibold"><x-icon :name="$ico" class="w-3.5 h-3.5" />{{ $title }}</p>
                         <p class="text-[10px] text-muted">{{ $desc }}</p>
                     </div>
-                    <x-button size="sm" :href="$href" :disabled="$href === '#'" :title="$href === '#' ? 'Em breve' : null" class="w-[132px]">{{ $btn }}</x-button>
+                    <x-button size="sm" :href="$href" :disabled="$href === '#'" :title="$href === '#' ? __('Em breve') : null" class="w-[132px]">{{ $btn }}</x-button>
                 </div>
             @endforeach
         </div>
@@ -252,7 +252,7 @@
     {{-- Histórico --}}
     <x-panel title="{{ __('Histórico') }}" icon="history">
         <div class="space-y-2">
-            @foreach ([['Histórico de Pagamentos', 'Contém todos os dados históricos de seus pagamentos.'], ['Histórico da Loja', 'Contém todos os dados históricos sobre suas compras, incluindo Coins e VIP.']] as [$title, $desc])
+            @foreach ([[__('Histórico de Pagamentos'), __('Contém todos os dados históricos de seus pagamentos.')], [__('Histórico da Loja'), __('Contém todos os dados históricos sobre suas compras, incluindo Coins e VIP.')]] as [$title, $desc])
                 <div class="mng-row">
                     <div class="flex-1"><p class="text-xs font-semibold">{{ $title }}</p><p class="text-[10px] text-muted">{{ $desc }}</p></div>
                     <x-button size="sm" href="{{ route('shop') }}#historico" class="w-[96px]">{{ __('Ver Histórico') }}</x-button>
@@ -269,14 +269,14 @@
             </x-empty>
         @else
             <x-table>
-                <thead><tr><th>{{ __('Motivo') }}</th><th>Aplicada em</th><th>Termina em</th><th class="text-right">{{ __('Situação') }}</th></tr></thead>
+                <thead><tr><th>{{ __('Motivo') }}</th><th>{{ __('Aplicada em') }}</th><th>{{ __('Termina em') }}</th><th class="text-right">{{ __('Situação') }}</th></tr></thead>
                 <tbody>
                     @foreach ($punishments as $p)
                         <tr>
                             <td>{{ $p->reason }}</td>
                             <td>{{ $fmt($p->banned_at) }}</td>
-                            <td>{{ $p->ends_at > 0 ? $fmt($p->ends_at) : 'Permanente' }}</td>
-                            <td class="text-right font-semibold {{ $p->active ? 'text-danger' : 'text-muted' }}">{{ $p->active ? 'Ativa' : 'Encerrada' }}</td>
+                            <td>{{ $p->ends_at > 0 ? $fmt($p->ends_at) : __('Permanente') }}</td>
+                            <td class="text-right font-semibold {{ $p->active ? 'text-danger' : 'text-muted' }}">{{ $p->active ? __('Ativa') : __('Encerrada') }}</td>
                         </tr>
                     @endforeach
                 </tbody>
@@ -290,10 +290,10 @@
             <div class="flex-1">
                 <p class="flex items-center gap-1.5 text-xs font-semibold"><x-icon name="triangle-alert" class="w-3.5 h-3.5 text-danger" />{{ __('Excluir Conta') }}</p>
                 <p class="text-[10px] text-muted">
-                    @if ($deletion)<span class="font-semibold text-danger">{{ __('Exclusão agendada para') }} <x-date :value="$deletion->delete_at" />.</span>@else Exclua permanentemente sua conta e todos os dados associados.@endif
+                    @if ($deletion)<span class="font-semibold text-danger">{{ __('Exclusão agendada para') }} <x-date :value="$deletion->delete_at" />.</span>@else {{ __('Exclua permanentemente sua conta e todos os dados associados.') }}@endif
                 </p>
             </div>
-            <x-button variant="danger" size="sm" :href="route('account.terminate')" class="w-[132px]">{{ $deletion ? 'Ver Exclusão' : 'Solicitar Exclusão' }}</x-button>
+            <x-button variant="danger" size="sm" :href="route('account.terminate')" class="w-[132px]">{{ $deletion ? __('Ver Exclusão') : __('Solicitar Exclusão') }}</x-button>
         </div>
     </x-panel>
 @endsection

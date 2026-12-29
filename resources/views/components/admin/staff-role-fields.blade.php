@@ -16,7 +16,7 @@
     $checkedWorlds = (array) old('worlds', $memberWorlds ?? []);
 @endphp
 <div {{ $attributes->class('space-y-3') }}>
-    <x-form-select name="role" label="Cargo" icon="shield-user" :options="$roles" :selected="$role" placeholder="{{ __('Escolha o cargo') }}" mark="required" required />
+    <x-form-select name="role" :label="__('Cargo')" icon="shield-user" :options="$roles" :selected="$role" placeholder="{{ __('Escolha o cargo') }}" mark="required" required />
 
     @if ($multiWorld)
         <div>
@@ -38,5 +38,5 @@
         <input type="hidden" name="all_worlds" value="1">
     @endif
 
-    <x-field name="reason" label="{{ __('Motivo') }}" maxlength="255" mark="optional" hint="Fica no log de auditoria." />
+    <x-field name="reason" label="{{ __('Motivo') }}" maxlength="255" mark="optional" :hint="__('Fica no log de auditoria.')" />
 </div>

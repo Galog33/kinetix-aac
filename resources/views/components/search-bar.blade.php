@@ -1,4 +1,4 @@
-@props(['action', 'value' => '', 'name' => 'search', 'placeholder' => 'Buscar', 'label' => null, 'keep' => [], 'button' => null, 'active' => false, 'inputClass' => 'w-56 max-w-full', 'maxlength' => 60])
+@props(['action', 'value' => '', 'name' => 'search', 'placeholder' => __('Buscar'), 'label' => null, 'keep' => [], 'button' => null, 'active' => false, 'inputClass' => 'w-56 max-w-full', 'maxlength' => 60])
 {{--
     Props:
     action: link da lista
@@ -14,9 +14,9 @@
 
     Busca de lista (GET) com lupa e link "Limpar" quando há algo filtrado.
 
-    <x-search-bar :action="route('admin.payments')" :value="$search" placeholder="Pedido ou conta" :keep="['status' => $status]" />
+    <x-search-bar :action="route('admin.payments')" :value="$search" :placeholder="__('Pedido ou conta')" :keep="['status' => $status]" />
     <x-search-bar :action="route('admin.tickets')" :value="$search" :keep="['status' => $status]" :active="$category !== ''">
-        <x-select name="category" :options="$categories" :selected="$category" placeholder="Todas" aria-label="Categoria" class="w-44" />
+        <x-select name="category" :options="$categories" :selected="$category" :placeholder="__('Todas')" :aria-label="__('Categoria')" class="w-44" />
     </x-search-bar>
 --}}
 @php
@@ -29,6 +29,6 @@
     @endforeach
     {{ $slot }}
     <x-input type="search" :name="$name" :value="$value" :maxlength="$maxlength" :placeholder="$placeholder" :aria-label="$label ?? $placeholder" :class="$inputClass" />
-    <x-button size="sm" icon="search" :aria-label="$button ? null : 'Buscar'" class="h-[30px]">{{ $button }}</x-button>
+    <x-button size="sm" icon="search" :aria-label="$button ? null : __('Buscar')" class="h-[30px]">{{ $button }}</x-button>
     @if ((string) $value !== '' || $active)<a href="{{ $clearUrl }}" class="rt-search-bar-clear"><x-icon name="x" class="w-3 h-3" />{{ __('Limpar') }}</a>@endif
 </form>

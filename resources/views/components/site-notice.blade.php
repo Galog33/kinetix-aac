@@ -19,7 +19,7 @@
             @endif
         </p>
         @if ($notice['dismissible'])
-            <button type="button" class="rt-site-notice-x" aria-label="{{ __('Fechar aviso') }}" data-tooltip="Fechar aviso"
+            <button type="button" class="rt-site-notice-x" aria-label="{{ __('Fechar aviso') }}" data-tooltip="{{ __('Fechar aviso') }}"
                 @unless ($preview) data-notice-dismiss="{{ $notice['key'] }}" @endunless><x-icon name="x" class="h-3.5 w-3.5" /></button>
         @endif
     </div>

@@ -8,7 +8,7 @@
 @endphp
 
 @section('content')
-    <x-panel :title="'Equipe '.config('ot.name')" icon="users">
+    <x-panel :title="__('Equipe :server', ['server' => config('ot.name')])" icon="users">
         <p class="text-xs">{{ __('Conheça quem mantém o') }} {{ config('ot.name') }} {{ __('funcionando: atendendo reports, organizando eventos e ajudando jogadores todos os dias.') }}</p>
 
         <div class="mt-3 grid grid-cols-2 sm:grid-cols-5 gap-2">
@@ -21,14 +21,14 @@
         </div>
     </x-panel>
 
-    @foreach (['Staff' => [$staff, 'Gamemasters, Community Managers e Administradores atendem todos os jogadores.'], 'Tutores' => [$tutors, 'Senior Tutors e Tutors ajudam os jogadores com dúvidas sobre o jogo.']] as $section => [$list, $intro])
+    @foreach (['Staff' => [$staff, __('Gamemasters, Community Managers e Administradores atendem todos os jogadores.')], __('Tutores') => [$tutors, __('Senior Tutors e Tutors ajudam os jogadores com dúvidas sobre o jogo.')]] as $section => [$list, $intro])
         <x-panel :title="$section" :icon="$section === 'Staff' ? 'shield' : 'user-plus'">
             <p class="mb-3 text-xs">{{ $intro }}</p>
             @foreach ($list as $g)
                 <div class="mb-3 last:mb-0">
                     <div class="flex items-baseline justify-between border-b border-line pb-1">
                         <p class="text-xs font-bold">{{ $g['title'] }}</p>
-                        <p class="text-[10px] text-muted">{{ count($g['members']) }} {{ count($g['members']) === 1 ? 'membro' : 'membros' }}</p>
+                        <p class="text-[10px] text-muted">{{ count($g['members']) }} {{ count($g['members']) === 1 ? __('membro') : __('membros') }}</p>
                     </div>
                     @if ($g['members'])
                         <div class="mt-2 flex flex-wrap gap-1.5">

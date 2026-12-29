@@ -8,7 +8,7 @@
             @csrf
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <x-field name="name" label="{{ __('Nome da Conta') }}" icon="user" placeholder="{{ __('Letras e números') }}" hint="{{ __('De 3 a 32 caracteres, só letras e números.') }}" autocomplete="username" minlength="3" maxlength="32" required autofocus />
-                <x-field name="email" label="E-mail" type="email" icon="mail" placeholder="seu@email.com" autocomplete="email" required />
+                <x-field name="email" :label="__('E-mail')" type="email" icon="mail" :placeholder="__('seu@email.com')" autocomplete="email" required />
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <x-field name="password" label="{{ __('Senha') }}" type="password" icon="lock" placeholder="{{ __('Mínimo de 8 caracteres') }}" autocomplete="new-password" strength required />

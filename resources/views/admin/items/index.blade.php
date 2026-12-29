@@ -3,14 +3,14 @@
 @section('title', __('Busca de itens'))
 
 @section('header')
-    <x-admin.page-header title="{{ __('Busca de itens') }}" :crumbs="['Jogadores' => null]"
+    <x-admin.page-header title="{{ __('Busca de itens') }}" :crumbs="[__('Jogadores') => null]"
         description="{{ __('Quem tem um item e onde ele está: inventário (com as mochilas), depot, caixa de entrada e stash. Use para investigar dupe, item perdido ou item que não devia existir.') }}" />
 @endsection
 
 @section('content')
     <x-admin.card>
-        <x-search-bar :action="route('admin.items')" name="q" :value="$search" placeholder="magic plate armor ou 3366"
-            label="{{ __('Nome ou número do item') }}" button="Buscar" input-class="min-w-0 flex-1" />
+        <x-search-bar :action="route('admin.items')" name="q" :value="$search" placeholder="{{ __('magic plate armor ou 3366') }}"
+            label="{{ __('Nome ou número do item') }}" :button="__('Buscar')" input-class="min-w-0 flex-1" />
         @unless ($catalog)
             <x-alert type="warning" class="mt-3">
                 {{ __('O site não achou o items.xml do servidor (pasta do config.lua). Por enquanto, busque pelo número do item.') }}
@@ -19,7 +19,7 @@
     </x-admin.card>
 
     @if ($search !== '' && ! $item)
-        <x-admin.card :title="$suggestions ? 'Qual destes itens?' : null" icon="list">
+        <x-admin.card :title="$suggestions ? __('Qual destes itens?') : null" icon="list">
             @if ($suggestions)
                 <div class="flex flex-wrap gap-1.5">
                     @foreach ($suggestions as $name)
@@ -27,7 +27,7 @@
                     @endforeach
                 </div>
                 @if (count($suggestions) === App\Support\ItemSearch::SUGGESTIONS)
-                    <p class="mt-2 text-[11px] text-muted">Mostrando os primeiros {{ count($suggestions) }}. Digite mais do nome para afinar.</p>
+                    <p class="mt-2 text-[11px] text-muted">{{ __('Mostrando os primeiros') }} {{ count($suggestions) }}. {{ __('Digite mais do nome para afinar.') }}</p>
                 @endif
             @else
                 <x-admin.empty icon="package-x">{{ __('Nenhum item com "') }}{{ $search }}{{ __('" no nome.') }}</x-admin.empty>
@@ -37,10 +37,10 @@
 
     @if ($item)
         <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
-            <x-admin.kpi label="{{ __('Personagens') }}" icon="users" :hint="App\Support\DisplayNumber::format($result['accounts']).' '.($result['accounts'] === 1 ? 'conta' : 'contas')"><x-number :value="$result['characters']" /></x-admin.kpi>
+            <x-admin.kpi label="{{ __('Personagens') }}" icon="users" :hint="App\Support\DisplayNumber::format($result['accounts']).' '.($result['accounts'] === 1 ? __('conta') : __('contas'))"><x-number :value="$result['characters']" /></x-admin.kpi>
             <x-admin.kpi label="{{ __('Unidades no jogo') }}" icon="package" hint="{{ __('Em todos os lugares') }}"><x-number :value="$result['units']" /></x-admin.kpi>
             <x-admin.kpi label="{{ __('Com jogadores') }}" icon="backpack" hint="{{ __('Inventário e mochilas') }}"><x-number :value="$result['places']['equipment']" /></x-admin.kpi>
-            <x-admin.kpi label="Guardadas" icon="warehouse" :hint="'Depot '.App\Support\DisplayNumber::format($result['places']['depot']).' · Stash '.App\Support\DisplayNumber::format($result['places']['stash'])">
+            <x-admin.kpi :label="__('Guardadas')" icon="warehouse" :hint="'Depot '.App\Support\DisplayNumber::format($result['places']['depot']).' · Stash '.App\Support\DisplayNumber::format($result['places']['stash'])">
                 <x-number :value="$result['places']['depot'] + $result['places']['inbox'] + $result['places']['stash']" />
             </x-admin.kpi>
         </div>
@@ -93,7 +93,7 @@
             <x-slot:footer>
                 <p class="text-[11px] text-muted">
                     @if ($result['characters'] > count($result['holders']))
-                        Mostrando os {{ count($result['holders']) }} {{ __('personagens com mais unidades, de') }} <x-number :value="$result['characters']" />.
+                        {{ __('Mostrando os') }} {{ count($result['holders']) }} {{ __('personagens com mais unidades, de') }} <x-number :value="$result['characters']" />.
                     @endif
                     {{ __('Os números são do último save do jogo: o que o personagem fez depois de entrar ainda não aparece. Itens que estão no chão ou em casas não entram. Em itens com cargas, conta o número de cargas.') }}
                 </p>

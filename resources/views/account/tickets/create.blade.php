@@ -26,8 +26,8 @@
                 </div>
                 <x-form.error name="category" />
                 <p class="mt-2 text-[10px] text-muted">
-                    Quer ser tutor? <a href="{{ route('account.tutor') }}" class="rt-link">{{ __('Candidate-se aqui') }}</a>.
-                    {{ __('Faz live do servidor?') }} <a href="{{ route('account.twitch') }}" class="rt-link">Programa de parceiros da Twitch</a>.
+                    {{ __('Quer ser tutor?') }} <a href="{{ route('account.tutor') }}" class="rt-link">{{ __('Candidate-se aqui') }}</a>.
+                    {{ __('Faz live do servidor?') }} <a href="{{ route('account.twitch') }}" class="rt-link">{{ __('Programa de parceiros da Twitch') }}</a>.
                 </p>
             </fieldset>
 
@@ -60,7 +60,7 @@
                 @if ($orders->isEmpty())
                     <x-alert type="info">{{ __('Nenhum pedido encontrado na sua conta. Descreva o pagamento na mensagem (data, valor e forma de pagamento).') }}</x-alert>
                 @else
-                    <x-form-select name="shop_order_id" label="Pedido" icon="receipt" mark="optional" :options="$orders->all()"
+                    <x-form-select name="shop_order_id" :label="__('Pedido')" icon="receipt" mark="optional" :options="$orders->all()"
                         placeholder="{{ __('Selecione o pedido...') }}" hint="{{ __('Escolher o pedido agiliza a conferência.') }}" />
                 @endif
             </div>
@@ -69,7 +69,7 @@
                 @if ($punishments['ban'])
                     <x-alert type="warning" title="{{ __('Punição em vigor') }}">
                         {{ $punishments['ban']->reason }} {{ __('— desde') }} <x-date :value="$punishments['ban']->banned_at" />,
-                        {{ $punishments['ban']->until ? 'até '.$punishments['ban']->until->format('d/m/Y H:i') : 'permanente' }}.
+                        {{ $punishments['ban']->until ? __('até').' '.$punishments['ban']->until->format('d/m/Y H:i') : __('permanente') }}.
                     </x-alert>
                 @elseif ($punishments['history']->isNotEmpty())
                     <x-alert type="info">{{ __('Sua conta não tem punição em vigor. A última foi em') }} <x-date :value="$punishments['history']->first()->banned_at" format="date" />: {{ $punishments['history']->first()->reason }}.</x-alert>

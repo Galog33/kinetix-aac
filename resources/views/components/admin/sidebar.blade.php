@@ -24,7 +24,7 @@
                 @if ($item['href'] !== null)
                     <a href="{{ $item['href'] }}" class="rt-admin-link" @if ($item['active']) aria-current="page" @endif>
                         <x-icon :name="$item['icon']" class="rt-admin-link-icon" /><span class="truncate">{{ __($item['label']) }}</span>
-                        @if ($item['count'] ?? null)<span class="rt-admin-count" aria-label="{{ $item['count'] }} aguardando">{{ $item['count'] > 99 ? '99+' : $item['count'] }}</span>@endif
+                        @if ($item['count'] ?? null)<span class="rt-admin-count" aria-label="{{ __(':item aguardando', ['item' => $item['count']]) }}">{{ $item['count'] > 99 ? '99+' : $item['count'] }}</span>@endif
                     </a>
                 @else
                     <a class="rt-admin-link" aria-disabled="true">

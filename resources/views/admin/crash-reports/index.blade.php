@@ -3,7 +3,7 @@
 @section('title', __('Erros do client'))
 
 @section('header')
-    <x-admin.page-header title="{{ __('Erros do client') }}" :crumbs="['Suporte' => null]"
+    <x-admin.page-header title="{{ __('Erros do client') }}" :crumbs="[__('Suporte') => null]"
         description="{{ __('Relatórios que o client envia quando fechou com erro na última sessão. Quem cancela a janela envia só versão, sistema e tipo do erro.') }}" />
 @endsection
 
@@ -32,16 +32,16 @@
             <x-admin.empty icon="circle-check">{{ __('Nenhum relatório de erro.') }}</x-admin.empty>
         @else
             <x-table scroll>
-                <thead><tr><th>{{ __('Data') }}</th><th>{{ __('Erro') }}</th><th>{{ __('Versão') }}</th><th>Sistema</th><th>{{ __('Comentário') }}</th><th></th></tr></thead>
+                <thead><tr><th>{{ __('Data') }}</th><th>{{ __('Erro') }}</th><th>{{ __('Versão') }}</th><th>{{ __('Sistema') }}</th><th>{{ __('Comentário') }}</th><th></th></tr></thead>
                 <tbody>
                     @foreach ($reports as $report)
                         <tr>
                             <td class="whitespace-nowrap"><x-date :value="$report->created_at" /></td>
-                            <td>{{ $report->exception ?? 'Não informado' }}</td>
+                            <td>{{ $report->exception ?? __('Não informado') }}</td>
                             <td class="whitespace-nowrap">{{ $report->app_version ?? '—' }}</td>
                             <td>{{ $report->operating_system ?? '—' }}</td>
-                            <td class="max-w-md">{{ $report->full ? (str($report->comment)->limit(120)->value() ?: 'Sem comentário') : 'Só dados mínimos' }}</td>
-                            <td><x-button variant="secondary" size="sm" icon="eye" :href="route('admin.crash-reports.show', $report)">Ver</x-button></td>
+                            <td class="max-w-md">{{ $report->full ? (str($report->comment)->limit(120)->value() ?: __('Sem comentário')) : __('Só dados mínimos') }}</td>
+                            <td><x-button variant="secondary" size="sm" icon="eye" :href="route('admin.crash-reports.show', $report)">{{ __('Ver') }}</x-button></td>
                         </tr>
                     @endforeach
                 </tbody>
@@ -51,7 +51,7 @@
             @if ($reports->hasPages())
                 <x-pagination :paginator="$reports" label="{{ __('relatórios') }}" class="mb-2" />
             @endif
-            <p class="text-[11px] text-muted">{{ $days > 0 ? "Relatórios são apagados depois de {$days} dias." : 'Relatórios não são apagados sozinhos.' }}</p>
+            <p class="text-[11px] text-muted">{{ $days > 0 ? __('Relatórios são apagados depois de :days dias.', ['days' => $days]) : __('Relatórios não são apagados sozinhos.') }}</p>
         </x-slot:footer>
     </x-admin.card>
 @endsection

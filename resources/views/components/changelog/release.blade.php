@@ -22,7 +22,7 @@
         <x-badge :variant="$release->type === 'client' ? 'info' : 'neutral'" :icon="$release->typeIcon()">{{ $release->typeLabel() }}</x-badge>
         @if ($latest)<x-badge variant="gold" soft icon="sparkles">{{ __('Mais recente') }}</x-badge>@endif
         <h3 class="cl-release-version">{{ $release->version }}</h3>
-        <span class="ml-auto text-[10px] text-muted">{{ $count }} {{ $count === 1 ? 'alteração' : 'alterações' }} · {{ $release->dateLabel() }}</span>
+        <span class="ml-auto text-[10px] text-muted">{{ $count }} {{ $count === 1 ? __('alteração') : __('alterações') }} · {{ $release->dateLabel() }}</span>
     </header>
     <ul class="cl-release-list">
         @foreach ($shown as $item)<li>{{ $item }}</li>@endforeach

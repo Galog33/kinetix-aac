@@ -3,10 +3,10 @@
 @section('title', "Ticket #{$ticket->id}")
 
 @section('content')
-    <x-panel :title="'Ticket #'.$ticket->id" icon="ticket">
+    <x-panel :title="__('Ticket #:id', ['id' => $ticket->id])" icon="ticket">
         <x-status />
         @if ($links['back'])
-            <x-back-link :href="$links['back']" class="mb-3">Ver Tickets</x-back-link>
+            <x-back-link :href="$links['back']" class="mb-3">{{ __('Ver Tickets') }}</x-back-link>
         @else
             <x-alert type="info" class="mb-3">{{ __('Guarde o link desta página: é por ele que você acompanha o pedido. Também o enviamos para') }} {{ $ticket->guest_email }}.</x-alert>
         @endif
@@ -18,8 +18,8 @@
             </div>
             <p class="mt-1 text-[10px] text-muted">
                 {{ $ticket->categoryLabel() }}
-                @if ($ticket->character_name) · Personagem: <strong>{{ $ticket->character_name }}</strong>@endif
-                @if ($ticket->reported_name) · Denunciado: <strong>{{ $ticket->reported_name }}</strong>@endif
+                @if ($ticket->character_name) · {{ __('Personagem:') }} <strong>{{ $ticket->character_name }}</strong>@endif
+                @if ($ticket->reported_name) · {{ __('Denunciado:') }} <strong>{{ $ticket->reported_name }}</strong>@endif
                 {{ __('· Aberto em') }} <x-date :value="$ticket->created_at" format="long-time" />
             </p>
             @if ($ticket->detailRows() || $ticket->shopOrder)
@@ -28,7 +28,7 @@
                         <tr><th>{{ $label }}</th><td class="whitespace-pre-line">{{ $value }}</td></tr>
                     @endforeach
                     @if ($ticket->shopOrder)
-                        <tr><th>Pedido</th><td>#{{ $ticket->shopOrder->id }} · {{ $ticket->shopOrder->product_name }}</td></tr>
+                        <tr><th>{{ __('Pedido') }}</th><td>#{{ $ticket->shopOrder->id }} · {{ $ticket->shopOrder->product_name }}</td></tr>
                     @endif
                 </x-table>
             @endif

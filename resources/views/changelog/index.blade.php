@@ -28,7 +28,7 @@
         </x-card>
     </x-panel>
 
-    <x-panel :title="($type !== '' ? $types[$type][0] : 'Todas').' — '.App\Support\DisplayNumber::format($releases->total()).' '.($releases->total() === 1 ? 'atualização' : 'atualizações')" icon="list">
+    <x-panel :title="($type !== '' ? __($types[$type][0]) : __('Todas')).' — '.($releases->total() === 1 ? __(':number atualização', ['number' => App\Support\DisplayNumber::format($releases->total())]) : __(':number atualizações', ['number' => App\Support\DisplayNumber::format($releases->total())]))" icon="list">
         @if ($search !== '')
             <p class="mb-2 text-xs">
                 {{ __('Resultados para') }} <strong>“{{ $search }}”</strong>.
@@ -37,7 +37,7 @@
         @endif
 
         @if ($releases->isEmpty())
-            <x-alert type="info">{{ $search !== '' ? 'Nenhuma atualização encontrada para essa busca.' : 'Nenhuma atualização publicada ainda.' }}</x-alert>
+            <x-alert type="info">{{ $search !== '' ? __('Nenhuma atualização encontrada para essa busca.') : __('Nenhuma atualização publicada ainda.') }}</x-alert>
         @else
             <div class="space-y-3">
                 @foreach ($releases as $release)

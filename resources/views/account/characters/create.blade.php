@@ -12,8 +12,8 @@
             <form method="POST" action="{{ route('account.characters.store') }}" class="space-y-3">
                 @csrf
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <x-field name="name" label="{{ __('Nome do Personagem') }}" icon="user" maxlength="29" autocomplete="off" required autofocus placeholder="Ex: Knight Hero" />
-                    <x-form-select name="sex" label="{{ __('Sexo') }}" icon="users" :options="['male' => 'Masculino', 'female' => 'Feminino']" selected="male" />
+                    <x-field name="name" label="{{ __('Nome do Personagem') }}" icon="user" maxlength="29" autocomplete="off" required autofocus :placeholder="__('Ex: Knight Hero')" />
+                    <x-form-select name="sex" label="{{ __('Sexo') }}" icon="users" :options="['male' => __('Masculino'), 'female' => __('Feminino')]" selected="male" />
                 </div>
 
                 <div>
@@ -39,7 +39,7 @@
                     </div>
                 </x-card>
 
-                <p class="text-[10px] text-muted">Nome de 2 a 29 letras, até 3 palavras, cada uma começando com maiúscula. O personagem começa sem vocação; você escolhe a vocação dentro do jogo. Personagens nesta conta: {{ $count }} / {{ $max }}.</p>
+                <p class="text-[10px] text-muted">{{ __('Nome de 2 a 29 letras, até 3 palavras, cada uma começando com maiúscula. O personagem começa sem vocação; você escolhe a vocação dentro do jogo. Personagens nesta conta:') }} {{ $count }} / {{ $max }}.</p>
 
                 <div class="grid grid-cols-2 gap-3 border-t border-line pt-3">
                     <x-button variant="secondary" size="lg" block :href="route('account')">{{ __('Cancelar') }}</x-button>

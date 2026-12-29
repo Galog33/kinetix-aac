@@ -1,13 +1,13 @@
 @extends('layouts.app')
 
-@section('title', 'Gerenciar — '.$guild->name)
+@section('title', __('Gerenciar —').' '.$guild->name)
 
 @php
-    $levelBadge = [3 => ['gold', 'Líder'], 2 => ['info', 'Vice-líder'], 1 => ['neutral', 'Membro']];
+    $levelBadge = [3 => ['gold', __('Líder')], 2 => ['info', __('Vice-líder')], 1 => ['neutral', __('Membro')]];
 @endphp
 
 @section('content')
-    <x-panel :title="'Gerenciar — '.$guild->name" icon="settings">
+    <x-panel :title="__('Gerenciar — :guild', ['guild' => $guild->name])" icon="settings">
         <x-status />
         <x-back-link :href="route('guilds.show', $guild->name)" class="mb-3">{{ __('Voltar para a Guilda') }}</x-back-link>
         <x-alert bag="member" class="mb-3" />
@@ -26,9 +26,9 @@
                             <x-character.summary :vocation="$m->vocation_name" :level="$m->level" class="block text-[10px] text-muted" />
                         </div>
                         @if ($m->editable)
-                            <form method="POST" action="{{ route('guilds.members.destroy', [$guild->name, $m->id]) }}" data-confirm="Expulsar {{ $m->name }} da guilda?">
+                            <form method="POST" action="{{ route('guilds.members.destroy', [$guild->name, $m->id]) }}" data-confirm="{{ __('Expulsar :name da guilda?', ['name' => $m->name]) }}">
                                 @csrf @method('DELETE')
-                                <x-button variant="danger" size="sm" icon="user-x">Expulsar</x-button>
+                                <x-button variant="danger" size="sm" icon="user-x">{{ __('Expulsar') }}</x-button>
                             </form>
                         @endif
                     </div>
@@ -37,9 +37,9 @@
                         <form method="POST" action="{{ route('guilds.members.update', [$guild->name, $m->id]) }}" class="flex items-center gap-2">
                             @csrf @method('PUT')
                             @if ($m->editable)
-                                <div class="min-w-0 flex-1"><x-form-select name="rank" :id="'rank-'.$m->id" :options="$m->rankOptions->all()" :selected="$m->rank_id" aria-label="Rank de {{ $m->name }}" /></div>
+                                <div class="min-w-0 flex-1"><x-form-select name="rank" :id="'rank-'.$m->id" :options="$m->rankOptions->all()" :selected="$m->rank_id" :aria-label="__('Rank de :name', ['name' => $m->name])" /></div>
                             @endif
-                            <div class="min-w-0 flex-1"><x-field name="nick" :id="'nick-'.$m->id" :value="$m->nick" maxlength="{{ $nickMax }}" placeholder="{{ __('Título') }}" aria-label="Título de {{ $m->name }}" /></div>
+                            <div class="min-w-0 flex-1"><x-field name="nick" :id="'nick-'.$m->id" :value="$m->nick" maxlength="{{ $nickMax }}" placeholder="{{ __('Título') }}" :aria-label="__('Título de :name', ['name' => $m->name])" /></div>
                             <x-button size="sm" icon="save">{{ __('Salvar') }}</x-button>
                         </form>
                     @endif
@@ -51,7 +51,7 @@
 
     @if ($profileLocked)
         <x-alert type="warning" icon="lock" title="{{ __('Perfil travado pela equipe') }}">
-            {{ __('A descrição, a mensagem do dia e o logo não podem ser mudados agora.') }}{{ $profile->locked_reason ? ' Motivo: '.$profile->locked_reason : '' }}
+            {{ __('A descrição, a mensagem do dia e o logo não podem ser mudados agora.') }}{{ $profile->locked_reason ? ' '.__('Motivo:').' '.$profile->locked_reason : '' }}
             {{ __('Se achar que é um engano, abra um ticket no suporte.') }}
         </x-alert>
     @endif
@@ -63,7 +63,7 @@
                 <div class="min-w-0 flex-1 space-y-2">
                     <form method="POST" action="{{ route('guilds.logo.store', $guild->name) }}" enctype="multipart/form-data" class="flex flex-col gap-2 sm:flex-row sm:items-start">
                         @csrf
-                        <x-file-input name="logo" class="min-w-0 flex-1" accept="image/png,image/jpeg,image/gif" :max-kb="$logoMaxKb" button="Escolher imagem" icon="image" required aria-label="{{ __('Arquivo do logo') }}" :hint="'PNG, JPG ou GIF até '.$logoMaxKb.' KB. Vira 64×64 px (GIF animado fica parado).'" />
+                        <x-file-input name="logo" class="min-w-0 flex-1" accept="image/png,image/jpeg,image/gif" :max-kb="$logoMaxKb" :button="__('Escolher imagem')" icon="image" required aria-label="{{ __('Arquivo do logo') }}" :hint="__('PNG, JPG ou GIF até :size KB. Vira 64×64 px (GIF animado fica parado).', ['size' => $logoMaxKb])" />
                         <x-button size="sm" icon="upload">{{ __('Enviar Logo') }}</x-button>
                     </form>
                     @if ($logo)
@@ -78,14 +78,14 @@
             <form method="POST" action="{{ route('guilds.profile.update', $guild->name) }}" class="mt-4 space-y-3 border-t border-line pt-4">
                 @csrf @method('PUT')
                 <x-field name="motd" label="{{ __('Mensagem do dia') }}" :value="$guild->motd" maxlength="{{ $motdMax }}" mark="optional" hint="{{ __('Frase curta mostrada entre aspas no topo da página da guilda.') }}" />
-                <x-textarea name="description" label="{{ __('Descrição') }}" :value="$profile->description" rows="6" maxlength="{{ $descriptionMax }}" mark="optional" :hint="'Até '.$descriptionMax.' caracteres. Aparece na página da guilda e, resumida, na lista de guildas.'" />
+                <x-textarea name="description" label="{{ __('Descrição') }}" :value="$profile->description" rows="6" maxlength="{{ $descriptionMax }}" mark="optional" :hint="__('Até :max caracteres. Aparece na página da guilda e, resumida, na lista de guildas.', ['max' => $descriptionMax])" />
                 <div class="flex justify-end"><x-button size="sm" icon="save">{{ __('Salvar Perfil') }}</x-button></div>
             </form>
         </x-panel>
     @endif
 
     @if ($canRanks)
-        <x-panel title="Ranks" icon="list-ordered">
+        <x-panel :title="__('Ranks')" icon="list-ordered">
             <x-alert bag="ranks" class="mb-3" />
 
             <form method="POST" action="{{ route('guilds.ranks.update', $guild->name) }}" id="ranks-form">
@@ -95,12 +95,12 @@
                     <tbody>
                         @foreach ($ranks as $rank)
                             <tr>
-                                <td><x-field :name="'names['.$rank->id.']'" :id="'rank-name-'.$rank->id" :value="$rank->name" maxlength="{{ $rankNameMax }}" required aria-label="Nome do rank {{ $rank->name }}" /></td>
+                                <td><x-field :name="'names['.$rank->id.']'" :id="'rank-name-'.$rank->id" :value="$rank->name" maxlength="{{ $rankNameMax }}" required :aria-label="__('Nome do rank :name', ['name' => $rank->name])" /></td>
                                 <td><x-badge :variant="$levelBadge[$rank->level][0]" soft>{{ $levelBadge[$rank->level][1] }}</x-badge></td>
                                 <td class="text-center">{{ $rank->members }}</td>
                                 <td class="text-right">
                                     @if (! $rank->original && $rank->members === 0)
-                                        <x-button variant="danger" size="sm" icon="trash-2" form="rank-delete-{{ $rank->id }}">Apagar</x-button>
+                                        <x-button variant="danger" size="sm" icon="trash-2" form="rank-delete-{{ $rank->id }}">{{ __('Apagar') }}</x-button>
                                     @elseif (! $rank->original)
                                         <span class="text-[10px] text-muted">{{ __('Tem membros') }}</span>
                                     @endif
@@ -112,7 +112,7 @@
                 <div class="mt-3 flex justify-end"><x-button size="sm" icon="save">{{ __('Salvar Nomes') }}</x-button></div>
             </form>
             @foreach ($ranks->where('original', false) as $rank)
-                <form method="POST" action="{{ route('guilds.ranks.destroy', [$guild->name, $rank->id]) }}" id="rank-delete-{{ $rank->id }}" data-confirm="Apagar o rank {{ $rank->name }}?">@csrf @method('DELETE')</form>
+                <form method="POST" action="{{ route('guilds.ranks.destroy', [$guild->name, $rank->id]) }}" id="rank-delete-{{ $rank->id }}" data-confirm="{{ __('Apagar o rank :name?', ['name' => $rank->name]) }}">@csrf @method('DELETE')</form>
             @endforeach
 
             <x-card class="mt-4">
@@ -120,7 +120,7 @@
                 <form method="POST" action="{{ route('guilds.ranks.store', $guild->name) }}" class="grid grid-cols-1 sm:grid-cols-[1fr_12rem_auto] gap-3 sm:items-end">
                     @csrf
                     <x-field name="rank_name" label="{{ __('Nome') }}" maxlength="{{ $rankNameMax }}" required />
-                    <x-form-select name="rank_level" label="{{ __('Poder') }}" :options="[2 => 'Vice-líder', 1 => 'Membro']" :selected="1" />
+                    <x-form-select name="rank_level" label="{{ __('Poder') }}" :options="[2 => __('Vice-líder'), 1 => __('Membro')]" :selected="1" />
                     <x-button icon="plus" :disabled="$ranks->count() >= $maxRanks">{{ __('Criar Rank') }}</x-button>
                 </form>
             </x-card>
@@ -148,12 +148,12 @@
             </x-card>
 
             <x-card title="{{ __('Dissolver guilda') }}" class="mt-3">
-                <form method="POST" action="{{ route('guilds.destroy', $guild->name) }}" class="space-y-3" data-confirm="Dissolver {{ $guild->name }}? Todos saem da guilda e isso não pode ser desfeito." data-confirm-type="{{ $guild->name }}">
+                <form method="POST" action="{{ route('guilds.destroy', $guild->name) }}" class="space-y-3" data-confirm="{{ __('Dissolver :name? Todos saem da guilda e isso não pode ser desfeito.', ['name' => $guild->name]) }}" data-confirm-type="{{ $guild->name }}">
                     @csrf
                     @method('DELETE')
                     <x-alert type="warning">
                         {{ __('A guilda é apagada de vez: todos os membros saem e os ranks e convites somem.') }}
-                        @if ($balance > 0)O saldo do banco da guilda (<x-gold :value="$balance" />) é perdido.@endif
+                        @if ($balance > 0){{ __('O saldo do banco da guilda') }} (<x-gold :value="$balance" />) {{ __('é perdido.') }}@endif
                         {{ __('Não dá para dissolver com guerra ativa ou convite de guerra pendente, nem com membros online.') }}
                     </x-alert>
                     <x-field name="password" id="dissolve-password" type="password" label="{{ __('Senha da conta') }}" icon="lock" autocomplete="current-password" required />

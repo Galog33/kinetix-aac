@@ -9,21 +9,21 @@
 @endphp
 
 @section('header')
-    <x-admin.page-header title="{{ __('Contas') }}" :crumbs="['Jogadores' => null]" description="{{ __('Busque pelo número ou nome da conta, e-mail, nome de um personagem ou IP.') }}" />
+    <x-admin.page-header title="{{ __('Contas') }}" :crumbs="[__('Jogadores') => null]" description="{{ __('Busque pelo número ou nome da conta, e-mail, nome de um personagem ou IP.') }}" />
 @endsection
 
 @section('content')
     <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <x-admin.kpi label="{{ __('Contas') }}" icon="users" :hint="App\Support\DisplayNumber::format($overview['new7']).' novas nos últimos 7 dias'" :href="route('admin.players', ['filter' => 'new'])"><x-number :value="$overview['total']" /></x-admin.kpi>
+        <x-admin.kpi label="{{ __('Contas') }}" icon="users" :hint="__(':number novas nos últimos 7 dias', ['number' => App\Support\DisplayNumber::format($overview['new7'])])" :href="route('admin.players', ['filter' => 'new'])"><x-number :value="$overview['total']" /></x-admin.kpi>
         <x-admin.kpi label="{{ __('Online agora') }}" icon="wifi" hint="{{ __('Contas com personagem no jogo') }}" :href="route('admin.players', ['filter' => 'online'])"><x-number :value="$overview['online']" /></x-admin.kpi>
-        <x-admin.kpi label="Com VIP" icon="crown" :href="route('admin.players', ['filter' => 'vip'])"><x-number :value="$overview['vip']" /></x-admin.kpi>
-        <x-admin.kpi label="Banidas" icon="gavel" hint="{{ __('Banimentos em vigor') }}" :href="route('admin.players', ['filter' => 'banned'])"><x-number :value="$overview['banned']" /></x-admin.kpi>
+        <x-admin.kpi :label="__('Com VIP')" icon="crown" :href="route('admin.players', ['filter' => 'vip'])"><x-number :value="$overview['vip']" /></x-admin.kpi>
+        <x-admin.kpi :label="__('Banidas')" icon="gavel" hint="{{ __('Banimentos em vigor') }}" :href="route('admin.players', ['filter' => 'banned'])"><x-number :value="$overview['banned']" /></x-admin.kpi>
     </div>
 
     <x-admin.card title="{{ __('Contas criadas por dia') }}" icon="chart-column">
         <div class="rt-admin-daybars h-20" role="img" aria-label="{{ __('Contas criadas por dia nos últimos 30 dias') }}">
             @foreach ($overview['daily'] as $day)
-                <span title="{{ $day['date']->format('d/m') }}: {{ $day['total'] }} {{ $day['total'] === 1 ? 'conta' : 'contas' }}" style="height: {{ max(4, round($day['total'] / $maxDay * 100)) }}%" @class(['is-empty' => $day['total'] === 0])></span>
+                <span title="{{ $day['date']->format('d/m') }}: {{ $day['total'] }} {{ $day['total'] === 1 ? __('conta') : __('contas') }}" style="height: {{ max(4, round($day['total'] / $maxDay * 100)) }}%" @class(['is-empty' => $day['total'] === 0])></span>
             @endforeach
         </div>
         <p class="mt-1 flex justify-between gap-2 text-[10px] text-muted">
@@ -40,7 +40,7 @@
                     <x-admin.chip :href="route('admin.players', array_merge($keep, ['filter' => $key === 'all' ? null : $key]))" :active="$filter === $key">{{ $label }}</x-admin.chip>
                 @endforeach
             </div>
-            <x-search-bar :action="route('admin.players')" name="q" :value="$search" placeholder="Sir Test, tester@example.com, 42, 10.0.0.5" label="{{ __('Buscar conta') }}" button="Buscar" input-class="w-64 max-w-full" :keep="['filter' => $filter === 'all' ? null : $filter]">
+            <x-search-bar :action="route('admin.players')" name="q" :value="$search" placeholder="Sir Test, tester@example.com, 42, 10.0.0.5" label="{{ __('Buscar conta') }}" :button="__('Buscar')" input-class="w-64 max-w-full" :keep="['filter' => $filter === 'all' ? null : $filter]">
                 <x-select name="sort" :options="$sorts" :selected="$sort" aria-label="{{ __('Ordenar por') }}" class="w-44" />
             </x-search-bar>
         </x-slot:actions>
@@ -71,7 +71,7 @@
                             <td class="text-right text-muted">{{ $a->id }}</td>
                             <td>
                                 <a href="{{ route('admin.players.show', $a->id) }}" class="rt-link font-semibold">{{ $a->name }}</a>
-                                <span class="block text-[10px] text-muted">{{ $a->email ?: 'sem e-mail' }}</span>
+                                <span class="block text-[10px] text-muted">{{ $a->email ?: __('sem e-mail') }}</span>
                             </td>
                             <td>
                                 @if ($a->main_character)
@@ -88,13 +88,13 @@
                                 @elseif ($a->last_login)
                                     <span title="{{ Illuminate\Support\Carbon::createFromTimestamp((int) $a->last_login)->setTimezone(config('app.timezone'))->format('d/m/Y H:i') }}"><x-date :value="(int) $a->last_login" format="relative" /></span>
                                 @else
-                                    <span class="text-muted">Nunca</span>
+                                    <span class="text-muted">{{ __('Nunca') }}</span>
                                 @endif
                             </td>
                             <td class="whitespace-nowrap text-right"><x-coin :size="14" /><x-number :value="$a->total_coins" /></td>
                             <td class="whitespace-nowrap">{{ $a->creation ? Illuminate\Support\Carbon::createFromTimestamp((int) $a->creation)->setTimezone(config('app.timezone'))->format('d/m/Y') : '—' }}</td>
                             <td class="whitespace-nowrap">
-                                @if ($a->banned)<x-badge variant="danger" soft>Banida</x-badge>@endif
+                                @if ($a->banned)<x-badge variant="danger" soft>{{ __('Banida') }}</x-badge>@endif
                                 @if ($a->premdays > 0 || $a->lastday > $now)<x-badge variant="gold" soft>VIP</x-badge>@endif
                                 @if (! $a->banned && $a->premdays <= 0 && $a->lastday <= $now)<span class="text-muted">—</span>@endif
                             </td>
@@ -104,7 +104,7 @@
             </x-table>
         @endif
         @if ($accounts->hasPages())
-            <x-slot:footer><x-pagination :paginator="$accounts" label="{{ __('contas') }}" /></x-slot:footer>
+            <x-slot:footer><x-pagination :paginator="$accounts" label="{{ __(__('contas')) }}" /></x-slot:footer>
         @endif
     </x-admin.card>
 @endsection

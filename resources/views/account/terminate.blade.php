@@ -8,13 +8,13 @@
         <x-slot:actions><a href="{{ route('account.manage') }}" class="lg-back"><x-icon name="arrow-right" class="w-3 h-3 rotate-180" />{{ __('Voltar') }}</a></x-slot:actions>
 
         @if ($scheduled)
-            <x-alert type="warning" icon="hourglass" title="{{ __('Exclusão agendada') }}" class="text-xs"><p>{{ __('A sua conta será excluída em') }} <strong><x-date :value="$scheduled->delete_at" /></strong>. Até lá você continua jogando normalmente e pode cancelar a qualquer momento.</p></x-alert>
+            <x-alert type="warning" icon="hourglass" title="{{ __('Exclusão agendada') }}" class="text-xs"><p>{{ __('A sua conta será excluída em') }} <strong><x-date :value="$scheduled->delete_at" /></strong>. {{ __('Até lá você continua jogando normalmente e pode cancelar a qualquer momento.') }}</p></x-alert>
             <form method="POST" action="{{ route('account.terminate.cancel') }}" class="mt-3 flex justify-center">
                 @csrf
                 <x-button icon="refresh">{{ __('Cancelar exclusão') }}</x-button>
             </form>
         @else
-            <x-alert type="warning" icon="file-warning" title="{{ __('Atenção: esta ação é permanente') }}" class="mb-3 text-xs"><p>{{ __('Depois de') }} {{ $days }} {{ $days === 1 ? 'dia' : 'dias' }}{{ __(', a conta e todos os personagens dela são excluídos e não podem ser recuperados. Coins, tempo VIP e itens também são perdidos, sem reembolso. Durante a espera você pode cancelar.') }}</p></x-alert>
+            <x-alert type="warning" icon="file-warning" title="{{ __('Atenção: esta ação é permanente') }}" class="mb-3 text-xs"><p>{{ __('Depois de') }} {{ $days }} {{ $days === 1 ? __('dia') : __('dias') }}{{ __(', a conta e todos os personagens dela são excluídos e não podem ser recuperados. Coins, tempo VIP e itens também são perdidos, sem reembolso. Durante a espera você pode cancelar.') }}</p></x-alert>
 
             <p class="mb-1 text-xs font-semibold">{{ __('Personagens que serão excluídos (') }}{{ $characters->count() }})</p>
             @if ($characters->isEmpty())

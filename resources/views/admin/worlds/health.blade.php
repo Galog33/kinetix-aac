@@ -2,10 +2,10 @@
 
 @section('title', __('Saúde dos mundos'))
 
-@php($duration = fn (int $minutes) => $minutes < 60 ? $minutes.' min' : intdiv($minutes, 60).' h '.($minutes % 60).' min')
+@php($duration = fn (int $minutes) => $minutes < 60 ? $minutes.' '.__('min') : intdiv($minutes, 60).' h '.($minutes % 60).' '.__('min'))
 
 @section('header')
-    <x-admin.page-header title="{{ __('Saúde dos mundos') }}" :crumbs="['Visão geral' => null]"
+    <x-admin.page-header title="{{ __('Saúde dos mundos') }}" :crumbs="[__('Visão geral') => null]"
         description="{{ __('Online e se o servidor responde, retratados a cada 5 minutos. Queda = retratos seguidos sem resposta na porta do jogo.') }}" />
 @endsection
 
@@ -23,24 +23,24 @@
             {{ __('Eles são gravados pela tarefa') }} <code>ot:snapshot-worlds</code>{{ __(', a cada 5 minutos. Confira se o agendador (') }}<code>php artisan schedule:run</code> {{ __('no cron) está ligado no servidor.') }}
         </x-alert>
     @elseif ($summary['stale'])
-        <x-alert type="warning" title="Retratos parados">
-            {{ __('O último é de') }} {{ $summary['latest']->taken_at->format('d/m/Y H:i') }}. O agendador do site pode estar desligado; enquanto isso o painel não sabe se o mundo caiu.
+        <x-alert type="warning" :title="__('Retratos parados')">
+            {{ __('O último é de') }} {{ $summary['latest']->taken_at->format('d/m/Y H:i') }}. {{ __('O agendador do site pode estar desligado; enquanto isso o painel não sabe se o mundo caiu.') }}
         </x-alert>
     @elseif ($summary['downSince'])
-        <x-alert type="error" title="{{ $world->name }} está fora do ar">
+        <x-alert type="error" :title="__(':name está fora do ar', ['name' => $world->name])">
             {{ __('A porta do jogo não responde desde') }} {{ $summary['downSince']->format('d/m H:i') }} ({{ $duration((int) $summary['downSince']->diffInMinutes(now())) }}).
         </x-alert>
     @endif
 
     <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <x-admin.kpi label="{{ __('Agora') }}" icon="users"
-            :hint="$summary['latest'] ? 'Retrato de '.$summary['latest']->taken_at->format('H:i') : 'Sem retratos'"
-            :alert="(bool) $summary['downSince']">{{ $summary['latest'] ? ($summary['latest']->up ? App\Support\DisplayNumber::format($summary['latest']->online) : 'Fora do ar') : '—' }}</x-admin.kpi>
-        <x-admin.kpi label="Pico da semana" icon="trending-up"
-            :hint="$summary['peak'] ? $summary['peak']->taken_at->translatedFormat('D, d/m \à\s H:i') : 'Sem retratos'">{{ $summary['peak'] ? App\Support\DisplayNumber::format($summary['peak']->online) : '—' }}</x-admin.kpi>
+            :hint="$summary['latest'] ? __('Retrato de :time', ['time' => $summary['latest']->taken_at->format('H:i')]) : __('Sem retratos')"
+            :alert="(bool) $summary['downSince']">{{ $summary['latest'] ? ($summary['latest']->up ? App\Support\DisplayNumber::format($summary['latest']->online) : __('Fora do ar')) : '—' }}</x-admin.kpi>
+        <x-admin.kpi :label="__('Pico da semana')" icon="trending-up"
+            :hint="$summary['peak'] ? $summary['peak']->taken_at->translatedFormat('D, d/m \à\s H:i') : __('Sem retratos')">{{ $summary['peak'] ? App\Support\DisplayNumber::format($summary['peak']->online) : '—' }}</x-admin.kpi>
         <x-admin.kpi label="{{ __('Média da semana') }}" icon="chart-line" hint="{{ __('Média de todos os retratos') }}">{{ $summary['average'] === null ? '—' : App\Support\DisplayNumber::format($summary['average']) }}</x-admin.kpi>
         <x-admin.kpi label="{{ __('Tempo no ar (7 dias)') }}" icon="activity" :alert="$summary['uptime'] !== null && $summary['uptime'] < 99"
-            :hint="$outages->count().' queda(s) em 30 dias'">{{ $summary['uptime'] === null ? '—' : App\Support\DisplayNumber::format($summary['uptime'], 2).'%' }}</x-admin.kpi>
+            :hint="$outages->count().' '.__('queda(s) em 30 dias')">{{ $summary['uptime'] === null ? '—' : App\Support\DisplayNumber::format($summary['uptime'], 2).'%' }}</x-admin.kpi>
     </div>
 
     <x-admin.card title="{{ __('Online por hora (24 h)') }}" icon="clock">
@@ -49,7 +49,7 @@
     </x-admin.card>
 
     <x-admin.card title="{{ __('Pico por dia (30 dias)') }}" icon="chart-column">
-        <x-admin.bars :bars="$daily" label="{{ __('Pico de online por dia nos últimos 30 dias') }}" unit="no pico"
+        <x-admin.bars :bars="$daily" label="{{ __('Pico de online por dia nos últimos 30 dias') }}" :unit="__('no pico')"
             :from="$daily[0]['label']" :to="end($daily)['label']" />
     </x-admin.card>
 
@@ -58,7 +58,7 @@
             <x-admin.empty icon="server">{{ __('Nenhuma queda registrada.') }}</x-admin.empty>
         @else
             <x-table scroll>
-                <thead><tr><th>Caiu em</th><th>Voltou em</th><th class="text-right">{{ __('Duração') }}</th></tr></thead>
+                <thead><tr><th>{{ __('Caiu em') }}</th><th>{{ __('Voltou em') }}</th><th class="text-right">{{ __('Duração') }}</th></tr></thead>
                 <tbody>
                     @foreach ($outages as $outage)
                         <tr>

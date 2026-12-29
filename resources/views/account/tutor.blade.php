@@ -1,16 +1,16 @@
 @extends('layouts.app')
 
-@section('title', 'Candidatura a Tutor')
+@section('title', __('Candidatura a Tutor'))
 
 @section('content')
-    <x-panel title="Candidatura a Tutor" icon="graduation-cap">
+    <x-panel :title="__('Candidatura a Tutor')" icon="graduation-cap">
         <x-status />
         <x-back-link :href="route('support')" class="mb-3">{{ __('Voltar para o suporte') }}</x-back-link>
         <p class="text-xs">{{ __('Tutores ajudam os novatos no canal Help, explicam as regras e avisam a equipe sobre problemas. Não têm poder de punir: o trabalho é orientar.') }}</p>
         <x-table variant="info" class="mt-3">
             <tr><th>{{ __('Personagem') }}</th><td>Level {{ $minLevel }} {{ __('ou mais') }}</td></tr>
             <tr><th>{{ __('Conta') }}</th><td>{{ __('Criada há pelo menos') }} {{ $minDays }} {{ __('dias, sem punição recente') }}</td></tr>
-            <tr><th>Postura</th><td>{{ __('Paciência, educação e bom português') }}</td></tr>
+            <tr><th>{{ __('Postura') }}</th><td>{{ __('Paciência, educação e bom português') }}</td></tr>
         </x-table>
     </x-panel>
 
@@ -32,7 +32,7 @@
                 <x-alert type="warning" class="mb-3">{{ __('Sua candidatura anterior foi recusada') }}{{ $application->note ? ': '.$application->note : '.' }} {{ __('Você pode enviar de novo.') }}</x-alert>
             @endif
             @if ($characters->isEmpty())
-                <x-alert type="info">{{ __('Você ainda não tem um personagem com level') }} {{ $minLevel }}. Volte quando tiver!</x-alert>
+                <x-alert type="info">{{ __('Você ainda não tem um personagem com level') }} {{ $minLevel }}. {{ __('Volte quando tiver!') }}</x-alert>
             @else
                 <form method="POST" action="{{ route('account.tutor.apply') }}" class="space-y-3">
                     @csrf

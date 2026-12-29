@@ -1,9 +1,9 @@
 @extends('layouts.admin')
 
-@section('title', 'Alertas no Discord')
+@section('title', __('Alertas no Discord'))
 
 @section('header')
-    <x-admin.page-header title="Alertas no Discord" :crumbs="['Sistema' => null]"
+    <x-admin.page-header :title="__('Alertas no Discord')" :crumbs="[__('Sistema') => null]"
         description="{{ __('Avisos automáticos num canal da equipe, conferidos a cada 5 minutos. Cada problema é avisado uma vez; vários do mesmo tipo vão juntos.') }}" />
 @endsection
 
@@ -13,13 +13,13 @@
     <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <x-admin.card title="{{ __('Situação') }}" icon="bell-ring" class="self-start">
             @if ($enabled)
-                <x-alert type="success" title="Alertas ligados">
-                    {{ __('O webhook está configurado.') }}{{ $hasRole ? ' Quando um mundo cai, o cargo configurado é marcado.' : ' Nenhum cargo é marcado quando um mundo cai (OT_ALERTS_DISCORD_ROLE vazio).' }}
+                <x-alert type="success" :title="__('Alertas ligados')">
+                    {{ __('O webhook está configurado.') }}{{ $hasRole ? ' '.__('Quando um mundo cai, o cargo configurado é marcado.') : ' '.__('Nenhum cargo é marcado quando um mundo cai (OT_ALERTS_DISCORD_ROLE vazio).') }}
                 </x-alert>
             @else
-                <x-alert type="warning" title="Alertas desligados">
+                <x-alert type="warning" :title="__('Alertas desligados')">
                     {{ __('No Discord: Configurações do canal da equipe › Integrações › Webhooks › Novo webhook › Copiar URL.') }}
-                    Cole a URL em <code>OT_ALERTS_DISCORD_WEBHOOK</code> {{ __('no .env do servidor. Opcional: o ID de um cargo em') }} <code>OT_ALERTS_DISCORD_ROLE</code> {{ __('para marcá-lo quando um mundo cair.') }}
+                    {{ __('Cole a URL em') }} <code>OT_ALERTS_DISCORD_WEBHOOK</code> {{ __('no .env do servidor. Opcional: o ID de um cargo em') }} <code>OT_ALERTS_DISCORD_ROLE</code> {{ __('para marcá-lo quando um mundo cair.') }}
                 </x-alert>
             @endif
             <form method="POST" action="{{ route('admin.alerts.test') }}" class="mt-3">
@@ -31,10 +31,10 @@
         <x-admin.card title="{{ __('O que é avisado') }}" icon="list-checks" flush class="self-start">
             <x-table variant="info">
                 <tbody>
-                    <tr><th>{{ __('Mundo fora do ar') }}</th><td>Dois retratos seguidos sem resposta (cerca de 5 min). Avisa de novo quando volta.@if ($openOutages) <x-badge variant="danger" soft>{{ $openOutages }} {{ __('em aberto') }}</x-badge>@endif</td></tr>
+                    <tr><th>{{ __('Mundo fora do ar') }}</th><td>{{ __('Dois retratos seguidos sem resposta (cerca de 5 min). Avisa de novo quando volta.') }}@if ($openOutages) <x-badge variant="danger" soft>{{ $openOutages }} {{ __('em aberto') }}</x-badge>@endif</td></tr>
                     <tr><th>{{ __('Pedido pago sem crédito') }}</th><td>{{ __('Pago há mais de') }} {{ config('ot.alerts.uncredited_minutes') }} {{ __('min e as coins ou o VIP ainda não entraram.') }}</td></tr>
                     <tr><th>{{ __('Ticket fora do prazo') }}</th><td>{{ __('Prioridade urgente ou alta sem resposta da equipe no prazo.') }}</td></tr>
-                    <tr><th>Fraude grave</th><td>{{ __('Alerta novo de gravidade "Grave" no Antifraude.') }}</td></tr>
+                    <tr><th>{{ __('Fraude grave') }}</th><td>{{ __('Alerta novo de gravidade "Grave" no Antifraude.') }}</td></tr>
                     <tr><th>{{ __('Aprovação de coins') }}</th><td>{{ __('Pedido novo de ajuste de coins esperando outra pessoa da equipe aprovar.') }}</td></tr>
                     <tr><th>{{ __('Denúncias acumuladas') }}</th><td>{{ __('Personagem com') }} {{ config('ot.tickets.report_hot') }} {{ __('ou mais denúncias em aberto.') }}</td></tr>
                 </tbody>
@@ -47,7 +47,7 @@
             <x-admin.empty icon="bell">{{ __('Nenhum aviso enviado ainda.') }}</x-admin.empty>
         @else
             <x-table scroll>
-                <thead><tr><th>{{ __('Enviado em') }}</th><th>{{ __('Tipo') }}</th><th>{{ __('Aviso') }}</th><th>Resolvido</th></tr></thead>
+                <thead><tr><th>{{ __('Enviado em') }}</th><th>{{ __('Tipo') }}</th><th>{{ __('Aviso') }}</th><th>{{ __('Resolvido') }}</th></tr></thead>
                 <tbody>
                     @foreach ($alerts as $alert)
                         <tr>

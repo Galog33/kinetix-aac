@@ -15,7 +15,7 @@
 <section {{ $attributes->class('rt-achievement-group') }} data-paginate="{{ $perPage }}">
     <header class="rt-achievement-group-head">
         <span class="flex items-center gap-1.5">
-            Grau {{ $grade }}
+            {{ __('Grau') }} {{ $grade }}
             <span class="flex">@for ($i = 0; $i < $grade; $i++)<x-icon name="star" class="w-3.5 h-3.5 fill-current text-coin" />@endfor</span>
         </span>
         <span class="text-[10px] font-normal opacity-80">(<x-number :value="$total" /> {{ __('conquistas)') }}</span>
@@ -33,7 +33,7 @@
     </ul>
     @if ($pages > 1)
         <footer class="rt-achievement-group-foot">
-            <p class="text-[10px] text-muted" data-paginate-info data-total="{{ $total }}">Mostrando 1-{{ min($perPage, $total) }} {{ __('de') }} <x-number :value="$total" /> {{ __('conquistas') }}</p>
+            <p class="text-[10px] text-muted" data-paginate-info data-total="{{ $total }}">{{ __('Mostrando 1-') }}{{ min($perPage, $total) }} {{ __('de') }} <x-number :value="$total" /> {{ __('conquistas') }}</p>
             <nav class="flex flex-wrap items-center justify-center gap-1" aria-label="{{ __('Páginas') }}">
                 <button type="button" class="hs-page is-disabled" data-paginate-go="first" title="{{ __('Primeira Página') }}"><x-icon name="chevrons-left" class="w-3 h-3" /></button>
                 <button type="button" class="hs-page is-disabled" data-paginate-go="prev" title="{{ __('Página Anterior') }}"><x-icon name="chevron-left" class="w-3 h-3" /></button>

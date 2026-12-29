@@ -20,7 +20,7 @@
             </div>
         </form>
 
-        @php($social = array_filter(['google' => 'Entrar com Google', 'discord' => 'Entrar com Discord'], fn ($p) => \App\Models\AccountConnection::configured($p), ARRAY_FILTER_USE_KEY))
+        @php($social = array_filter(['google' => __('Entrar com Google'), 'discord' => __('Entrar com Discord')], fn ($p) => \App\Models\AccountConnection::configured($p), ARRAY_FILTER_USE_KEY))
         @if ($social)
             <div class="mt-4 border-t border-line pt-3 flex flex-wrap justify-center gap-2">
                 @foreach ($social as $provider => $label)

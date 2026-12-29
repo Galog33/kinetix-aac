@@ -29,12 +29,12 @@
                 </a>
                 <span class="flex-1"></span>
                 <x-language-switch />
-                <x-button variant="secondary" size="sm" type="button" icon="search" data-modal-open="#admin-command" aria-label="{{ __('Busca rápida (Ctrl+K)') }}" data-tooltip="Busca rápida (Ctrl+K)">
+                <x-button variant="secondary" size="sm" type="button" icon="search" data-modal-open="#admin-command" aria-label="{{ __('Busca rápida (Ctrl+K)') }}" :data-tooltip="__('Busca rápida (Ctrl+K)')">
                     <span class="hidden sm:inline">{{ __('Buscar') }}</span><kbd class="rt-kbd ml-1 hidden md:inline">Ctrl K</kbd>
                 </x-button>
-                <x-button variant="secondary" size="sm" :href="route('home')" icon="external-link" aria-label="Ver o site"><span class="hidden sm:inline">Ver site</span></x-button>
+                <x-button variant="secondary" size="sm" :href="route('home')" icon="external-link" :aria-label="__('Ver o site')"><span class="hidden sm:inline">{{ __('Ver site') }}</span></x-button>
                 @isset($staffMember)
-                    <div class="rt-admin-user" title="{{ $staffMember->role->label() }} · Mundos: {{ $staffMember->worldsLabel() }}">
+                    <div class="rt-admin-user" title="{{ __(':label · Mundos: :worldslabel', ['label' => $staffMember->role->label(), 'worldslabel' => $staffMember->worldsLabel()]) }}">
                         <x-avatar :name="$staffMember->account?->name" tone="secondary" />
                         <span class="hidden min-w-0 sm:block">
                             <span class="rt-admin-user-name">{{ $staffMember->account?->name }}</span>

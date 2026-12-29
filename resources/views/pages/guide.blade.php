@@ -5,11 +5,11 @@
 @php
     $name = config('ot.name');
     $vocations = [
-        ['Knight', 'swords', 'Combate corpo a corpo, muita vida e defesa.', ['Treine skills de arma e shielding desde cedo.', 'Use magias de área como exori em grupos de criaturas.', 'Mantenha o equipamento de defesa sempre atualizado.']],
-        ['Paladin', 'zap', 'Ataque à distância com bom equilíbrio entre vida e mana.', ['Divida o treino entre distance e shielding.', 'Leve munição de sobra para cada hunt.', 'Aprenda a manter distância das criaturas enquanto ataca.']],
-        ['Sorcerer', 'sparkles', 'Magia de ataque com dano alto e pouca defesa.', ['Suba o magic level para aumentar o dano.', 'Escolha o elemento conforme a fraqueza da criatura.', 'Nunca saia de casa sem mana potions.']],
-        ['Druid', 'book-open', 'Magia da natureza e cura, essencial em grupos.', ['Domine as magias de cura, inclusive a de curar outros jogadores.', 'Gelo e terra são o seu dano principal.', 'Em times, a sua prioridade é manter o grupo vivo.']],
-        ['Monk', 'award', 'Artes marciais com ataques desarmados e cura própria.', ['Treine fist fighting e magic level juntos.', 'Alterne ataques e magias de cura conforme a hunt.', 'Aproveite a mobilidade para controlar as criaturas.']],
+        ['Knight', 'swords', __('Combate corpo a corpo, muita vida e defesa.'), [__('Treine skills de arma e shielding desde cedo.'), __('Use magias de área como exori em grupos de criaturas.'), __('Mantenha o equipamento de defesa sempre atualizado.')]],
+        ['Paladin', 'zap', __('Ataque à distância com bom equilíbrio entre vida e mana.'), [__('Divida o treino entre distance e shielding.'), __('Leve munição de sobra para cada hunt.'), __('Aprenda a manter distância das criaturas enquanto ataca.')]],
+        ['Sorcerer', 'sparkles', __('Magia de ataque com dano alto e pouca defesa.'), [__('Suba o magic level para aumentar o dano.'), __('Escolha o elemento conforme a fraqueza da criatura.'), __('Nunca saia de casa sem mana potions.')]],
+        ['Druid', 'book-open', __('Magia da natureza e cura, essencial em grupos.'), [__('Domine as magias de cura, inclusive a de curar outros jogadores.'), __('Gelo e terra são o seu dano principal.'), __('Em times, a sua prioridade é manter o grupo vivo.')]],
+        ['Monk', 'award', __('Artes marciais com ataques desarmados e cura própria.'), [__('Treine fist fighting e magic level juntos.'), __('Alterne ataques e magias de cura conforme a hunt.'), __('Aproveite a mobilidade para controlar as criaturas.')]],
     ];
 @endphp
 
@@ -24,9 +24,9 @@
         </div>
     </x-panel>
 
-    <x-panel title="Passo 1: Baixar o Client" icon="download">
-        <p class="mb-3 text-xs">Baixe o client do {{ $name }} {{ __('para Windows e extraia em uma pasta do seu computador.') }}</p>
-        <x-button variant="success" icon="download" :href="route('download')">Baixar Client</x-button>
+    <x-panel :title="__('Passo 1: Baixar o Client')" icon="download">
+        <p class="mb-3 text-xs">{{ __('Baixe o client do') }} {{ $name }} {{ __('para Windows e extraia em uma pasta do seu computador.') }}</p>
+        <x-button variant="success" icon="download" :href="route('download')">{{ __('Baixar Client') }}</x-button>
     </x-panel>
 
     <x-panel title="{{ __('Passo 2: Criar uma Conta') }}" icon="user-plus">
@@ -68,11 +68,11 @@
 
     <x-panel title="{{ __('Dicas Úteis') }}" icon="sparkles">
         <ul class="space-y-1.5 text-xs">
-            @foreach (['Leve sempre supplies (potions e runas) quando for caçar.', 'Entre em uma guilda para fazer amigos e conseguir ajuda.', 'Pegue a recompensa diária todos os dias.'] as $tip)
+            @foreach ([__('Leve sempre supplies (potions e runas) quando for caçar.'), __('Entre em uma guilda para fazer amigos e conseguir ajuda.'), __('Pegue a recompensa diária todos os dias.')] as $tip)
                 <li class="flex gap-2"><span class="font-bold text-success">✓</span>{{ $tip }}</li>
             @endforeach
             @php $discord = config('ot.links.discord'); @endphp
-            <li class="flex gap-2"><span class="font-bold text-success">✓</span><span>Entre no nosso @if ($discord && $discord !== '#')<a href="{{ $discord }}" target="_blank" rel="noopener noreferrer" class="rt-link underline">Discord</a>@else Discord @endif para tirar dúvidas com a comunidade.</span></li>
+            <li class="flex gap-2"><span class="font-bold text-success">✓</span><span>{{ __('Entre no nosso') }} @if ($discord && $discord !== '#')<a href="{{ $discord }}" target="_blank" rel="noopener noreferrer" class="rt-link underline">Discord</a>@else Discord @endif {{ __('para tirar dúvidas com a comunidade.') }}</span></li>
         </ul>
     </x-panel>
 

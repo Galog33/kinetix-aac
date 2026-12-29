@@ -10,8 +10,8 @@
 @if ($freeze)
     <x-alert type="warning" icon="snowflake" title="{{ __('Sua conta está em análise') }}" {{ $attributes->class('mb-4') }}>
         <p>{{ __('A equipe está analisando a sua conta.') }} {{ $freeze->blocksGame()
-            ? 'Até a análise terminar, você não consegue entrar no jogo nem comprar, dar lances, resgatar códigos, trocar o e-mail ou excluir personagens.'
-            : 'Você continua jogando normalmente, mas até a análise terminar não consegue comprar, dar lances, resgatar códigos, trocar o e-mail ou excluir personagens.' }}</p>
+            ? __('Até a análise terminar, você não consegue entrar no jogo nem comprar, dar lances, resgatar códigos, trocar o e-mail ou excluir personagens.')
+            : __('Você continua jogando normalmente, mas até a análise terminar não consegue comprar, dar lances, resgatar códigos, trocar o e-mail ou excluir personagens.') }}</p>
         @if ($freeze->ticket_id)
             <p class="mt-2">
                 <x-button size="sm" icon="message-square" :href="route('account.tickets.show', $freeze->ticket_id)">{{ __('Ver mensagem da equipe') }}</x-button>

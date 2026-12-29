@@ -15,14 +15,14 @@
                 <x-button icon="shield-check">{{ __('Já anotei a minha chave') }}</x-button>
             </form>
         @else
-            <p class="mb-3 text-xs">A Recovery Key permite trocar a senha da conta pela página "Perdeu a Conta?", mesmo sem acesso ao e-mail. Cada chave vale uma vez; comprar uma nova substitui a anterior.</p>
+            <p class="mb-3 text-xs">{{ __('A Recovery Key permite trocar a senha da conta pela página "Perdeu a Conta?", mesmo sem acesso ao e-mail. Cada chave vale uma vez; comprar uma nova substitui a anterior.') }}</p>
 
             <x-table variant="info" class="mb-3">
                 <tbody>
                     <tr><th>{{ __('Situação') }}</th>
                         <td>
-                            @if ($row && ! $row->used_at)<span class="font-semibold text-success">{{ __('Ativa') }}</span> <span class="text-muted">(desde <x-date :value="$row->created_at" format="date" />)</span>
-                            @elseif ($row)<span class="text-muted">Usada em <x-date :value="$row->used_at" format="date" /></span>
+                            @if ($row && ! $row->used_at)<span class="font-semibold text-success">{{ __('Ativa') }}</span> <span class="text-muted">{{ __('(desde') }} <x-date :value="$row->created_at" format="date" />)</span>
+                            @elseif ($row)<span class="text-muted">{{ __('Usada em') }} <x-date :value="$row->used_at" format="date" /></span>
                             @else <span class="text-muted">{{ __('Nenhuma') }}</span>
                             @endif
                         </td>
@@ -32,12 +32,12 @@
             </x-table>
 
             @if ($pending)
-                <p class="mb-3 text-center text-[11px] text-muted">{{ __('Há uma compra aguardando confirmação do pagamento (') }}<a href="{{ route('shop.done', $pending) }}" class="rt-link">pedido #{{ $pending->id }}</a>). A chave aparece aqui assim que o pagamento for confirmado.</p>
+                <p class="mb-3 text-center text-[11px] text-muted">{{ __('Há uma compra aguardando confirmação do pagamento (') }}<a href="{{ route('shop.done', $pending) }}" class="rt-link">{{ __('pedido #') }}{{ $pending->id }}</a>). {{ __('A chave aparece aqui assim que o pagamento for confirmado.') }}</p>
             @endif
 
             <div class="flex justify-center gap-2">
                 @if ($product)
-                    <x-button icon="key-round" :href="route('shop.review', $product['id'])">{{ $row && ! $row->used_at ? 'Comprar Nova Recovery Key' : 'Comprar Recovery Key' }}</x-button>
+                    <x-button icon="key-round" :href="route('shop.review', $product['id'])">{{ $row && ! $row->used_at ? __('Comprar Nova Recovery Key') : __('Comprar Recovery Key') }}</x-button>
                 @else
                     <p class="text-xs text-muted">{{ __('A venda de Recovery Keys não está disponível.') }}</p>
                 @endif

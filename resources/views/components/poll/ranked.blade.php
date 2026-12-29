@@ -25,12 +25,12 @@
             @if ($winners->count() === 1)
                 <strong>{{ $winners->first() }}</strong>
                 @if ($open)
-                    {{ __('está na frente') }}{{ count($rounds) === 1 ? '' : ' depois de '.count($rounds).' rodadas' }}.
+                    {{ __('está na frente') }}{{ count($rounds) === 1 ? '' : ' '.__('depois de').' '.count($rounds).' '.__('rodadas') }}.
                 @else
-                    {{ count($rounds) === 1 ? 'venceu já na 1ª rodada' : 'venceu na '.count($rounds).'ª rodada' }}.
+                    {{ count($rounds) === 1 ? __('venceu já na 1ª rodada') : __('venceu na :roundª rodada', ['round' => count($rounds)]) }}.
                 @endif
             @else
-                {{ $open ? 'Empatadas no momento:' : 'Empate entre' }} <strong>{{ $winners->join(', ', ' e ') }}</strong>.
+                {{ $open ? __('Empatadas no momento:') : __('Empate entre') }} <strong>{{ $winners->join(', ', ' e ') }}</strong>.
             @endif
         </x-alert>
 
@@ -42,10 +42,10 @@
                 <ol class="space-y-1 text-[11px]">
                     @foreach ($rounds as $i => $round)
                         <li>
-                            <span class="font-semibold">{{ $i + 1 }}ª rodada:</span>
+                            <span class="font-semibold">{{ __(':roundª rodada:', ['round' => $i + 1]) }}</span>
                             <span class="text-muted">{{ collect($round['counts'])->sortDesc()->map(fn ($votes, $id) => ($names[$id] ?? '?').' '.$votes)->join(' · ') }}</span>
                             @if ($round['eliminated'])
-                                — saiu {{ collect($round['eliminated'])->map(fn ($id) => $names[$id] ?? '?')->join(', ', ' e ') }}
+                                — {{ __('saiu') }} {{ collect($round['eliminated'])->map(fn ($id) => $names[$id] ?? '?')->join(', ', ' e ') }}
                             @endif
                         </li>
                     @endforeach

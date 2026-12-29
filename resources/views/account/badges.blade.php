@@ -3,14 +3,14 @@
 @section('title', __('Badges da Conta'))
 
 @php
-    $groups = ['age' => 'Tempo de Conta', 'loyalty' => 'Loyalty', 'levels' => 'Soma de Levels', 'vocations' => 'Todas as Vocações', 'tournament' => 'Torneios'];
+    $groups = ['age' => __('Tempo de Conta'), 'loyalty' => __('Loyalty'), 'levels' => __('Soma de Levels'), 'vocations' => __('Todas as Vocações'), 'tournament' => __('Torneios')];
 @endphp
 
 @section('content')
     <x-panel title="{{ __('Badges da Conta') }}" icon="award">
         <x-slot:actions><a href="{{ route('account.manage') }}" class="lg-back"><x-icon name="arrow-right" class="w-3 h-3 rotate-180" />{{ __('Voltar') }}</a></x-slot:actions>
         <p class="text-xs">{{ __('As badges marcadas aparecem quando outros jogadores procuram um dos seus personagens. Elas são desbloqueadas com as mesmas regras do jogo (Cyclopedia).') }}</p>
-        <p class="mt-1 text-[11px] text-muted">Desbloqueadas: {{ count($unlocked) }} {{ __('de') }} {{ count(\App\Support\AccountBadges::BADGES) }}.</p>
+        <p class="mt-1 text-[11px] text-muted">{{ __('Desbloqueadas:') }} {{ count($unlocked) }} {{ __('de') }} {{ count(\App\Support\AccountBadges::BADGES) }}.</p>
     </x-panel>
 
     <form method="POST" action="{{ route('account.badges') }}">

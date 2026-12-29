@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', __('Notícias e Atualizações')) | {{ config('ot.name') }}</title>
-    <meta name="description" content="@yield('description', config('ot.name').' — últimas notícias e atualizações do servidor.')">
+    <meta name="description" content="@yield('description', config('ot.name').' '.__('— últimas notícias e atualizações do servidor.'))">
     <link rel="icon" href="/images/brand/icon.png">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>

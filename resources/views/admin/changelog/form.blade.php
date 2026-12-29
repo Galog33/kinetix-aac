@@ -1,15 +1,15 @@
 @extends('layouts.admin')
 
-@section('title', $changelog->exists ? 'Editar versão' : 'Nova versão')
+@section('title', $changelog->exists ? __('Editar versão') : __('Nova versão'))
 
 @section('header')
-    <x-admin.page-header :title="$changelog->exists ? $changelog->typeLabel().' '.$changelog->version : 'Nova versão'" :crumbs="['Conteúdo' => null, 'Changelog' => route('admin.changelog')]">
+    <x-admin.page-header :title="$changelog->exists ? $changelog->typeLabel().' '.$changelog->version : __('Nova versão')" :crumbs="[__('Conteúdo') => null, 'Changelog' => route('admin.changelog')]">
         @if ($changelog->exists)
             <x-slot:badges><x-badge :variant="$changelog->statusVariant()" soft>{{ $changelog->statusLabel() }}</x-badge></x-slot:badges>
         @endif
         @if ($changelog->exists && $changelog->status() === 'published')
             <x-slot:actions>
-                <x-button variant="secondary" size="sm" :href="route('changelog', ['type' => $changelog->type])" icon="external-link" target="_blank">Ver no site</x-button>
+                <x-button variant="secondary" size="sm" :href="route('changelog', ['type' => $changelog->type])" icon="external-link" target="_blank">{{ __('Ver no site') }}</x-button>
             </x-slot:actions>
         @endif
     </x-admin.page-header>
@@ -38,7 +38,7 @@
 
                 <x-admin.card title="{{ __('Publicação') }}" icon="calendar-clock">
                     <div class="space-y-3">
-                        <x-form-select name="status" label="{{ __('Situação') }}" :options="['draft' => 'Rascunho (não aparece no site)', 'published' => 'Publicada']" :selected="$changelog->published_at ? 'published' : 'draft'" />
+                        <x-form-select name="status" label="{{ __('Situação') }}" :options="['draft' => __('Rascunho (não aparece no site)'), 'published' => __('Publicada')]" :selected="$changelog->published_at ? 'published' : 'draft'" />
                         <x-field name="published_at" type="datetime-local" label="{{ __('Data de publicação') }}" :value="$changelog->published_at?->setTimezone(config('app.timezone'))->format('Y-m-d\TH:i')"
                             hint="{{ __('Vazia = agora. Uma data futura deixa a versão agendada.') }}" />
                     </div>
@@ -47,7 +47,7 @@
         </div>
 
         <div class="rt-admin-savebar">
-            <x-button variant="success" icon="save">{{ $changelog->exists ? 'Salvar alterações' : 'Criar versão' }}</x-button>
+            <x-button variant="success" icon="save">{{ $changelog->exists ? __('Salvar alterações') : __('Criar versão') }}</x-button>
             <x-button variant="secondary" :href="route('admin.changelog')">{{ __('Cancelar') }}</x-button>
             @if ($changelog->exists)
                 <x-button variant="danger" size="sm" icon="trash-2" form="delete-changelog" class="ml-auto">{{ __('Excluir') }}</x-button>
@@ -56,7 +56,7 @@
     </form>
 
     @if ($changelog->exists)
-        <form id="delete-changelog" method="POST" action="{{ route('admin.changelog.destroy', $changelog) }}" data-confirm="Excluir a versão {{ $changelog->version }}? Não dá para desfazer.">
+        <form id="delete-changelog" method="POST" action="{{ route('admin.changelog.destroy', $changelog) }}" data-confirm="{{ __('Excluir a versão :version? Não dá para desfazer.', ['version' => $changelog->version]) }}">
             @csrf
             @method('DELETE')
         </form>

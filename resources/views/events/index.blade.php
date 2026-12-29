@@ -22,10 +22,10 @@
                         </div>
                         <div class="text-[11px] sm:text-right">
                             @if ($event->state() === 'active')
-                                <x-badge :variant="$event->isMaintenance() ? 'warning' : 'success'" soft>{{ $event->isMaintenance() ? 'Em andamento' : 'Acontecendo agora' }}</x-badge>
-                                <span class="block text-muted">{{ $event->isMaintenance() ? 'Volta prevista em' : 'Termina em' }} <x-countdown :until="$event->ends_at" /></span>
+                                <x-badge :variant="$event->isMaintenance() ? 'warning' : 'success'" soft>{{ $event->isMaintenance() ? __('Em andamento') : __('Acontecendo agora') }}</x-badge>
+                                <span class="block text-muted">{{ $event->isMaintenance() ? __('Volta prevista em') : __('Termina em') }} <x-countdown :until="$event->ends_at" /></span>
                             @else
-                                <span class="block font-semibold">{{ __('Começa em') }} <x-countdown :until="$event->starts_at" ended="instantes" /></span>
+                                <span class="block font-semibold">{{ __('Começa em') }} <x-countdown :until="$event->starts_at" :ended="__('instantes')" /></span>
                             @endif
                             <span class="block text-muted"><x-date :value="$event->starts_at" /> {{ __('até') }} <x-date :value="$event->ends_at" /></span>
                         </div>
@@ -50,7 +50,7 @@
         <div class="overflow-x-auto">
             <table class="ev-table">
                 <thead>
-                    <tr>@foreach (['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'] as $i => $d)<th class="{{ $i >= 5 ? 'is-weekend' : '' }}">{{ $d }}</th>@endforeach</tr>
+                    <tr>@foreach ([__('Seg'), __('Ter'), __('Qua'), __('Qui'), __('Sex'), __('Sáb'), __('Dom')] as $i => $d)<th class="{{ $i >= 5 ? 'is-weekend' : '' }}">{{ $d }}</th>@endforeach</tr>
                 </thead>
                 <tbody>
                     @foreach ($weeks as $week)

@@ -3,13 +3,13 @@
 @section('title', __('Editar cargo'))
 
 @section('header')
-    <x-admin.page-header :title="$accountName" :crumbs="['Sistema' => null, 'Equipe' => route('admin.staff')]">
+    <x-admin.page-header :title="$accountName" :crumbs="[__('Sistema') => null, __('Equipe') => route('admin.staff')]">
         <x-slot:badges><x-badge variant="gold" soft>{{ $member->role->label() }}</x-badge></x-slot:badges>
         <x-slot:meta>
             <x-admin.meta icon="globe">{{ __('Mundos:') }} {{ $member->worldsLabel() }}</x-admin.meta>
-            <x-admin.meta icon="calendar">{{ __('Na equipe desde') }} <x-date :value="$member->created_at" format="date" />@if ($addedBy), por {{ $addedBy }}@endif</x-admin.meta>
-            <x-admin.meta :icon="$twoFactor ? 'shield-check' : 'shield-off'">{{ __('Verificação em 2 etapas:') }} <strong>{{ $twoFactor ? ($twoFactor === 'app' ? 'app' : 'e-mail') : 'desligada' }}</strong></x-admin.meta>
-            <x-admin.meta icon="activity"><strong>{{ $actions30 }}</strong> {{ $actions30 === 1 ? 'ação' : 'ações' }} {{ __('em 30 dias') }}</x-admin.meta>
+            <x-admin.meta icon="calendar">{{ __('Na equipe desde') }} <x-date :value="$member->created_at" format="date" />@if ($addedBy), {{ __('por') }} {{ $addedBy }}@endif</x-admin.meta>
+            <x-admin.meta :icon="$twoFactor ? 'shield-check' : 'shield-off'">{{ __('Verificação em 2 etapas:') }} <strong>{{ $twoFactor ? ($twoFactor === 'app' ? 'app' : 'e-mail') : __('desligada') }}</strong></x-admin.meta>
+            <x-admin.meta icon="activity"><strong>{{ $actions30 }}</strong> {{ $actions30 === 1 ? __('ação') : __('ações') }} {{ __('em 30 dias') }}</x-admin.meta>
         </x-slot:meta>
         <x-slot:actions>
             @can('players.view')
@@ -24,7 +24,7 @@
 
 @section('content')
     <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <x-admin.card title="Cargo" icon="shield-user">
+        <x-admin.card :title="__('Cargo')" icon="shield-user">
             <form method="POST" action="{{ route('admin.staff.update', $member) }}" class="space-y-3">
                 @csrf
                 @method('PUT')
@@ -38,11 +38,11 @@
 
         <x-admin.card title="{{ __('Retirar da equipe') }}" icon="user-minus">
             <form method="POST" action="{{ route('admin.staff.destroy', $member) }}" class="space-y-3"
-                data-confirm="Retirar {{ $accountName }} da equipe? A conta perde o acesso ao painel na hora.">
+                data-confirm="{{ __('Retirar :accountname da equipe? A conta perde o acesso ao painel na hora.', ['accountname' => $accountName]) }}">
                 @csrf
                 @method('DELETE')
-                <p class="text-xs">A conta continua existindo e jogando normalmente; ela só perde o acesso ao painel.</p>
-                <x-field name="reason" id="revoke-reason" label="{{ __('Motivo') }}" maxlength="255" mark="optional" hint="Fica no log de auditoria." />
+                <p class="text-xs">{{ __('A conta continua existindo e jogando normalmente; ela só perde o acesso ao painel.') }}</p>
+                <x-field name="reason" id="revoke-reason" label="{{ __('Motivo') }}" maxlength="255" mark="optional" :hint="__('Fica no log de auditoria.')" />
                 <x-button variant="danger" icon="user-minus">{{ __('Retirar da equipe') }}</x-button>
             </form>
         </x-admin.card>
@@ -61,15 +61,15 @@
                 <x-form.error name="current_role" />
                 <div class="grid grid-cols-1 gap-2 md:grid-cols-2">
                     @foreach ($permissions as $permission)
-                        <x-checkbox name="permissions[]" :value="$permission['value']" :hint="$permission['requires'] ? 'Precisa de: '.$permission['requires'] : null"
+                        <x-checkbox name="permissions[]" :value="$permission['value']" :hint="$permission['requires'] ? __('Precisa de: :permission', ['permission' => __($permission['requires'])]) : null"
                             :checked="old('current_role') !== null ? in_array($permission['value'], (array) old('permissions'), true) : $permission['granted']">
                             {{ $permission['label'] }}
                             @if ($permission['granted'] && ! $permission['byRole'])<x-badge variant="success" soft>{{ __('Além do cargo') }}</x-badge>
-                            @elseif (! $permission['granted'] && $permission['byRole'])<x-badge variant="danger" soft>Tirada</x-badge>@endif
+                            @elseif (! $permission['granted'] && $permission['byRole'])<x-badge variant="danger" soft>{{ __('Tirada') }}</x-badge>@endif
                         </x-checkbox>
                     @endforeach
                 </div>
-                <x-field name="reason" id="permissions-reason" label="{{ __('Motivo') }}" maxlength="255" mark="optional" hint="Fica no log de auditoria." />
+                <x-field name="reason" id="permissions-reason" label="{{ __('Motivo') }}" maxlength="255" mark="optional" :hint="__('Fica no log de auditoria.')" />
                 <x-button variant="success" icon="save">{{ __('Salvar permissões') }}</x-button>
             </form>
         @endif

@@ -20,7 +20,7 @@
         <div>
             <x-form.label mark="required">{{ __('Como foi o atendimento?') }}</x-form.label>
             <div class="grid grid-cols-5 gap-1.5">
-                @foreach ([1 => 'Péssimo', 2 => 'Ruim', 3 => 'Regular', 4 => 'Bom', 5 => 'Ótimo'] as $value => $label)
+                @foreach ([1 => __('Péssimo'), 2 => __('Ruim'), 3 => __('Regular'), 4 => __('Bom'), 5 => __('Ótimo')] as $value => $label)
                     <x-form.choice name="rating" :value="$value" icon="star" :title="(string) $value" :description="$label" />
                 @endforeach
             </div>

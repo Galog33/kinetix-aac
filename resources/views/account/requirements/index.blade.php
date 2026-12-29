@@ -24,8 +24,8 @@
                         <p class="whitespace-pre-line text-xs">{{ $requirement->message }}</p>
                         <p class="text-[10px] text-muted">
                             {{ __('Prazo:') }} <x-date :value="$requirement->due_at" />. {{ $requirement->isOverdue() && $requirement->type === 'rename_character'
-                                ? 'O prazo venceu e o personagem está bloqueado até você trocar o nome.'
-                                : 'Se o prazo vencer: '.$requirement->consequence() }}
+                                ? __('O prazo venceu e o personagem está bloqueado até você trocar o nome.')
+                                : __('Se o prazo vencer:').' '.$requirement->consequence() }}
                         </p>
                         <div class="flex flex-wrap gap-2 border-t border-line pt-2">
                             @switch($requirement->type)
@@ -35,7 +35,7 @@
                                 @case('acknowledge_warning')
                                     <form method="POST" action="{{ route('account.requirements.acknowledge', $requirement) }}">
                                         @csrf
-                                        <x-button size="sm" variant="success" icon="check">Li e entendi</x-button>
+                                        <x-button size="sm" variant="success" icon="check">{{ __('Li e entendi') }}</x-button>
                                     </form>
                                     @break
                                 @case('enable_two_factor')
@@ -50,7 +50,7 @@
     </x-panel>
 
     @if ($history->isNotEmpty())
-        <x-panel title="Resolvidas" icon="history">
+        <x-panel :title="__('Resolvidas')" icon="history">
             <x-table scroll>
                 <thead><tr><th>{{ __('Pendência') }}</th><th>{{ __('Resultado') }}</th><th>{{ __('Data') }}</th></tr></thead>
                 <tbody>

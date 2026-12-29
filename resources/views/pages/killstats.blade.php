@@ -49,7 +49,7 @@
         @endif
     </div></div>
 
-    <x-panel title="Legenda" icon="book-open">
+    <x-panel :title="__('Legenda')" icon="book-open">
         <p class="text-[11px]"><strong>{{ __('Último Dia / Última Semana:') }}</strong> {{ __('quantos jogadores morreram para esta criatura no período. A linha') }} <strong>{{ __('Jogadores') }}</strong> {{ __('conta as mortes em que o golpe final foi de outro jogador.') }}</p>
     </x-panel>
 @endsection
