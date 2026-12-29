@@ -195,7 +195,7 @@ class BazaarController extends Controller
     private function salesByVocation(int $since): array
     {
         $rows = DB::connection('canary')->table('character_auctions')
-            ->join('players', 'players.id', '=', 'character_auctions.player_id')
+            ->tap(Bazaar::joinCharacters(...))
             ->where('character_auctions.status', 3)->where('character_auctions.bidder_account_id', '>', 0)
             ->where('character_auctions.finished_at', '>=', $since)
             ->get(['players.vocation', 'character_auctions.current_bid']);

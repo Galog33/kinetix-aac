@@ -81,9 +81,8 @@ class BazaarController extends Controller
         $a = Bazaar::decorate(new LengthAwarePaginator([$a], 1, 1), $account)->first();
         $tab = array_key_exists($t = (string) $request->query('tab'), BazaarCharacterDetails::TABS) ? $t : 'general';
 
-        $player = DB::connection('canary')->table('players')->where('id', $a->player_id)->first();
         // O personagem não loga durante o leilão: os dados só mudam se o leilão acabar.
-        $details = Cache::remember("bazaar.details.v17.{$a->id}.{$a->status}", now()->addMinutes(10), fn () => BazaarCharacterDetails::build($player));
+        $details = Cache::remember("bazaar.details.v18.{$a->id}.{$a->status}", now()->addMinutes(10), fn () => BazaarCharacterDetails::build(Bazaar::character((int) $a->player_id)));
 
         // Ordenação por coluna (?sort=&dir=) nas Bênçãos, Charms, Títulos, Proficiência e Bosstiary.
         $sortColumns = ['blessings' => ['amount', 'name'], 'charms' => ['cost', 'category', 'name', 'tier'], 'titles' => ['name'], 'proficiency' => ['name', 'level', 'experience', 'mastered', 'perks'], 'bosstiary' => ['stage', 'kills', 'name']][$tab] ?? [];
@@ -124,7 +123,7 @@ class BazaarController extends Controller
             ->where('auction_id', $a->id)->where('account_id', $account)->max('bid_limit') : 0;
 
         return view('bazaar.show', [
-            'a' => $a, 'tab' => $tab, 'details' => $details, 'player' => $player,
+            'a' => $a, 'tab' => $tab, 'details' => $details,
             'list' => $list, 'itemGrids' => $itemGrids,
             'showAll' => $request->boolean('all'),
             'sort' => $sort, 'sortDir' => $sortDir,
