@@ -30,7 +30,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td class="py-3 px-3 text-muted">{{ __('Nenhuma atualização publicada.') }}</td></tr>
+                    <tr><td class="col-span-full py-3 px-3 text-muted">{{ __('Nenhuma atualização publicada.') }}</td></tr>
                 @endforelse
                 </tbody>
             </table>
