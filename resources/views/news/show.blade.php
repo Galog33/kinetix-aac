@@ -3,11 +3,11 @@
 @section('title', $article->title)
 
 @section('content')
-    <x-panel title="Notícias" icon="newspaper">
+    <x-panel title="News" icon="newspaper">
         <div class="space-y-4">
             <x-news.article :article="$article" />
             <nav class="border-t border-line pt-3">
-                <x-button icon="chevron-left" href="{{ route('news') }}">Voltar às notícias</x-button>
+                <x-button icon="chevron-left" href="{{ route('news') }}">Back to the news</x-button>
             </nav>
         </div>
     </x-panel>

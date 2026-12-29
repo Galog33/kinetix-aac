@@ -34,7 +34,7 @@ class CoinController extends Controller
         return view('admin.coins.index', [
             'ledger' => CoinLedger::paginate($filters),
             ...$filters,
-            'sources' => collect(CoinLedger::SOURCES)->map(fn ($s) => $s[0])->put('other', 'Outros (jogo, servidor)')->all(),
+            'sources' => collect(CoinLedger::SOURCES)->map(fn ($s) => $s[0])->put('other', 'Others (game, server)')->all(),
             'totals' => [
                 'transferable' => (int) (clone $accounts)->sum('coins_transferable'),
                 'coins' => (int) (clone $accounts)->sum('coins'),
@@ -65,7 +65,7 @@ class CoinController extends Controller
         return response()->streamDownload(function () use ($filters) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['Data', 'Conta', 'Descrição', 'Tipo de coin', 'Entrada', 'Saída'], ';');
+            fputcsv($out, ['Date', 'Account', 'Description', 'Coin type', 'Entry', 'Output'], ';');
             CoinLedger::query($filters)->chunk(1000, function ($rows) use ($out) {
                 foreach ($rows as $row) {
                     fputcsv($out, [
@@ -123,7 +123,7 @@ class CoinController extends Controller
             ]);
 
             return back()->with('status', "Pedido de {$what} para {$account->name} enviado. Ajustes a partir de "
-                .number_format(CoinApproval::threshold(), 0, ',', '.').' coins só valem depois que outra pessoa da equipe aprova, em Aprovações de coins.');
+                .number_format(CoinApproval::threshold(), 0, ',', '.').' Coins only count after someone else on the staff approves, in Coins Approvals.');
         }
 
         CoinLedger::adjust($account, $amount, $request->input('column'), $request->input('reason'));

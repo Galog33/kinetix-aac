@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 /** Dados de um mundo (padrão: o mundo principal), usados em /worlds e na criação de personagem. */
 class WorldInfo
 {
-    public const LOCATIONS = ['BRA' => 'América do Sul', 'USA' => 'América do Norte', 'EUR' => 'Europa', 'OCE' => 'Oceania'];
+    public const LOCATIONS = ['BRA' => 'South America', 'USA' => 'North America', 'EUR' => 'Europa', 'OCE' => 'Oceania'];
 
     public static function get(?World $world = null): array
     {
@@ -24,7 +24,7 @@ class WorldInfo
             'record' => (int) $db->table('server_config')->where('config', 'players_record')->value('value'),
             'pvp' => CanaryWorld::pvpTypeName($world),
             'location' => self::LOCATIONS[$location] ?? $location,
-            'created' => $created ? Carbon::parse($created)->locale('pt_BR') : null,
+            'created' => $created ? Carbon::parse($created)->locale('en') : null,
             'up' => self::serverUp($world),
         ];
     }

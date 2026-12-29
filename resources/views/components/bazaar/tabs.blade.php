@@ -12,13 +12,13 @@
 --}}
 <div {{ $attributes->class('bz-tabs') }}>
     <form method="GET" action="{{ $url }}" data-autosubmit class="sm:hidden">
-        <x-select name="tab" aria-label="Detalhes do personagem" class="w-full">
+        <x-select name="tab" aria-label="Character Details" class="w-full">
             @foreach ($tabs as $key => [$label])
                 <option value="{{ $key }}" @selected($key === $active)>{{ $label }}</option>
             @endforeach
         </x-select>
     </form>
-    <nav class="bz-tabs-menu hidden sm:flex" aria-label="Detalhes do personagem">
+    <nav class="bz-tabs-menu hidden sm:flex" aria-label="Character Details">
         @foreach ($tabs as $key => [$label, $icon])
             <a href="{{ $url }}?tab={{ $key }}" @class(['is-active' => $key === $active]) @if ($key === $active) aria-current="page" @endif>
                 <x-icon :name="$icon" class="w-[15px] h-[15px] shrink-0" />

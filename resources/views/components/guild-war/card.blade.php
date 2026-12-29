@@ -19,9 +19,9 @@
         <span class="text-xs">vs</span>
         <a href="{{ route('guilds.show', $w->name2) }}" class="text-sm font-bold rt-link">{{ $w->name2 }}</a>
     </p>
-    <p>Mundo: {{ $gameWorld->name ?: '—' }}</p>
+    <p>World: {{ $gameWorld->name ?: '—' }}</p>
     <p>
-        Começou em <x-date :value="$w->start" format="long" />
+        Started in <x-date :value="$w->start" format="long" />
         @if ($w->end) · {{ (int) $w->status === 4 ? 'Terminou' : 'Termina' }} em <x-date :value="$w->end" format="long" />
         @elseif ($w->duration_days) · Duração: {{ $w->duration_days }} {{ $w->duration_days == 1 ? 'dia' : 'dias' }}
         @endif
@@ -31,13 +31,13 @@
     @if ((int) $w->status === 4)
         <p class="inline-flex items-center gap-1 text-xs text-ink">
             @if ($w->winner)
-                <x-icon name="trophy" class="w-3.5 h-3.5 text-coin" />A guilda <strong>{{ $w->winner }}</strong> venceu{{ $w->surrendered ? ' por rendição de '.$w->surrendered : '' }}!
+                <x-icon name="trophy" class="w-3.5 h-3.5 text-coin" />The guild <strong>{{ $w->winner }}</strong> venceu{{ $w->surrendered ? ' by surrender of '.$w->surrendered : '' }}!
             @else
                 <strong>Empate.</strong>
             @endif
         </p>
     @endif
     @if ($details)
-        <p class="pt-1"><a href="{{ route('guild-wars.show', $w->id) }}" class="rt-link inline-flex items-center gap-0.5">Detalhes<x-icon name="chevron-right" class="w-3 h-3" /></a></p>
+        <p class="pt-1"><a href="{{ route('guild-wars.show', $w->id) }}" class="rt-link inline-flex items-center gap-0.5">Details<x-icon name="chevron-right" class="w-3 h-3" /></a></p>
     @endif
 </div>

@@ -31,6 +31,6 @@ class StoreGuildRankRequest extends FormRequest
      */
     public function messages(): array
     {
-        return ['rank_name.regex' => 'Use só letras sem acento, números, espaços e hífen no nome do rank.'];
+        return ['rank_name.regex' => 'Use only letters without accent, numbers, spaces and hyphen in the rank name.'];
     }
 }

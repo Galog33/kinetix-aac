@@ -29,7 +29,7 @@ class InfoPageController extends Controller
             ], fn ($v) => $v !== null),
             'house' => [
                 'level' => $num('houseBuyLevel'),
-                'period' => ['daily' => 'Diário', 'weekly' => 'Semanal', 'monthly' => 'Mensal', 'yearly' => 'Anual'][$c['houseRentPeriod'] ?? ''] ?? null,
+                'period' => ['daily' => 'Journal', 'weekly' => 'Semanal', 'monthly' => 'Mensal', 'yearly' => 'Anual'][$c['houseRentPeriod'] ?? ''] ?? null,
                 'inactivity' => $num('houseLoseAfterInactivity'),
                 'byAccount' => $c['houseOwnedByAccount'] ?? null,
             ],

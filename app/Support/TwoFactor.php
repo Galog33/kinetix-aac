@@ -47,8 +47,8 @@ class TwoFactor
         Cache::put("{$key}:sent", true, 60);
 
         $server = config('ot.name');
-        Mail::raw("Seu código de verificação do {$server}: {$code}\n\nEle vale por 10 minutos. Se não foi você quem pediu, troque a sua senha.", function ($m) use ($account, $server) {
-            $m->to($account->email)->subject("{$server} - código de verificação");
+        Mail::raw("Your {$server} verification code : {$code} \n \n It's worth 10 minutes. If you didn't ask for it, change your password.", function ($m) use ($account, $server) {
+            $m->to($account->email)->subject("{$server} - verification code");
         });
 
         return true;

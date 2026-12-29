@@ -3,17 +3,17 @@
 @section('title', $war->name1.' vs '.$war->name2)
 
 @section('content')
-    <x-panel title="Detalhes da Guerra" icon="swords">
+    <x-panel title="Details of the War" icon="swords">
         <x-slot:actions>
-            <a href="{{ route('guild-wars') }}" class="inline-flex items-center gap-1 text-[11px] uppercase tracking-wider text-on-dark hover:underline"><x-icon name="arrow-left" class="w-3 h-3" />Voltar</a>
+            <a href="{{ route('guild-wars') }}" class="inline-flex items-center gap-1 text-[11px] uppercase tracking-wider text-on-dark hover:underline"><x-icon name="arrow-left" class="w-3 h-3" />Back</a>
         </x-slot:actions>
 
         <x-guild-war.card :war="$war" :details="false" />
 
         <section class="gw-log mt-3">
-            <header class="gw-log-head"><x-icon name="skull" class="w-4 h-4" />Registro de Mortes ({{ $kills->count() }})</header>
+            <header class="gw-log-head"><x-icon name="skull" class="w-4 h-4" />Death Record ({{ $kills->count() }})</header>
             @if ($kills->isEmpty())
-                <x-empty compact>Nenhuma morte nesta guerra.</x-empty>
+                <x-empty compact>No death in this war.</x-empty>
             @else
                 <ul class="px-3 py-1">
                     @foreach ($kills as $k)

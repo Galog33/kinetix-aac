@@ -32,8 +32,8 @@ class UpdateGuildRanksRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'names.*.regex' => 'Use só letras sem acento, números, espaços e hífen nos nomes dos ranks.',
-            'names.*.distinct' => 'Dois ranks não podem ter o mesmo nome.',
+            'names.*.regex' => 'Use only letters without accent, numbers, spaces and hyphen in rank names.',
+            'names.*.distinct' => 'Two rank can\'t have the same name.',
         ];
     }
 }

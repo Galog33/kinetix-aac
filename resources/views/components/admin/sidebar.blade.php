@@ -12,12 +12,12 @@
     <a href="{{ route('admin.dashboard') }}" class="rt-admin-brand">
         <img src="/images/brand/icon.png" alt="" width="36" height="36" class="h-9 w-9 shrink-0">
         <span class="min-w-0">
-            <span class="rt-admin-brand-title block">Painel da Equipe</span>
+            <span class="rt-admin-brand-title block">Staff Panel</span>
             <span class="rt-admin-brand-sub block">{{ config('ot.name') }}</span>
         </span>
     </a>
 
-    <nav aria-label="Painel da equipe" class="pb-4">
+    <nav aria-label="Staff Panel" class="pb-4">
         @foreach ($groups as $group => $items)
             <p class="rt-admin-group">{{ $group }}</p>
             @foreach ($items as $item)

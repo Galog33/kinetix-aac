@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Gate;
  */
 class GuildRankController extends Controller
 {
-    private const CACHE_NOTICE = ' Quem está online vê a mudança depois que todos os membros saírem do jogo.';
+    private const CACHE_NOTICE = ' Who is online sees the change after all members leave the game.';
 
     public function update(UpdateGuildRanksRequest $request, string $name): RedirectResponse
     {
@@ -34,7 +34,7 @@ class GuildRankController extends Controller
             GuildEvent::record($guild->id, 'ranks_renamed');
         }
 
-        return back()->with('status', 'Nomes dos ranks salvos.'.self::CACHE_NOTICE);
+        return back()->with('status', 'Names of the saved rank.'.self::CACHE_NOTICE);
     }
 
     public function store(StoreGuildRankRequest $request, string $name): RedirectResponse
@@ -45,17 +45,17 @@ class GuildRankController extends Controller
         $ranks = Guilds::ranks($guild->id);
         $rankName = $request->validated('rank_name');
         if ($ranks->count() >= Guilds::MAX_RANKS) {
-            return back()->withInput()->withErrors(['rank_name' => 'A guilda já tem o máximo de '.Guilds::MAX_RANKS.' ranks.']);
+            return back()->withInput()->withErrors(['rank_name' => 'The guild already has the maximum of '.Guilds::MAX_RANKS.' ranks.']);
         }
         if ($ranks->contains(fn ($rank) => mb_strtolower($rank->name) === mb_strtolower($rankName))) {
-            return back()->withInput()->withErrors(['rank_name' => 'Já existe um rank com este nome.']);
+            return back()->withInput()->withErrors(['rank_name' => 'There\'s already a rank with that name.']);
         }
 
         Guilds::db()->table('guild_ranks')->insert(['guild_id' => $guild->id, 'name' => $rankName, 'level' => (int) $request->validated('rank_level')]);
 
         GuildEvent::record($guild->id, 'rank_created', detail: $rankName);
 
-        return back()->with('status', "Rank {$rankName} criado.".self::CACHE_NOTICE);
+        return back()->with('status', "Rank {$rankName} created.".self::CACHE_NOTICE);
     }
 
     public function destroy(string $name, int $rank): RedirectResponse
@@ -65,7 +65,7 @@ class GuildRankController extends Controller
 
         $target = Guilds::ranks($guild->id)->firstWhere('id', $rank) ?? abort(404);
         if ($target->original) {
-            return back()->withErrors(['rank' => 'Os ranks originais da guilda não podem ser apagados.'], 'ranks');
+            return back()->withErrors(['rank' => 'The original guild ranks cannot be deleted.'], 'ranks');
         }
         if ($target->members > 0) {
             return back()->withErrors(['rank' => "Mova os membros do rank {$target->name} antes de apagá-lo."], 'ranks');

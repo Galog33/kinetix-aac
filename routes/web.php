@@ -95,6 +95,10 @@ Route::post('/login.php', [ClientLoginController::class, 'handle'])->middleware(
 Route::get('/news', [NewsController::class, 'index'])->name('news');
 Route::get('/news/{slug}', [NewsController::class, 'show'])->name('news.show');
 Route::get('/changelog', [ChangelogController::class, 'index'])->name('changelog');
+Route::get('/documentation/{page}.html', fn (string $page) => response()->file(
+    resource_path('documentation/kinetix/'.$page.'.html'),
+    ['Content-Type' => 'text/html; charset=UTF-8'],
+))->whereIn('page', ['index', 'features', 'rules', 'changelog'])->name('documentation.page');
 Route::get('/events', [EventController::class, 'index'])->name('events');
 Route::get('/characters', [CharacterLookupController::class, 'show'])->name('characters');
 Route::get('/serverinfo', [InfoPageController::class, 'serverInfo'])->name('serverinfo');
@@ -276,7 +280,7 @@ Route::middleware('auth')->group(function () {
 });
 
 // Páginas do menu ainda não implementadas: mostram "em breve" até virarem controllers reais.
-$implemented = ['/bans', '/polls', '/bazaar', '/bazaar/history', '/team', '/legal', '/support', '/killstats', '/deaths', '/guilds', '/guild-wars', '/news', '/changelog', '/events', '/highscores', '/characters', '/serverinfo', '/vip', '/guide', '/download', '/recover', '/register'];
+$implemented = ['/bans', '/polls', '/bazaar', '/bazaar/history', '/team', '/legal', '/support', '/killstats', '/deaths', '/guilds', '/guild-wars', '/news', '/changelog', '/events', '/highscores', '/characters', '/serverinfo', '/vip', '/guide', '/download', '/recover', '/register', '/documentation/index.html', '/documentation/features.html', '/documentation/rules.html', '/documentation/changelog.html'];
 foreach (config('ot.menu') as $items) {
     foreach ($items as $item) {
         if (in_array($item['href'], $implemented, true) || ($item['external'] ?? false) || ($item['auth'] ?? false)) {

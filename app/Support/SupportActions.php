@@ -34,14 +34,14 @@ class SupportActions
     public static function sendPasswordReset(Account $account, string $note, Account $staff): ?string
     {
         if (! $account->email) {
-            return 'A conta não tem e-mail cadastrado.';
+            return 'The account has no e-mail registered.';
         }
         $status = Password::sendResetLink(['email' => $account->email]);
         if ($status === Password::RESET_THROTTLED) {
-            return 'Um link de troca de senha acabou de ser enviado para esta conta. Espere um minuto para enviar outro.';
+            return 'A password exchange link has just been sent to this account. Wait a minute to send another.';
         }
         if ($status !== Password::RESET_LINK_SENT) {
-            return 'Não foi possível enviar o link de troca de senha.';
+            return 'Could not send password exchange link.';
         }
 
         DB::connection('canary')->table('account_sessions')->where('account_id', $account->id)->delete();
@@ -54,15 +54,15 @@ class SupportActions
     public static function disableTwoFactor(Account $account, string $note, Account $staff): ?string
     {
         if (! $method = TwoFactor::method($account->id)) {
-            return 'A verificação em duas etapas já está desligada nesta conta.';
+            return 'Two-step verification is already off in this account.';
         }
 
         TwoFactor::disable($account->id);
         self::audit('account.2fa_disable', $account, $note, ['method' => $method], $staff);
-        self::mail($account->email, 'Verificação em duas etapas desligada',
+        self::mail($account->email, 'Two-step verification off',
             "A pedido seu, a equipe desligou a verificação em duas etapas da conta {$account->name}.\n\n"
-            .'Ative de novo assim que puder, em Gerenciar Conta: '.route('account.manage')."\n\n"
-            .'Se você não pediu isso, troque a senha agora e fale com a equipe pelo site.');
+            .'Activate again as soon as you can, in Manage Account: '.route('account.manage')."\n\n"
+            .'If you didn\'t ask for this, change the password now and talk to the staff over the website.');
 
         return null;
     }
@@ -76,9 +76,9 @@ class SupportActions
 
         self::audit('account.email_change', $account, $note, ['from' => $old, 'to' => $email], $staff);
         $text = "A equipe trocou o e-mail da conta {$account->name} para {$email}.\n\n"
-            .'Se você não pediu isso, responda a equipe pelo site o quanto antes.';
-        self::mail($old, 'E-mail da conta alterado', $text);
-        self::mail($email, 'E-mail da conta alterado', $text);
+            .'If you didn\'t ask for this, answer the staff for the site as soon as possible.';
+        self::mail($old, 'Changed account email', $text);
+        self::mail($email, 'Changed account email', $text);
     }
 
     public static function cancelAccountDeletion(Account $account, string $note, Account $staff): bool
@@ -99,7 +99,7 @@ class SupportActions
             return $error;
         }
         if ($db->table('character_auctions')->where('player_id', $player->id)->whereIn('status', [1, 2])->exists()) {
-            return 'Este personagem está no Char Bazaar. Espere o leilão terminar para trocar o nome.';
+            return 'This character is in Char Bazaar. Wait until the auction is over to change the name.';
         }
         if ($error = CharacterCreator::nameErrorPt($name)) {
             return $error;
@@ -120,7 +120,7 @@ class SupportActions
         }
         $town = DB::connection('canary')->table('towns')->where('id', $townId)->first();
         if (! $town || ! $town->posx) {
-            return 'Cidade não encontrada.';
+            return 'City not found.';
         }
 
         DB::connection('canary')->table('players')->where('id', $player->id)

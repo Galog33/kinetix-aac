@@ -33,9 +33,9 @@ class CrashReportController extends Controller
 
     public function destroy(ClientCrashReport $report): RedirectResponse
     {
-        StaffAuditLog::record('crash.delete', ['type' => 'crash_report', 'id' => $report->id, 'label' => $report->exception ?? 'Relatório #'.$report->id]);
+        StaffAuditLog::record('crash.delete', ['type' => 'crash_report', 'id' => $report->id, 'label' => $report->exception ?? 'Report #'.$report->id]);
         $report->delete();
 
-        return redirect()->route('admin.crash-reports')->with('status', 'Relatório excluído.');
+        return redirect()->route('admin.crash-reports')->with('status', 'Report excluded.');
     }
 }

@@ -93,7 +93,7 @@ class StaffController extends Controller
     public function edit(Request $request, StaffMember $member): View|RedirectResponse
     {
         if ($member->account_id === $request->user()->id) {
-            return redirect()->route('admin.staff')->with('status', 'Você não pode mudar o seu próprio cargo. Peça a outro administrador.');
+            return redirect()->route('admin.staff')->with('status', 'You can\'t change your own position.');
         }
 
         return view('admin.staff.edit', [
@@ -121,7 +121,7 @@ class StaffController extends Controller
 
     public function update(SaveStaffMemberRequest $request, StaffMember $member): RedirectResponse
     {
-        abort_if($member->account_id === $request->user()->id, 403, 'Você não pode mudar o seu próprio cargo.');
+        abort_if($member->account_id === $request->user()->id, 403, 'You can\'t change your own position.');
 
         $before = ['role' => $member->role->value, 'worlds' => $member->worlds];
         $exceptions = $member->permissions ? $member->exceptions() : [];
@@ -154,12 +154,12 @@ class StaffController extends Controller
             StaffAuditLog::record('staff.permissions', $this->target($member->account_id, $name), $request->validated('reason'), ['from' => $before, 'to' => $after]);
         }
 
-        return redirect()->route('admin.staff.edit', $member)->with('status', "Permissões de {$name} salvas. Já estão valendo.");
+        return redirect()->route('admin.staff.edit', $member)->with('status', "{$name} permissions saved.");
     }
 
     public function destroy(Request $request, StaffMember $member): RedirectResponse
     {
-        abort_if($member->account_id === $request->user()->id, 403, 'Você não pode se retirar da equipe.');
+        abort_if($member->account_id === $request->user()->id, 403, 'You can\'t leave the staff.');
         $request->validate(['reason' => ['nullable', 'string', 'max:255']]);
 
         $name = Account::whereKey($member->account_id)->value('name') ?? "#{$member->account_id}";
@@ -167,7 +167,7 @@ class StaffController extends Controller
         StaffAuditLog::record('staff.revoke', $this->target($member->account_id, $name), $request->input('reason'),
             ['role' => $member->role->value, 'worlds' => $member->worlds]);
 
-        return redirect()->route('admin.staff')->with('status', "{$name} saiu da equipe.");
+        return redirect()->route('admin.staff')->with('status', "{$name} has left the staff.");
     }
 
     /** @return array<string, string> */

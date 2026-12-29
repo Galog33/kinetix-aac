@@ -17,22 +17,22 @@ use Illuminate\Validation\ValidationException;
  */
 class CoinLedger
 {
-    public const COIN_TYPES = [1 => 'Coins', 3 => 'Transferíveis', 2 => 'Tournament'];
+    public const COIN_TYPES = [1 => 'Coins', 3 => 'Transferable', 2 => 'Tournament'];
 
     /** Coluna de accounts => coin_type do extrato. */
     public const COLUMNS = ['coins_transferable' => 3, 'coins' => 1];
 
-    public const DIRECTIONS = ['in' => 'Entradas', 'out' => 'Saídas'];
+    public const DIRECTIONS = ['in' => 'Inputs', 'out' => 'Outputs'];
 
     /** Movimentação a partir deste valor aparece destacada no extrato (conferir se faz sentido). */
     public const LARGE = 5000;
 
     /** Origem da movimentação, descoberta pela descrição gravada por quem a fez. */
     public const SOURCES = [
-        'shop' => ['Loja do site', 'Loja do site%'],
+        'shop' => ['Website Store', 'Website store %'],
         'bazaar' => ['Char Bazaar', 'Character Auction%'],
-        'staff' => ['Equipe', 'Ajuste da equipe%'],
-        'poll' => ['Enquetes', 'Enquete:%'],
+        'staff' => ['Team', 'Staff adjustment %'],
+        'poll' => ['Polls', 'Poll:'],
     ];
 
     /**
@@ -92,13 +92,13 @@ class CoinLedger
             $balance = (int) $db->table('accounts')->where('id', $account->id)->lockForUpdate()->value($column);
             if ($balance + $amount < 0) {
                 throw ValidationException::withMessages([
-                    'amount' => 'A conta tem só '.number_format($balance, 0, ',', '.').' '.mb_strtolower(self::COIN_TYPES[$coinType]).'; não dá para tirar '.number_format(-$amount, 0, ',', '.').'.',
+                    'amount' => 'The account has only '.number_format($balance, 0, ',', '.').' '.mb_strtolower(self::COIN_TYPES[$coinType]).'♪ Can\'t get it out ♪ '.number_format(-$amount, 0, ',', '.').'.',
                 ]);
             }
             $db->table('accounts')->where('id', $account->id)->update([$column => $balance + $amount]);
             $db->table('coins_transactions')->insert([
                 'account_id' => $account->id, 'type' => $amount > 0 ? 1 : 2, 'coin_type' => $coinType,
-                'amount' => abs($amount), 'description' => 'Ajuste da equipe: '.$reason,
+                'amount' => abs($amount), 'description' => 'Staff adjustment: '.$reason,
             ]);
 
             return [$balance, $balance + $amount];
@@ -143,7 +143,7 @@ class CoinLedger
     {
         $rows = DB::connection('canary')->table('coins_transactions')->where('timestamp', '>=', $since)
             ->get(['type', 'amount', 'description']);
-        $labels = collect(self::SOURCES)->map(fn ($s) => $s[0])->put('other', 'Outros (jogo, servidor)');
+        $labels = collect(self::SOURCES)->map(fn ($s) => $s[0])->put('other', 'Others (game, server)');
 
         return $rows->groupBy(fn ($r) => self::sourceOf($r->description))
             ->map(fn ($group, $key) => [

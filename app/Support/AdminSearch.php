@@ -35,28 +35,28 @@ class AdminSearch
         $groups = [];
 
         if ($canSeePlayers) {
-            $groups[] = ['label' => 'Contas', 'items' => self::accounts($term)];
-            $groups[] = ['label' => 'Personagens', 'items' => self::characters($term)];
+            $groups[] = ['label' => 'Accounts', 'items' => self::accounts($term)];
+            $groups[] = ['label' => 'Characters', 'items' => self::characters($term)];
         }
         if (Gate::forUser($staff)->allows(StaffPermission::TicketsReply->value)) {
             $groups[] = ['label' => 'Tickets', 'items' => self::tickets($term)];
         }
         if (ctype_digit($term) && Gate::forUser($staff)->allows(StaffPermission::PaymentsView->value)) {
-            $groups[] = ['label' => 'Pagamentos', 'items' => self::orders((int) $term)];
+            $groups[] = ['label' => 'Payments', 'items' => self::orders((int) $term)];
         }
 
         $groups = array_values(array_filter($groups, fn (array $group) => $group['items'] !== []));
 
         $more = [];
         if ($canSeePlayers) {
-            $more[] = ['label' => "Todas as contas com \"{$term}\"", 'hint' => 'Busca completa em Contas', 'icon' => 'user-search', 'href' => route('admin.players', ['q' => $term])];
-            $more[] = ['label' => "Quem tem o item \"{$term}\"", 'hint' => 'Busca de itens', 'icon' => 'package-search', 'href' => route('admin.items', ['q' => $term])];
+            $more[] = ['label' => "All accounts with \"{$term}\"", 'hint' => 'Full account search', 'icon' => 'user-search', 'href' => route('admin.players', ['q' => $term])];
+            $more[] = ['label' => "Quem tem o item \"{$term}\"", 'hint' => 'Item Search', 'icon' => 'package-search', 'href' => route('admin.items', ['q' => $term])];
         }
         if (Gate::forUser($staff)->allows(StaffPermission::TicketsReply->value)) {
-            $more[] = ['label' => "Tickets com \"{$term}\"", 'hint' => 'Busca completa em Tickets', 'icon' => 'life-buoy', 'href' => route('admin.tickets', ['search' => $term])];
+            $more[] = ['label' => "Tickets com \"{$term}\"", 'hint' => 'Complete Search in Tickets', 'icon' => 'life-buoy', 'href' => route('admin.tickets', ['search' => $term])];
         }
         if ($more) {
-            $groups[] = ['label' => 'Buscar em', 'items' => $more];
+            $groups[] = ['label' => 'Search in', 'items' => $more];
         }
 
         return $groups;

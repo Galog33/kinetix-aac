@@ -1,23 +1,23 @@
 <?php
 
 return [
-    'title' => 'Contrato de Adesão Eletrônico',
-    'description' => 'Termos do contrato de adesão eletrônico',
+    'title' => 'Electronic Adherence Agreement',
+    'description' => 'Terms of the electronic membership contract',
     'icon' => 'pen-line',
     'sections' => [
-        ['title' => 'Introdução', 'clauses' => [
-            "Ao criar uma conta no {$server} ou confirmar uma compra na Loja, você adere aos documentos publicados em <a href=\"".route('legal').'" class="rt-link">Documentos Legais</a>.',
-            'Essa adesão é feita pela internet, marcando a caixa de aceite. Esse clique tem o mesmo valor de uma assinatura.',
-            'Se você não concorda com esses documentos, não crie a conta nem faça compras.',
-            'Os documentos podem ser atualizados. Vale sempre a versão publicada no site, e mudanças importantes são avisadas nas notícias.',
+        ['title' => 'Introduction', 'clauses' => [
+            "By creating an account on {$server} or confirming a purchase in the Store, you agree to the documents published under <a href=\"".route('legal').'" class="rt-link">Legal Documents</a>.',
+            'This membership is done via the internet, marking the acceptance box. This click has the same value as a subscription.',
+            'If you do not agree with these documents, do not create the account or shop.',
+            'Documents can be updated. Always worth the version published on the site, and important changes are warned in the news.',
         ]],
-        ['title' => 'Registro da Adesão', 'clauses' => [
-            'Guardamos a data e a hora da criação da conta e de cada compra, junto com o endereço IP de onde ela foi feita.',
+        ['title' => 'Registration of Accession', 'clauses' => [
+            'We save the date and time of creation of the account and each purchase, along with the IP address from where it was made.',
             'Esses registros servem de prova da adesão e são tratados conforme a <a href="'.route('legal.show', 'privacy').'" class="rt-link">Política de Privacidade</a>.',
         ]],
         ['title' => 'Responsabilidade', 'clauses' => [
             "O {$server} é oferecido no estado em que se encontra, sem garantia de funcionamento contínuo, como descrito no <a href=\"".route('legal.show', 'agreement').'" class="rt-link">Contrato de Serviço</a>.',
-            'Menores de 18 anos só podem aderir com a autorização dos pais ou responsáveis, principalmente para fazer compras.',
+            'Under 18 years of age can only join with parental or guardian permission, especially for shopping.',
         ]],
     ],
 ];

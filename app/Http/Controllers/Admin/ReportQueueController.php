@@ -39,7 +39,7 @@ class ReportQueueController extends Controller
         $name = trim((string) $request->query('name'));
         $case = $name !== '' ? ReportQueue::case($name) : null;
         if (! $case || $case['tickets']->isEmpty()) {
-            return redirect()->route('admin.reports')->with('status', 'Não há denúncias em aberto para este personagem.');
+            return redirect()->route('admin.reports')->with('status', 'There\'s no open complaint for this character.');
         }
 
         return view('admin.reports.show', $case + [
@@ -64,7 +64,7 @@ class ReportQueueController extends Controller
         $count = ReportQueue::resolve($data['name'], $data['outcome'], $data['message'] ?? null, $request->user());
 
         return redirect()->route('admin.reports')->with('status', $count
-            ? "Caso de {$data['name']} encerrado: {$count} denúncia(s) respondida(s) e fechada(s)."
-            : 'Não havia denúncias em aberto para este personagem.');
+            ? "Case of {$data['name']} closed: {$count} complaint(s) answered and closed."
+            : 'There were no open complaints for this character.');
     }
 }

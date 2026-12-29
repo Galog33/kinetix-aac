@@ -26,17 +26,17 @@ class TwitchController extends Controller
         abort_unless(config('ot.twitch.partner_enrollment_open'), 403);
         $connection = AccountConnection::where('account_id', $id)->where('provider', 'twitch')->first();
         if (! $connection) {
-            return back()->withErrors(['twitch' => 'Vincule sua conta da Twitch antes de se inscrever.']);
+            return back()->withErrors(['twitch' => 'Link your Twitch account before signing up.']);
         }
         $existing = TwitchPartnerApplication::where('account_id', $id)->first();
         if ($existing && $existing->status !== 'rejected') {
-            return back()->withErrors(['twitch' => 'Seu canal já está inscrito.']);
+            return back()->withErrors(['twitch' => 'Your channel is already registered.']);
         }
 
         TwitchPartnerApplication::updateOrCreate(['account_id' => $id], [
             'channel' => $connection->provider_name ?: $connection->provider_id, 'status' => 'pending', 'note' => null,
         ]);
 
-        return back()->with('status', 'Inscrição enviada! A equipe vai analisar seu canal.');
+        return back()->with('status', 'Enrollment sent! Staff will analyze your channel.');
     }
 }

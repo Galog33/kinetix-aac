@@ -20,7 +20,7 @@ class Highscores
 
     /** chave => [rótulo, coluna/expressão, título da coluna de valor] */
     public const CATEGORIES = [
-        'experience' => ['Experiência', 'players.experience', 'Experiência'],
+        'experience' => ['Experience', 'players.experience', 'Experience'],
         'magic' => ['Magic Level', 'players.maglevel', 'Magic Level'],
         'shielding' => ['Shielding', 'players.skill_shielding', 'Skill'],
         'distance' => ['Distance', 'players.skill_dist', 'Skill'],
@@ -29,14 +29,14 @@ class Highscores
         'club' => ['Club', 'players.skill_club', 'Skill'],
         'fist' => ['Fist', 'players.skill_fist', 'Skill'],
         'fishing' => ['Fishing', 'players.skill_fishing', 'Skill'],
-        'charmtotalpoints' => ['Total de Pontos de Charm', 'player_charms.max_charm_points', 'Pontos'],
-        'bosstotalpoints' => ['Total de Pontos de Boss', 'players.boss_points', 'Pontos'],
+        'charmtotalpoints' => ['Total Charm Points', 'player_charms.max_charm_points', 'Points'],
+        'bosstotalpoints' => ['Total Boss Points', 'players.boss_points', 'Points'],
     ];
 
     /** filtro => [rótulo, ids de vocação no Canary] (valores iguais aos do original) */
     public const VOCATIONS = [
-        0 => ['Todas Vocações', null],
-        1 => ['Nenhuma', [0]],
+        0 => ['All Vocations', null],
+        1 => ['None', [0]],
         2 => ['Sorcerers', [1, 5]],
         3 => ['Druids', [2, 6]],
         4 => ['Paladins', [3, 7]],
@@ -99,7 +99,7 @@ class Highscores
             ->limit(self::LIMIT)->get()
             ->map(fn ($r) => (object) [
                 'name' => $r->name,
-                'vocation' => config('ot.vocations')[$r->vocation] ?? 'Desconhecida',
+                'vocation' => config('ot.vocations')[$r->vocation] ?? 'Unknown',
                 'level' => (int) $r->level,
                 'value' => (int) $r->value,
             ]);

@@ -16,8 +16,8 @@
             <x-icon name="swords" class="w-4 h-4" />
             <a href="{{ route('guilds.show', $opponent) }}" class="font-bold rt-link">{{ $opponent }}</a>
         </p>
-        <p>{{ $war->frags_limit }} kills para vencer · {{ $war->duration_days }} dias</p>
-        <p>Enviado <x-date :value="$war->start" format="relative" /> · expira <x-date :value="$war->expires" format="relative" /></p>
+        <p>{{ $war->frags_limit }} kills para vencer · {{ $war->duration_days }} days</p>
+        <p>Sent <x-date :value="$war->start" format="relative" /> · expires <x-date :value="$war->expires" format="relative" /></p>
     </div>
     @if ($slot->isNotEmpty())<div class="flex flex-wrap gap-1.5">{{ $slot }}</div>@endif
 </div>

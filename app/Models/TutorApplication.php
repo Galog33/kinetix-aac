@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** Candidatura ao cargo de tutor (ajudante dos novatos no jogo). Uma por conta; recusada, pode ser enviada de novo. */
 class TutorApplication extends Model
 {
-    public const STATUSES = ['pending' => 'Em análise', 'approved' => 'Aprovado', 'rejected' => 'Recusado'];
+    public const STATUSES = ['pending' => 'In analysis', 'approved' => 'Approved', 'rejected' => 'Denied'];
 
     /** Requisitos mostrados na tela e conferidos no envio. */
     public const MIN_LEVEL = 50;

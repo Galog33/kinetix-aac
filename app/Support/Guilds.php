@@ -63,7 +63,7 @@ class Guilds
             $m->rank_id = (int) $m->rank_id;
             $m->rank_level = (int) $m->rank_level;
             $m->online = in_array($m->id, $online, true);
-            $m->vocation_name = config('ot.vocations')[$m->vocation] ?? 'Desconhecida';
+            $m->vocation_name = config('ot.vocations')[$m->vocation] ?? 'Unknown';
         });
     }
 
@@ -203,16 +203,16 @@ class Guilds
     {
         $len = mb_strlen($name);
         if ($len < self::NAME_MIN || $len > self::NAME_MAX) {
-            return 'O nome deve ter de '.self::NAME_MIN.' a '.self::NAME_MAX.' caracteres.';
+            return 'The name must have to '.self::NAME_MIN.' a '.self::NAME_MAX.' caracteres.';
         }
         if (! preg_match('/^[A-Za-z][A-Za-z0-9 ]*$/', $name) || str_contains($name, '  ') || str_ends_with($name, ' ')) {
-            return 'O nome deve começar com uma letra e ter só letras, números e espaços simples.';
+            return 'The name should start with a letter and have only letters, numbers and simple spaces.';
         }
         if (ForbiddenName::firstMatch($name) !== null) {
-            return 'Este nome não é permitido. Escolha outro.';
+            return 'This name is not allowed. Pick another one.';
         }
         if (in_array(strtolower($name), ['create'], true) || static::findByName($name)) {
-            return 'Já existe uma guilda com este nome.';
+            return 'There\'s already a guild with that name.';
         }
 
         return null;

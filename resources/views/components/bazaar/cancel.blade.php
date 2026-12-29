@@ -5,7 +5,7 @@
 
     <x-bazaar.cancel :auction="$a" />
 --}}
-<form method="POST" action="{{ route('bazaar.cancel', $auction->id) }}" data-confirm="{{ \App\Support\BazaarCancellation::refundsFee($auction) ? 'Cancelar este leilão? A taxa será devolvida.' : 'Cancelar este leilão? A taxa não será devolvida.' }}" {{ $attributes }}>
+<form method="POST" action="{{ route('bazaar.cancel', $auction->id) }}" data-confirm="{{ \App\Support\BazaarCancellation::refundsFee($auction) ? 'Cancel this auction? The fee will be returned.' : 'Cancel this auction? The fee will not be returned.' }}" {{ $attributes }}>
     @csrf
-    <x-button variant="danger" size="sm" icon="circle-x">Cancelar Leilão</x-button>
+    <x-button variant="danger" size="sm" icon="circle-x">Cancel Auction</x-button>
 </form>

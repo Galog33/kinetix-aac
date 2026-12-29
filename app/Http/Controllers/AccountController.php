@@ -64,7 +64,7 @@ class AccountController extends Controller
             'profile' => $profile,
             'lastWebLogin' => DB::table('account_web_logins')->where('account_id', $account->id)->value('last_login_at'),
             'cosmeticTokens' => $this->cosmeticTokens($account),
-            'birthDate' => $profile?->birth_date ? Carbon::parse($profile->birth_date)->locale('pt_BR')->translatedFormat('j \d\e F \d\e Y') : null,
+            'birthDate' => $profile?->birth_date ? Carbon::parse($profile->birth_date)->locale('en')->translatedFormat('F j, Y') : null,
         ]);
     }
 
@@ -95,7 +95,7 @@ class AccountController extends Controller
         $option->hidden = ! $option->hidden;
         $option->save();
 
-        return back()->with('status', $option->hidden ? 'Personagem oculto na lista do client.' : 'Personagem visível na lista do client.');
+        return back()->with('status', $option->hidden ? 'Hidden character in the client list.' : 'Character visible in the client list.');
     }
 
     /** Marca o personagem principal (só um por conta) ou desmarca. */
@@ -108,7 +108,7 @@ class AccountController extends Controller
         }
         CharacterOption::makeMain($option->account_id, $player);
 
-        return back()->with('status', 'Personagem principal definido.');
+        return back()->with('status', 'Main character defined.');
     }
 
     private function option(Request $request, int $player): CharacterOption

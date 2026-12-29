@@ -1,26 +1,26 @@
 @extends('layouts.admin')
 
-@section('title', 'Mensagens prontas')
+@section('title', 'Can not open message')
 
 @section('header')
-    <x-admin.page-header title="Mensagens prontas" :crumbs="['Suporte' => null]"
-        description="Respostas salvas para usar nos tickets. No ticket, um clique põe o texto na caixa de resposta, e dá para editar antes de enviar." />
+    <x-admin.page-header title="Can not open message" :crumbs="['Suporte' => null]"
+        description="Answers saved to use in tickets. In the ticket, one click puts the text in the answer box, and you can edit before sending." />
 @endsection
 
 @section('content')
-    <x-admin.card :title="$editing ? 'Editar mensagem' : 'Nova mensagem'" :icon="$editing ? 'pencil' : 'plus'">
+    <x-admin.card :title="$editing ? 'Can not open message' : 'Can not open message'" :icon="$editing ? 'pencil' : 'plus'">
         <form method="POST" action="{{ $editing ? route('admin.ticket-replies.update', $editing) : route('admin.ticket-replies.store') }}" class="space-y-3">
             @csrf
             @if ($editing) @method('PUT') @endif
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-[2fr_1fr]">
-                <x-field name="title" label="Nome do botão" mark="required" minlength="2" maxlength="60" required :value="$editing?->title"
-                    placeholder="Ex.: Lag: pedir tracert" hint="Só a equipe vê." />
-                <x-form-select name="category" label="Categoria" :options="$categories" placeholder="Todas" :selected="$editing?->category"
-                    hint="Nos tickets dessa categoria, a mensagem aparece primeiro." />
+                <x-field name="title" label="Button name" mark="required" minlength="2" maxlength="60" required :value="$editing?->title"
+                    placeholder="Ex.: Lag: pedir tracert" hint="Only the staff sees it." />
+                <x-form-select name="category" label="Category" :options="$categories" placeholder="All" :selected="$editing?->category"
+                    hint="In the tickets of this category, the message appears first." />
             </div>
-            <x-textarea name="body" id="reply-text" label="Texto" mark="required" rows="8" minlength="5" maxlength="4000" required :value="$editing?->body">
+            <x-textarea name="body" id="reply-text" label="Text" mark="required" rows="8" minlength="5" maxlength="4000" required :value="$editing?->body">
                 <x-slot:hint>
-                    Marcadores trocados pelos dados do ticket:
+                    Bookmarks exchanged for ticket data:
                     @foreach ($placeholders as $placeholder => $meaning)
                         <code>{{ $placeholder }}</code> ({{ $meaning }}){{ $loop->last ? '.' : ',' }}
                     @endforeach
@@ -28,19 +28,19 @@
             </x-textarea>
             <div class="flex justify-end gap-2">
                 @if ($editing)
-                    <x-button variant="secondary" size="sm" :href="route('admin.ticket-replies')">Cancelar</x-button>
+                    <x-button variant="secondary" size="sm" :href="route('admin.ticket-replies')">Cancel</x-button>
                 @endif
-                <x-button size="sm" icon="save">{{ $editing ? 'Salvar' : 'Criar mensagem' }}</x-button>
+                <x-button size="sm" icon="save">{{ $editing ? 'Save' : 'Can not open message' }}</x-button>
             </div>
         </form>
     </x-admin.card>
 
-    <x-admin.card title="Mensagens" icon="message-square-text" flush>
+    <x-admin.card title="Messages" icon="message-square-text" flush>
         @if ($replies->isEmpty())
-            <x-admin.empty icon="message-square-text">Nenhuma mensagem pronta.</x-admin.empty>
+            <x-admin.empty icon="message-square-text">No message ready.</x-admin.empty>
         @else
             <x-table scroll>
-                <thead><tr><th>Mensagem</th><th>Categoria</th><th>Usos</th><th>Último uso</th><th>Ações</th></tr></thead>
+                <thead><tr><th>Message</th><th>Category</th><th>Usos</th><th>Last Use</th><th>Actions</th></tr></thead>
                 <tbody>
                     @foreach ($replies as $reply)
                         <tr>
@@ -53,10 +53,10 @@
                             <td class="align-top whitespace-nowrap"><x-date :value="$reply->last_used_at" empty="Nunca" /></td>
                             <td class="align-top">
                                 <div class="flex gap-1.5">
-                                    <x-button variant="secondary" size="sm" icon="pencil" :href="route('admin.ticket-replies', ['edit' => $reply->id])">Editar</x-button>
+                                    <x-button variant="secondary" size="sm" icon="pencil" :href="route('admin.ticket-replies', ['edit' => $reply->id])">Edit</x-button>
                                     <form method="POST" action="{{ route('admin.ticket-replies.destroy', $reply) }}" data-confirm="Excluir a mensagem &quot;{{ $reply->title }}&quot;? As respostas já enviadas não mudam.">
                                         @csrf @method('DELETE')
-                                        <x-button variant="danger" size="sm" icon="trash-2">Excluir</x-button>
+                                        <x-button variant="danger" size="sm" icon="trash-2">Delete</x-button>
                                     </form>
                                 </div>
                             </td>

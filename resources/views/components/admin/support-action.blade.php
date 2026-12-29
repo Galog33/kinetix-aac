@@ -25,7 +25,7 @@
     </div>
     {{ $slot }}
     <div class="mt-auto flex flex-wrap items-center gap-1.5">
-        <x-input name="support_reason" maxlength="255" required placeholder="Motivo (vai para o log)" aria-label="Motivo de {{ $title }}" class="min-w-0 flex-1" />
+        <x-input name="support_reason" maxlength="255" required placeholder="Reason (goes to log)" aria-label="Motivo de {{ $title }}" class="min-w-0 flex-1" />
         <x-button :variant="$variant" size="sm" :icon="$icon">{{ $button }}</x-button>
     </div>
 </form>

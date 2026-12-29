@@ -53,7 +53,7 @@ class AuditLogController extends Controller
         return response()->streamDownload(function () use ($query, $tz) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['Data', 'Quem', 'Ação', 'Mundo', 'Alvo', 'Motivo', 'Detalhes', 'IP'], ';');
+            fputcsv($out, ['Date', 'Quem', 'Action', 'World', 'Alvo', 'Reason', 'Details', 'IP'], ';');
             $query->chunk(500, function ($logs) use ($out, $tz) {
                 foreach ($logs as $log) {
                     fputcsv($out, [

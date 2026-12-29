@@ -16,18 +16,18 @@ class BazaarCharacterDetails
     /** Abas da página: chave => [rótulo, ícone Lucide]. */
     public const TABS = [
         'general' => ['Geral', 'layout-dashboard'],
-        'items' => ['Itens', 'backpack'],
-        'cosmetics' => ['Cosméticos', 'sparkles'],
-        'blessings' => ['Bênçãos', 'shield-check'],
+        'items' => ['Items', 'backpack'],
+        'cosmetics' => ['Cosmetics', 'sparkles'],
+        'blessings' => ['Blessings', 'shield-check'],
         'charms' => ['Charms', 'zap'],
-        'titles' => ['Títulos', 'crown'],
-        'bestiary' => ['Bestiário', 'book-open'],
+        'titles' => ['Securities', 'crown'],
+        'bestiary' => ['Bestiary', 'book-open'],
         'mastery' => ['Mastery', 'crown'],
         'bosstiary' => ['Bosstiary', 'skull'],
         'gems' => ['Gems', 'gem'],
-        'proficiency' => ['Proficiência', 'sword'],
+        'proficiency' => ['Proficiency', 'sword'],
         'quests' => ['Quests', 'scroll-text'],
-        'achievements' => ['Conquistas', 'trophy'],
+        'achievements' => ['Achievements', 'trophy'],
         'bounty' => ['Bounty', 'target'],
         'hirelings' => ['Hirelings', 'bot'],
     ];
@@ -65,7 +65,7 @@ class BazaarCharacterDetails
         }
         usort($titles, fn ($a, $b) => [$b['unlocked_at'], $a['name']] <=> [$a['unlocked_at'], $b['name']]);
         $hirelings = DB::connection('canary')->table('player_hirelings')->where('player_id', $id)->orderBy('id')->get(['name', 'sex', 'active'])
-            ->map(fn ($h) => ['name' => (string) $h->name, 'sex' => (int) $h->sex === 2 ? 'Feminino' : 'Masculino', 'active' => (bool) $h->active])->all();
+            ->map(fn ($h) => ['name' => (string) $h->name, 'sex' => (int) $h->sex === 2 ? 'Female' : 'Male', 'active' => (bool) $h->active])->all();
         // Trabalhos e outfits de hireling: kv "hireling-skills.<chave>" e "hireling-outfits.<chave>" = true (data/libs/systems/hireling.lua).
         $hirelingJobs = array_values(array_map(fn ($key) => self::HIRELING_JOBS[$key] ?? ucfirst($key), array_keys(array_filter(CanaryKv::scope("player.{$id}.hireling-skills")))));
         $hirelingOutfits = array_values(array_map(fn ($key) => self::HIRELING_OUTFITS[$key] ?? ucfirst($key).' Dress', array_keys(array_filter(CanaryKv::scope("player.{$id}.hireling-outfits")))));
@@ -99,7 +99,7 @@ class BazaarCharacterDetails
                 'Pontos de Conquista' => (int) (CanaryKv::get("player.{$id}.achievements.points") ?? 0),
             ],
             'charm_points' => [
-                'Expansão de Charm' => $charms['expansion'] ? 'sim' : 'não',
+                'Expansão de Charm' => $charms['expansion'] ? 'sim' : 'no',
                 'Charm Points Disponíveis' => $charms['points'],
                 'Charm Points Gastos' => max(0, $charms['max_points'] - $charms['points']),
                 'Minor Charm Echoes Disponíveis' => $charms['echoes'],
@@ -109,7 +109,7 @@ class BazaarCharacterDetails
                 'Sequência de Recompensa Diária' => max(0, (int) DB::connection('canary')->table('player_storage')
                     ->where('player_id', $id)->where('key', self::DAILY_STREAK_KEY)->value('value')),
                 'Pontos de Hunting Task' => (int) $player->task_points,
-                'Expansão Permanente de Task Semanal' => CanaryKv::get("player.{$id}.task-board.general.weekly-expansion-unlocked") ? 'sim' : 'não',
+                'Expansão Permanente de Task Semanal' => CanaryKv::get("player.{$id}.task-board.general.weekly-expansion-unlocked") ? 'sim' : 'no',
                 // Terceiro slot de prey (PreySlot_Three) liberado na store: estado diferente de bloqueado.
                 'Slots de Prey Permanentes' => DB::connection('canary')->table('player_prey')
                     ->where('player_id', $id)->where('slot', 2)->where('state', '>', 0)->exists() ? 1 : 0,
@@ -302,7 +302,7 @@ class BazaarCharacterDetails
     }
 
     /** Graus das conquistas (campo grade do register_achievements.lua) => [rótulo, variante do x-badge]. */
-    public const ACHIEVEMENT_GRADES = [1 => ['Normal', 'neutral'], 2 => ['Raro', 'info'], 3 => ['Elite', 'purple'], 4 => ['Lendário', 'gold']];
+    public const ACHIEVEMENT_GRADES = [1 => ['Normal', 'neutral'], 2 => ['Raro', 'info'], 3 => ['Elite', 'purple'], 4 => ['Legendary', 'gold']];
 
     /**
      * Conquistas desbloqueadas, da mais rara para a mais comum e depois por nome.
@@ -338,10 +338,10 @@ class BazaarCharacterDetails
 
         $effects = [];
         foreach ([
-            'damage' => 'Dano Bônus Contra Criaturas de Tarefa',
+            'damage' => 'Bonus Damage Against Task Creatures',
             'life-leech' => 'Roubo de Vida de Criaturas de Tarefa',
-            'more-loot' => 'Loot Bônus de Criaturas de Tarefa',
-            'double-bestiary' => 'Chance de Progresso Duplo no Bestiário',
+            'more-loot' => 'Loot Task Creature Bonus',
+            'double-bestiary' => 'Chance of Double Progress in Bestiary',
         ] as $key => $name) {
             $l = $level($key);
             $effects[] = ['name' => $name, 'level' => $l, 'value' => round($key === 'double-bestiary' ? $bestiary($l) : $talisman($l), 2)];
@@ -442,15 +442,15 @@ class BazaarCharacterDetails
     private const GEM_QUALITY = [0 => 'Lesser', 1 => 'Regular', 2 => 'Greater'];
 
     private const GEM_ELEMENTS = [
-        'physical' => 'Resistência Física', 'holy' => 'Resistência Sagrada', 'death' => 'Resistência à Morte', 'fire' => 'Resistência a Fogo',
-        'earth' => 'Resistência a Terra', 'ice' => 'Resistência a Gelo', 'energy' => 'Resistência a Energia',
-        'manadrain' => 'Resistência a Mana Drain', 'lifedrain' => 'Resistência a Life Drain',
+        'physical' => 'Physical Resistance', 'holy' => 'Sacred Resistance', 'death' => 'Resistance to Death', 'fire' => 'Fire Resistance',
+        'earth' => 'Earth Resistance', 'ice' => 'Ice Resistance', 'energy' => 'Energy Resistance',
+        'manadrain' => 'Resistance to Mana Drain', 'lifedrain' => 'Life Drain Resistance',
     ];
 
     private const GEM_STATS = [
-        'health' => ['Pontos de Vida', false], 'mana' => ['Mana', false], 'capacity' => ['Capacidade', false],
+        'health' => ['Life Points', false], 'mana' => ['Mana', false], 'capacity' => ['Capacidade', false],
         'dodge' => ['Esquiva', true], 'life_leech' => ['Roubo de Vida', true], 'mana_leech' => ['Roubo de Mana', true],
-        'critical_damage' => ['Dano Crítico Extra', true], 'mitigation' => ['Multiplicador de Mitigação', true],
+        'critical_damage' => ['Extra Critical Damage', true], 'mitigation' => ['Mitigation Multiplier', true],
     ];
 
     /**
@@ -522,8 +522,8 @@ class BazaarCharacterDetails
                     : $signed($value, ' ').(self::GEM_STATS[$target][0] ?? $target),
                 'revelation' => "+{$value} {$target}",
                 'damage' => $signed($value, '% Dano Base'),
-                'critical' => $signed($value, '% Dano Crítico Extra'),
-                'heal' => $signed($value, '% Cura Base'),
+                'critical' => $signed($value, '% Extra Critical Damage'),
+                'heal' => $signed($value, '%Heal Base'),
                 'cooldown' => "-{$value}s de Recarga",
                 'chain' => '+'.[0, 1, 2, 2][min($grade, 3)].' de alcance, +'.[1, 1, 1, 2][min($grade, 3)].' alvo',
                 default => '',
@@ -533,7 +533,7 @@ class BazaarCharacterDetails
             }
         }
 
-        return ['text' => $parts === [] ? 'Mod desconhecido' : implode(' ', $parts), 'spell' => $spell];
+        return ['text' => $parts === [] ? 'Unknown Mod' : implode(' ', $parts), 'spell' => $spell];
     }
 
     /** Mortes necessárias para cada etapa do Bosstiary, por raridade (IOBosstiary::levelInfos). */

@@ -1,9 +1,9 @@
 <footer class="bg-gradient-to-b from-secondary to-secondary-dark border-t border-[var(--box-header-border)] mt-4">
     <div class="max-w-[1280px] mx-auto px-3 py-5">
         <button type="button" data-footer-toggle aria-expanded="false" aria-controls="footer-sitemap" class="sm:hidden flex w-full items-center justify-between text-white/90 text-[11px] font-semibold uppercase tracking-wide py-1">
-            Mapa do site <x-icon name="chevron-down" class="w-3.5 h-3.5" />
+            Site map <x-icon name="chevron-down" class="w-3.5 h-3.5" />
         </button>
-        <nav id="footer-sitemap" aria-label="Mapa do site" class="hidden sm:grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-x-4 gap-y-5 mt-3 sm:mt-0">
+        <nav id="footer-sitemap" aria-label="Site map" class="hidden sm:grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-x-4 gap-y-5 mt-3 sm:mt-0">
             @foreach (config('ot.menu') as $section => $items)
                 <div>
                     <div class="text-white/90 text-[11px] font-semibold uppercase tracking-wide mb-2">{{ $section }}</div>
@@ -18,7 +18,7 @@
         </nav>
         <div class="mt-5 pt-3 border-t border-white/10 flex items-center justify-between text-white/70 text-xs">
             <span class="flex items-center gap-3">{{ config('ot.name') }} {{ date('Y') }} ©
-                <button type="button" data-cookie-prefs class="text-white/60 hover:text-white underline-offset-2 hover:underline">Preferências de cookies</button>
+                <button type="button" data-cookie-prefs class="text-white/60 hover:text-white underline-offset-2 hover:underline">Cookie Preferences</button>
             </span>
             <span class="inline-flex items-center gap-1.5">
                 <x-online-dot online pulse />

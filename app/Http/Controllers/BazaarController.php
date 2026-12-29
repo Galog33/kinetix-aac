@@ -20,7 +20,7 @@ class BazaarController extends Controller
         $f = Bazaar::filters($request);
         $page = Bazaar::filter(Bazaar::query()->where('character_auctions.status', 1)->where('character_auctions.end_at', '>', time()), $f)->paginate(25)->withQueryString();
 
-        return $this->render('current', 'Leilões Atuais', 'Navegue pelos personagens à venda no Char Bazaar. Você pode dar lances em qualquer personagem se estiver logado.', $page, $f, $request);
+        return $this->render('current', 'Current Auctions', 'Browse the characters for sale in Char Bazaar. You can bid on any character if logged in.', $page, $f, $request);
     }
 
     public function history(Request $request)
@@ -35,7 +35,7 @@ class BazaarController extends Controller
                 ->when($ended, fn ($q) => $q->orWhere(fn ($q) => $q->where('character_auctions.status', 1)->where('character_auctions.end_at', '<=', time()))))
             ->where('character_auctions.end_at', '>=', time() - 30 * 86400), $f)->paginate(25)->withQueryString();
 
-        return $this->render('history', 'Histórico de Leilões', 'Abaixo você encontra todos os personagens leiloados nos últimos 30 dias.', $page, $f, $request);
+        return $this->render('history', 'Auction History', 'Below you find all the characters auctioned in the last 30 days.', $page, $f, $request);
     }
 
     public function mine(Request $request)
@@ -45,7 +45,7 @@ class BazaarController extends Controller
         $page = Bazaar::filter(Bazaar::query()->where('character_auctions.seller_account_id', $request->user()->id)
             ->where('character_auctions.end_at', '>=', time() - 30 * 86400), $f)->paginate(25)->withQueryString();
 
-        return $this->render('mine', 'Meus Leilões', 'Aqui você pode acompanhar seus leilões de personagens que:', $page, $f, $request);
+        return $this->render('mine', 'My Auctions', 'Here you can follow your character auctions that:', $page, $f, $request);
     }
 
     public function bids(Request $request)
@@ -57,7 +57,7 @@ class BazaarController extends Controller
             ->selectSub(fn ($q) => $q->from('character_auction_bids')->whereColumn('auction_id', 'character_auctions.id')->where('account_id', $account)->selectRaw('max(bid_limit)'), 'my_limit');
         $page = Bazaar::filter($q, $f)->paginate(25)->withQueryString();
 
-        return $this->render('bids', 'Meus Lances', 'Veja todos os leilões em que você deu lances.', $page, $f, $request);
+        return $this->render('bids', 'My Bids', 'Look at all the auctions you bid on.', $page, $f, $request);
     }
 
     public function watched(Request $request)
@@ -69,7 +69,7 @@ class BazaarController extends Controller
             ->when($f['status'] && $f['status'] !== 'active', fn ($q) => $q->whereIn('character_auctions.status', Bazaar::WATCHED_FILTERS[$f['status']][1]));
         $page = Bazaar::filter($q, $f)->paginate(25)->withQueryString();
 
-        return $this->render('watched', 'Leilões Observados', 'Leilões que você está observando. Clique na estrela para remover um leilão da sua lista.', $page, $f, $request);
+        return $this->render('watched', 'Watched Auctions', 'Auctions you are watching. Click on the star to remove an auction from your list.', $page, $f, $request);
     }
 
     /** Detalhes do leilão: resumo no topo e os dados do personagem em abas. */
@@ -155,10 +155,10 @@ class BazaarController extends Controller
 
         // Lance que não pode ser feito volta para a página do leilão com o aviso.
         $error = match (true) {
-            $isOwner => 'Você não pode dar lances no seu próprio leilão.',
-            ! $open => 'Este leilão não está recebendo lances.',
-            $amount < $minimum => 'Seu lance foi muito baixo. O mínimo é '.number_format($minimum, 0, ',', '.').' coins.',
-            $reserve > $balance => 'Coins transferíveis insuficientes para dar este lance.',
+            $isOwner => 'You can\'t bid on your own auction.',
+            ! $open => 'This auction isn\'t getting bids.',
+            $amount < $minimum => 'Your thing was too low. '.number_format($minimum, 0, ',', '.').' coins.',
+            $reserve > $balance => 'That\'s enough transferable coins to bid on.',
             default => null,
         };
         if ($error) {
@@ -183,8 +183,8 @@ class BazaarController extends Controller
         $price = number_format($result['current_bid'], 0, ',', '.');
 
         return redirect()->route('bazaar.bids')->with('status', $result['leading']
-            ? "Lance registrado! Você está vencendo o leilão de {$result['name']}. Lance atual: {$price} coins."
-            : "Lance registrado, mas outro jogador tem um limite maior no leilão de {$result['name']}. Lance atual: {$price} coins.");
+            ? "Registered Bid! You are winning the auction of {$result['name']} . Current Bid: {$price} coins."
+            : "Registered Bid, but another player has a higher limit on the {$result['name']} auction. Current Bid: {$price} coins.");
     }
 
     /** Cancela um leilão da própria conta (antes de começar, ou em andamento sem lances). */
@@ -196,9 +196,9 @@ class BazaarController extends Controller
             return redirect()->route('bazaar.show', $auction)->withErrors($e->errors());
         }
 
-        return redirect()->route('bazaar.mine')->with('status', "Leilão de {$result['name']} cancelado. ".($result['refunded'] > 0
-            ? "A taxa de {$result['refunded']} coins foi devolvida."
-            : 'A taxa não é devolvida depois que o leilão começa.'));
+        return redirect()->route('bazaar.mine')->with('status', "{$result['name']} auction cancelled. ".($result['refunded'] > 0
+            ? "The rate of {$result['refunded']} coins has been returned."
+            : 'The fee is not returned after the auction begins.'));
     }
 
     public function toggleWatch(Request $request, int $auction)
@@ -208,7 +208,7 @@ class BazaarController extends Controller
         $watch = BazaarWatch::where('account_id', $account)->where('auction_id', $auction)->first();
         $watch ? $watch->delete() : BazaarWatch::create(['account_id' => $account, 'auction_id' => $auction]);
 
-        return back()->with('status', $watch ? 'Leilão removido dos favoritos.' : 'Leilão adicionado aos favoritos.');
+        return back()->with('status', $watch ? 'Auction removed from favorites.' : 'Auction added to favorites.');
     }
 
     private function render(string $tab, string $title, string $intro, $page, array $f, Request $request)

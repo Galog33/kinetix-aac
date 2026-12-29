@@ -97,7 +97,7 @@ class ClientLoginController extends Controller
 
         if (! $account || ! $valid) {
             if ($account) {
-                AccountEvent::record($account->id, 'login_failed', 'Senha errada no client do jogo.');
+                AccountEvent::record($account->id, 'login_failed', 'Wrong password in the game client.');
             }
 
             return $this->error(3, 'Account email or password is not correct.');
@@ -117,13 +117,13 @@ class ClientLoginController extends Controller
 
         // Conta congelada para análise (só depois da senha e da 2FA, para não contar a estranhos que a conta existe).
         if (AccountFreeze::activeFor($account->id)?->blocksGame()) {
-            return $this->error(3, 'Sua conta está em análise pela equipe e não pode entrar no jogo agora. Veja os detalhes em '.route('account').'.');
+            return $this->error(3, 'Your account is in review by the staff and cannot enter the game now. See details in '.route('account').'.');
         }
 
         // IP banido pela equipe: o Canary também recusa na entrada do jogo, aqui o jogador já vê o motivo.
         $ip = (string) $request->ip();
         if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) && ($ipBan = Punishments::activeIpBan(AccountLookup::ipValue($ip)))) {
-            return $this->error(3, 'Seu IP está banido: '.($ipBan->reason ?: 'sem motivo informado').'.');
+            return $this->error(3, 'Your IP address is banned: '.($ipBan->reason ?: 'no reason to be informed').'.');
         }
 
         AccountEvent::record($account->id, 'game_login', $this->clientInfo($request));
@@ -213,7 +213,7 @@ class ClientLoginController extends Controller
                 return $this->emailCodeError($account, 'Two-factor token required for authentication. A code was sent to your email.');
             }
             if (! TwoFactor::checkEmailCode($account, 'login', $code)) {
-                AccountEvent::record($account->id, 'code_failed', 'No client do jogo.');
+                AccountEvent::record($account->id, 'code_failed', 'In the game client.');
 
                 return $this->emailCodeError($account, 'Two-factor token is not correct.');
             }
@@ -227,7 +227,7 @@ class ClientLoginController extends Controller
                 return $this->error(6, 'Two-factor token required for authentication.');
             }
             if (! TwoFactor::check($account, $token)) {
-                AccountEvent::record($account->id, 'code_failed', 'No client do jogo.');
+                AccountEvent::record($account->id, 'code_failed', 'In the game client.');
 
                 return $this->error(6, 'Two-factor token is not correct.');
             }
@@ -248,7 +248,7 @@ class ClientLoginController extends Controller
                 return $this->deviceError($account, 'A device verification code was sent to your email.');
             }
             if (! TwoFactor::checkEmailCode($account, 'device', $code)) {
-                AccountEvent::record($account->id, 'code_failed', 'Código de aparelho novo no client do jogo.');
+                AccountEvent::record($account->id, 'code_failed', 'New device code in the game client.');
 
                 return $this->deviceError($account, 'The device verification code is not correct.');
             }
@@ -278,7 +278,7 @@ class ClientLoginController extends Controller
             if ($wrong === null) {
                 return null;
             }
-            AccountEvent::record($account->id, 'code_failed', 'Confirmação de login no client do jogo.');
+            AccountEvent::record($account->id, 'code_failed', 'Sign-in confirmation in the game client.');
             $message = $wrong;
         }
 

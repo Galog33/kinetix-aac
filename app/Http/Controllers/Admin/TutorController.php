@@ -36,7 +36,7 @@ class TutorController extends Controller
         $data = $request->validate([
             'decision' => ['required', Rule::in(['approved', 'rejected'])],
             'note' => ['nullable', 'required_if:decision,rejected', 'string', 'max:255'],
-        ], ['note.required_if' => 'Escreva o motivo da recusa: o jogador vê essa mensagem.'], ['note' => 'mensagem']);
+        ], ['note.required_if' => 'Write the reason for the refusal: the player sees this message.'], ['note' => 'mensagem']);
 
         $application->update(['status' => $data['decision'], 'note' => $data['note'] ?? null, 'decided_by' => $request->user()->id, 'decided_at' => now()]);
         StaffAuditLog::record($data['decision'] === 'approved' ? 'tutor.approve' : 'tutor.reject',

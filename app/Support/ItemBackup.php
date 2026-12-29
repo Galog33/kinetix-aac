@@ -202,7 +202,7 @@ class ItemBackup
             }
         }
         foreach (self::db()->table('market_offers')->whereIn('player_id', [$player->id, ...$others->keys()])->where('sale', 1)->whereIn('itemtype', $ids)->distinct()->pluck('itemtype') as $id) {
-            $found[(int) $id][] = 'à venda no market';
+            $found[(int) $id][] = 'for sale at market';
         }
 
         return array_map(fn (array $places) => array_values(array_unique($places)), $found);
@@ -214,10 +214,10 @@ class ItemBackup
     public static function blocked(object $player): ?string
     {
         return match (true) {
-            (int) $player->deletion !== 0 => 'O personagem foi excluído.',
-            PlayerOnline::where('player_id', $player->id)->exists() => 'O personagem está no jogo. Ele precisa sair antes.',
-            AccountEvent::where('account_id', $player->account_id)->where('type', 'game_login')->where('created_at', '>=', now()->subMinutes(self::LOGIN_MARGIN_MINUTES))->exists() => 'A conta entrou pelo client há menos de '.self::LOGIN_MARGIN_MINUTES.' minutos e pode estar no jogo. Peça para o jogador sair e espere um pouco.',
-            self::db()->table('character_auctions')->where('player_id', $player->id)->whereIn('status', [0, 1, 2])->exists() => 'O personagem está em leilão no Char Bazaar.',
+            (int) $player->deletion !== 0 => 'The character has been deleted.',
+            PlayerOnline::where('player_id', $player->id)->exists() => 'The character\'s in the game.',
+            AccountEvent::where('account_id', $player->account_id)->where('type', 'game_login')->where('created_at', '>=', now()->subMinutes(self::LOGIN_MARGIN_MINUTES))->exists() => 'The account entered by the client less than '.self::LOGIN_MARGIN_MINUTES.' Ask the player to leave and wait a while.',
+            self::db()->table('character_auctions')->where('player_id', $player->id)->whereIn('status', [0, 1, 2])->exists() => 'The character is at auction at Char Bazaar.',
             default => null,
         };
     }
@@ -238,7 +238,7 @@ class ItemBackup
             foreach ($chosen as $key => $amount) {
                 $line = $lines[$key] ?? null;
                 if (! $line || $amount < 1 || $amount > $line['available']) {
-                    self::fail('Os itens do personagem mudaram, ou a quantidade passa do que falta. Confira a lista de novo.');
+                    self::fail('The character\'s items have changed, or the amount goes beyond what\'s missing. Check out the list again.');
                 }
                 $items[$line['id']] = ['id' => $line['id'], 'name' => $line['name'], 'count' => ($items[$line['id']]['count'] ?? 0) + $amount];
                 for ($left = $amount; $left > 0; $left -= self::STACK) {
@@ -248,7 +248,7 @@ class ItemBackup
                 }
             }
             if (! $rows || count($rows) > self::MAX_ROWS) {
-                self::fail($rows ? 'São itens demais de uma vez. Devolva em partes (até '.self::MAX_ROWS.' pilhas).' : 'Escolha pelo menos um item.');
+                self::fail($rows ? 'They\'re too many items at once. '.self::MAX_ROWS.' pilhas).' : 'Choose at least one item.');
             }
 
             self::capture($player, 'restore');
@@ -285,7 +285,7 @@ class ItemBackup
                 self::fail($blocked);
             }
             if ($restore->fresh()->status !== 'waiting' || self::deliveryRows($db, $restore)->count() !== $restore->last_sid - $restore->first_sid + 1) {
-                self::fail('O jogo já carregou esses itens. Não dá mais para desfazer por aqui.');
+                self::fail('The game has already loaded these items.');
             }
             $restore->update(['status' => 'undone', 'undone_by' => $staffId]);
             self::audit('items.undo', $restore);
@@ -367,7 +367,7 @@ class ItemBackup
         try {
             return Cache::lock("item-restore.{$player->id}", 30)->block(5, $work);
         } catch (LockTimeoutException) {
-            self::fail('Outra devolução deste personagem está em andamento. Tente de novo.');
+            self::fail('Another return of this character is in progress. Try again.');
         }
     }
 

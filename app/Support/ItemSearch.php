@@ -18,9 +18,9 @@ class ItemSearch
 
     /** Onde procurar: lugar => [tabela, coluna do item, coluna da quantidade, rótulo]. */
     public const PLACES = [
-        'equipment' => ['player_items', 'itemtype', 'count', 'Inventário'],
+        'equipment' => ['player_items', 'itemtype', 'count', 'Inventory'],
         'depot' => ['player_depotitems', 'itemtype', 'count', 'Depot'],
-        'inbox' => ['player_inboxitems', 'itemtype', 'count', 'Caixa de entrada'],
+        'inbox' => ['player_inboxitems', 'itemtype', 'count', 'Input box'],
         'stash' => ['player_stash', 'item_id', 'item_count', 'Stash'],
     ];
 

@@ -16,10 +16,10 @@ enum StaffRole: string
     public function label(): string
     {
         return match ($this) {
-            self::Admin => 'Administrador',
+            self::Admin => 'Administrator',
             self::CommunityManager => 'Community Manager',
             self::GameMaster => 'Gamemaster',
-            self::Support => 'Suporte',
+            self::Support => 'Support',
         };
     }
 

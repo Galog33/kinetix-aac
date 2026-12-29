@@ -20,7 +20,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class PaymentController extends Controller
 {
     /** Filtros rápidos da lista: situações do pedido e "Falta creditar". */
-    private const FILTERS = ['paid' => 'Pagos', 'pending' => 'Aguardando pagamento', 'uncredited' => 'Falta creditar', 'failed' => 'Falharam', 'expired' => 'Expirados'];
+    private const FILTERS = ['paid' => 'Pagos', 'pending' => 'Waiting for payment', 'uncredited' => 'Falta creditar', 'failed' => 'Falharam', 'expired' => 'Expirados'];
 
     public function index(Request $request): View
     {
@@ -77,7 +77,7 @@ class PaymentController extends Controller
         return response()->streamDownload(function () use ($query, $tz) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF"); // BOM: o Excel abre os acentos certos.
-            fputcsv($out, ['Pedido', 'Criado em', 'Pago em', 'Conta', 'Produto', 'Tipo', 'Valor', 'Moeda', 'Situação', 'Coins', 'Dias de VIP', 'Creditado'], ';');
+            fputcsv($out, ['Pedido', 'Created in', 'Pago em', 'Account', 'Produto', 'Type', 'Amount', 'Moeda', 'Situation', 'Coins', 'VIP Days', 'Creditado'], ';');
             $query->chunk(500, function ($orders) use ($out, $tz) {
                 $names = Account::whereIn('id', $orders->pluck('account_id')->unique())->pluck('name', 'id');
                 foreach ($orders as $order) {
@@ -85,7 +85,7 @@ class PaymentController extends Controller
                         $order->id, $order->created_at->setTimezone($tz)->format('d/m/Y H:i'), $order->paid_at?->setTimezone($tz)->format('d/m/Y H:i'),
                         $names[$order->account_id] ?? '#'.$order->account_id, $order->product_name, ShopOrder::TYPES[$order->product_type] ?? $order->product_type,
                         number_format($order->amount / 100, 2, ',', ''), strtoupper($order->currency), ShopOrder::STATUSES[$order->status] ?? $order->status,
-                        $order->coins, $order->vip_days, $order->status !== 'paid' ? '' : ($order->awaitingCredit() ? 'Não' : 'Sim'),
+                        $order->coins, $order->vip_days, $order->status !== 'paid' ? '' : ($order->awaitingCredit() ? 'No' : 'Yes'),
                     ], ';');
                 }
             });
@@ -110,7 +110,7 @@ class PaymentController extends Controller
     public function credit(ShopOrder $order): RedirectResponse
     {
         if (! $order->awaitingCredit()) {
-            return back()->with('status', 'Este pedido não tem nada para creditar.');
+            return back()->with('status', 'This request has nothing to credit.');
         }
 
         Shop::credit($order);
@@ -120,7 +120,7 @@ class PaymentController extends Controller
         ]);
 
         return back()->with('status', $order->awaitingCredit()
-            ? 'O VIP ainda não foi creditado: a conta está com um personagem no jogo. Ele entra quando a conta sair.'
+            ? 'The VIP has not yet been credited: the account has a character in the game. It enters when the account comes out.'
             : 'Pedido creditado.');
     }
 

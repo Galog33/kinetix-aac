@@ -11,10 +11,10 @@ class ItemRestore extends Model
 {
     /** Situação: chave => [nome, cor do selo, explicação]. */
     public const STATUSES = [
-        'waiting' => ['Esperando o jogador entrar', 'info', 'Os itens estão na caixa de entrada e aparecem no próximo login.'],
-        'delivered' => ['Entregue', 'success', 'O jogo já carregou os itens.'],
-        'lost' => ['Não chegou', 'danger', 'O personagem estava no jogo e o save passou por cima. Pode devolver de novo.'],
-        'undone' => ['Desfeita', 'neutral', 'A equipe tirou os itens antes de o jogador entrar.'],
+        'waiting' => ['Waiting for the player to enter', 'info', 'The items are in the inbox and appear at the next login.'],
+        'delivered' => ['Entregue', 'success', 'The game has already loaded the items.'],
+        'lost' => ['It didn\'t come', 'danger', 'The character was in the game and the save went over it.'],
+        'undone' => ['Desfeita', 'neutral', 'The staff took the items before the player entered.'],
     ];
 
     /** Situações em que os itens contam como devolvidos. */

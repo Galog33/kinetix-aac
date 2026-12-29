@@ -17,8 +17,8 @@ class ReportQueue
 {
     /** Desfecho => [rótulo, resposta padrão para quem denunciou (:name = denunciado)]. */
     public const OUTCOMES = [
-        'punished' => ['Houve violação', 'Obrigado pela denúncia! A equipe analisou o caso de :name e tomou as medidas cabíveis. Por privacidade, não informamos qual foi a punição.'],
-        'no_violation' => ['Não houve violação', 'Obrigado pela denúncia! A equipe analisou o caso de :name e não encontrou violação das regras desta vez. Se voltar a acontecer, denuncie de novo.'],
+        'punished' => ['There\'s been a rape.', 'Thanks for the complaint! The staff analyzed the case of :name and took the appropriate measures. For privacy, we did not inform what the punishment was.'],
+        'no_violation' => ['There was no rape.', 'Thanks for the tip! The staff analyzed the case of :name and found no violation of the rules this time. If it happens again, report again.'],
     ];
 
     /**

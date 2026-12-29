@@ -8,6 +8,6 @@ class Player extends CanaryModel
 
     public function getVocationNameAttribute(): string
     {
-        return config('ot.vocations')[$this->vocation] ?? 'Desconhecida';
+        return config('ot.vocations')[$this->vocation] ?? 'Unknown';
     }
 }

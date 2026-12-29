@@ -38,7 +38,7 @@ class SaveScheduledEventRequest extends FormRequest
      */
     public function messages(): array
     {
-        return ['ends_at.after' => 'O fim precisa ser depois do início e ainda não pode ter passado.'];
+        return ['ends_at.after' => 'The end has to be after the beginning and it still can\'t have passed.'];
     }
 
     /**

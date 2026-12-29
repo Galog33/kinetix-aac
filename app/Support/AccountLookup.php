@@ -22,13 +22,13 @@ class AccountLookup
     public const ACCOUNT_TYPES = [1 => 'Normal', 2 => 'Tutor', 3 => 'Senior Tutor', 4 => 'Gamemaster', 5 => 'Community Manager', 6 => 'God'];
 
     /** `players.group_id` do Canary (data/XML/groups.xml). */
-    public const GROUPS = [1 => 'Jogador', 2 => 'Tutor', 3 => 'Senior Tutor', 4 => 'Gamemaster', 5 => 'Community Manager', 6 => 'God'];
+    public const GROUPS = [1 => 'Player', 2 => 'Tutor', 3 => 'Senior Tutor', 4 => 'Gamemaster', 5 => 'Community Manager', 6 => 'God'];
 
     /** Filtros rápidos da lista de contas. */
-    public const FILTERS = ['all' => 'Todas', 'online' => 'Online agora', 'new' => 'Novas (7 dias)', 'vip' => 'VIP', 'banned' => 'Banidas', 'staff' => 'Equipe do site'];
+    public const FILTERS = ['all' => 'All', 'online' => 'Online now', 'new' => 'New (7 days)', 'vip' => 'VIP', 'banned' => 'Banidas', 'staff' => 'Site staff'];
 
     /** Ordenações da lista de contas. */
-    public const SORTS = ['recent' => 'Mais recentes', 'login' => 'Último login no jogo', 'level' => 'Maior level', 'coins' => 'Mais coins'];
+    public const SORTS = ['recent' => 'Latest', 'login' => 'Last login in the game', 'level' => 'Maior level', 'coins' => 'More coins'];
 
     /** Uma conta pelo número, nome ou e-mail exatos (como no comando ot:staff e no painel da equipe). */
     public static function find(string $key): ?Account
@@ -131,7 +131,7 @@ class AccountLookup
             ->orderByDesc('level')
             ->get(['id', 'name', 'level', 'vocation', 'group_id', 'lastlogin', 'lastip', 'deletion', 'balance', 'town_id'])
             ->map(function ($p) use ($online) {
-                $p->vocation_name = config('ot.vocations')[$p->vocation] ?? 'Desconhecida';
+                $p->vocation_name = config('ot.vocations')[$p->vocation] ?? 'Unknown';
                 $p->group_name = self::GROUPS[(int) $p->group_id] ?? "Grupo {$p->group_id}";
                 $p->online = $online->has($p->id);
                 $p->ip = self::ip((int) $p->lastip);

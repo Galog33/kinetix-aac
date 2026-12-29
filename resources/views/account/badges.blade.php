@@ -1,16 +1,16 @@
 @extends('layouts.app')
 
-@section('title', 'Badges da Conta')
+@section('title', 'Account Badges')
 
 @php
-    $groups = ['age' => 'Tempo de Conta', 'loyalty' => 'Loyalty', 'levels' => 'Soma de Levels', 'vocations' => 'Todas as Vocações', 'tournament' => 'Torneios'];
+    $groups = ['age' => 'Account Age', 'loyalty' => 'Loyalty', 'levels' => 'Total Levels', 'vocations' => 'All Vocations', 'tournament' => 'Torneios'];
 @endphp
 
 @section('content')
-    <x-panel title="Badges da Conta" icon="award">
-        <x-slot:actions><a href="{{ route('account.manage') }}" class="lg-back"><x-icon name="arrow-right" class="w-3 h-3 rotate-180" />Voltar</a></x-slot:actions>
-        <p class="text-xs">As badges marcadas aparecem quando outros jogadores procuram um dos seus personagens. Elas são desbloqueadas com as mesmas regras do jogo (Cyclopedia).</p>
-        <p class="mt-1 text-[11px] text-muted">Desbloqueadas: {{ count($unlocked) }} de {{ count(\App\Support\AccountBadges::BADGES) }}.</p>
+    <x-panel title="Account Badges" icon="award">
+        <x-slot:actions><a href="{{ route('account.manage') }}" class="lg-back"><x-icon name="arrow-right" class="w-3 h-3 rotate-180" />Back</a></x-slot:actions>
+        <p class="text-xs">Marked badges appear when other players are looking for one of their characters. They are unlocked with the same rules as the game (Cyclopedia).</p>
+        <p class="mt-1 text-[11px] text-muted">Desbloqueadas: {{ count($unlocked) }} of {{ count(\App\Support\AccountBadges::BADGES) }}.</p>
     </x-panel>
 
     <form method="POST" action="{{ route('account.badges') }}">
@@ -27,9 +27,9 @@
                             <span class="block text-xs text-muted">{{ $desc }}</span>
                         </span>
                         @if ($isUnlocked)
-                            <x-checkbox name="visible[]" :value="$id" :checked="! in_array($id, $hidden, true)">Exibir</x-checkbox>
+                            <x-checkbox name="visible[]" :value="$id" :checked="! in_array($id, $hidden, true)">Show</x-checkbox>
                         @else
-                            <span class="text-[11px] text-muted">Bloqueada</span>
+                            <span class="text-[11px] text-muted">Blocked</span>
                         @endif
                     </label>
                 @endforeach
@@ -37,8 +37,8 @@
         @endforeach
 
         <div class="flex justify-center gap-2">
-            <x-button :disabled="! $unlocked">Salvar</x-button>
-            <x-button variant="secondary" :href="route('account.manage')">Cancelar</x-button>
+            <x-button :disabled="! $unlocked">Save</x-button>
+            <x-button variant="secondary" :href="route('account.manage')">Cancel</x-button>
         </div>
     </form>
 @endsection

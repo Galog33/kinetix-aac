@@ -1,4 +1,4 @@
-@props(['title', 'items' => [], 'icon' => 'shirt', 'empty' => 'Nenhum.'])
+@props(['title', 'items' => [], 'icon' => 'shirt', 'empty' => 'None.'])
 {{--
     Props:
     title: rótulo do bloco (ex.: Outfits); o total sai ao lado

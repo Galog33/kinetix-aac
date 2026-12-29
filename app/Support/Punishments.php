@@ -19,17 +19,17 @@ class Punishments
 {
     /** Motivos padrão (chave => texto que o jogador vê ao tentar entrar). */
     public const REASONS = [
-        'bot' => 'Uso de bot ou programa não autorizado',
+        'bot' => 'Use of bot or unauthorised program',
         'bug' => 'Abuso de bug',
-        'rmt' => 'Comércio com dinheiro real',
+        'rmt' => 'Trade with real money',
         'offensive' => 'Linguagem ofensiva',
-        'harassment' => 'Ameaça ou assédio',
+        'harassment' => 'Threat or harassment',
         'spam' => 'Spam ou propaganda',
-        'name' => 'Nome impróprio',
-        'impersonation' => 'Se passar pela equipe',
-        'fraud' => 'Fraude de pagamento',
-        'multiclient' => 'Uso proibido de várias contas',
-        'other' => 'Outro motivo',
+        'name' => 'Improper name',
+        'impersonation' => 'If you pass the staff',
+        'fraud' => 'Payment fraud',
+        'multiclient' => 'Prohibited use of multiple accounts',
+        'other' => 'Another reason',
     ];
 
     /** Tipo de violação das denúncias (ticket `details.violation`) => motivo padrão do banimento. */
@@ -38,7 +38,7 @@ class Punishments
     ];
 
     /** Duração em dias => rótulo. 0 = permanente. */
-    public const DURATIONS = [1 => '1 dia', 3 => '3 dias', 7 => '7 dias', 15 => '15 dias', 30 => '30 dias', 90 => '90 dias', 0 => 'Permanente'];
+    public const DURATIONS = [1 => '1 day', 3 => '3 days', 7 => '7 days', 15 => '15 days', 30 => '30 days', 90 => '90 days', 0 => 'Permanente'];
 
     /** Duração sugerida pelo número de banimentos anteriores da conta: 1º, 2º, 3º, 4º em diante. */
     public const ESCALATION = [3, 7, 30, 0];
@@ -70,10 +70,10 @@ class Punishments
     {
         $db = DB::connection('canary');
         if (self::activeBan($account->id)) {
-            return 'Esta conta já está banida. Retire o banimento atual antes de aplicar outro.';
+            return 'This account is already banned. Remove the current ban before applying another.';
         }
         if (! $bannedBy = self::bannerId($staff, $account->id)) {
-            return 'Não foi possível registrar o banimento: nem a sua conta nem a conta punida têm personagem.';
+            return 'It was not possible to register the ban: neither your account nor the punished account have character.';
         }
 
         $now = time();
@@ -97,7 +97,7 @@ class Punishments
         }
 
         StaffAuditLog::record('players.ban', ['type' => 'account', 'id' => $account->id, 'label' => $account->name], $reason,
-            array_filter(['duration' => self::DURATIONS[$days] ?? "{$days} dias", 'ips' => $ips ? implode(', ', $ips) : null]), Worlds::default(), $staff);
+            array_filter(['duration' => self::DURATIONS[$days] ?? "{$days} days", 'ips' => $ips ? implode(', ', $ips) : null]), Worlds::default(), $staff);
 
         return null;
     }
@@ -130,15 +130,15 @@ class Punishments
     {
         $value = AccountLookup::ipValue($ip);
         if (self::activeIpBan($value)) {
-            return "O IP {$ip} já está banido.";
+            return "IP {$ip} is already banned.";
         }
         if (! $bannedBy = self::bannerId($staff, null)) {
-            return 'Não foi possível registrar o banimento: sua conta precisa ter um personagem.';
+            return 'Unable to register the ban: your account needs to have a character.';
         }
 
         self::insertIpBan($value, $reason, $days, $bannedBy);
         StaffAuditLog::record('players.ipban', ['type' => 'ip', 'id' => null, 'label' => $ip], $reason,
-            ['duration' => self::DURATIONS[$days] ?? "{$days} dias"], Worlds::default(), $staff);
+            ['duration' => self::DURATIONS[$days] ?? "{$days} days"], Worlds::default(), $staff);
 
         return null;
     }

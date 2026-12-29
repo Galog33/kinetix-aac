@@ -18,11 +18,11 @@ class Houses
 {
     /** Filtros da lista: chave => nome. */
     public const FILTERS = [
-        '' => 'Todas',
+        '' => 'All',
         'rented' => 'Alugadas',
         'free' => 'Livres',
-        'auction' => 'Em leilão',
-        'pending' => 'Mudança marcada',
+        'auction' => 'At auction',
+        'pending' => 'Change checked',
         'warnings' => 'Aluguel atrasado',
         'inactive' => 'Dono quase perdendo',
     ];
@@ -49,7 +49,7 @@ class Houses
             'transferOnRestart' => strtolower((string) (CanaryWorld::configValue('togglehouseTransferOnRestart') ?? 'true')) !== 'false',
             'loseAfterDays' => max(0, (int) (CanaryWorld::configValue('houseLoseAfterInactivity') ?? 0)),
             'rentPeriod' => match (strtolower((string) CanaryWorld::configValue('houseRentPeriod'))) {
-                'daily' => 'por dia', 'weekly' => 'por semana', 'yearly' => 'por ano', 'never' => 'sem aluguel', default => 'por mês',
+                'daily' => 'per day', 'weekly' => 'por semana', 'yearly' => 'per year', 'never' => 'sem aluguel', default => 'per month',
             },
         ]);
     }
@@ -121,11 +121,11 @@ class Houses
     public static function status(object $house): array
     {
         return match (true) {
-            (int) $house->new_owner === 0 => ['Despejo marcado', 'danger'],
-            (int) $house->new_owner > 0 => ['Transferência marcada', 'warning'],
-            (int) $house->bidder > 0 && (int) $house->owner === 0 => ['Em leilão', 'info'],
-            (int) $house->state === 3 => ['Leilão de transferência', 'info'],
-            (int) $house->state === 4 => ['Mudança do dono', 'warning'],
+            (int) $house->new_owner === 0 => ['Marked dump', 'danger'],
+            (int) $house->new_owner > 0 => ['Transfer checked', 'warning'],
+            (int) $house->bidder > 0 && (int) $house->owner === 0 => ['At auction', 'info'],
+            (int) $house->state === 3 => ['Transfer auction', 'info'],
+            (int) $house->state === 4 => ['Change of owner', 'warning'],
             (int) $house->owner > 0 => ['Alugada', 'success'],
             default => ['Livre', 'neutral'],
         };
@@ -162,10 +162,10 @@ class Houses
         $player = self::db()->table('players')->whereRaw('LOWER(name) = ?', [mb_strtolower(trim($name))])
             ->first(['id', 'name', 'account_id', 'deletion']);
         if (! $player || (int) $player->deletion !== 0) {
-            return [null, 'Personagem não encontrado.'];
+            return [null, 'Character not found.'];
         }
         if ((int) $player->id === (int) $house->owner) {
-            return [null, 'Este personagem já é o dono da casa.'];
+            return [null, 'This character already owns the house.'];
         }
         $other = self::db()->table('houses')->where('id', '!=', $house->id)
             ->where(fn (Builder $q) => $q->where('owner', $player->id)->orWhere('new_owner', $player->id))->value('name');

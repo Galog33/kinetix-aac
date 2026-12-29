@@ -42,7 +42,7 @@ class CharacterController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string'],
             'sex' => ['required', 'in:male,female'],
-        ], ['name.required' => 'Digite um nome para o personagem.']);
+        ], ['name.required' => 'Enter a name for the character.']);
 
         // Normaliza espaços repetidos antes de validar com as regras do client.
         $name = trim(preg_replace('/\s+/', ' ', $data['name']));
@@ -51,13 +51,13 @@ class CharacterController extends Controller
             return back()->withInput()->withErrors(['name' => $error]);
         }
         if (CharacterCreator::limitReached($account->id)) {
-            return back()->withInput()->withErrors(['name' => 'Você atingiu o limite de personagens desta conta.']);
+            return back()->withInput()->withErrors(['name' => 'You\'ve reached the character limit of this account.']);
         }
 
         DB::connection('canary')->transaction(fn () => CharacterCreator::insert($account->id, $name, $data['sex'] === 'female'));
-        AccountEvent::record($account->id, 'character_create', "{$name} (pelo site)");
+        AccountEvent::record($account->id, 'character_create', "{$name} (by site)");
 
-        return redirect()->route('account')->with('status', "Personagem {$name} criado! Entre pelo client para começar a jogar.");
+        return redirect()->route('account')->with('status', "Character {$name} created! Enter the client to start playing.");
     }
 
     public function edit(Request $request, int $player)
@@ -80,12 +80,12 @@ class CharacterController extends Controller
         $data = $request->validate([
             'comment' => ['nullable', 'string', 'max:255', function (string $attribute, mixed $value, \Closure $fail) {
                 if (substr_count((string) $value, "\n") >= self::MAX_COMMENT_LINES) {
-                    $fail('O comentário pode ter no máximo '.self::MAX_COMMENT_LINES.' linhas.');
+                    $fail('The comment may have at most '.self::MAX_COMMENT_LINES.' linhas.');
                 }
             }],
             'hide_account' => ['nullable', 'boolean'],
             'hidden' => ['nullable', 'boolean'],
-        ], ['comment.max' => 'O comentário pode ter no máximo 255 caracteres.']);
+        ], ['comment.max' => 'The comment can have a maximum of 255 characters.']);
 
         DB::connection('canary')->table('players')->where('id', $character->id)
             ->update(['comment' => trim(str_replace("\r\n", "\n", (string) ($data['comment'] ?? '')))]);
@@ -95,7 +95,7 @@ class CharacterController extends Controller
         $option->hidden = $request->boolean('hidden');
         $option->save();
 
-        return redirect()->route('account.characters.edit', $character->id)->with('status', 'Personagem atualizado.');
+        return redirect()->route('account.characters.edit', $character->id)->with('status', 'Character updated.');
     }
 
     /** Conquistas exibidas na página pública: até 5, entre as obtidas por algum personagem da conta. */
@@ -112,7 +112,7 @@ class CharacterController extends Controller
         $option->displayed_achievements = array_values($data['displayed_achievements'] ?? []);
         $option->save();
 
-        return redirect()->route('account.characters.edit', $character->id)->with('status', 'Conquistas exibidas atualizadas.');
+        return redirect()->route('account.characters.edit', $character->id)->with('status', 'Up-to-date displayed achievements.');
     }
 
     /** Tela de confirmação da exclusão. */
@@ -134,15 +134,15 @@ class CharacterController extends Controller
         /** @var Account $account */
         $account = $request->user();
 
-        $request->validate(['password' => ['required', 'string']], ['password.required' => 'Digite a senha da conta para confirmar.']);
+        $request->validate(['password' => ['required', 'string']], ['password.required' => 'Enter the account password to confirm.']);
         if (! $account->checkPassword($request->input('password'))) {
-            return back()->withErrors(['password' => 'Senha incorreta.']);
+            return back()->withErrors(['password' => 'Incorrect password.']);
         }
         if (CharacterDeletion::where('player_id', $character->id)->exists()) {
-            return back()->withErrors(['password' => 'Este personagem já está agendado para exclusão.']);
+            return back()->withErrors(['password' => 'This character is already scheduled for deletion.']);
         }
         if (DB::connection('canary')->table('character_auctions')->where('player_id', $character->id)->whereIn('status', [0, 1, 2])->exists()) {
-            return back()->withErrors(['password' => 'Este personagem está em leilão no Char Bazaar.']);
+            return back()->withErrors(['password' => 'This character is at auction at Char Bazaar.']);
         }
         if ($guild = Guilds::ledBy([$character->id])) {
             return back()->withErrors(['password' => "{$character->name} é líder da guilda {$guild}. Passe a liderança ou dissolva a guilda antes de excluir."]);

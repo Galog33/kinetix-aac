@@ -76,7 +76,7 @@ class GameCodeController extends Controller
         ]);
 
         return redirect()->route('admin.codes')
-            ->with('status', $codes->count() === 1 ? 'Código criado.' : "{$codes->count()} códigos criados.")
+            ->with('status', $codes->count() === 1 ? 'Code created.' : "{$codes->count()} códigos criados.")
             ->with('created_codes', $codes->pluck('code')->all())
             ->with('created_batch', $data['batch']);
     }
@@ -95,7 +95,7 @@ class GameCodeController extends Controller
             ]);
         }
 
-        return back()->with('status', $changes->isEmpty() ? 'Nada mudou.' : 'Código atualizado.');
+        return back()->with('status', $changes->isEmpty() ? 'Nothing\'s changed.' : 'Code updated.');
     }
 
     /** Planilha (CSV) dos códigos de um lote ou da lista filtrada: para distribuir num sorteio. */
@@ -109,7 +109,7 @@ class GameCodeController extends Controller
         return response()->streamDownload(function () use ($codes, $tz) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['Código', 'Prêmio', 'Usos', 'Máximo de usos', 'Válido até', 'Situação', 'Anotação'], ';');
+            fputcsv($out, ['Code', 'Prize', 'Usos', 'Maximum uses', 'Valid to', 'Situation', 'Annotation'], ';');
             foreach ($codes as $code) {
                 fputcsv($out, [$code->code, $code->describe(), $code->uses, $code->max_uses, $code->expires_at?->setTimezone($tz)->format('d/m/Y'), $code->statusLabel(), $code->note], ';');
             }
@@ -136,12 +136,12 @@ class GameCodeController extends Controller
     public function disable(GameCode $code): RedirectResponse
     {
         if ($code->status() === 'expired') {
-            return back()->with('status', 'Este código já está expirado.');
+            return back()->with('status', 'This code is already expired.');
         }
 
         $code->update(['expires_at' => now()]);
         StaffAuditLog::record('code.disable', ['type' => 'game_code', 'id' => $code->id, 'label' => $code->code]);
 
-        return back()->with('status', 'Código desativado. Ninguém mais consegue usar.');
+        return back()->with('status', 'No one else can use it.');
     }
 }

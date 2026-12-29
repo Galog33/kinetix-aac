@@ -14,10 +14,10 @@ class TicketReply extends Model
 {
     /** Marcadores trocados pelos dados do ticket: marcador => o que vira. */
     public const PLACEHOLDERS = [
-        '{jogador}' => 'nome da conta',
-        '{personagem}' => 'personagem citado no ticket',
-        '{ticket}' => 'número do ticket',
-        '{assunto}' => 'título do ticket',
+        '{jogador}' => 'account name',
+        '{personagem}' => 'character quoted in ticket',
+        '{ticket}' => 'ticket number',
+        '{assunto}' => 'ticket title',
     ];
 
     /** Botões visíveis no ticket; o resto abre em "Ver todas". */
@@ -48,7 +48,7 @@ class TicketReply extends Model
     {
         return strtr($this->body, [
             '{jogador}' => $playerName ?? 'jogador',
-            '{personagem}' => $ticket->character_name ?: 'seu personagem',
+            '{personagem}' => $ticket->character_name ?: 'Your character',
             '{ticket}' => '#'.$ticket->id,
             '{assunto}' => $ticket->subject,
         ]);
@@ -62,6 +62,6 @@ class TicketReply extends Model
 
     public function categoryLabel(): string
     {
-        return $this->category ? (Ticket::CATEGORIES[$this->category] ?? $this->category) : 'Todas';
+        return $this->category ? (Ticket::CATEGORIES[$this->category] ?? $this->category) : 'All';
     }
 }

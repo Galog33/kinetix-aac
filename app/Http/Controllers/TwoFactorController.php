@@ -58,13 +58,13 @@ class TwoFactorController extends Controller
         abort_unless(session('2fa_step') === 'app_qr' && $secret, 409);
         $step = Totp::verify($secret, (string) $request->input('code'));
         if ($step === null) {
-            return $this->back()->withErrors(['twofa' => 'Código incorreto. Confira o horário do celular e tente de novo.']);
+            return $this->back()->withErrors(['twofa' => 'Incorrect code. Check your cell phone schedule and try again.']);
         }
         TwoFactor::enable($request->user()->id, 'app', $secret, $step);
-        AccountEvent::record($request->user()->id, 'two_factor_on', 'Pelo aplicativo autenticador.');
+        AccountEvent::record($request->user()->id, 'two_factor_on', 'By the authenticator app.');
         session()->forget(['2fa_step', '2fa_secret']);
 
-        return $this->back('Autenticação por aplicativo ativada.');
+        return $this->back('App authentication enabled.');
     }
 
     public function emailRequest(Request $request)
@@ -82,13 +82,13 @@ class TwoFactorController extends Controller
     {
         abort_unless(session('2fa_step') === 'email_code', 409);
         if (! TwoFactor::checkEmailCode($request->user(), 'enable', (string) $request->input('code'))) {
-            return $this->back()->withErrors(['twofa' => 'Código incorreto ou expirado.']);
+            return $this->back()->withErrors(['twofa' => 'Code incorrect or expired.']);
         }
         TwoFactor::enable($request->user()->id, 'email');
-        AccountEvent::record($request->user()->id, 'two_factor_on', 'Por código no e-mail.');
+        AccountEvent::record($request->user()->id, 'two_factor_on', 'By e-mail code.');
         session()->forget('2fa_step');
 
-        return $this->back('Autenticação por e-mail ativada.');
+        return $this->back('E-mail authentication enabled.');
     }
 
     /** Desativar pede a senha e um código do método ativo. */
@@ -97,7 +97,7 @@ class TwoFactorController extends Controller
         abort_unless(TwoFactor::method($request->user()->id) === 'email', 409);
         TwoFactor::sendEmailCode($request->user(), 'login');
 
-        return $this->back('Enviamos um código para o seu e-mail.');
+        return $this->back('We sent a code to your e-mail.');
     }
 
     public function disable(Request $request)
@@ -105,14 +105,14 @@ class TwoFactorController extends Controller
         /** @var Account $account */
         $account = $request->user();
         if (! $account->checkPassword((string) $request->input('password'))) {
-            return $this->back()->withErrors(['twofa' => 'Senha incorreta.']);
+            return $this->back()->withErrors(['twofa' => 'Incorrect password.']);
         }
         if (! TwoFactor::check($account, (string) $request->input('code'))) {
-            return $this->back()->withErrors(['twofa' => 'Código incorreto ou expirado.']);
+            return $this->back()->withErrors(['twofa' => 'Code incorrect or expired.']);
         }
         TwoFactor::disable($account->id);
         AccountEvent::record($account->id, 'two_factor_off');
 
-        return $this->back('Autenticação de dois fatores desativada.');
+        return $this->back('Two-factor authentication disabled.');
     }
 }

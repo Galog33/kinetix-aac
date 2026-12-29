@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Últimas Mortes')
+@section('title', 'Latest Deaths')
 
 @php
     $who = fn ($name, $isPlayer) => $isPlayer
@@ -9,25 +9,25 @@
 @endphp
 
 @section('content')
-    <x-panel title="Últimas Mortes" icon="skull">
+    <x-panel title="Latest Deaths" icon="skull">
         <form method="GET" action="{{ route('deaths') }}" data-autosubmit data-loading-target="#deaths-results" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-                <label for="guild" class="block text-xs text-muted mb-1">Guilda</label>
+                <label for="guild" class="block text-xs text-muted mb-1">Guild</label>
                 <x-select id="guild" name="guild">
-                    <option value="0">Todas as Guildas</option>
+                    <option value="0">All Guilds</option>
                     @foreach ($guilds as $id => $name)<option value="{{ $id }}" @selected($guild === $id)>{{ $name }}</option>@endforeach
                 </x-select>
             </div>
             <div>
-                <label for="level" class="block text-xs text-muted mb-1">Nível Mínimo</label>
+                <label for="level" class="block text-xs text-muted mb-1">Minimum Level</label>
                 <x-input id="level" name="level" type="number" min="0" :value="$minLevel ?: ''" placeholder="0" />
             </div>
             <div>
-                <label for="type" class="block text-xs text-muted mb-1">Tipo de Morte</label>
+                <label for="type" class="block text-xs text-muted mb-1">Type of Death</label>
                 <x-select id="type" name="type">
-                    <option value="">Todas as Mortes</option>
-                    <option value="pvp" @selected($type === 'pvp')>Apenas Mortes PvP</option>
-                    <option value="pve" @selected($type === 'pve')>Apenas Mortes PvE</option>
+                    <option value="">All Deaths</option>
+                    <option value="pvp" @selected($type === 'pvp')>PvP Deaths Only</option>
+                    <option value="pve" @selected($type === 'pve')>Only Deaths PvE</option>
                 </x-select>
             </div>
         </form>
@@ -35,14 +35,14 @@
 
     <div class="pb-body"><div class="pb-content" id="deaths-results">
         @if ($deaths->isEmpty())
-            <x-empty>Nenhuma morte encontrada.</x-empty>
+            <x-empty>No death found.</x-empty>
         @else
             <x-table scroll>
                     <thead>
                         <tr>
-                            <th class="whitespace-nowrap">Hora</th>
-                            <th>Mundo</th>
-                            <th>Informação da Morte</th>
+                            <th class="whitespace-nowrap">Time</th>
+                            <th>World</th>
+                            <th>Death Information</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -58,6 +58,6 @@
                     </tbody>
                 </x-table>
         @endif
-        <x-pagination :paginator="$deaths" label="mortes" />
+        <x-pagination :paginator="$deaths" label="deaths" />
     </div></div>
 @endsection

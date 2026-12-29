@@ -1,10 +1,10 @@
 @extends('layouts.admin')
 
-@section('title', 'Contas congeladas')
+@section('title', 'Frozen accounts')
 
 @section('header')
-    <x-admin.page-header title="Contas congeladas" :crumbs="['Jogadores' => null]"
-        description="Contas travadas enquanto a equipe investiga. Para congelar, abra a ficha da conta, aba Segurança." />
+    <x-admin.page-header title="Frozen accounts" :crumbs="['Jogadores' => null]"
+        description="Accounts locked while the staff investigates. To freeze, open the account file, Security tab." />
 @endsection
 
 @section('content')
@@ -18,16 +18,16 @@
         </x-slot:actions>
 
         @if ($freezes->isEmpty())
-            <x-admin.empty icon="snowflake">{{ $filter === 'lifted' ? 'Nenhuma conta liberada ainda.' : 'Nenhuma conta em análise.' }}</x-admin.empty>
+            <x-admin.empty icon="snowflake">{{ $filter === 'lifted' ? 'No accounts released yet.' : 'No account under review.' }}</x-admin.empty>
         @else
             <x-table scroll class="min-w-max">
                 <thead>
                     <tr>
-                        <th>Conta</th>
-                        <th>Nível</th>
-                        <th>Motivo</th>
+                        <th>Account</th>
+                        <th>Level</th>
+                        <th>Reason</th>
                         <th>Congelada</th>
-                        <th>{{ $filter === 'lifted' ? 'Liberada' : 'Revisar até' }}</th>
+                        <th>{{ $filter === 'lifted' ? 'Liberada' : 'Review until' }}</th>
                         <th>Ticket</th>
                     </tr>
                 </thead>
@@ -72,9 +72,9 @@
         @endif
         <x-slot:footer>
             @if ($freezes->hasPages())
-                <x-pagination :paginator="$freezes" label="contas" class="mb-2" />
+                <x-pagination :paginator="$freezes" label="accounts" class="mb-2" />
             @endif
-            <p class="text-[11px] text-muted">Congelar não derruba quem já está dentro do jogo: o bloqueio vale a partir do próximo login.</p>
+            <p class="text-[11px] text-muted">Freeze does not drop who is already inside the game: the lock is worth from the next login.</p>
         </x-slot:footer>
     </x-admin.card>
 @endsection

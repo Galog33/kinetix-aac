@@ -52,7 +52,7 @@ class SupportRecoveryController extends Controller
         $this->authorizeToken($ticket, $token);
         TicketConversation::reply($ticket, $request, 'Visitante');
 
-        return redirect()->to($ticket->playerUrl())->with('status', 'Resposta enviada.');
+        return redirect()->to($ticket->playerUrl())->with('status', 'Answer sent.');
     }
 
     public function rate(Request $request, Ticket $ticket, string $token): RedirectResponse
@@ -60,7 +60,7 @@ class SupportRecoveryController extends Controller
         $this->authorizeToken($ticket, $token);
         TicketConversation::rate($ticket, $request);
 
-        return redirect()->to($ticket->playerUrl())->with('status', 'Obrigado pela avaliação!');
+        return redirect()->to($ticket->playerUrl())->with('status', 'Thanks for the evaluation!');
     }
 
     public function attachment(Ticket $ticket, string $token, int $attachment): StreamedResponse

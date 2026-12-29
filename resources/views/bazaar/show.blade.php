@@ -3,7 +3,7 @@
 @section('title', $a->name.' - Char Bazaar')
 
 @php
-    $date = fn ($d) => $d->translatedFormat('d \d\e M. \d\e Y, H:i');
+    $date = fn ($d) => $d->translatedFormat('M d, Y, H:i');
     $statusVariant = match (true) {
         $a->open => 'success',
         in_array((int) $a->status, [4, 5], true) => 'danger',
@@ -21,19 +21,19 @@
 @endphp
 
 @section('content')
-    <x-panel title="Detalhes do Leilão" icon="gavel">
+    <x-panel title="Auction Details" icon="gavel">
         <x-status />
-        <a href="{{ route('bazaar') }}" class="mb-3 inline-flex items-center gap-1 text-[11px] rt-link"><x-icon name="arrow-left" class="w-3 h-3" />Voltar aos Leilões</a>
+        <a href="{{ route('bazaar') }}" class="mb-3 inline-flex items-center gap-1 text-[11px] rt-link"><x-icon name="arrow-left" class="w-3 h-3" />Back to Auctions</a>
 
         <div class="flex flex-wrap items-start justify-between gap-3">
             <div class="min-w-0 flex-1">
-                <p class="text-[10px] font-semibold uppercase tracking-[.12em] text-muted">Detalhes do Leilão · #{{ $a->id }}</p>
+                <p class="text-[10px] font-semibold uppercase tracking-[.12em] text-muted">Auction Details · #{{ $a->id }}</p>
                 <h1 class="text-[26px] font-bold leading-tight"><x-character.link :name="$a->name" /></h1>
-                <p class="text-xs text-muted">Nível: {{ $a->level }} | Vocação: {{ $a->vocation_name }} | {{ $a->sex_name }} | Mundo: {{ $gameWorld->name }}</p>
+                <p class="text-xs text-muted">Level: {{ $a->level }} . Vocation: {{ $a->vocation_name }} | {{ $a->sex_name }} . World: {{ $gameWorld->name }}</p>
             </div>
             <div @class(['bz-status', 'text-success' => $statusVariant === 'success', 'text-danger' => $statusVariant === 'danger'])>
                 <span class="block text-[9px] font-semibold uppercase tracking-[.12em] text-muted">Status</span>
-                <span class="inline-flex items-center gap-1.5 text-[17px] font-semibold"><x-icon :name="$statusIcon" class="w-4 h-4" />{{ $a->open ? 'Ativo' : $a->status_label }}</span>
+                <span class="inline-flex items-center gap-1.5 text-[17px] font-semibold"><x-icon :name="$statusIcon" class="w-4 h-4" />{{ $a->open ? 'Active' : $a->status_label }}</span>
             </div>
         </div>
 
@@ -42,20 +42,20 @@
         <div class="bz-hero-box mt-4">
             <div class="flex flex-wrap items-center gap-4">
                 <div class="bz-portrait">
-                    @if ($isNew)<x-badge class="absolute left-1 top-1">Novo</x-badge>@endif
+                    @if ($isNew)<x-badge class="absolute left-1 top-1">New</x-badge>@endif
                     <x-icon name="user" class="w-8 h-8 text-muted" />
                 </div>
                 <div class="min-w-[13rem] flex-1 text-xs">
-                    <div class="flex justify-between gap-3"><span class="whitespace-nowrap text-muted">Início do Leilão:</span><span class="text-right">{{ $date($a->start) }}</span></div>
+                    <div class="flex justify-between gap-3"><span class="whitespace-nowrap text-muted">Start of Auction:</span><span class="text-right">{{ $date($a->start) }}</span></div>
                     @if ($a->open || (int) $a->status === 0)
-                        <div class="flex justify-between gap-3"><span class="inline-flex items-center gap-1 whitespace-nowrap text-muted"><x-icon name="clock" class="w-3 h-3" />Tempo Restante:</span><strong><x-countdown :until="$a->end" /></strong></div>
+                        <div class="flex justify-between gap-3"><span class="inline-flex items-center gap-1 whitespace-nowrap text-muted"><x-icon name="clock" class="w-3 h-3" />Remaining Time:</span><strong><x-countdown :until="$a->end" /></strong></div>
                         <p class="text-right text-[10px] text-muted">{{ $date($a->end) }}</p>
                     @else
-                        <div class="flex justify-between gap-3"><span class="inline-flex items-center gap-1 whitespace-nowrap text-muted"><x-icon name="clock" class="w-3 h-3" />Fim do Leilão:</span><strong class="text-right">{{ $date($a->end) }}</strong></div>
+                        <div class="flex justify-between gap-3"><span class="inline-flex items-center gap-1 whitespace-nowrap text-muted"><x-icon name="clock" class="w-3 h-3" />End of Auction:</span><strong class="text-right">{{ $date($a->end) }}</strong></div>
                     @endif
                 </div>
                 <div class="bz-price">
-                    <span class="block text-[11px] text-muted">{{ $a->current_bid > 0 ? ($a->open ? 'Lance Atual:' : 'Lance Vencedor:') : 'Lance Mínimo:' }}</span>
+                    <span class="block text-[11px] text-muted">{{ $a->current_bid > 0 ? ($a->open ? 'Current Bid:' : 'Lance Vencedor:') : 'Minimum Bid:' }}</span>
                     <span class="inline-flex items-center gap-1.5 text-[23px] font-semibold text-link"><x-number :value="$a->bid_value" /><x-coin :size="18" /></span>
                 </div>
             </div>
@@ -63,24 +63,24 @@
             @if ($a->open && ! $isOwner)
                 <div class="bz-hero-row flex flex-wrap items-center justify-end gap-2">
                     @if ($myLimit > 0)
-                        <span class="mr-auto text-[11px]">Meu limite: <strong><x-number :value="$myLimit" /></strong>
+                        <span class="mr-auto text-[11px]">My limit: <strong><x-number :value="$myLimit" /></strong>
                             @if ((int) $a->bidder_account_id === auth()->id())<x-badge variant="success" soft>Vencendo</x-badge>@else<x-badge variant="danger" soft>Superado</x-badge>@endif
                         </span>
                     @endif
                     @auth
                         <form method="GET" action="{{ route('bazaar.bid', $a->id) }}" class="flex gap-1.5">
-                            <x-input name="amount" type="number" min="{{ $a->min_bid }}" placeholder="{{ App\Support\DisplayNumber::format($a->min_bid) }}" aria-label="Valor do lance" class="w-32 text-center" />
+                            <x-input name="amount" type="number" min="{{ $a->min_bid }}" placeholder="{{ App\Support\DisplayNumber::format($a->min_bid) }}" aria-label="Bid value" class="w-32 text-center" />
                             <x-button size="sm" icon="gavel">Dar Lance</x-button>
                         </form>
                     @else
-                        <x-button size="sm" icon="log-in" :href="route('login')">Entre para dar lances</x-button>
+                        <x-button size="sm" icon="log-in" :href="route('login')">Come in and bid.</x-button>
                     @endauth
                 </div>
             @endif
 
             @if ($canCancel)
                 <div class="bz-hero-row flex flex-wrap items-center justify-end gap-2">
-                    <span class="mr-auto text-[11px] text-muted">{{ $cancelRefunds ? 'O leilão ainda não começou: ao cancelar, a taxa é devolvida.' : 'Sem lances até agora: você pode cancelar, mas a taxa não é devolvida.' }}</span>
+                    <span class="mr-auto text-[11px] text-muted">{{ $cancelRefunds ? 'The auction has not yet begun: upon canceling, the fee is returned.' : 'No bids so far: you can cancel, but the fee is not returned.' }}</span>
                     <x-bazaar.cancel :auction="$a" />
                 </div>
             @endif
@@ -95,7 +95,7 @@
         </div>
     </x-panel>
 
-    <x-panel title="Detalhes do Personagem" icon="user">
+    <x-panel title="Character Details" icon="user">
         <x-bazaar.tabs :tabs="$tabs" :active="$tab" :url="$url">
             @switch($tab)
                 @case('general')
@@ -114,17 +114,17 @@
 
                 @case('items')
                     <div class="space-y-3">
-                        <x-bazaar.item-grid label="Total de itens únicos" :items="$itemGrids['items']" :total="count($details['items'])"
-                            search="q" placeholder="Buscar itens do jogador..." :keep="['tab' => 'items', 'inbox_q' => request('inbox_q')]" />
-                        <x-bazaar.item-grid label="Total de itens da store inbox" :items="$itemGrids['store_inbox']" :total="count($details['store_inbox'])"
-                            search="inbox_q" placeholder="Buscar itens da store inbox" :keep="['tab' => 'items', 'q' => request('q')]" />
+                        <x-bazaar.item-grid label="Total single items" :items="$itemGrids['items']" :total="count($details['items'])"
+                            search="q" placeholder="Search Player Items..." :keep="['tab' => 'items', 'inbox_q' => request('inbox_q')]" />
+                        <x-bazaar.item-grid label="Total inbox store items" :items="$itemGrids['store_inbox']" :total="count($details['store_inbox'])"
+                            search="inbox_q" placeholder="Search inbox store items" :keep="['tab' => 'items', 'q' => request('q')]" />
                     </div>
                     @break
 
                 @case('cosmetics')
                     <div class="space-y-3">
                         <x-bazaar.cosmetics title="Outfits" icon="shirt" :items="$details['cosmetics']['outfits']" />
-                        <x-bazaar.cosmetics title="Montarias" icon="footprints" :items="$details['cosmetics']['mounts']" empty="Nenhuma." />
+                        <x-bazaar.cosmetics title="Montarias" icon="footprints" :items="$details['cosmetics']['mounts']" empty="None." />
                         <x-bazaar.cosmetics title="Familiares" icon="paw-print" :items="$details['cosmetics']['familiars']" />
                     </div>
                     @break
@@ -136,7 +136,7 @@
                             <x-table>
                                 <thead>
                                     <tr>
-                                        @foreach (['amount' => 'Quantidade', 'name' => 'Nome da Bênção'] as $col => $label)
+                                        @foreach (['amount' => 'Quantity', 'name' => 'Name of the Blessing'] as $col => $label)
                                             @php $next = $sort === $col && $sortDir === 'desc' ? 'asc' : 'desc'; @endphp
                                             <th @class(['w-2/5' => $col === 'amount'])>
                                                 <a href="{{ $url }}?{{ http_build_query(['tab' => 'blessings', 'sort' => $col, 'dir' => $next]) }}" class="inline-flex items-center gap-1 hover:underline">
@@ -153,7 +153,7 @@
                                 </tbody>
                             </x-table>
                         @else
-                            <x-empty compact>Nenhuma bênção.</x-empty>
+                            <x-empty compact>No blessings.</x-empty>
                         @endif
                     </div>
                     @break
@@ -164,7 +164,7 @@
                             <x-table>
                                 <thead>
                                     <tr>
-                                        @foreach (['cost' => 'Custo', 'category' => 'Tipo', 'name' => 'Nome do Charm', 'tier' => 'Grau'] as $col => $label)
+                                        @foreach (['cost' => 'Custo', 'category' => 'Type', 'name' => 'Charm Name', 'tier' => 'Grau'] as $col => $label)
                                             @php $next = $sort === $col && $sortDir === 'desc' ? 'asc' : 'desc'; @endphp
                                             <th @class(['w-24' => $col === 'cost' || $col === 'category', 'w-16 text-right' => $col === 'tier'])>
                                                 <a href="{{ $url }}?{{ http_build_query(['tab' => 'charms', 'sort' => $col, 'dir' => $next] + ($showAll ? ['all' => 1] : [])) }}" class="inline-flex items-center gap-1 hover:underline">
@@ -194,12 +194,12 @@
                             </x-table>
                             @if (! $showAll && count($details['charms']) > 10)
                                 <p class="mt-3 text-center text-xs">
-                                    <span class="block italic text-muted">({{ count($details['charms']) - 10 }} mais entradas)</span>
+                                    <span class="block italic text-muted">({{ count($details['charms']) - 10 }} more entries)</span>
                                     <a href="{{ $url }}?{{ http_build_query(array_filter(['tab' => 'charms', 'sort' => $sort, 'dir' => $sort ? $sortDir : null, 'all' => 1])) }}" class="rt-link">[mostrar todos]</a>
                                 </p>
                             @endif
                         @else
-                            <x-empty compact>Nenhum charm desbloqueado.</x-empty>
+                            <x-empty compact>No unblocked charm.</x-empty>
                         @endif
                     </div>
                     @break
@@ -213,7 +213,7 @@
                                     <tr>
                                         <th>
                                             <a href="{{ $url }}?{{ http_build_query(['tab' => 'titles', 'sort' => 'name', 'dir' => $next] + ($showAll ? ['all' => 1] : [])) }}" class="inline-flex items-center gap-1 hover:underline">
-                                                Título do Personagem<x-icon :name="$sort === 'name' ? ($sortDir === 'asc' ? 'arrow-up' : 'arrow-down') : 'arrow-up-down'" class="w-3 h-3 text-muted" />
+                                                Character Title<x-icon :name="$sort === 'name' ? ($sortDir === 'asc' ? 'arrow-up' : 'arrow-down') : 'arrow-up-down'" class="w-3 h-3 text-muted" />
                                             </a>
                                         </th>
                                     </tr>
@@ -226,12 +226,12 @@
                             </x-table>
                             @if (! $showAll && count($details['titles']) > 10)
                                 <p class="mt-3 text-center text-xs">
-                                    <span class="block italic text-muted">({{ count($details['titles']) - 10 }} mais entradas)</span>
+                                    <span class="block italic text-muted">({{ count($details['titles']) - 10 }} more entries)</span>
                                     <a href="{{ $url }}?{{ http_build_query(array_filter(['tab' => 'titles', 'sort' => $sort, 'dir' => $sort ? $sortDir : null, 'all' => 1])) }}" class="rt-link">[mostrar todos]</a>
                                 </p>
                             @endif
                         @else
-                            <x-empty compact>Nenhum título.</x-empty>
+                            <x-empty compact>No title.</x-empty>
                         @endif
                     </div>
                     @break
@@ -240,8 +240,8 @@
                     <div class="bz-stats p-3">
                         <form method="GET" action="{{ $url }}" class="mb-2 flex flex-wrap items-center justify-between gap-2">
                             <input type="hidden" name="tab" value="bestiary">
-                            <span class="text-xs text-muted">Completo: <strong class="text-ink"><x-number :value="$details['bestiary']['completed']" /> / <x-number :value="$details['bestiary']['total']" /></strong></span>
-                            <x-input name="q" :value="request('q')" placeholder="Buscar monstro..." aria-label="Buscar monstro" class="w-40" />
+                            <span class="text-xs text-muted">Complete: <strong class="text-ink"><x-number :value="$details['bestiary']['completed']" /> / <x-number :value="$details['bestiary']['total']" /></strong></span>
+                            <x-input name="q" :value="request('q')" placeholder="Seeking monster..." aria-label="Search monster" class="w-40" />
                         </form>
                         @if ($list->total() > 0)
                             <x-table>
@@ -251,7 +251,7 @@
                                         <tr>
                                             <td>
                                                 {{ $monster['name'] }}
-                                                @if ($monster['completed'])<x-icon name="circle-check" class="ml-1 inline w-3.5 h-3.5 text-success" aria-label="Completo" />@endif
+                                                @if ($monster['completed'])<x-icon name="circle-check" class="ml-1 inline w-3.5 h-3.5 text-success" aria-label="Complete" />@endif
                                             </td>
                                             <td class="text-right"><x-number :value="$monster['kills']" /></td>
                                         </tr>
@@ -260,7 +260,7 @@
                             </x-table>
                             <x-pagination :paginator="$list" label="monstros" />
                         @else
-                            <x-empty compact>{{ request('q') ? 'Nenhum monstro encontrado.' : 'Nenhum monstro no Bestiário.' }}</x-empty>
+                            <x-empty compact>{{ request('q') ? 'No monsters found.' : 'No monsters in the Bestiary.' }}</x-empty>
                         @endif
                     </div>
                     @break
@@ -270,7 +270,7 @@
                         <form method="GET" action="{{ $url }}" class="mb-2 flex flex-wrap items-center justify-between gap-2">
                             <input type="hidden" name="tab" value="mastery">
                             <span class="text-xs text-muted">Mastery: <strong class="text-ink"><x-number :value="count($details['mastery'])" /></strong></span>
-                            <x-input name="q" :value="request('q')" placeholder="Buscar monstro..." aria-label="Buscar monstro" class="w-40" />
+                            <x-input name="q" :value="request('q')" placeholder="Seeking monster..." aria-label="Search monster" class="w-40" />
                         </form>
                         @if ($details['mastery'])
                             <div class="flex flex-wrap gap-1.5">
@@ -279,7 +279,7 @@
                                 @endforeach
                             </div>
                         @else
-                            <x-empty compact>{{ request('q') ? 'Nenhum monstro encontrado.' : 'Nenhuma Animus Mastery.' }}</x-empty>
+                            <x-empty compact>{{ request('q') ? 'No monsters found.' : 'No Animus Mastery.' }}</x-empty>
                         @endif
                     </div>
                     @break
@@ -289,13 +289,13 @@
                         <form method="GET" action="{{ $url }}" class="mb-2 flex flex-wrap items-center justify-between gap-2">
                             <input type="hidden" name="tab" value="bosstiary">
                             <span class="text-xs text-muted">Total de bosses: <strong class="text-ink"><x-number :value="count($details['bosstiary'])" /></strong></span>
-                            <x-input name="q" :value="request('q')" placeholder="Buscar boss..." aria-label="Buscar boss" class="w-40" />
+                            <x-input name="q" :value="request('q')" placeholder="Pick up boss..." aria-label="Search boss" class="w-40" />
                         </form>
                         @if ($list->total() > 0)
                             <x-table>
                                 <thead>
                                     <tr>
-                                        @foreach (['stage' => 'Etapa', 'kills' => 'Mortes', 'name' => 'Nome'] as $col => $label)
+                                        @foreach (['stage' => 'Step', 'kills' => 'Deaths', 'name' => 'Name'] as $col => $label)
                                             @php $next = $sort === $col && $sortDir === 'desc' ? 'asc' : 'desc'; @endphp
                                             <th @class(['w-20' => $col !== 'name'])>
                                                 <a href="{{ $url }}?{{ http_build_query(array_filter(['tab' => 'bosstiary', 'q' => request('q'), 'sort' => $col, 'dir' => $next])) }}" class="inline-flex items-center gap-1 hover:underline">
@@ -317,7 +317,7 @@
                             </x-table>
                             <x-pagination :paginator="$list" label="bosses" />
                         @else
-                            <x-empty compact>{{ request('q') ? 'Nenhum boss encontrado.' : 'Nenhum boss derrotado.' }}</x-empty>
+                            <x-empty compact>{{ request('q') ? 'No boss found.' : 'No losing boss.' }}</x-empty>
                         @endif
                     </div>
                     @break
@@ -333,7 +333,7 @@
                                             <td title="Gem {{ $gem['affinity'] }} ({{ $gem['quality'] }})">
                                                 <x-icon name="gem" @class(['w-5 h-5', $gem['color']]) />
                                                 <span class="block text-[9px] text-muted">{{ $gem['quality'] }}</span>
-                                                @if ($gem['active'])<x-badge variant="success" soft class="mt-0.5">Ativa</x-badge>@endif
+                                                @if ($gem['active'])<x-badge variant="success" soft class="mt-0.5">Active</x-badge>@endif
                                             </td>
                                             @foreach ($gem['mods'] as $mod)
                                                 <td class="text-[11px]">
@@ -350,7 +350,7 @@
                                 </tbody>
                             </x-table>
                         @else
-                            <x-empty compact>Nenhuma gem revelada.</x-empty>
+                            <x-empty compact>No gems revealed.</x-empty>
                         @endif
                     </div>
                     @break
@@ -361,7 +361,7 @@
                             <x-table scroll>
                                 <thead>
                                     <tr>
-                                        @foreach (['name' => 'Arma', 'level' => 'Nível', 'experience' => 'Progresso Total', 'mastered' => 'Maestria', 'perks' => 'Perks Ativos'] as $col => $label)
+                                        @foreach (['name' => 'Arma', 'level' => 'Level', 'experience' => 'Progresso Total', 'mastered' => 'Maestria', 'perks' => 'Perks Ativos'] as $col => $label)
                                             @php $next = $sort === $col && $sortDir === 'desc' ? 'asc' : 'desc'; @endphp
                                             <th @class(['text-right' => $col !== 'name'])>
                                                 <a href="{{ $url }}?{{ http_build_query(['tab' => 'proficiency', 'sort' => $col, 'dir' => $next] + ($showAll ? ['all' => 1] : [])) }}" class="inline-flex items-center gap-1 hover:underline">
@@ -377,7 +377,7 @@
                                             <td class="capitalize">{{ $w['name'] }}</td>
                                             <td class="text-right">{{ $w['level'] }}</td>
                                             <td class="text-right"><x-number :value="$w['experience']" /></td>
-                                            <td class="text-right">@if ($w['mastered'])<x-badge variant="gold" soft>sim</x-badge>@else não @endif</td>
+                                            <td class="text-right">@if ($w['mastered'])<x-badge variant="gold" soft>Yeah.</x-badge>@else não @endif</td>
                                             <td class="text-right">{{ $w['perks'] }}</td>
                                         </tr>
                                     @endforeach
@@ -385,12 +385,12 @@
                             </x-table>
                             @if (! $showAll && count($details['proficiency']) > 10)
                                 <p class="mt-3 text-center text-xs">
-                                    <span class="block italic text-muted">({{ count($details['proficiency']) - 10 }} mais entradas)</span>
+                                    <span class="block italic text-muted">({{ count($details['proficiency']) - 10 }} more entries)</span>
                                     <a href="{{ $url }}?{{ http_build_query(array_filter(['tab' => 'proficiency', 'sort' => $sort, 'dir' => $sort ? $sortDir : null, 'all' => 1])) }}" class="rt-link">[mostrar todos]</a>
                                 </p>
                             @endif
                         @else
-                            <x-empty compact>Nenhuma arma com proficiência.</x-empty>
+                            <x-empty compact>No weapons with proficiency.</x-empty>
                         @endif
                     </div>
                     @break
@@ -406,13 +406,13 @@
                                         <tr>
                                             <td class="text-center">
                                                 @if ($q['status'] === 'done')
-                                                    <x-icon name="circle-check" class="inline w-4 h-4 text-success" title="Concluída" />
+                                                    <x-icon name="circle-check" class="inline w-4 h-4 text-success" title="Done" />
                                                 @elseif ($q['status'] === 'started')
                                                     <x-icon name="circle-dot" class="inline w-4 h-4 text-warning" title="Em andamento" />
                                                 @else
-                                                    <x-icon name="circle" class="inline w-4 h-4 text-muted" title="Não iniciada" />
+                                                    <x-icon name="circle" class="inline w-4 h-4 text-muted" title="Not started" />
                                                 @endif
-                                                <span class="sr-only">{{ ['done' => 'Concluída', 'started' => 'Em andamento', 'none' => 'Não iniciada'][$q['status']] }}</span>
+                                                <span class="sr-only">{{ ['done' => 'Done', 'started' => 'Em andamento', 'none' => 'Not started'][$q['status']] }}</span>
                                             </td>
                                             <td>{{ $q['name'] }}</td>
                                         </tr>
@@ -421,12 +421,12 @@
                             </x-table>
                             @if (! $showAll && count($details['quests']) > 10)
                                 <p class="mt-3 text-center text-xs">
-                                    <span class="block italic text-muted">({{ count($details['quests']) - 10 }} mais entradas)</span>
+                                    <span class="block italic text-muted">({{ count($details['quests']) - 10 }} more entries)</span>
                                     <a href="{{ $url }}?tab=quests&amp;all=1" class="rt-link">[mostrar todos]</a>
                                 </p>
                             @endif
                         @else
-                            <x-empty compact>Lista de quests indisponível.</x-empty>
+                            <x-empty compact>List of unavailable questions.</x-empty>
                         @endif
                     </div>
                     @break
@@ -435,12 +435,12 @@
                     <div class="bz-stats p-3">
                         <form method="GET" action="{{ $url }}" class="mb-2 flex flex-wrap items-center justify-between gap-2">
                             <input type="hidden" name="tab" value="achievements">
-                            <span class="text-xs text-muted">Total de conquistas: <strong class="text-ink"><x-number :value="count($details['achievements'])" /></strong></span>
-                            <x-input name="q" :value="request('q')" placeholder="Buscar..." aria-label="Buscar conquista" class="w-40" />
+                            <span class="text-xs text-muted">Total achievements: <strong class="text-ink"><x-number :value="count($details['achievements'])" /></strong></span>
+                            <x-input name="q" :value="request('q')" placeholder="Search..." aria-label="Seek Conquer" class="w-40" />
                         </form>
                         @if ($list->total() > 0)
                             <x-table>
-                                <thead><tr><th class="w-20 text-center">Grau</th><th>Conquista</th><th class="w-16 text-right">Pontos</th></tr></thead>
+                                <thead><tr><th class="w-20 text-center">Grau</th><th>Achievement</th><th class="w-16 text-right">Points</th></tr></thead>
                                 <tbody>
                                     @foreach ($list as $ach)
                                         <tr>
@@ -451,9 +451,9 @@
                                     @endforeach
                                 </tbody>
                             </x-table>
-                            <x-pagination :paginator="$list" label="conquistas" />
+                            <x-pagination :paginator="$list" label="achievements" />
                         @else
-                            <x-empty compact>{{ request('q') ? 'Nenhuma conquista encontrada.' : 'Nenhuma conquista.' }}</x-empty>
+                            <x-empty compact>{{ request('q') ? 'No achievements found.' : 'No achievements.' }}</x-empty>
                         @endif
                     </div>
                     @break
@@ -461,12 +461,12 @@
                 @case('bounty')
                     <div class="bz-stats p-3">
                         <p class="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
-                            <span>Pontos de Bounty: <strong class="text-ink"><x-number :value="$details['bounty']['points']" /></strong></span>
-                            <span>Total de Pontos de Bounty: <strong class="text-ink"><x-number :value="$details['bounty']['earned']" /></strong></span>
+                            <span>Bounty Points: <strong class="text-ink"><x-number :value="$details['bounty']['points']" /></strong></span>
+                            <span>Total Bounty Points: <strong class="text-ink"><x-number :value="$details['bounty']['earned']" /></strong></span>
                             <span>Tokens de Reroll: <strong class="text-ink"><x-number :value="$details['bounty']['rerolls']" /></strong></span>
                         </p>
                         <x-table>
-                            <thead><tr><th>Efeito</th><th class="w-16 text-right">Nível</th><th class="w-20 text-right">Valor</th></tr></thead>
+                            <thead><tr><th>Efeito</th><th class="w-16 text-right">Level</th><th class="w-20 text-right">Amount</th></tr></thead>
                             <tbody>
                                 @foreach ($details['bounty']['effects'] as $effect)
                                     <tr><td>{{ $effect['name'] }}</td><td class="text-right">{{ $effect['level'] }}</td><td class="text-right"><x-number :value="$effect['value']" :decimals="2" />%</td></tr>
@@ -489,7 +489,7 @@
                                 @forelse ($details['hireling_jobs'] as $job)
                                     <x-badge soft>{{ $job }}</x-badge>
                                 @empty
-                                    <p class="text-xs text-muted">Nenhum trabalho.</p>
+                                    <p class="text-xs text-muted">No work.</p>
                                 @endforelse
                             </div>
                         </section>
@@ -497,10 +497,10 @@
                         @if ($details['hirelings'])
                             <div class="bz-stats p-3">
                                 <x-table>
-                                    <thead><tr><th>Hireling</th><th>Sexo</th><th class="text-right">Situação</th></tr></thead>
+                                    <thead><tr><th>Hireling</th><th>Sex</th><th class="text-right">Situation</th></tr></thead>
                                     <tbody>
                                         @foreach ($details['hirelings'] as $h)
-                                            <tr><td>{{ $h['name'] }}</td><td>{{ $h['sex'] }}</td><td class="text-right">@if ($h['active'])<x-badge variant="success" soft>Ativo</x-badge>@else<x-badge soft>Guardado</x-badge>@endif</td></tr>
+                                            <tr><td>{{ $h['name'] }}</td><td>{{ $h['sex'] }}</td><td class="text-right">@if ($h['active'])<x-badge variant="success" soft>Active</x-badge>@else<x-badge soft>Guardado</x-badge>@endif</td></tr>
                                         @endforeach
                                     </tbody>
                                 </x-table>

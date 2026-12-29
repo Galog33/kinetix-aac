@@ -52,7 +52,7 @@ class DashboardController extends Controller
         $currency = strtolower((string) config('ot.shop.currency'));
 
         return view('admin.dashboard', [
-            'greeting' => $hour < 12 ? 'Bom dia' : ($hour < 18 ? 'Boa tarde' : 'Boa noite'),
+            'greeting' => $hour < 12 ? 'Good morning.' : ($hour < 18 ? 'Boa tarde' : 'Boa noite'),
             'member' => $member,
             'mine' => [
                 'today' => StaffAuditLog::where('account_id', $user->id)->where('created_at', '>=', today())->count(),
@@ -89,9 +89,9 @@ class DashboardController extends Controller
         $db = DB::connection('canary');
         $record = (int) $db->table('server_config')->where('config', 'players_record')->value('value');
         $kpis = [
-            ['label' => 'Jogadores online', 'icon' => 'users', 'value' => $this->n($db->table('players_online')->count()),
+            ['label' => 'Online players', 'icon' => 'users', 'value' => $this->n($db->table('players_online')->count()),
                 'hint' => 'Recorde: '.$this->n($record), 'href' => null, 'alert' => false],
-            ['label' => 'Contas criadas no mês', 'icon' => 'user-plus', 'value' => $this->n($db->table('accounts')->where('creation', '>=', now()->startOfMonth()->timestamp)->count()),
+            ['label' => 'Accounts created in the month', 'icon' => 'user-plus', 'value' => $this->n($db->table('accounts')->where('creation', '>=', now()->startOfMonth()->timestamp)->count()),
                 'hint' => $this->n($db->table('accounts')->count()).' no total', 'href' => $can(StaffPermission::PlayersView) ? route('admin.players') : null, 'alert' => false],
         ];
 
@@ -99,21 +99,21 @@ class DashboardController extends Controller
             $paid = ShopOrder::where('status', 'paid')->where('amount', '>', 0);
             $month = (clone $paid)->where('paid_at', '>=', now()->startOfMonth());
             $lastMonthCoins = (int) (clone $paid)->whereBetween('paid_at', [now()->subMonthNoOverflow()->startOfMonth(), now()->startOfMonth()])->sum('coins');
-            $kpis[] = ['label' => 'Receita do mês', 'icon' => 'trending-up', 'value' => Shop::total($month),
+            $kpis[] = ['label' => 'Revenue of the month', 'icon' => 'trending-up', 'value' => Shop::total($month),
                 'hint' => $this->n((clone $month)->count()).' pedidos pagos', 'href' => route('admin.payments'), 'alert' => false];
-            $kpis[] = ['label' => 'Coins vendidas no mês', 'icon' => 'coins', 'value' => $this->n((int) (clone $month)->sum('coins')),
-                'hint' => 'Mês passado: '.$this->n($lastMonthCoins), 'href' => route('admin.coins'), 'alert' => false];
+            $kpis[] = ['label' => 'Coins sold in the month', 'icon' => 'coins', 'value' => $this->n((int) (clone $month)->sum('coins')),
+                'hint' => 'Last month: '.$this->n($lastMonthCoins), 'href' => route('admin.coins'), 'alert' => false];
         }
         if ($can(StaffPermission::BazaarView)) {
             $active = $db->table('character_auctions')->where('status', 1);
             $endingSoon = (clone $active)->whereBetween('end_at', [now()->timestamp, now()->addDay()->timestamp])->count();
-            $kpis[] = ['label' => 'Leilões em andamento', 'icon' => 'store', 'value' => $this->n($active->count()),
+            $kpis[] = ['label' => 'Auctions in progress', 'icon' => 'store', 'value' => $this->n($active->count()),
                 'hint' => $this->n($endingSoon).' acabam em 24 h', 'href' => route('admin.bazaar'), 'alert' => false];
         }
         if ($can(StaffPermission::TicketsReply)) {
             $late = Ticket::visibleTo(auth()->user())->where('status', 'open')->late()->count();
             $kpis[] = ['label' => 'Tickets aguardando', 'icon' => 'life-buoy', 'value' => $this->n(Ticket::visibleTo(auth()->user())->where('status', 'open')->count()),
-                'hint' => $late ? $this->n($late).' fora do prazo' : 'Nenhum atrasado', 'href' => route('admin.tickets', $late ? ['late' => 1] : []), 'alert' => $late > 0];
+                'hint' => $late ? $this->n($late).' out of date' : 'No delay', 'href' => route('admin.tickets', $late ? ['late' => 1] : []), 'alert' => $late > 0];
         }
 
         return $kpis;
@@ -133,52 +133,52 @@ class DashboardController extends Controller
                 'href' => route('admin.worlds', ['world' => $down['world']->slug]), 'variant' => 'danger'];
         }
         if ($can(StaffPermission::CoinsManage)) {
-            $items[] = ['label' => 'Ajustes de coins esperando aprovação', 'icon' => 'badge-check', 'count' => CoinApproval::pending()->count(),
+            $items[] = ['label' => 'Coins adjustments waiting for approval', 'icon' => 'badge-check', 'count' => CoinApproval::pending()->count(),
                 'href' => route('admin.coins.approvals'), 'variant' => 'warning'];
         }
         if ($can(StaffPermission::PaymentsView)) {
-            $items[] = ['label' => 'Alertas de fraude em aberto', 'icon' => 'shield-alert', 'count' => FraudAlert::open()->count(),
+            $items[] = ['label' => 'Open fraud alerts', 'icon' => 'shield-alert', 'count' => FraudAlert::open()->count(),
                 'href' => route('admin.fraud'), 'variant' => 'danger'];
         }
         if ($can(StaffPermission::PaymentsView)) {
-            $items[] = ['label' => 'Pedidos pagos sem crédito', 'icon' => 'receipt', 'count' => ShopOrder::uncredited()->count(),
+            $items[] = ['label' => 'Applications paid without credit', 'icon' => 'receipt', 'count' => ShopOrder::uncredited()->count(),
                 'href' => route('admin.payments', ['status' => 'uncredited']), 'variant' => 'danger'];
         }
         if ($can(StaffPermission::TicketsReply)) {
             $hot = (int) config('ot.tickets.report_hot');
-            $items[] = ['label' => "Personagens com {$hot} ou mais denúncias em aberto", 'icon' => 'flag',
+            $items[] = ['label' => "Characters with {$hot} or more open complaints", 'icon' => 'flag',
                 'count' => ReportQueue::hotCount($hot), 'href' => route('admin.reports'), 'variant' => 'danger'];
         }
         if ($can(StaffPermission::TicketsReply)) {
-            $items[] = ['label' => 'Tickets fora do prazo de resposta', 'icon' => 'life-buoy',
+            $items[] = ['label' => 'Tickets out of response deadline', 'icon' => 'life-buoy',
                 'count' => Ticket::visibleTo(auth()->user())->where('status', 'open')->late()->count(),
                 'href' => route('admin.tickets', ['late' => 1]), 'variant' => 'warning'];
         }
         if ($can(StaffPermission::BazaarView)) {
-            $items[] = ['label' => 'Leilões travados em Processando', 'icon' => 'store',
+            $items[] = ['label' => 'Auctions held in Processing', 'icon' => 'store',
                 'count' => DB::connection('canary')->table('character_auctions')->where('status', 2)->where('end_at', '<', now()->subDay()->timestamp)->count(),
                 'href' => route('admin.bazaar', ['status' => 'processing']), 'variant' => 'warning'];
         }
         if ($can(StaffPermission::PlayersView)) {
-            $items[] = ['label' => 'Pendências na conta com o prazo vencido', 'icon' => 'list-checks', 'count' => AccountRequirement::overdue()->count(),
+            $items[] = ['label' => 'Dependencies on the account with the due date', 'icon' => 'list-checks', 'count' => AccountRequirement::overdue()->count(),
                 'href' => route('admin.requirements', ['filter' => 'overdue']), 'variant' => 'info'];
         }
         if ($can(StaffPermission::PlayersBan)) {
-            $items[] = ['label' => 'Contas congeladas com a revisão vencida', 'icon' => 'snowflake', 'count' => AccountFreeze::dueForReview()->count(),
+            $items[] = ['label' => 'Frozen accounts with expiry review', 'icon' => 'snowflake', 'count' => AccountFreeze::dueForReview()->count(),
                 'href' => route('admin.freezes', ['filter' => 'due']), 'variant' => 'warning'];
         }
         if ($can(StaffPermission::TicketsReply)) {
-            $items[] = ['label' => 'Tickets abertos sem responsável', 'icon' => 'user-round-x',
+            $items[] = ['label' => 'Unresponsive open tickets', 'icon' => 'user-round-x',
                 'count' => Ticket::visibleTo(auth()->user())->where('status', 'open')->whereNull('assigned_to')->count(),
                 'href' => route('admin.tickets', ['owner' => 'none']), 'variant' => 'info'];
         }
         if ($can(StaffPermission::CodesManage)) {
-            $items[] = ['label' => 'Códigos de resgate que vencem em 7 dias', 'icon' => 'ticket',
+            $items[] = ['label' => 'Rescue codes that win in 7 days', 'icon' => 'ticket',
                 'count' => GameCode::whereColumn('uses', '<', 'max_uses')->whereBetween('expires_at', [now(), now()->addDays(7)])->count(),
                 'href' => route('admin.codes'), 'variant' => 'info'];
         }
         if ($can(StaffPermission::StaffManage) && config('ot.admin.require_two_factor')) {
-            $items[] = ['label' => 'Membros da equipe sem verificação em 2 etapas', 'icon' => 'shield-alert',
+            $items[] = ['label' => 'Staff members without 2-step verification', 'icon' => 'shield-alert',
                 'count' => StaffMember::whereNotIn('account_id', DB::table('account_two_factor')->select('account_id'))->count(),
                 'href' => route('admin.staff'), 'variant' => 'warning'];
         }
@@ -198,12 +198,12 @@ class DashboardController extends Controller
     private function shortcuts(\Closure $can): array
     {
         return collect([
-            [StaffPermission::TicketsReply, 'Responder tickets', 'life-buoy', route('admin.tickets')],
-            [StaffPermission::NewsManage, 'Nova notícia', 'newspaper', route('admin.news.create')],
-            [StaffPermission::PollsManage, 'Nova enquete', 'vote', route('admin.polls.create')],
-            [StaffPermission::CodesManage, 'Criar código', 'ticket', route('admin.codes')],
+            [StaffPermission::TicketsReply, 'Reply tickets', 'life-buoy', route('admin.tickets')],
+            [StaffPermission::NewsManage, 'New post', 'newspaper', route('admin.news.create')],
+            [StaffPermission::PollsManage, 'New poll', 'vote', route('admin.polls.create')],
+            [StaffPermission::CodesManage, 'Create code', 'ticket', route('admin.codes')],
             [StaffPermission::CoinsManage, 'Ajustar coins', 'coins', route('admin.coins')],
-            [StaffPermission::PaymentsView, 'Pagamentos', 'receipt', route('admin.payments')],
+            [StaffPermission::PaymentsView, 'Payments', 'receipt', route('admin.payments')],
         ])->filter(fn (array $s) => $can($s[0]))
             ->map(fn (array $s) => ['label' => $s[1], 'icon' => $s[2], 'href' => $s[3]])
             ->values()->all();

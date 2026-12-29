@@ -12,13 +12,13 @@ class DiscordAlert extends Model
     protected $guarded = [];
 
     public const KINDS = [
-        'world_down' => 'Mundo fora do ar',
-        'uncredited' => 'Pedido pago sem crédito',
-        'late_ticket' => 'Ticket fora do prazo',
+        'world_down' => '♪ World out of the air ♪',
+        'uncredited' => 'Request paid without credit',
+        'late_ticket' => 'Ticket out of date',
         'fraud' => 'Alerta grave de fraude',
-        'coin_approval' => 'Ajuste de coins esperando aprovação',
-        'reports' => 'Denúncias acumuladas',
-        'test' => 'Mensagem de teste',
+        'coin_approval' => 'Adjustment of coins waiting for approval',
+        'reports' => 'Cumulative complaints',
+        'test' => 'Test message',
     ];
 
     protected function casts(): array

@@ -31,8 +31,8 @@ class SiteNoticeController extends Controller
         $this->audit('notice.create', $notice);
 
         return redirect()->route('admin.notices')->with('status', $notice->state() === 'scheduled'
-            ? 'Aviso agendado. Ele aparece no site no horário de início.'
-            : 'Aviso publicado no topo do site.');
+            ? 'He shows up on the site at the start time.'
+            : 'Notice posted at the top of the site.');
     }
 
     public function update(SaveSiteNoticeRequest $request, SiteNotice $notice): RedirectResponse
@@ -40,7 +40,7 @@ class SiteNoticeController extends Controller
         $notice->update($request->noticeData());
         $this->audit('notice.update', $notice);
 
-        return redirect()->route('admin.notices')->with('status', 'Aviso atualizado. Quem tinha fechado vai ver de novo.');
+        return redirect()->route('admin.notices')->with('status', 'The one who closed it will see again.');
     }
 
     /** Tira do ar agora (fica no histórico). */
@@ -50,7 +50,7 @@ class SiteNoticeController extends Controller
         $notice->update(['ends_at' => now()]);
         $this->audit('notice.end', $notice);
 
-        return redirect()->route('admin.notices')->with('status', 'Aviso encerrado. Ele saiu do site.');
+        return redirect()->route('admin.notices')->with('status', 'He\'s gone off the site.');
     }
 
     public function destroy(SiteNotice $notice): RedirectResponse
@@ -58,7 +58,7 @@ class SiteNoticeController extends Controller
         $this->audit('notice.delete', $notice);
         $notice->delete();
 
-        return redirect()->route('admin.notices')->with('status', 'Aviso excluído.');
+        return redirect()->route('admin.notices')->with('status', 'Warning excluded.');
     }
 
     private function audit(string $action, SiteNotice $notice): void

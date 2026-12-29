@@ -35,6 +35,6 @@ class UpdateGuildMemberRequest extends FormRequest
      */
     public function messages(): array
     {
-        return ['nick.regex' => 'Use só letras sem acento, números e espaços no título.'];
+        return ['nick.regex' => 'Use only letters without accent, numbers and spaces in the title.'];
     }
 }

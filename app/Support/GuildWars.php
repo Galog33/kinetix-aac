@@ -55,8 +55,8 @@ class GuildWars
             $w->guild2 = (int) $w->guild2;
             $w->kills1 = (int) ($byGuild[$w->guild1] ?? 0);
             $w->kills2 = (int) ($byGuild[$w->guild2] ?? 0);
-            $w->start = Carbon::createFromTimestamp($w->started)->setTimezone(config('app.timezone'))->locale('pt_BR');
-            $w->end = $w->ended ? Carbon::createFromTimestamp($w->ended)->setTimezone(config('app.timezone'))->locale('pt_BR') : null;
+            $w->start = Carbon::createFromTimestamp($w->started)->setTimezone(config('app.timezone'))->locale('en');
+            $w->end = $w->ended ? Carbon::createFromTimestamp($w->ended)->setTimezone(config('app.timezone'))->locale('en') : null;
             $w->expires = $w->status === self::INVITE ? $w->start->copy()->addHours(self::INVITE_HOURS) : null;
             $w->expired = $w->expires?->isPast() ?? false;
             $w->surrendered = null;

@@ -17,13 +17,9 @@
             <span class="tb-onlineLabel tb-labelHideOnMobile">Online</span>
         </a>
         <div class="tb-separator tb-hideOnMobile"></div>
-        <div class="flex items-center gap-0.5" data-lang>
-            @foreach (['en' => 'English', 'pt' => 'Português', 'es' => 'Español'] as $code => $label)
-                <button type="button" aria-label="{{ $label }}" title="{{ $label }}"
-                    class="px-1 py-0.5 rounded transition-colors {{ $code === 'pt' ? 'bg-accent ring-1 ring-white/30' : 'opacity-60 hover:opacity-100' }} {{ $code !== 'pt' ? 'hidden sm:block' : '' }}">
-                    <x-flag :code="$code" />
-                </button>
-            @endforeach
-        </div>
+        <span class="flex items-center gap-1 px-1 py-0.5 rounded bg-accent ring-1 ring-white/30" title="English" aria-label="Website language: English">
+            <x-flag code="en" />
+            <span class="hidden sm:inline">EN</span>
+        </span>
     </div>
 </div>

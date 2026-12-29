@@ -15,12 +15,12 @@ class AccountFreeze extends Model
 {
     /** Nível => [nome, o que bloqueia]. */
     public const LEVELS = [
-        'full' => ['Total', 'Não entra no jogo nem faz ações de valor no site.'],
-        'economy' => ['Só economia', 'Joga normalmente, mas não compra, não dá lances, não resgata códigos e não muda o e-mail.'],
+        'full' => ['Total', 'It does not enter the game or do value actions on the site.'],
+        'economy' => ['Economics only', 'You play normally, but you don\'t buy, you don\'t bid, you don\'t redeem codes, and you don\'t change your email.'],
     ];
 
     /** Prazos para a equipe revisar o caso: dias => rótulo. */
-    public const REVIEW_DAYS = [1 => '1 dia', 3 => '3 dias', 7 => '7 dias', 14 => '14 dias', 30 => '30 dias'];
+    public const REVIEW_DAYS = [1 => '1 day', 3 => '3 days', 7 => '7 days', 14 => '14 days', 30 => '30 days'];
 
     protected $guarded = [];
 

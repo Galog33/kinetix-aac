@@ -9,7 +9,7 @@
 @endphp
 
 @section('header')
-    <x-admin.page-header title="Char Bazaar" :crumbs="['Mercado' => null]" description="Leilões de personagens. Os lances são dados no jogo e no site; aqui é só consulta.">
+    <x-admin.page-header title="Char Bazaar" :crumbs="['Mercado' => null]" description="Character auctions. The bids are given in the game and on the site; here it is only query.">
         <x-slot:actions>
             <x-button variant="secondary" size="sm" icon="download" :href="route('admin.bazaar.export', $keep)">Exportar CSV</x-button>
             <x-button variant="secondary" size="sm" :href="route('bazaar')" icon="external-link" target="_blank">Ver no site</x-button>
@@ -24,32 +24,32 @@
     <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <x-admin.kpi label="Em andamento" icon="gavel" :href="route('admin.bazaar', ['status' => 'active', 'ending' => 1])"
             :hint="App\Support\DisplayNumber::format($stats['ending_soon']).' terminam em 24 h'"><x-number :value="$stats['active']" /></x-admin.kpi>
-        <x-admin.kpi label="Vendidos no mês" icon="badge-check" :href="route('admin.bazaar', ['status' => 'finished'])"
-            :hint="$change === null ? 'Sem base no mês passado' : ($change >= 0 ? '+' : '').$change.'% sobre o mesmo período do mês passado'"><x-number :value="$stats['sold_month']" /></x-admin.kpi>
-        <x-admin.kpi label="Volume do mês" icon="trending-up" :hint="'Preço médio de '.App\Support\DisplayNumber::format($stats['average_month']).' coins'"><x-coin :size="20" /><x-number :value="$stats['volume_month']" /></x-admin.kpi>
-        <x-admin.kpi label="Coins retiradas no mês" icon="flame" hint="Taxas de anúncio + comissão das vendas"><x-coin :size="20" /><x-number :value="$stats['sink_month']" /></x-admin.kpi>
+        <x-admin.kpi label="Sold in the month" icon="badge-check" :href="route('admin.bazaar', ['status' => 'finished'])"
+            :hint="$change === null ? 'No basis last month' : ($change >= 0 ? '+' : '').$change.'% over the same period last month'"><x-number :value="$stats['sold_month']" /></x-admin.kpi>
+        <x-admin.kpi label="Volume of month" icon="trending-up" :hint="'Average price of '.App\Support\DisplayNumber::format($stats['average_month']).' coins'"><x-coin :size="20" /><x-number :value="$stats['volume_month']" /></x-admin.kpi>
+        <x-admin.kpi label="Coins withdrawn in the month" icon="flame" hint="Advertising fees + sales commission"><x-coin :size="20" /><x-number :value="$stats['sink_month']" /></x-admin.kpi>
     </div>
 
     <div class="grid grid-cols-1 gap-4 xl:grid-cols-[2fr_1fr]">
-        <x-admin.card title="Vendas por dia" icon="chart-column">
-            <div class="rt-admin-daybars h-28" role="img" aria-label="Volume vendido por dia nos últimos 30 dias">
+        <x-admin.card title="Sales per day" icon="chart-column">
+            <div class="rt-admin-daybars h-28" role="img" aria-label="Volume sold per day in the last 30 days">
                 @foreach ($daily as $day)
                     <span title="{{ $day['date']->format('d/m') }}: {{ $day['sold'] }} {{ $day['sold'] === 1 ? 'venda' : 'vendas' }}, {{ App\Support\DisplayNumber::format($day['volume']) }} coins" style="height: {{ max(4, round($day['volume'] / $maxDay * 100)) }}%" @class(['is-empty' => $day['sold'] === 0])></span>
                 @endforeach
             </div>
             <p class="mt-1 flex justify-between gap-2 text-[10px] text-muted">
                 <span><x-date :value="$daily[0]['date']" format="day" /></span>
-                <span class="text-center">Coins movimentadas em vendas finalizadas. Passe o mouse numa barra para ver o dia.</span>
+                <span class="text-center">Busy Coins on finished sales. Pass your mouse on a bar to see the day.</span>
                 <span><x-date :value="end($daily)['date']" format="day" /></span>
             </p>
         </x-admin.card>
 
-        <x-admin.card title="Vendas do mês por vocação" icon="users" flush>
+        <x-admin.card title="Sales of the month by vocation" icon="users" flush>
             @if (! $byVocation)
-                <x-admin.empty icon="users">Nenhuma venda neste mês.</x-admin.empty>
+                <x-admin.empty icon="users">No sale this month.</x-admin.empty>
             @else
                 <x-table>
-                    <thead><tr><th>Vocação</th><th class="text-right">Vendas</th><th class="text-right">Preço médio</th></tr></thead>
+                    <thead><tr><th>Vocation</th><th class="text-right">Sales</th><th class="text-right">Average price</th></tr></thead>
                     <tbody>
                         @foreach ($byVocation as $row)
                             <tr>
@@ -65,9 +65,9 @@
     </div>
 
     @if ($pairs->isNotEmpty())
-        <x-admin.card title="Contas que negociam muito entre si" icon="repeat-2" flush>
+        <x-admin.card title="Accounts that negotiate a lot with each other" icon="repeat-2" flush>
             <x-table scroll class="min-w-max">
-                <thead><tr><th>Vendedor</th><th>Comprador</th><th class="text-right">Vendas (90 dias)</th><th class="text-right">Coins</th></tr></thead>
+                <thead><tr><th>Vendedor</th><th>Comprador</th><th class="text-right">Sales (90 days)</th><th class="text-right">Coins</th></tr></thead>
                 <tbody>
                     @foreach ($pairs as $pair)
                         <tr>
@@ -80,13 +80,13 @@
                 </tbody>
             </x-table>
             <x-slot:footer>
-                <p class="text-[11px] text-muted">A mesma conta comprando várias vezes da mesma conta pode ser normal (amigos, guild), mas também é o jeito mais comum de passar coins ou personagens entre contas. Vale conferir.</p>
+                <p class="text-[11px] text-muted">The same account buying multiple times from the same account may be normal (friends, guild), but it is also the most common way to pass coins or characters between accounts.</p>
             </x-slot:footer>
         </x-admin.card>
     @endif
     @if ($stuck > 0)
-        <x-alert type="warning" icon="triangle-alert" title="{{ $stuck }} {{ $stuck === 1 ? 'leilão está' : 'leilões estão' }} em Processando há mais de um dia">
-            O servidor deveria ter finalizado. Confira se o servidor está rodando e o log dele. <a href="{{ route('admin.bazaar', ['status' => 'processing']) }}" class="rt-link">Ver leilões</a>
+        <x-alert type="warning" icon="triangle-alert" title="{{ $stuck }} {{ $stuck === 1 ? 'auction is' : 'auctions are' }} em Processando há mais de um dia">
+            The server should have finished. Check if the server is running and its log. <a href="{{ route('admin.bazaar', ['status' => 'processing']) }}" class="rt-link">View auctions</a>
         </x-alert>
     @endif
 
@@ -100,26 +100,26 @@
                     @endif
                 @endforeach
             </div>
-            <x-search-bar :action="route('admin.bazaar')" :value="$search" placeholder="Personagem, vendedor ou comprador" :keep="['status' => $filter, 'ending' => $ending]" :active="(string) $vocation !== ''">
-                <x-select name="vocation" :options="$vocations" :selected="$vocation" placeholder="Todas as vocações" aria-label="Vocação" class="w-40" />
-                <x-select name="sort" :options="$sorts" :selected="$sort" aria-label="Ordenar por" class="w-36" />
+            <x-search-bar :action="route('admin.bazaar')" :value="$search" placeholder="Character, seller or buyer" :keep="['status' => $filter, 'ending' => $ending]" :active="(string) $vocation !== ''">
+                <x-select name="vocation" :options="$vocations" :selected="$vocation" placeholder="All vocations" aria-label="Vocation" class="w-40" />
+                <x-select name="sort" :options="$sorts" :selected="$sort" aria-label="Sort By" class="w-36" />
             </x-search-bar>
         </x-slot:actions>
 
         @if ($auctions->isEmpty())
-            <x-admin.empty icon="store">Nenhum leilão nessa situação.</x-admin.empty>
+            <x-admin.empty icon="store">No auctions in this situation.</x-admin.empty>
         @else
             <x-table scroll class="min-w-max">
                 <thead>
                     <tr>
                         <th>#</th>
-                        <th>Personagem</th>
+                        <th>Character</th>
                         <th>Vendedor</th>
                         <th>Maior lance</th>
                         <th class="text-right">Lance</th>
                         <th class="text-right">Lances</th>
-                        <th>Término</th>
-                        <th>Situação</th>
+                        <th>End</th>
+                        <th>Situation</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -148,7 +148,7 @@
             </x-table>
         @endif
         @if ($auctions->hasPages())
-            <x-slot:footer><x-pagination :paginator="$auctions" label="leilões" /></x-slot:footer>
+            <x-slot:footer><x-pagination :paginator="$auctions" label="auctions" /></x-slot:footer>
         @endif
     </x-admin.card>
 @endsection

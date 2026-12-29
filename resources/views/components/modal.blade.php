@@ -39,7 +39,7 @@
             @if ($icon)<x-icon :name="$icon" class="w-4 h-4 shrink-0" />@endif
             <h2 id="{{ $id }}-title" class="rt-modal-title">{{ $heading ?? $title }}</h2>
             @if ($dismissible)
-                <button type="button" class="rt-modal-x" data-modal-close aria-label="Fechar"><x-icon name="x" class="w-4 h-4" /></button>
+                <button type="button" class="rt-modal-x" data-modal-close aria-label="Close"><x-icon name="x" class="w-4 h-4" /></button>
             @endif
         </div>
         <div id="{{ $id }}-body" @class(['rt-modal-body', 'rt-modal-toned' => $tone])>

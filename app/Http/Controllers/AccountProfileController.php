@@ -26,7 +26,7 @@ class AccountProfileController extends Controller
         $id = $request->user()->id;
         $profile = DB::table('account_profiles')->where('account_id', $id)->first();
         if ($next = self::nextEdit($profile)) {
-            return redirect()->to(route('account.manage').'#perfil')->withErrors(['profile' => 'Próxima edição disponível em '.$next->format('d/m/Y').'.']);
+            return redirect()->to(route('account.manage').'#perfil')->withErrors(['profile' => 'Next edition available at '.$next->format('d/m/Y').'.']);
         }
 
         $data = $request->validated();
@@ -36,6 +36,6 @@ class AccountProfileController extends Controller
 
         DB::table('account_profiles')->updateOrInsert(['account_id' => $id], $data + ['created_at' => $profile->created_at ?? now(), 'updated_at' => now()]);
 
-        return redirect()->to(route('account.manage').'#perfil')->with('status', 'Informações pessoais salvas.');
+        return redirect()->to(route('account.manage').'#perfil')->with('status', 'Personal information saved.');
     }
 }

@@ -75,7 +75,7 @@ class ConnectionController extends Controller
 
         $expected = $request->session()->pull("oauth_state.{$provider}");
         if (! $expected || ! hash_equals($expected, (string) $request->query('state')) || ! $request->filled('code')) {
-            return redirect($back)->withErrors(['connection' => 'Não foi possível confirmar a conta. Tente novamente.']);
+            return redirect($back)->withErrors(['connection' => 'Unable to confirm account. Try again.']);
         }
 
         $token = Http::asForm()->acceptJson()->post($cfg['token'], [
@@ -93,7 +93,7 @@ class ConnectionController extends Controller
         }
         $id = (string) ($user['sub'] ?? $user['id'] ?? '');
         if ($id === '') {
-            return redirect($back)->withErrors(['connection' => 'O serviço não respondeu. Tente novamente.']);
+            return redirect($back)->withErrors(['connection' => 'The service didn\'t respond.']);
         }
         $name = $user['email'] ?? $user['global_name'] ?? $user['display_name'] ?? $user['username'] ?? $user['login'] ?? null;
         if ($provider === 'twitch' && ! empty($user['login'])) {
@@ -105,7 +105,7 @@ class ConnectionController extends Controller
         // Visitante: entrar pela conta social vinculada.
         if (! Auth::check()) {
             if (! $existing || ! ($account = Account::find($existing->account_id))) {
-                return redirect()->route('login')->withErrors(['login' => 'Esta conta '.ucfirst($provider).' não está vinculada a nenhuma conta do jogo.']);
+                return redirect()->route('login')->withErrors(['login' => 'This account '.ucfirst($provider).' is not linked to any account of the game.']);
             }
             Auth::login($account);
             $request->session()->regenerate();
@@ -115,7 +115,7 @@ class ConnectionController extends Controller
 
         $accountId = $request->user()->id;
         if ($existing && $existing->account_id !== $accountId) {
-            return redirect($back)->withErrors(['connection' => 'Esta conta '.ucfirst($provider).' já está vinculada a outra conta do jogo.']);
+            return redirect($back)->withErrors(['connection' => 'This account '.ucfirst($provider).' It\'s already linked to another account of the game.']);
         }
         AccountConnection::updateOrCreate(['account_id' => $accountId, 'provider' => $provider], ['provider_id' => $id, 'provider_name' => $name]);
         AccountEvent::record($accountId, 'connection_add', AccountConnection::PROVIDERS[$provider].($name ? ": {$name}" : ''));

@@ -12,13 +12,13 @@
         <form method="GET" action="{{ route('highscores') }}" data-autosubmit data-loading-target="#hs-results">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                    <label for="world" class="block text-xs text-muted mb-1">Mundo</label>
-                    <x-select id="world" disabled title="O servidor tem um único mundo">
+                    <label for="world" class="block text-xs text-muted mb-1">World</label>
+                    <x-select id="world" disabled title="The server has a single world">
                         <option>All Worlds</option>
                     </x-select>
                 </div>
                 <div>
-                    <label for="category" class="block text-xs text-muted mb-1">Categoria</label>
+                    <label for="category" class="block text-xs text-muted mb-1">Category</label>
                     <x-select id="category" name="category">
                         @foreach (Highscores::CATEGORIES as $key => [$label])
                             <option value="{{ $key }}" @selected($category === $key)>{{ $label }}</option>
@@ -26,7 +26,7 @@
                     </x-select>
                 </div>
                 <div>
-                    <label for="vocation" class="block text-xs text-muted mb-1">Vocação</label>
+                    <label for="vocation" class="block text-xs text-muted mb-1">Vocation</label>
                     <x-select id="vocation" name="vocation">
                         @foreach (Highscores::VOCATIONS as $key => [$label])
                             <option value="{{ $key }}" @selected($vocation === $key)>{{ $label }}</option>
@@ -36,7 +36,7 @@
             </div>
 
             <div class="mt-3 pt-3 border-t border-line flex flex-wrap items-center gap-3">
-                <span class="text-xs text-muted">Tipo de Mundo:</span>
+                <span class="text-xs text-muted">Type of World:</span>
                 <div class="flex flex-wrap gap-4">
                     @foreach (Highscores::WORLD_TYPES as $key => [$label])
                         <x-checkbox name="type[]" :value="$key" :checked="in_array($key, $types, true)">{{ $label }}</x-checkbox>
@@ -46,24 +46,24 @@
             </div>
 
             <div class="flex items-center justify-between mt-3 pt-3 border-t border-line">
-                <p class="text-[10px] text-muted">Total: <x-number :value="$players->total()" /> personagens</p>
-                <p class="text-[10px] text-muted">Última atualização: <x-date :value="$updatedAt" format="d/m/Y, H:i:s" /></p>
+                <p class="text-[10px] text-muted">Total: <x-number :value="$players->total()" /> characters</p>
+                <p class="text-[10px] text-muted">Last updated: <x-date :value="$updatedAt" format="d/m/Y, H:i:s" /></p>
             </div>
         </form>
     </x-panel>
 
     <div class="pb-body"><div class="pb-content" id="hs-results">
         @if ($players->isEmpty())
-            <x-empty>Nenhum personagem encontrado com estes filtros.</x-empty>
+            <x-empty>No characters found with these filters.</x-empty>
         @else
             <x-table scroll class="min-w-max">
                     <thead>
                         <tr>
-                            <th class="w-12">Posição</th>
-                            <th>Nome</th>
-                            <th>Vocação</th>
-                            <th>Mundo</th>
-                            <th class="text-right w-14">Nível</th>
+                            <th class="w-12">Position</th>
+                            <th>Name</th>
+                            <th>Vocation</th>
+                            <th>World</th>
+                            <th class="text-right w-14">Level</th>
                             <th class="text-right">{{ $valueTitle }}</th>
                         </tr>
                     </thead>
@@ -92,19 +92,19 @@
                 </x-table>
 
             <div class="py-3 flex flex-col items-center gap-2">
-                <div class="text-[10px] text-muted">Mostrando <x-number :value="$players->firstItem()" />-<x-number :value="$players->lastItem()" /> de <x-number :value="$players->total()" /> characters</div>
+                <div class="text-[10px] text-muted">Showing <x-number :value="$players->firstItem()" />-<x-number :value="$players->lastItem()" /> of <x-number :value="$players->total()" /> characters</div>
                 @if ($players->hasPages())
                     @php
                         $cur = $players->currentPage(); $last = $players->lastPage();
                         $from = max(1, min($cur - 2, $last - 4)); $to = min($last, $from + 4);
                     @endphp
                     @php
-                        $links = [['chevrons-left', $cur > 1 ? 1 : null, 'Primeira Página'], ['chevron-left', $cur > 1 ? $cur - 1 : null, 'Página Anterior']];
+                        $links = [['chevrons-left', $cur > 1 ? 1 : null, 'First Page'], ['chevron-left', $cur > 1 ? $cur - 1 : null, 'Previous Page']];
                         foreach (range($from, $to) as $n) { $links[] = [null, $n === $cur ? null : $n, (string) $n, $n === $cur]; }
-                        $links[] = ['chevron-right', $cur < $last ? $cur + 1 : null, 'Próxima Página'];
-                        $links[] = ['chevrons-right', $cur < $last ? $last : null, 'Última Página'];
+                        $links[] = ['chevron-right', $cur < $last ? $cur + 1 : null, 'Next Page'];
+                        $links[] = ['chevrons-right', $cur < $last ? $last : null, 'Last Page'];
                     @endphp
-                    <nav class="flex flex-wrap items-center justify-center gap-1" aria-label="Páginas">
+                    <nav class="flex flex-wrap items-center justify-center gap-1" aria-label="Pages">
                         @foreach ($links as $link)
                             @php
                                 [$ico, $target, $label] = $link;

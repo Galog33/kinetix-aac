@@ -88,7 +88,7 @@ class CharacterLookupController extends Controller
             'others' => $others,
             'online' => $online,
             'date' => fn ($ts) => Carbon::createFromTimestamp($ts)->setTimezone(config('app.timezone'))
-                ->locale('pt_BR')->translatedFormat('j \d\e M. \d\e Y, H:i'),
+                ->locale('en')->translatedFormat('M j, Y, H:i'),
         ]);
     }
 }

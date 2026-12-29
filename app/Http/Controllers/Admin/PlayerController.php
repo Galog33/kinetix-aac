@@ -37,8 +37,8 @@ class PlayerController extends Controller
 {
     /** Abas da ficha da conta. */
     private const TABS = [
-        'overview' => 'Resumo', 'history' => 'Histórico', 'characters' => 'Personagens', 'payments' => 'Pagamentos', 'coins' => 'Coins',
-        'bazaar' => 'Char Bazaar', 'tickets' => 'Tickets', 'requirements' => 'Pendências', 'support' => 'Suporte', 'security' => 'Segurança',
+        'overview' => 'Resumo', 'history' => 'History', 'characters' => 'Characters', 'payments' => 'Payments', 'coins' => 'Coins',
+        'bazaar' => 'Char Bazaar', 'tickets' => 'Tickets', 'requirements' => 'Pendencies', 'support' => 'Support', 'security' => 'Security',
     ];
 
     public function index(Request $request): View
@@ -191,7 +191,7 @@ class PlayerController extends Controller
             'durations' => Punishments::DURATIONS,
             'suggestedDays' => Punishments::suggestedDays($details['banHistory']->count()),
             'reason' => array_key_exists($reason, Punishments::REASONS) ? $reason : null,
-            'details' => $ticket ? "Denúncia no ticket #{$ticket}" : null,
+            'details' => $ticket ? "Ticket complaint #{$ticket}" : null,
             'characters' => $details['characters']->where('deletion', 0)->pluck('name', 'id')->all(),
             'namelocks' => Punishments::namelocks($account->id),
             'ips' => $details['characters']->pluck('ip')->filter()->unique()->values()->all(),

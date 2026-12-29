@@ -1,19 +1,19 @@
 @extends('layouts.app')
 
-@section('title', 'Registro — '.$guild->name)
+@section('title', 'Registration — '.$guild->name)
 
 @section('content')
-    <x-panel :title="'Registro — '.$guild->name" icon="scroll-text">
+    <x-panel :title="'Registration — '.$guild->name" icon="scroll-text">
         <div class="mb-3">
-            <x-back-link :href="route('guilds.show', $guild->name)">Voltar para a Guilda</x-back-link>
+            <x-back-link :href="route('guilds.show', $guild->name)">Back to the Guild</x-back-link>
         </div>
-        <p class="mb-3 text-xs text-muted">O que foi feito na guilda pelo site. Só membros veem este registro. Fins de guerra por kills ou por tempo acontecem no jogo e aparecem na página de Guerras.</p>
+        <p class="mb-3 text-xs text-muted">What was done in the guild by the site. Only members see this record. War ends by kills or for a while happen in the game and appear on the Wars page.</p>
 
         @if ($events->isEmpty())
-            <x-alert type="info">Nada registrado ainda.</x-alert>
+            <x-alert type="info">Nothing on record yet.</x-alert>
         @else
             <x-table>
-                <thead><tr><th class="w-32">Data</th><th>Evento</th></tr></thead>
+                <thead><tr><th class="w-32">Date</th><th>Event</th></tr></thead>
                 <tbody>
                     @foreach ($events as $event)
                         <tr>
@@ -23,7 +23,7 @@
                     @endforeach
                 </tbody>
             </x-table>
-            <x-pagination :paginator="$events" label="eventos" />
+            <x-pagination :paginator="$events" label="events" />
         @endif
     </x-panel>
 @endsection

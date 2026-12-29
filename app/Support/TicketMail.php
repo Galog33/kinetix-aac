@@ -20,8 +20,8 @@ class TicketMail
         $closing = $ticket->autoClosesAt();
         $text = "A equipe respondeu o seu ticket #{$ticket->id} ({$ticket->subject}).\n\n"
             .($ticket->isClosed()
-                ? "O ticket foi fechado. Conte para nós como foi o atendimento: a avaliação fica no fim da conversa.\n\n"
-                : 'Leia a resposta e continue a conversa pelo site'.($closing ? ". Sem resposta sua, o ticket fecha sozinho em {$closing->locale('pt_BR')->diffForHumans(syntax: true)}" : '').".\n\n")
+                ? "The ticket was closed. Tell us how the service was: the evaluation is at the end of the conversation. \n \n"
+                : 'Read the answer and continue the conversation through the site'.($closing ? ". Sem resposta sua, o ticket fecha sozinho em {$closing->locale('en')->diffForHumans(syntax: true)}" : '').".\n\n")
             .$ticket->playerUrl();
 
         self::send($ticket, "Resposta no ticket #{$ticket->id}", $text);
@@ -32,7 +32,7 @@ class TicketMail
     {
         self::send($ticket, "Ticket #{$ticket->id} fechado",
             "O seu ticket #{$ticket->id} ({$ticket->subject}) foi fechado porque ficou {$days} dias sem resposta depois do retorno da equipe.\n\n"
-            ."Se ainda precisar de ajuda, abra um novo ticket.\n\n".$ticket->playerUrl());
+            ."If you still need help open a new ticket. \n \n".$ticket->playerUrl());
     }
 
     /** Pedido de recuperação aberto: o visitante recebe o link para acompanhar. */
@@ -40,7 +40,7 @@ class TicketMail
     {
         self::send($ticket, "Pedido de recuperação #{$ticket->id}",
             "Recebemos o seu pedido de recuperação de conta (#{$ticket->id}). A equipe vai conferir as informações e responder por este link:\n\n"
-            .$ticket->playerUrl()."\n\nNão compartilhe este link: quem tiver o link vê e responde o pedido.");
+            .$ticket->playerUrl()."\n \n Do not share this link: whoever has the link sees and answers the request.");
     }
 
     /**
@@ -53,9 +53,9 @@ class TicketMail
             return;
         }
 
-        self::deliver($ticket, $ownerEmail, 'Pedido de recuperação da sua conta',
+        self::deliver($ticket, $ownerEmail, 'Request for recovery from your account',
             "Alguém abriu um pedido para recuperar o acesso à sua conta (#{$ticket->id}). A equipe só libera o acesso depois de conferir provas de propriedade.\n\n"
-            ."Se foi você, aguarde a resposta no e-mail informado no pedido. Se não foi, troque a sua senha, ative a verificação em duas etapas e gere uma Recovery Key:\n\n"
+            ."If it was you, wait for the reply in the email that was informed in the order. If not, change your password, activate two-step verification and generate a Recovery Key: \n \n"
             .route('account.manage'));
     }
 
@@ -73,7 +73,7 @@ class TicketMail
     {
         $server = config('app.name');
         try {
-            Mail::raw($text."\n\nEste é um aviso automático. Responda pelo site, não por e-mail.", function ($m) use ($email, $server, $subject) {
+            Mail::raw($text."\n \n This is an automatic warning. Answer by site, not by email.", function ($m) use ($email, $server, $subject) {
                 $m->to($email)->subject("{$server} - {$subject}");
             });
         } catch (Throwable $e) {

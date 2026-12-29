@@ -40,7 +40,7 @@ class FraudAlertController extends Controller
     {
         $found = array_sum(FraudDetector::run());
 
-        return redirect()->route('admin.fraud')->with('status', $found ? "Verificação feita: {$found} alerta(s) novo(s)." : 'Verificação feita: nenhum alerta novo.');
+        return redirect()->route('admin.fraud')->with('status', $found ? "Check done: {$found} alert(s)." : 'Check done: no new alerts.');
     }
 
     public function close(Request $request, FraudAlert $alert): RedirectResponse
@@ -51,13 +51,13 @@ class FraudAlertController extends Controller
         ]);
 
         if ($alert->status !== 'open') {
-            return back()->with('status', 'Este alerta já foi encerrado.');
+            return back()->with('status', 'This alert has already been closed.');
         }
 
         $alert->update(['status' => $data['status'], 'note' => $data['note'], 'handled_by' => $request->user()->id, 'handled_at' => now()]);
         StaffAuditLog::record('fraud.'.$data['status'], ['type' => 'account', 'id' => $alert->account_id, 'label' => $alert->account?->name],
             $data['note'], ['alert' => "#{$alert->id} {$alert->ruleLabel()}"]);
 
-        return back()->with('status', $data['status'] === 'resolved' ? 'Alerta marcado como resolvido.' : 'Alerta marcado como falso positivo.');
+        return back()->with('status', $data['status'] === 'resolved' ? 'Alert marked as resolved.' : 'Alert marked false positive.');
     }
 }

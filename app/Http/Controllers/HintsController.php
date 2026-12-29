@@ -29,8 +29,8 @@ class HintsController extends Controller
         // Enquete em destaque aberta: vira um aviso no client até ela terminar.
         if ($poll = Poll::featuredOpen()->first()) {
             $hints->prepend([
-                'title' => 'Enquete: '.$poll->title,
-                'richText' => '<p>'.e(trim('Vote no site, em '.route('polls.show', $poll).'. '.($poll->rewardLabel() ? 'Recompensa: '.$poll->rewardLabel().'.' : ''))).'</p>',
+                'title' => 'Survey: '.$poll->title,
+                'richText' => '<p>'.e(trim('Vote no site, em '.route('polls.show', $poll).'. '.($poll->rewardLabel() ? 'Reward: '.$poll->rewardLabel().'.' : ''))).'</p>',
                 'displayAfter' => $poll->starts_at->getTimestamp(),
                 'displayUntil' => $poll->ends_at->getTimestamp(),
             ]);

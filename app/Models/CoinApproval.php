@@ -19,7 +19,7 @@ class CoinApproval extends Model
 {
     protected $guarded = [];
 
-    public const STATUSES = ['pending' => 'Aguardando', 'approved' => 'Aprovado', 'rejected' => 'Recusado', 'cancelled' => 'Cancelado'];
+    public const STATUSES = ['pending' => 'Aguardando', 'approved' => 'Approved', 'rejected' => 'Denied', 'cancelled' => 'Cancelled'];
 
     protected function casts(): array
     {
@@ -95,7 +95,7 @@ class CoinApproval extends Model
         $target = Account::find($this->account_id);
         try {
             if (! $target) {
-                throw ValidationException::withMessages(['approval' => 'A conta do pedido não existe mais.']);
+                throw ValidationException::withMessages(['approval' => 'The order account no longer exists.']);
             }
             CoinLedger::adjust($target, $this->amount, $this->column, $this->reason, [
                 'approval' => $this->id, 'requested_by' => $this->requester?->name,

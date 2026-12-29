@@ -1,4 +1,4 @@
-@props(['action', 'value' => '', 'name' => 'search', 'placeholder' => 'Buscar', 'label' => null, 'keep' => [], 'button' => null, 'active' => false, 'inputClass' => 'w-56 max-w-full', 'maxlength' => 60])
+@props(['action', 'value' => '', 'name' => 'search', 'placeholder' => 'Search', 'label' => null, 'keep' => [], 'button' => null, 'active' => false, 'inputClass' => 'w-56 max-w-full', 'maxlength' => 60])
 {{--
     Props:
     action: link da lista
@@ -29,6 +29,6 @@
     @endforeach
     {{ $slot }}
     <x-input type="search" :name="$name" :value="$value" :maxlength="$maxlength" :placeholder="$placeholder" :aria-label="$label ?? $placeholder" :class="$inputClass" />
-    <x-button size="sm" icon="search" :aria-label="$button ? null : 'Buscar'" class="h-[30px]">{{ $button }}</x-button>
-    @if ((string) $value !== '' || $active)<a href="{{ $clearUrl }}" class="rt-search-bar-clear"><x-icon name="x" class="w-3 h-3" />Limpar</a>@endif
+    <x-button size="sm" icon="search" :aria-label="$button ? null : 'Search'" class="h-[30px]">{{ $button }}</x-button>
+    @if ((string) $value !== '' || $active)<a href="{{ $clearUrl }}" class="rt-search-bar-clear"><x-icon name="x" class="w-3 h-3" />Clear</a>@endif
 </form>

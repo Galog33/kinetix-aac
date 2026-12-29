@@ -25,7 +25,7 @@ class SupportActionController extends Controller
         $note = $this->authorizeAndNote($request, $account);
         $count = SupportActions::endSessions($account, $note, $request->user());
 
-        return $this->done($account, $count ? "{$count} sessão(ões) encerrada(s). O jogador precisa entrar de novo." : 'A conta não tinha sessões abertas.');
+        return $this->done($account, $count ? "{$count} session(s) terminated. The player needs to enter again." : 'The account didn\'t have any open sessions.');
     }
 
     public function passwordReset(Request $request, Account $account): RedirectResponse
@@ -33,7 +33,7 @@ class SupportActionController extends Controller
         $note = $this->authorizeAndNote($request, $account);
 
         return $this->done($account, SupportActions::sendPasswordReset($account, $note, $request->user())
-            ?? 'Link de troca de senha enviado para o e-mail da conta. As sessões abertas foram encerradas.');
+            ?? 'Password exchange link sent to the account email. Open sessions are closed.');
     }
 
     public function disableTwoFactor(Request $request, Account $account): RedirectResponse
@@ -41,7 +41,7 @@ class SupportActionController extends Controller
         $note = $this->authorizeAndNote($request, $account);
 
         return $this->done($account, SupportActions::disableTwoFactor($account, $note, $request->user())
-            ?? 'Verificação em duas etapas desligada. O jogador foi avisado por e-mail.');
+            ?? 'Two-step check off. The player was warned by email.');
     }
 
     public function changeEmail(Request $request, Account $account): RedirectResponse
@@ -49,11 +49,11 @@ class SupportActionController extends Controller
         $note = $this->authorizeAndNote($request, $account);
         $email = $request->validate([
             'email' => ['required', 'email', 'max:255', Rule::unique('canary.accounts', 'email')->ignore($account->id)],
-        ], ['email.unique' => 'Este e-mail já está em uso por outra conta.'], ['email' => 'novo e-mail'])['email'];
+        ], ['email.unique' => 'This email is already in use on another account.'], ['email' => 'new email'])['email'];
 
         SupportActions::changeEmail($account, $email, $note, $request->user());
 
-        return $this->done($account, 'E-mail trocado. O endereço antigo e o novo foram avisados.');
+        return $this->done($account, 'The old address and the new one were notified.');
     }
 
     public function cancelAccountDeletion(Request $request, Account $account): RedirectResponse
@@ -61,13 +61,13 @@ class SupportActionController extends Controller
         $note = $this->authorizeAndNote($request, $account);
 
         return $this->done($account, SupportActions::cancelAccountDeletion($account, $note, $request->user())
-            ? 'Exclusão da conta cancelada.' : 'A conta não tinha exclusão marcada.');
+            ? 'Delete from cancelled account.' : 'The account didn\'t have an exclusion marked.');
     }
 
     public function rename(Request $request, Account $account, int $player): RedirectResponse
     {
         $note = $this->authorizeAndNote($request, $account);
-        $name = trim((string) $request->validate(['name' => ['required', 'string', 'max:30']], [], ['name' => 'novo nome'])['name']);
+        $name = trim((string) $request->validate(['name' => ['required', 'string', 'max:30']], [], ['name' => 'new name'])['name']);
         $character = $this->character($account, $player);
 
         $error = SupportActions::rename($account, $character, $name, $note, $request->user());
@@ -98,7 +98,7 @@ class SupportActionController extends Controller
     private function authorizeAndNote(Request $request, Account $account): string
     {
         Gate::authorize(StaffPermission::PlayersSupport->value, Worlds::default());
-        abort_if(StaffMember::where('account_id', $account->id)->exists(), 403, 'Contas da equipe não podem ser alteradas por aqui.');
+        abort_if(StaffMember::where('account_id', $account->id)->exists(), 403, 'Staff accounts can\'t be altered around here.');
 
         return $request->validate(['support_reason' => ['required', 'string', 'min:3', 'max:255']])['support_reason'];
     }

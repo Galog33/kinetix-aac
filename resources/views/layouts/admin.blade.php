@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
-    <title>@yield('title', 'Painel') | Painel da Equipe | {{ config('ot.name') }}</title>
+    <title>@yield('title', 'Dashboard') | Painel da Equipe | {{ config('ot.name') }}</title>
     <link rel="icon" href="/images/brand/icon.png">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -23,13 +23,13 @@
 
         <div class="rt-admin-main">
             <header class="rt-admin-topbar">
-                <x-button variant="secondary" size="sm" type="button" icon="menu" data-drawer-open aria-label="Abrir menu" class="lg:hidden" />
+                <x-button variant="secondary" size="sm" type="button" icon="menu" data-drawer-open aria-label="Open Menu" class="lg:hidden" />
                 <a href="{{ route('admin.dashboard') }}" class="rt-admin-topbar-brand lg:hidden">
-                    <img src="/images/brand/icon.png" alt="" width="24" height="24" class="h-6 w-6">Painel
+                    <img src="/images/brand/icon.png" alt="" width="24" height="24" class="h-6 w-6">Dashboard
                 </a>
                 <span class="flex-1"></span>
-                <x-button variant="secondary" size="sm" type="button" icon="search" data-modal-open="#admin-command" aria-label="Busca rápida (Ctrl+K)" data-tooltip="Busca rápida (Ctrl+K)">
-                    <span class="hidden sm:inline">Buscar</span><kbd class="rt-kbd ml-1 hidden md:inline">Ctrl K</kbd>
+                <x-button variant="secondary" size="sm" type="button" icon="search" data-modal-open="#admin-command" aria-label="Quick Search (Ctrl+K)" data-tooltip="Busca rápida (Ctrl+K)">
+                    <span class="hidden sm:inline">Search</span><kbd class="rt-kbd ml-1 hidden md:inline">Ctrl K</kbd>
                 </x-button>
                 <x-button variant="secondary" size="sm" :href="route('home')" icon="external-link" aria-label="Ver o site"><span class="hidden sm:inline">Ver site</span></x-button>
                 @isset($staffMember)
@@ -43,7 +43,7 @@
                 @endisset
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <x-button variant="danger" size="sm" icon="log-out" aria-label="Sair" title="Sair" />
+                    <x-button variant="danger" size="sm" icon="log-out" aria-label="Log Out" title="Log Out" />
                 </form>
             </header>
 

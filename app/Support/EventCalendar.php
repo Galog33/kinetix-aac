@@ -23,7 +23,7 @@ class EventCalendar
         'global' => 'Global',
         'boss' => 'Boss',
         'pvp' => 'PvP/Castle',
-        'maintenance' => 'Manutenção',
+        'maintenance' => 'Maintainer',
     ];
 
     /**
@@ -102,7 +102,7 @@ class EventCalendar
     {
         return ScheduledEvent::where('starts_at', '<=', $to)->where('ends_at', '>=', $from)->get()->map(fn (ScheduledEvent $e) => (object) [
             'name' => $e->title.($e->worldLabel() ? " ({$e->worldLabel()})" : ''),
-            'description' => trim($e->starts_at->format('d/m H:i').' até '.$e->ends_at->format('d/m H:i').'. '.$e->description),
+            'description' => trim($e->starts_at->format('d/m H:i').' until '.$e->ends_at->format('d/m H:i').'. '.$e->description),
             'type' => $e->type, 'start' => $e->starts_at,
             // Acabar à meia-noite é acabar no dia anterior.
             'end' => $e->ends_at->copy()->subSecond(), 'time' => $e->starts_at->format('H:i'),

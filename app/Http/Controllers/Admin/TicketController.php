@@ -117,7 +117,7 @@ class TicketController extends Controller
     {
         // Responder um ticket fechado o reabriria sem ninguém perceber: primeiro reabra.
         if ($ticket->isClosed()) {
-            return redirect()->route('admin.tickets.show', $ticket)->with('status', 'Este ticket está fechado. Reabra o ticket para responder.');
+            return redirect()->route('admin.tickets.show', $ticket)->with('status', 'This ticket is closed. Reopen the ticket to respond.');
         }
 
         $data = $request->validate([
@@ -131,7 +131,7 @@ class TicketController extends Controller
             $message = $ticket->messages()->create(['from_staff' => true, 'internal' => true, 'author' => $request->user()->name, 'body' => $data['body']]);
             $this->audit('ticket.note', $ticket, ['message_id' => $message->id]);
 
-            return redirect()->route('admin.tickets.show', $ticket)->with('status', 'Nota interna salva. O jogador não vê.');
+            return redirect()->route('admin.tickets.show', $ticket)->with('status', 'The player doesn\'t see it.');
         }
 
         $message = $ticket->messages()->create(['from_staff' => true, 'author' => $request->user()->name, 'body' => $data['body']]);
@@ -144,7 +144,7 @@ class TicketController extends Controller
         }
 
         return redirect()->route('admin.tickets.show', $ticket)
-            ->with('status', $data['then'] === 'closed' ? 'Resposta enviada e ticket fechado.' : 'Resposta enviada.');
+            ->with('status', $data['then'] === 'closed' ? 'Reply sent and ticket closed.' : 'Answer sent.');
     }
 
     /** Fecha ou reabre o ticket sem responder. */
@@ -159,7 +159,7 @@ class TicketController extends Controller
         }
 
         return redirect()->route('admin.tickets.show', $ticket)
-            ->with('status', $data['status'] === 'closed' ? 'Ticket fechado.' : 'Ticket reaberto: voltou para a fila.');
+            ->with('status', $data['status'] === 'closed' ? 'Ticket\'s closed.' : 'Ticket reaberto: voltou para a fila.');
     }
 
     /** Assumir o ticket (to=me), deixá-lo sem responsável (to=none) ou passá-lo a outro membro que atende tickets (to=id da conta). */
@@ -180,8 +180,8 @@ class TicketController extends Controller
         }
 
         return redirect()->route('admin.tickets.show', $ticket)->with('status', match (true) {
-            $assignee === null => 'Ticket sem responsável: voltou para a equipe toda.',
-            $assignee === $me => 'Você assumiu este ticket.',
+            $assignee === null => 'Ticket unaccounted for: returned to the entire staff.',
+            $assignee === $me => 'You took over this ticket.',
             default => "Ticket passado para {$staff[$assignee]}.",
         });
     }
@@ -218,7 +218,7 @@ class TicketController extends Controller
         $target = $ticket->isGuest() || $ticket->isClosed() ? null
             : Ticket::ownedBy($ticket->account_id)->notClosed()->whereKeyNot($ticket->id)->find($data['into']);
         if (! $target || Gate::denies('manage', $target)) {
-            return back()->withErrors(['into' => 'Escolha um ticket em andamento da mesma conta.']);
+            return back()->withErrors(['into' => 'Choose an ongoing ticket from the same account.']);
         }
 
         DB::transaction(function () use ($ticket, $target, $request) {

@@ -19,18 +19,18 @@
 @endphp
 <div {{ $attributes->class('space-y-3') }}>
     @if (! $last)
-        <p class="text-xs text-muted">Ainda não há votos.</p>
+        <p class="text-xs text-muted">There are no votes yet.</p>
     @else
         <x-alert :type="$winners->count() === 1 ? 'success' : 'info'">
             @if ($winners->count() === 1)
                 <strong>{{ $winners->first() }}</strong>
                 @if ($open)
-                    está na frente{{ count($rounds) === 1 ? '' : ' depois de '.count($rounds).' rodadas' }}.
+                    It's in the front.{{ count($rounds) === 1 ? '' : ' after '.count($rounds).' rodadas' }}.
                 @else
-                    {{ count($rounds) === 1 ? 'venceu já na 1ª rodada' : 'venceu na '.count($rounds).'ª rodada' }}.
+                    {{ count($rounds) === 1 ? 'won already in the first round' : 'won in '.count($rounds).'ª rodada' }}.
                 @endif
             @else
-                {{ $open ? 'Empatadas no momento:' : 'Empate entre' }} <strong>{{ $winners->join(', ', ' e ') }}</strong>.
+                {{ $open ? 'Empatadas no momento:' : 'Tie between' }} <strong>{{ $winners->join(', ', ' e ') }}</strong>.
             @endif
         </x-alert>
 
@@ -38,7 +38,7 @@
 
         @if (count($rounds) > 1)
             <div>
-                <p class="mb-1 text-[11px] font-semibold">Como foi a apuração</p>
+                <p class="mb-1 text-[11px] font-semibold">How was the survey?</p>
                 <ol class="space-y-1 text-[11px]">
                     @foreach ($rounds as $i => $round)
                         <li>
@@ -50,7 +50,7 @@
                         </li>
                     @endforeach
                 </ol>
-                <p class="mt-1 text-[10px] text-muted">A cada rodada sai a opção menos votada, e quem a tinha em 1º passa a contar para a próxima opção da sua lista, até alguma passar de 50%.</p>
+                <p class="mt-1 text-[10px] text-muted">Each round leaves the least-voted option, and whoever had it first starts counting to the next option on their list, until one goes over 50%.</p>
             </div>
         @endif
     @endif

@@ -14,31 +14,31 @@ class FraudAlert extends Model
 {
     /** Regra => nome para a equipe. */
     public const RULES = [
-        'credit_missing' => 'Pedido pago sem crédito no extrato',
-        'credit_orphan' => 'Crédito da loja sem pedido pago',
-        'credit_duplicate' => 'Pedido creditado mais de uma vez',
-        'new_account_transfer' => 'Conta nova recebendo muitas coins',
-        'transfer_funnel' => 'Várias contas mandando coins para uma',
+        'credit_missing' => 'Order paid without credit in the statement',
+        'credit_orphan' => 'Store credit without paid request',
+        'credit_duplicate' => 'Request credited more than once',
+        'new_account_transfer' => 'New account receiving many coins',
+        'transfer_funnel' => 'Several accounts sending coins to a',
         'buy_then_transfer' => 'Comprou e transferiu logo em seguida',
-        'staff_large_adjust' => 'Ajuste grande de coins pela equipe',
-        'staff_related_adjust' => 'Equipe deu coins para conta ligada a ela',
+        'staff_large_adjust' => 'Large adjustment of coins by the staff',
+        'staff_related_adjust' => 'Staff gave coins to account connected to her',
         'bazaar_shared_ip' => 'Lance no Bazaar do mesmo IP do vendedor',
-        'dispute' => 'Pagamento contestado no Stripe',
-        'account_takeover' => 'Conta mexida a partir de uma rede nova',
-        'password_known' => 'Senha certa e código da 2FA errado',
-        'login_stuffing' => 'Um IP tentando entrar em muitas contas',
-        'login_attack' => 'Vários IPs tentando entrar numa conta',
-        'staff_new_network' => 'Equipe entrando de uma rede nova',
-        'new_country' => 'Login de um país novo',
-        'shared_login_ip' => 'Muitas contas no mesmo IP',
+        'dispute' => 'Dispute payment in Stripe',
+        'account_takeover' => 'Moved account from a new network',
+        'password_known' => 'Right password and wrong 2FA code',
+        'login_stuffing' => 'An IP trying to get into a lot of accounts',
+        'login_attack' => 'Multiple IPs trying to get into an account',
+        'staff_new_network' => 'Staff entering a new network',
+        'new_country' => 'Login of a new country',
+        'shared_login_ip' => 'Many accounts in the same IP',
     ];
 
     /** Regras de App\Support\LoginDetector: quem atende a conta também vê estas na ficha dela. */
     public const LOGIN_RULES = ['account_takeover', 'password_known', 'login_stuffing', 'login_attack', 'staff_new_network', 'new_country', 'shared_login_ip'];
 
-    public const SEVERITIES = ['danger' => 'Grave', 'warning' => 'Atenção', 'info' => 'Conferir'];
+    public const SEVERITIES = ['danger' => 'Grave', 'warning' => 'Warning', 'info' => 'Conferir'];
 
-    public const STATUSES = ['open' => 'Em aberto', 'resolved' => 'Resolvido', 'dismissed' => 'Falso positivo'];
+    public const STATUSES = ['open' => 'Open', 'resolved' => 'Resolvido', 'dismissed' => 'Falso positivo'];
 
     protected $guarded = [];
 

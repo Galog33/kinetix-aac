@@ -3,10 +3,10 @@
 @section('title', 'Changelog')
 
 @section('header')
-    <x-admin.page-header title="Changelog" :crumbs="['Conteúdo' => null]" description="Versões do cliente e do servidor com a lista de alterações.">
+    <x-admin.page-header title="Changelog" :crumbs="['Content' => null]" description="Client and server versions with the change list.">
         <x-slot:actions>
             <x-button variant="secondary" size="sm" :href="route('changelog')" icon="external-link" target="_blank">Ver no site</x-button>
-            <x-button variant="success" size="sm" :href="route('admin.changelog.create')" icon="plus">Nova versão</x-button>
+            <x-button variant="success" size="sm" :href="route('admin.changelog.create')" icon="plus">New version</x-button>
         </x-slot:actions>
     </x-admin.page-header>
 @endsection
@@ -15,7 +15,7 @@
     <x-admin.card flush>
         <x-slot:actions>
             <div class="mr-auto flex flex-wrap gap-1.5">
-                <x-admin.chip :href="route('admin.changelog')" :active="$type === ''" :count="$counts['']">Todas</x-admin.chip>
+                <x-admin.chip :href="route('admin.changelog')" :active="$type === ''" :count="$counts['']">All</x-admin.chip>
                 @foreach ($types as $key => $label)
                     <x-admin.chip :href="route('admin.changelog', ['type' => $key])" :active="$type === $key" :count="$counts[$key] ?? 0">{{ $label }}</x-admin.chip>
                 @endforeach
@@ -23,17 +23,17 @@
         </x-slot:actions>
 
         @if ($releases->isEmpty())
-            <x-admin.empty icon="scroll-text">Nenhuma versão cadastrada ainda.</x-admin.empty>
+            <x-admin.empty icon="scroll-text">No registered versions yet.</x-admin.empty>
         @else
             <x-table scroll class="min-w-max">
                 <thead>
                     <tr>
-                        <th>Versão</th>
-                        <th>Categoria</th>
-                        <th>Alterações</th>
-                        <th>Situação</th>
-                        <th>Publicação</th>
-                        <th class="text-right">Ações</th>
+                        <th>Version</th>
+                        <th>Category</th>
+                        <th>Amendments</th>
+                        <th>Situation</th>
+                        <th>Publication</th>
+                        <th class="text-right">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -45,7 +45,7 @@
                             <td><x-badge :variant="$release->statusVariant()" soft>{{ $release->statusLabel() }}</x-badge></td>
                             <td class="whitespace-nowrap"><x-date :value="$release->published_at" empty="—" /></td>
                             <td class="whitespace-nowrap text-right">
-                                <x-button size="sm" :href="route('admin.changelog.edit', $release)" icon="pencil">Editar</x-button>
+                                <x-button size="sm" :href="route('admin.changelog.edit', $release)" icon="pencil">Edit</x-button>
                             </td>
                         </tr>
                     @endforeach
@@ -53,7 +53,7 @@
             </x-table>
         @endif
         @if ($releases->hasPages())
-            <x-slot:footer><x-pagination :paginator="$releases" label="versões" /></x-slot:footer>
+            <x-slot:footer><x-pagination :paginator="$releases" label="versions" /></x-slot:footer>
         @endif
     </x-admin.card>
 @endsection

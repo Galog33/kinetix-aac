@@ -32,6 +32,6 @@ class StoreAccountRequirementRequest extends FormRequest
     /** @return array<string, string> */
     public function messages(): array
     {
-        return ['player_id.required_if' => 'Escolha o personagem que precisa trocar de nome.'];
+        return ['player_id.required_if' => 'Choose the character who needs to change his name.'];
     }
 }

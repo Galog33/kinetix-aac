@@ -30,7 +30,7 @@ class GuildProfileController extends Controller
 
         GuildEvent::record($guild->id, 'profile');
 
-        return back()->with('status', 'Perfil da guilda salvo.');
+        return back()->with('status', 'guild profile saved.');
     }
 
     public function storeLogo(Request $request, string $name): RedirectResponse
@@ -44,13 +44,13 @@ class GuildProfileController extends Controller
         try {
             $path = GuildLogo::store($guild->id, $request->file('logo'));
         } catch (RuntimeException) {
-            return back()->withErrors(['logo' => 'Não foi possível ler esta imagem. Envie um PNG, JPG ou GIF.']);
+            return back()->withErrors(['logo' => 'Could not read this image. Send a PNG, JPG or GIF.']);
         }
         GuildProfile::updateOrCreate(['guild_id' => $guild->id], ['logo_path' => $path])->touch();
 
         GuildEvent::record($guild->id, 'logo');
 
-        return back()->with('status', 'Logo da guilda atualizado.');
+        return back()->with('status', 'Soon from the updated guild.');
     }
 
     public function destroyLogo(string $name): RedirectResponse
@@ -62,7 +62,7 @@ class GuildProfileController extends Controller
         GuildProfile::where('guild_id', $guild->id)->update(['logo_path' => null]);
         GuildEvent::record($guild->id, 'logo_removed');
 
-        return back()->with('status', 'Logo removido. A guilda volta a usar o escudo padrão.');
+        return back()->with('status', 'The guild goes back to using the standard shield.');
     }
 
     /** Serve o logo (o disco é privado; a URL leva ?v= da última troca, então pode ficar em cache). */

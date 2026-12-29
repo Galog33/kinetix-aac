@@ -28,18 +28,18 @@ class AccountHistory
 
         AccountRequirement::with('creator')->where('account_id', $accountId)->where('type', 'acknowledge_warning')->where('status', '!=', 'cancelled')
             ->get()->each(fn (AccountRequirement $r) => $add('warning', $r->created_at, 'triangle-alert', 'warning',
-                'Advertência · '.($r->status === 'done' ? 'lida pelo jogador' : $r->statusLabel()), $r->message, $r->creator?->name));
+                'Warning · '.($r->status === 'done' ? 'read by the player' : $r->statusLabel()), $r->message, $r->creator?->name));
 
         $punishments = AccountLookup::punishments($accountId);
         if ($ban = $punishments['ban']) {
-            $add('ban', $ban->banned_at, 'gavel', 'danger', 'Banimento em vigor · '.($ban->until ? 'até '.$ban->until->format('d/m/Y') : 'permanente'), $ban->reason, $ban->by);
+            $add('ban', $ban->banned_at, 'gavel', 'danger', 'Ban in force · '.($ban->until ? 'until '.$ban->until->format('d/m/Y') : 'permanente'), $ban->reason, $ban->by);
         }
         $punishments['history']->each(fn ($b) => $add('ban', $b->banned_at, 'gavel', 'danger',
-            'Banimento · '.($b->until ? 'até '.$b->until->format('d/m/Y') : 'permanente'), $b->reason, $b->by));
+            'Banning · '.($b->until ? 'until '.$b->until->format('d/m/Y') : 'permanente'), $b->reason, $b->by));
 
         AccountFreeze::with('frozenBy')->where('account_id', $accountId)->get()
             ->each(fn (AccountFreeze $f) => $add('freeze', $f->created_at, 'snowflake', 'info',
-                'Conta congelada ('.$f->levelLabel().')'.($f->lifted_at ? ' · liberada em '.$f->lifted_at->format('d/m/Y') : ' · em análise'), $f->reason, $f->frozenBy?->name));
+                'Frozen account ('.$f->levelLabel().')'.($f->lifted_at ? ' · liberada em '.$f->lifted_at->format('d/m/Y') : ' · under review'), $f->reason, $f->frozenBy?->name));
 
         DB::connection('canary')->table('player_namelocks')->join('players', 'players.id', '=', 'player_namelocks.player_id')
             ->where('players.account_id', $accountId)->get(['players.name', 'player_namelocks.reason', 'player_namelocks.namelocked_at'])
@@ -49,7 +49,7 @@ class AccountHistory
         StaffAuditLog::with('actor')->where('action', 'report.resolve')->where('target_type', 'account')->where('target_id', $accountId)
             ->where('reason', ReportQueue::OUTCOMES['punished'][0])->get()
             ->each(fn (StaffAuditLog $log) => $add('report', $log->created_at, 'flag', 'neutral',
-                'Denúncias confirmadas contra '.$log->target_label, ($log->data['reports'] ?? '?').' denúncia(s) encerradas com violação.', $log->actor?->name));
+                'Complaints confirmed against '.$log->target_label, ($log->data['reports'] ?? '?').' complaint(s) terminated with breach.', $log->actor?->name));
 
         return $items->sortByDesc(fn ($i) => $i->date?->timestamp ?? 0)->values();
     }

@@ -25,7 +25,7 @@ class AccountNoteController extends Controller
         ]);
         StaffAuditLog::record('note.create', ['type' => 'account', 'id' => $account->id, 'label' => $account->name], null, ['note' => $note->id]);
 
-        return $this->back($account, 'Nota salva. O jogador não vê.');
+        return $this->back($account, 'The player doesn\'t see it.');
     }
 
     public function pin(AccountNote $note): RedirectResponse
@@ -33,13 +33,13 @@ class AccountNoteController extends Controller
         $this->authorizeNotes();
         $note->update(['pinned' => ! $note->pinned]);
 
-        return $this->back($note->account_id, $note->pinned ? 'Nota fixada: aparece no topo da ficha e nos tickets desta conta.' : 'Nota desafixada.');
+        return $this->back($note->account_id, $note->pinned ? 'Fixed note: appears at the top of the chip and tickets in this account.' : 'Nota desafixada.');
     }
 
     public function destroy(Request $request, AccountNote $note): RedirectResponse
     {
         $this->authorizeNotes();
-        abort_unless($note->canBeDeletedBy($request->user()), 403, 'Só quem escreveu a nota pode apagar.');
+        abort_unless($note->canBeDeletedBy($request->user()), 403, 'Only the person who wrote the note can erase it.');
 
         $note->delete();
         StaffAuditLog::record('note.delete', ['type' => 'account', 'id' => $note->account_id], null, ['body' => mb_substr($note->body, 0, 255)]);

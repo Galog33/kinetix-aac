@@ -29,8 +29,8 @@ class AccountTimeline
 {
     /** Assuntos do filtro. */
     public const GROUPS = [
-        'access' => 'Acessos', 'security' => 'Segurança', 'money' => 'Compras e coins', 'characters' => 'Personagens',
-        'punishments' => 'Punições', 'support' => 'Atendimento', 'staff' => 'Outras ações da equipe',
+        'access' => 'Acessos', 'security' => 'Security', 'money' => 'Purchases and coins', 'characters' => 'Characters',
+        'punishments' => 'Punishments', 'support' => 'Atendimento', 'staff' => 'Other actions of the staff',
     ];
 
     public const PER_PAGE = 30;
@@ -142,7 +142,7 @@ class AccountTimeline
         $known = AccountEvent::where('account_id', $this->account->id)->where('type', 'register')->exists();
 
         return $this->fixed('security', collect($known || $this->account->creation <= 0 ? [] : [
-            $this->item($this->gameDate($this->account->creation), 'user-plus', 'success', 'Conta criada'),
+            $this->item($this->gameDate($this->account->creation), 'user-plus', 'success', 'Account created'),
         ]));
     }
 
@@ -176,7 +176,7 @@ class AccountTimeline
 
         return $this->source('money', $query, 'timestamp', function (object $t) {
             $received = (int) $t->type === 1;
-            $kind = [2 => 'tournament coins', 3 => 'coins transferíveis'][(int) $t->coin_type] ?? 'coins';
+            $kind = [2 => 'tournament coins', 3 => 'transferable coins'][(int) $t->coin_type] ?? 'coins';
 
             return $this->item(Carbon::parse($t->timestamp, config('app.timezone')), 'coins', $received ? 'success' : 'neutral',
                 ($received ? 'Recebeu ' : 'Gastou ').DisplayNumber::format($t->amount)." {$kind}", $t->description);
@@ -193,7 +193,7 @@ class AccountTimeline
     {
         return $this->source('characters', $this->auctions()->where('character_auctions.seller_account_id', $this->account->id), 'character_auctions.created_at',
             fn (object $a) => $this->item($this->gameDate($a->created_at), 'gavel', 'neutral', "Colocou {$a->name} no Char Bazaar",
-                'Lance inicial: '.DisplayNumber::format($a->start_bid).' coins · '.(Bazaar::STATUS_LABELS[(int) $a->status] ?? '')), unix: true);
+                'Initial launch: '.DisplayNumber::format($a->start_bid).' coins · '.(Bazaar::STATUS_LABELS[(int) $a->status] ?? '')), unix: true);
     }
 
     /** Vendas e compras concluídas (status 3 com comprador). */
@@ -207,7 +207,7 @@ class AccountTimeline
             $sold = (int) $a->seller_account_id === $id;
 
             return $this->item($this->gameDate($a->finished_at), 'handshake', 'gold', ($sold ? 'Vendeu' : 'Comprou')." {$a->name} no Char Bazaar", DisplayNumber::format($a->current_bid).' coins',
-                url: route('admin.players.show', $sold ? $a->bidder_account_id : $a->seller_account_id), link: $sold ? 'Conta de quem comprou' : 'Conta de quem vendeu');
+                url: route('admin.players.show', $sold ? $a->bidder_account_id : $a->seller_account_id), link: $sold ? 'Account of who bought it' : 'Account of who sold');
         }, unix: true);
     }
 
@@ -237,7 +237,7 @@ class AccountTimeline
     private function notes(): array
     {
         return $this->source('support', AccountNote::with('author')->where('account_id', $this->account->id), 'created_at',
-            fn (AccountNote $n) => $this->item($n->created_at, 'notebook-pen', 'neutral', 'Nota interna da equipe', $n->body, $n->author?->name));
+            fn (AccountNote $n) => $this->item($n->created_at, 'notebook-pen', 'neutral', 'Internal note of the staff', $n->body, $n->author?->name));
     }
 
     /** Advertências ficam em Punições, a não ser as canceladas (que o histórico disciplinar não conta). */

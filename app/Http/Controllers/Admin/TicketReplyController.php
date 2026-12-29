@@ -30,7 +30,7 @@ class TicketReplyController extends Controller
         $reply = TicketReply::create($this->validated($request));
         $this->audit('reply.create', $reply);
 
-        return redirect()->route('admin.ticket-replies')->with('status', 'Mensagem pronta criada.');
+        return redirect()->route('admin.ticket-replies')->with('status', 'Ready message created.');
     }
 
     public function update(Request $request, TicketReply $reply): RedirectResponse
@@ -39,7 +39,7 @@ class TicketReplyController extends Controller
         $reply->update($this->validated($request, $reply));
         $this->audit('reply.update', $reply, $reply->wasChanged('body') ? ['previous_text' => $previous] : []);
 
-        return redirect()->route('admin.ticket-replies')->with('status', 'Mensagem pronta atualizada.');
+        return redirect()->route('admin.ticket-replies')->with('status', 'Message ready updated.');
     }
 
     public function destroy(TicketReply $reply): RedirectResponse
@@ -47,7 +47,7 @@ class TicketReplyController extends Controller
         $this->audit('reply.delete', $reply, ['text' => $reply->body]);
         $reply->delete();
 
-        return redirect()->route('admin.ticket-replies')->with('status', 'Mensagem pronta excluída.');
+        return redirect()->route('admin.ticket-replies')->with('status', 'Message ready deleted.');
     }
 
     /** @return array{title: string, body: string, category: ?string} */
@@ -59,7 +59,7 @@ class TicketReplyController extends Controller
                 // Um marcador errado iria para o jogador do jeito que foi escrito.
                 preg_match_all('/\{[^{}\s]*\}/u', (string) $value, $found);
                 if ($unknown = array_diff($found[0], array_keys(TicketReply::PLACEHOLDERS))) {
-                    $fail('Marcador que não existe: '.implode(', ', array_unique($unknown)).'. Use só os da lista.');
+                    $fail('Marker that does not exist: '.implode(', ', array_unique($unknown)).'. Use só os da lista.');
                 }
             }],
             'category' => ['nullable', Rule::in(array_keys(Ticket::CATEGORY_INFO))],

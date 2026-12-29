@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Contas')
+@section('title', 'Accounts')
 
 @php
     $now = time();
@@ -9,26 +9,26 @@
 @endphp
 
 @section('header')
-    <x-admin.page-header title="Contas" :crumbs="['Jogadores' => null]" description="Busque pelo número ou nome da conta, e-mail, nome de um personagem ou IP." />
+    <x-admin.page-header title="Accounts" :crumbs="['Jogadores' => null]" description="Search for the account number or name, e-mail, character name or IP." />
 @endsection
 
 @section('content')
     <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <x-admin.kpi label="Contas" icon="users" :hint="App\Support\DisplayNumber::format($overview['new7']).' novas nos últimos 7 dias'" :href="route('admin.players', ['filter' => 'new'])"><x-number :value="$overview['total']" /></x-admin.kpi>
-        <x-admin.kpi label="Online agora" icon="wifi" hint="Contas com personagem no jogo" :href="route('admin.players', ['filter' => 'online'])"><x-number :value="$overview['online']" /></x-admin.kpi>
+        <x-admin.kpi label="Accounts" icon="users" :hint="App\Support\DisplayNumber::format($overview['new7']).' new in the last 7 days'" :href="route('admin.players', ['filter' => 'new'])"><x-number :value="$overview['total']" /></x-admin.kpi>
+        <x-admin.kpi label="Online now" icon="wifi" hint="Character accounts in the game" :href="route('admin.players', ['filter' => 'online'])"><x-number :value="$overview['online']" /></x-admin.kpi>
         <x-admin.kpi label="Com VIP" icon="crown" :href="route('admin.players', ['filter' => 'vip'])"><x-number :value="$overview['vip']" /></x-admin.kpi>
-        <x-admin.kpi label="Banidas" icon="gavel" hint="Banimentos em vigor" :href="route('admin.players', ['filter' => 'banned'])"><x-number :value="$overview['banned']" /></x-admin.kpi>
+        <x-admin.kpi label="Banidas" icon="gavel" hint="Bans in force" :href="route('admin.players', ['filter' => 'banned'])"><x-number :value="$overview['banned']" /></x-admin.kpi>
     </div>
 
-    <x-admin.card title="Contas criadas por dia" icon="chart-column">
-        <div class="rt-admin-daybars h-20" role="img" aria-label="Contas criadas por dia nos últimos 30 dias">
+    <x-admin.card title="Accounts created per day" icon="chart-column">
+        <div class="rt-admin-daybars h-20" role="img" aria-label="Accounts created per day in the last 30 days">
             @foreach ($overview['daily'] as $day)
                 <span title="{{ $day['date']->format('d/m') }}: {{ $day['total'] }} {{ $day['total'] === 1 ? 'conta' : 'contas' }}" style="height: {{ max(4, round($day['total'] / $maxDay * 100)) }}%" @class(['is-empty' => $day['total'] === 0])></span>
             @endforeach
         </div>
         <p class="mt-1 flex justify-between gap-2 text-[10px] text-muted">
             <span><x-date :value="$overview['daily'][0]['date']" format="day" /></span>
-            <span>Últimos 30 dias</span>
+            <span>Last 30 days</span>
             <span><x-date :value="end($overview['daily'])['date']" format="day" /></span>
         </p>
     </x-admin.card>
@@ -40,29 +40,29 @@
                     <x-admin.chip :href="route('admin.players', array_merge($keep, ['filter' => $key === 'all' ? null : $key]))" :active="$filter === $key">{{ $label }}</x-admin.chip>
                 @endforeach
             </div>
-            <x-search-bar :action="route('admin.players')" name="q" :value="$search" placeholder="Sir Test, tester@example.com, 42, 10.0.0.5" label="Buscar conta" button="Buscar" input-class="w-64 max-w-full" :keep="['filter' => $filter === 'all' ? null : $filter]">
-                <x-select name="sort" :options="$sorts" :selected="$sort" aria-label="Ordenar por" class="w-44" />
+            <x-search-bar :action="route('admin.players')" name="q" :value="$search" placeholder="Sir Test, tester@example.com, 42, 10.0.0.5" label="Search Account" button="Buscar" input-class="w-64 max-w-full" :keep="['filter' => $filter === 'all' ? null : $filter]">
+                <x-select name="sort" :options="$sorts" :selected="$sort" aria-label="Sort By" class="w-44" />
             </x-search-bar>
         </x-slot:actions>
 
         @if ($isIp)
-            <x-alert type="info" icon="network" class="m-3">Contas com personagem que entrou por último no jogo pelo IP <strong>{{ $search }}</strong>.</x-alert>
+            <x-alert type="info" icon="network" class="m-3">Character accounts that last entered the game by IP <strong>{{ $search }}</strong>.</x-alert>
         @endif
 
         @if ($accounts->isEmpty())
-            <x-admin.empty icon="user-search">Nenhuma conta encontrada.</x-admin.empty>
+            <x-admin.empty icon="user-search">No accounts found.</x-admin.empty>
         @else
             <x-table scroll class="min-w-max">
                 <thead>
                     <tr>
                         <th class="text-right">Nº</th>
-                        <th>Conta</th>
-                        <th>Personagem principal</th>
-                        <th class="text-right">Personagens</th>
-                        <th>Último login no jogo</th>
+                        <th>Account</th>
+                        <th>Main character</th>
+                        <th class="text-right">Characters</th>
+                        <th>Last login in the game</th>
                         <th class="text-right">Coins</th>
-                        <th>Criada</th>
-                        <th>Situação</th>
+                        <th>Created</th>
+                        <th>Situation</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -104,7 +104,7 @@
             </x-table>
         @endif
         @if ($accounts->hasPages())
-            <x-slot:footer><x-pagination :paginator="$accounts" label="contas" /></x-slot:footer>
+            <x-slot:footer><x-pagination :paginator="$accounts" label="accounts" /></x-slot:footer>
         @endif
     </x-admin.card>
 @endsection

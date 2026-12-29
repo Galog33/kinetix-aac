@@ -33,7 +33,7 @@ class CoinApprovalController extends Controller
         $this->ensureCanDecide($request, $approval);
 
         if (! $approval->approve($request->user())) {
-            return back()->withErrors(['approval' => 'Este pedido já foi decidido por outra pessoa.']);
+            return back()->withErrors(['approval' => 'This request has already been decided by someone else.']);
         }
 
         $what = number_format(abs($approval->amount), 0, ',', '.').' coins';
@@ -48,7 +48,7 @@ class CoinApprovalController extends Controller
 
         return $approval->close($request->user(), 'rejected', $note)
             ? back()->with('status', "Pedido de coins para {$approval->account_name} recusado. Nada mudou na conta.")
-            : back()->withErrors(['approval' => 'Este pedido já foi decidido por outra pessoa.']);
+            : back()->withErrors(['approval' => 'This request has already been decided by someone else.']);
     }
 
     public function cancel(Request $request, CoinApproval $approval): RedirectResponse
@@ -56,13 +56,13 @@ class CoinApprovalController extends Controller
         abort_unless($approval->requested_by === $request->user()->id, 403);
 
         return $approval->close($request->user(), 'cancelled')
-            ? back()->with('status', 'Pedido cancelado. Nada mudou na conta.')
-            : back()->withErrors(['approval' => 'Este pedido já foi decidido.']);
+            ? back()->with('status', 'Order cancelled, nothing changed in the account.')
+            : back()->withErrors(['approval' => 'This request has already been decided.']);
     }
 
     private function ensureCanDecide(Request $request, CoinApproval $approval): void
     {
         abort_unless($request->user()->can(StaffPermission::CoinsManage->value), 403);
-        abort_if($approval->requested_by === $request->user()->id, 403, 'Quem pediu o ajuste não pode aprovar nem recusar o próprio pedido.');
+        abort_if($approval->requested_by === $request->user()->id, 403, 'Those who requested the adjustment cannot approve or refuse their own request.');
     }
 }

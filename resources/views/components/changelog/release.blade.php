@@ -11,7 +11,8 @@
     <x-changelog.release :release="$release" :latest="in_array($release->id, $latestIds)" />
 --}}
 @php
-    $items = $release->items();
+    $sources = array_filter($release->items(), fn ($item) => str_starts_with($item, 'Source: https://'));
+    $items = array_values(array_filter($release->items(), fn ($item) => ! str_starts_with($item, 'Source: https://')));
     $shown = $preview > 0 ? array_slice($items, 0, $preview) : $items;
     $rest = $preview > 0 ? array_slice($items, $preview) : [];
     $restId = 'cl-more-'.$release->id;
@@ -20,9 +21,9 @@
 <article {{ $attributes->class(['cl-release', 'is-'.$release->type]) }}>
     <header class="cl-release-head">
         <x-badge :variant="$release->type === 'client' ? 'info' : 'neutral'" :icon="$release->typeIcon()">{{ $release->typeLabel() }}</x-badge>
-        @if ($latest)<x-badge variant="gold" soft icon="sparkles">Mais recente</x-badge>@endif
+        @if ($latest)<x-badge variant="gold" soft icon="sparkles">Latest</x-badge>@endif
         <h3 class="cl-release-version">{{ $release->version }}</h3>
-        <span class="ml-auto text-[10px] text-muted">{{ $count }} {{ $count === 1 ? 'alteração' : 'alterações' }} · {{ $release->dateLabel() }}</span>
+        <span class="ml-auto text-[10px] text-muted">{{ $count }} {{ $count === 1 ? 'change' : 'changes' }} · {{ $release->dateLabel() }}</span>
     </header>
     <ul class="cl-release-list">
         @foreach ($shown as $item)<li>{{ $item }}</li>@endforeach
@@ -32,9 +33,12 @@
             @foreach ($rest as $item)<li>{{ $item }}</li>@endforeach
         </ul>
         <button type="button" class="cl-release-more group" data-toggle-target="#{{ $restId }}" aria-controls="{{ $restId }}" aria-expanded="false">
-            <span class="group-aria-expanded:hidden">Ver todas as {{ $count }} alterações</span>
-            <span class="hidden group-aria-expanded:inline">Mostrar menos</span>
+            <span class="group-aria-expanded:hidden">View all {{ $count }} changes</span>
+            <span class="hidden group-aria-expanded:inline">Show less</span>
             <x-icon name="chevron-down" class="w-3 h-3 transition-transform group-aria-expanded:rotate-180" />
         </button>
     @endif
+    @foreach ($sources as $source)
+        <a class="rt-link text-xs" href="{{ substr($source, 8) }}" target="_blank" rel="noopener noreferrer">Source <x-icon name="external-link" class="inline h-3 w-3" /></a>
+    @endforeach
 </article>

@@ -33,10 +33,10 @@ class AccountSecurityController extends Controller
             'current_password' => ['required', 'string'],
             'password' => ['required', 'string', 'min:8', 'max:64', 'confirmed', 'different:current_password'],
             'logout_others' => ['nullable', 'boolean'],
-        ], ['password.different' => 'A nova senha deve ser diferente da atual.']);
+        ], ['password.different' => 'The new password must be different from the current one.']);
 
         if (! $account->checkPassword($data['current_password'])) {
-            return back()->withErrors(['current_password' => 'Senha atual incorreta.']);
+            return back()->withErrors(['current_password' => 'Incorrect current password.']);
         }
 
         $account->password = Account::hashPassword($data['password']);
@@ -49,7 +49,7 @@ class AccountSecurityController extends Controller
             $this->endOtherSessions($request);
         }
 
-        return back()->with('status', 'Senha alterada com sucesso.');
+        return back()->with('status', 'Password changed successfully.');
     }
 
     // ------------------------------------------------------------ e-mail
@@ -68,15 +68,15 @@ class AccountSecurityController extends Controller
             'email' => ['required', 'email', 'max:255', 'confirmed', Rule::unique('canary.accounts', 'email')->ignore($account->id)],
             'password' => ['required', 'string'],
         ], [
-            'email.unique' => 'Este e-mail já está em uso por outra conta.',
-            'email.confirmed' => 'Os e-mails não conferem.',
-        ], ['email' => 'novo e-mail']);
+            'email.unique' => 'This email is already in use on another account.',
+            'email.confirmed' => 'E-mails don\'t check.',
+        ], ['email' => 'new email']);
 
         if (! $account->checkPassword($data['password'])) {
-            return back()->withInput($request->except('password'))->withErrors(['password' => 'Senha incorreta.']);
+            return back()->withInput($request->except('password'))->withErrors(['password' => 'Incorrect password.']);
         }
         if (strcasecmp($data['email'], $account->email) === 0) {
-            return back()->withInput($request->except('password'))->withErrors(['email' => 'Este já é o e-mail da conta.']);
+            return back()->withInput($request->except('password'))->withErrors(['email' => 'This is already the account email.']);
         }
 
         $old = $account->email;
@@ -84,7 +84,7 @@ class AccountSecurityController extends Controller
         $account->save();
         AccountEvent::record($account->id, 'email_change', "{$old} → {$account->email}");
 
-        return redirect()->route('account.manage')->with('status', 'E-mail alterado com sucesso.');
+        return redirect()->route('account.manage')->with('status', 'E-mail successfully changed.');
     }
 
     // ------------------------------------------------------------ sessões
@@ -114,7 +114,7 @@ class AccountSecurityController extends Controller
         abort_if($id === $request->session()->getId(), 422);
         DB::table(config('session.table', 'sessions'))->where('user_id', $request->user()->id)->where('id', $id)->delete();
 
-        return back()->with('status', 'Sessão encerrada.');
+        return back()->with('status', 'Court adjourned.');
     }
 
     public function destroyOtherSessions(Request $request)
@@ -122,7 +122,7 @@ class AccountSecurityController extends Controller
         $this->endOtherSessions($request);
         AccountEvent::record($request->user()->id, 'sessions_end');
 
-        return back()->with('status', 'Todas as outras sessões foram encerradas.');
+        return back()->with('status', 'All other sessions have been closed.');
     }
 
     // ------------------------------------------------------------ senha temporária
@@ -142,7 +142,7 @@ class AccountSecurityController extends Controller
         AccountEvent::record($request->user()->id, 'temp_password', "Vale por {$data['hours']} h.");
 
         return redirect()->route('account.temp-password')->with('temp_plain', $plain)
-            ->with('status', 'Senha temporária gerada. Copie agora: ela não será mostrada de novo.');
+            ->with('status', 'Temporary password generated. Copy now: it will not be shown again.');
     }
 
     public function revokeTempPassword(Request $request)
@@ -151,7 +151,7 @@ class AccountSecurityController extends Controller
             AccountEvent::record($request->user()->id, 'temp_password_off');
         }
 
-        return back()->with('status', 'Senha temporária cancelada.');
+        return back()->with('status', 'Temporary password canceled.');
     }
 
     // ------------------------------------------------------------

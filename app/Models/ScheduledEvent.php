@@ -19,7 +19,7 @@ class ScheduledEvent extends Model
     public const MAINTENANCE = 'maintenance';
 
     /** Quando o aviso entra no topo do site: horas antes => rótulo. */
-    public const NOTICE_HOURS = [1 => '1 hora antes', 6 => '6 horas antes', 24 => '1 dia antes', 48 => '2 dias antes', 72 => '3 dias antes', 168 => '7 dias antes'];
+    public const NOTICE_HOURS = [1 => '1 hour before', 6 => '6 hours before', 24 => '1 day before', 48 => '2 days before', 72 => '3 days before', 168 => '7 days before'];
 
     /** Cores [escura, clara] no calendário do client do jogo. */
     public const CLIENT_COLORS = [
@@ -118,13 +118,13 @@ class ScheduledEvent extends Model
             // A versão muda a cada edição e quando o evento começa: quem fechou o aviso volta a ver.
             'key' => "e{$this->id}-{$this->updated_at?->timestamp}".($started ? '1' : '0'),
             'message' => match (true) {
-                $this->isMaintenance() && $started => "Manutenção em andamento: {$title}. Volta prevista: {$end}.",
-                $this->isMaintenance() => "Manutenção marcada para {$start}: {$title}. Volta prevista: {$end}.",
-                $started => "Acontecendo agora: {$title}. Vai até {$end}.",
-                default => "{$title}: de {$start} até {$end}.",
+                $this->isMaintenance() && $started => "Maintenance in progress: {$title} . Expected turn: {$end} .",
+                $this->isMaintenance() => "Maintenance checked for {$start} : {$title} . Expected turn: {$end} .",
+                $started => "Happening now: {$title}. Go to {$end}.",
+                default => "{$title} : from {$start} to {$end} .",
             },
             'type' => $type, 'icon' => $this->isMaintenance() ? 'wrench' : 'calendar-days', 'alert' => $type,
-            'link_url' => route('events', ['month' => $this->starts_at->format('Y-m')], false), 'link_label' => 'Ver calendário',
+            'link_url' => route('events', ['month' => $this->starts_at->format('Y-m')], false), 'link_label' => 'View Calendar',
             'dismissible' => ! ($this->isMaintenance() && $started),
         ];
     }
@@ -132,6 +132,6 @@ class ScheduledEvent extends Model
     /** "13/12 às 06:00", ou só "07:00" quando é no mesmo dia de $sameDayAs. */
     private static function moment(Carbon $date, ?Carbon $sameDayAs = null): string
     {
-        return $date->format($sameDayAs && $date->isSameDay($sameDayAs) ? 'H:i' : 'd/m \à\s H:i');
+        return $date->format($sameDayAs && $date->isSameDay($sameDayAs) ? 'H:i' : 'd/m\à\s H:i');
     }
 }

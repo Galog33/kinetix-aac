@@ -4,15 +4,15 @@
     @php
         $cur = $paginator->currentPage(); $last = $paginator->lastPage();
         $from = max(1, min($cur - 2, $last - 4)); $to = min($last, $from + 4);
-        $links = [['chevrons-left', $cur > 1 ? 1 : null, 'Primeira Página'], ['chevron-left', $cur > 1 ? $cur - 1 : null, 'Página Anterior']];
+        $links = [['chevrons-left', $cur > 1 ? 1 : null, 'First Page'], ['chevron-left', $cur > 1 ? $cur - 1 : null, 'Previous Page']];
         foreach (range($from, $to) as $n) { $links[] = [null, $n === $cur ? null : $n, (string) $n, $n === $cur]; }
-        $links[] = ['chevron-right', $cur < $last ? $cur + 1 : null, 'Próxima Página'];
-        $links[] = ['chevrons-right', $cur < $last ? $last : null, 'Última Página'];
+        $links[] = ['chevron-right', $cur < $last ? $cur + 1 : null, 'Next Page'];
+        $links[] = ['chevrons-right', $cur < $last ? $last : null, 'Last Page'];
     @endphp
     <div class="py-3 flex flex-col items-center gap-2">
-        <div class="text-[10px] text-muted">Mostrando <x-number :value="$paginator->firstItem()" />-<x-number :value="$paginator->lastItem()" /> de <x-number :value="$paginator->total()" /> {{ $label }}</div>
+        <div class="text-[10px] text-muted">Showing <x-number :value="$paginator->firstItem()" />-<x-number :value="$paginator->lastItem()" /> of <x-number :value="$paginator->total()" /> {{ $label }}</div>
         @if ($paginator->hasPages())
-            <nav class="flex flex-wrap items-center justify-center gap-1" aria-label="Páginas">
+            <nav class="flex flex-wrap items-center justify-center gap-1" aria-label="Pages">
                 @foreach ($links as $link)
                     @php
                         [$ico, $target, $text] = $link;

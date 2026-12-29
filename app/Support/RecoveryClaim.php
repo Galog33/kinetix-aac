@@ -31,7 +31,7 @@ class RecoveryClaim
                 'account_id' => $account?->id ?? 0,
                 'category' => 'account',
                 'priority' => Ticket::defaultPriority('account'),
-                'subject' => 'Recuperação de conta: '.Str::limit($data['account'], 40, ''),
+                'subject' => 'Account recovery: '.Str::limit($data['account'], 40, ''),
                 'status' => 'open',
                 'last_reply_at' => now(),
                 'guest_email' => $data['contact_email'],
@@ -84,13 +84,13 @@ class RecoveryClaim
         $sameEmail = $account?->email && strcasecmp($account->email, (string) $ticket->guest_email) === 0;
 
         $checks = [
-            ['label' => 'Conta', 'ok' => $account !== null, 'note' => $account ? "Encontrada: {$account->name}" : 'Nenhuma conta com esse nome ou e-mail.'],
-            ['label' => 'Personagens', 'ok' => $names->isNotEmpty() && $matched->count() === $names->count(),
+            ['label' => 'Account', 'ok' => $account !== null, 'note' => $account ? "Encontrada: {$account->name}" : 'No account with that name or e-mail.'],
+            ['label' => 'Characters', 'ok' => $names->isNotEmpty() && $matched->count() === $names->count(),
                 'note' => "{$matched->count()} de {$names->count()} conferem".($matched->isNotEmpty() ? ': '.$matched->implode(', ') : '').'.'],
-            ['label' => 'Mês de criação', 'ok' => $createdOk, 'note' => $created && $account?->creation ? 'Conta criada em '.Carbon::createFromTimestamp((int) $account->creation)->format('m/Y').'.' : null],
-            ['label' => 'Pedido da loja', 'ok' => $orderOk, 'note' => null],
-            ['label' => 'E-mail de contato', 'ok' => $sameEmail ? true : null,
-                'note' => $sameEmail ? 'É o e-mail atual da conta: o jogador pode usar "Perdeu a conta?".' : 'Diferente do e-mail atual da conta.'],
+            ['label' => 'Creation month', 'ok' => $createdOk, 'note' => $created && $account?->creation ? 'Account created in '.Carbon::createFromTimestamp((int) $account->creation)->format('m/Y').'.' : null],
+            ['label' => 'Store request', 'ok' => $orderOk, 'note' => null],
+            ['label' => 'Contact Email', 'ok' => $sameEmail ? true : null,
+                'note' => $sameEmail ? 'It is the current email account: the player can use "Have you lost account?".' : 'Different from the current email account.'],
         ];
 
         return ['passed' => count(array_filter($checks, fn ($c) => $c['ok'] === true)), 'checks' => $checks];

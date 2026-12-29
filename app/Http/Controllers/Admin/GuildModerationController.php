@@ -65,16 +65,16 @@ class GuildModerationController extends Controller
 
         $text = $field === 'motd' ? trim((string) $row->motd) : (string) $row->description;
         if ($text === '') {
-            return back()->with('status', 'Não havia texto para apagar.');
+            return back()->with('status', 'There was no text to delete.');
         }
         $field === 'motd'
             ? Guilds::db()->table('guilds')->where('id', $row->id)->update(['motd' => ''])
             : GuildProfile::where('guild_id', $row->id)->update(['description' => null]);
 
-        $what = $field === 'motd' ? 'apagou a mensagem do dia' : 'apagou a descrição';
+        $what = $field === 'motd' ? 'deleted the message of the day' : 'deleted the description';
         $this->record($row, "guild.clear_{$field}", $what, $reason, ['text' => mb_strimwidth($text, 0, 300, '…')]);
 
-        return back()->with('status', $field === 'motd' ? 'Mensagem do dia apagada.' : 'Descrição apagada.');
+        return back()->with('status', $field === 'motd' ? 'Message of the day erased.' : 'Description deleted.');
     }
 
     public function removeLogo(Request $request, int $guild): RedirectResponse
@@ -88,7 +88,7 @@ class GuildModerationController extends Controller
         GuildProfile::where('guild_id', $row->id)->update(['logo_path' => null]);
         $this->record($row, 'guild.remove_logo', 'removeu o logo', $reason);
 
-        return back()->with('status', 'Logo removido. A guilda volta a usar o escudo padrão.');
+        return back()->with('status', 'The guild goes back to using the standard shield.');
     }
 
     /** Trava ou libera o perfil: travado, líder e vice não mudam descrição, mensagem do dia nem logo. */
@@ -102,11 +102,11 @@ class GuildModerationController extends Controller
         GuildProfile::updateOrCreate(['guild_id' => $row->id], $locking
             ? ['locked_at' => now(), 'locked_reason' => $reason]
             : ['locked_at' => null, 'locked_reason' => null]);
-        $this->record($row, $locking ? 'guild.lock' : 'guild.unlock', $locking ? 'travou o perfil da guilda' : 'liberou o perfil da guilda', $reason);
+        $this->record($row, $locking ? 'guild.lock' : 'guild.unlock', $locking ? 'locked the guild profile' : 'released the guild profile', $reason);
 
         return back()->with('status', $locking
-            ? 'Perfil travado. Líder e vice não conseguem mudar descrição, mensagem do dia e logo até alguém liberar.'
-            : 'Perfil liberado. Líder e vice voltam a poder editar.');
+            ? 'Leader and vice can\'t change description, message of the day and then until someone clears it.'
+            : 'Leader and vice president are back to editing.');
     }
 
     /** Troca o nome (ofensivo, golpe...). Segue as regras de nome de guilda, inclusive os nomes proibidos. */
@@ -117,7 +117,7 @@ class GuildModerationController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:40'],
             'reason' => ['required', 'string', 'min:5', 'max:255'],
-        ], [], ['name' => 'nome novo', 'reason' => 'motivo']);
+        ], [], ['name' => 'new name', 'reason' => 'motivo']);
         $name = trim(preg_replace('/\s+/', ' ', $data['name']));
 
         if (strcasecmp($name, $row->name) !== 0 && ($error = Guilds::nameError($name))) {
@@ -127,7 +127,7 @@ class GuildModerationController extends Controller
         $this->record($row, 'guild.rename', "trocou o nome da guilda de {$row->name} para {$name}", $data['reason'], ['old_name' => $row->name, 'new_name' => $name], $name);
 
         return redirect()->route('admin.guilds.show', $row->id)
-            ->with('status', "Guilda renomeada para {$name}. Dentro do jogo, o nome novo aparece quando a guilda for recarregada (todos os membros offline ou reinicialização).");
+            ->with('status', "Guild renamed to {$name}. Within the game, the new name appears when the guild is reloaded (all members offline or restart).");
     }
 
     /** Apaga a guilda (membros, ranks, convites, perfil e logo). Guerras antigas continuam no histórico. */
@@ -140,7 +140,7 @@ class GuildModerationController extends Controller
         $online = Guilds::db()->table('guild_membership')->join('players_online', 'players_online.player_id', '=', 'guild_membership.player_id')
             ->where('guild_membership.guild_id', $row->id)->count();
         if ($online > 0) {
-            return back()->withErrors(['guild' => "Há {$online} membro(s) online. Dissolva quando todos estiverem offline, senão o jogo pode manter a guilda na memória."]);
+            return back()->withErrors(['guild' => "There is {$online} member(s) online. Dissolve when everyone is offline, otherwise the game can keep the guild in memory."]);
         }
 
         Guilds::dissolve($row);
@@ -163,7 +163,7 @@ class GuildModerationController extends Controller
     private function record(object $guild, string $action, string $what, ?string $reason, array $data = [], ?string $label = null): void
     {
         StaffAuditLog::record($action, $this->target($guild, $label), $reason, $data);
-        GuildEvent::record($guild->id, 'moderated', detail: $what, actor: 'Equipe');
+        GuildEvent::record($guild->id, 'moderated', detail: $what, actor: 'Team');
     }
 
     /** @return array{type: string, id: int, label: string} */

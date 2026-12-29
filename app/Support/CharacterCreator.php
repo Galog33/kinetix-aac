@@ -61,14 +61,14 @@ class CharacterCreator
     public static function nameErrorPt(string $name): ?string
     {
         $pt = [
-            90 => 'Digite um nome para o personagem.',
-            91 => 'O nome deve ter de 2 a 29 letras.',
-            92 => 'O nome só pode ter letras e espaços.',
-            93 => 'O nome não pode começar nem terminar com espaço, nem ter dois espaços seguidos.',
-            99 => 'Cada palavra do nome deve começar com letra maiúscula.',
-            94 => 'O nome pode ter no máximo 3 palavras.',
-            95 => 'Este nome já está em uso. Escolha outro.',
-            96 => 'Este nome não é permitido. Escolha outro.',
+            90 => 'Enter a name for the character.',
+            91 => 'The name must be 2 to 29 letters.',
+            92 => 'The name can only have letters and spaces.',
+            93 => 'The name cannot begin or end with space, nor have two spaces in a row.',
+            99 => 'Every word of the name should start with a capital letter.',
+            94 => 'The name can have at most three words.',
+            95 => 'This name is already in use. Choose another one.',
+            96 => 'This name is not allowed. Pick another one.',
         ];
         $error = self::nameError($name);
 

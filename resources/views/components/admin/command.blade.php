@@ -15,13 +15,13 @@
 @php
     $remoteIcons = ['user', 'swords', 'life-buoy', 'receipt', 'user-search', 'package-search'];
 @endphp
-<x-modal id="admin-command" title="Busca rápida" icon="search" size="lg" data-command data-command-url="{{ $url }}" {{ $attributes->class('rt-command') }}>
-    <x-input type="search" data-command-input placeholder="Página, conta, personagem, e-mail, #ticket ou nº do pedido" aria-label="Buscar no painel"
+<x-modal id="admin-command" title="Quick search" icon="search" size="lg" data-command data-command-url="{{ $url }}" {{ $attributes->class('rt-command') }}>
+    <x-input type="search" data-command-input placeholder="Page, account, character, email, #ticket or order number" aria-label="Search the panel"
         autocomplete="off" spellcheck="false" autofocus role="combobox" aria-expanded="true" aria-controls="admin-command-list" class="w-full" />
 
-    <div id="admin-command-list" role="listbox" aria-label="Resultados" class="rt-command-list">
+    <div id="admin-command-list" role="listbox" aria-label="Results" class="rt-command-list">
         <div data-command-pages>
-            <p class="rt-command-group" data-command-group-title>Páginas</p>
+            <p class="rt-command-group" data-command-group-title>Pages</p>
             @foreach ($groups as $group => $items)
                 @foreach ($items as $item)
                     @if ($item['href'] !== null)
@@ -44,6 +44,6 @@
     @endforeach
 
     <x-slot:footer>
-        <p class="rt-command-keys"><kbd>↑</kbd><kbd>↓</kbd> escolher <kbd>Enter</kbd> abrir <kbd>Esc</kbd> fechar</p>
+        <p class="rt-command-keys"><kbd>↑</kbd><kbd>↓</kbd> choose <kbd>Enter</kbd> open <kbd>Esc</kbd> close</p>
     </x-slot:footer>
 </x-modal>

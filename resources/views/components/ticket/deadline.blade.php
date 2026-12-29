@@ -13,7 +13,7 @@
     <x-badge :variant="$ticket->priorityVariant()" soft>{{ $ticket->priorityLabel() }}</x-badge>
     @if ($due)
         <span @class(['text-[11px]', 'font-semibold text-danger' => $due->isPast(), 'text-muted' => ! $due->isPast()]) title="Prazo: {{ $due->format('d/m/Y H:i') }}">
-            {{ $due->isPast() ? 'atrasado '.$due->locale('pt_BR')->diffForHumans(['parts' => 1]) : 'vence '.$due->locale('pt_BR')->diffForHumans(['parts' => 1]) }}
+            {{ $due->isPast() ? 'atrasado '.$due->locale('en')->diffForHumans(['parts' => 1]) : 'vence '.$due->locale('en')->diffForHumans(['parts' => 1]) }}
         </span>
     @endif
 </span>

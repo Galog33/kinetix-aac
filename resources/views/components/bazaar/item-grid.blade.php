@@ -1,4 +1,4 @@
-@props(['label', 'items', 'total', 'search', 'placeholder' => 'Buscar...', 'keep' => [], 'empty' => 'Nenhum item.'])
+@props(['label', 'items', 'total', 'search', 'placeholder' => 'Search...', 'keep' => [], 'empty' => 'No items.'])
 {{--
     Props:
     label: texto antes do total (ex.: Total de itens únicos)
@@ -34,9 +34,9 @@
             @endforeach
         </ul>
         @if ($items instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator)
-            <div class="px-3 pb-3"><x-pagination :paginator="$items" label="itens" /></div>
+            <div class="px-3 pb-3"><x-pagination :paginator="$items" label="items" /></div>
         @endif
     @else
-        <p class="p-3 text-xs text-muted">{{ request($search) ? 'Nenhum item encontrado.' : $empty }}</p>
+        <p class="p-3 text-xs text-muted">{{ request($search) ? 'No items found.' : $empty }}</p>
     @endif
 </section>

@@ -1,50 +1,50 @@
 @extends('layouts.app')
 
-@section('title', 'Guia para iniciantes')
+@section('title', 'Beginners\' Guide')
 
 @php
     $name = config('ot.name');
     $vocations = [
-        ['Knight', 'swords', 'Combate corpo a corpo, muita vida e defesa.', ['Treine skills de arma e shielding desde cedo.', 'Use magias de área como exori em grupos de criaturas.', 'Mantenha o equipamento de defesa sempre atualizado.']],
-        ['Paladin', 'zap', 'Ataque à distância com bom equilíbrio entre vida e mana.', ['Divida o treino entre distance e shielding.', 'Leve munição de sobra para cada hunt.', 'Aprenda a manter distância das criaturas enquanto ataca.']],
-        ['Sorcerer', 'sparkles', 'Magia de ataque com dano alto e pouca defesa.', ['Suba o magic level para aumentar o dano.', 'Escolha o elemento conforme a fraqueza da criatura.', 'Nunca saia de casa sem mana potions.']],
-        ['Druid', 'book-open', 'Magia da natureza e cura, essencial em grupos.', ['Domine as magias de cura, inclusive a de curar outros jogadores.', 'Gelo e terra são o seu dano principal.', 'Em times, a sua prioridade é manter o grupo vivo.']],
-        ['Monk', 'award', 'Artes marciais com ataques desarmados e cura própria.', ['Treine fist fighting e magic level juntos.', 'Alterne ataques e magias de cura conforme a hunt.', 'Aproveite a mobilidade para controlar as criaturas.']],
+        ['Knight', 'swords', 'Fight body-to-body, a lot of life and defense.', ['Train gun skills and shielding since early.', 'Use area magic as exori in groups of creatures.', 'Keep the defense equipment up to date.']],
+        ['Paladin', 'zap', 'Distance attack with good balance between life and mana.', ['Divide the training between distance and shielding.', 'Get plenty of ammo for every Hunt.', 'Learn to keep distance from creatures while attacking.']],
+        ['Sorcerer', 'sparkles', 'Attack magic with high damage and low defense.', ['Raise your magic level to deal more damage.', 'Choose the element according to the weakness of the creature.', 'Always take mana potions with you.']],
+        ['Druid', 'book-open', 'Magic of nature and healing, essential in groups.', ['Master the healing spells, including the healing of other players.', 'Ice and earth are your main damage.', 'In teams, your priority is to keep the group alive.']],
+        ['Monk', 'award', 'Martial arts with unarmed attacks and their own healing.', ['Train fist fighting and magic level together.', 'Toggle attacks and healing spells according to the Hunt.', 'Use your mobility to control creatures.']],
     ];
 @endphp
 
 @section('content')
-    <x-panel title="Guia para Iniciantes" icon="book-open">
-        <p class="text-xs">Bem-vindo ao {{ $name }}! Este guia mostra o caminho para começar a sua aventura.</p>
-        <p class="mt-2 text-xs">Antes de começar, confira as rates do servidor, o mundo e as regras do jogo.</p>
+    <x-panel title="Beginner Guide" icon="book-open">
+        <p class="text-xs">Welcome to {{ $name }}This guide shows the way to begin your adventure.</p>
+        <p class="mt-2 text-xs">Before you start, check the server rates, the world and the rules of the game.</p>
         <div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs">
-            <a href="{{ route('serverinfo') }}" class="rt-link underline">Rates e informações do servidor</a>
-            <a href="{{ route('worlds') }}" class="rt-link underline">Mundos do jogo</a>
-            <a href="{{ route('legal.show', 'rules') }}" class="rt-link underline">Regras do jogo</a>
+            <a href="{{ route('serverinfo') }}" class="rt-link underline">Rates and server information</a>
+            <a href="{{ route('worlds') }}" class="rt-link underline">Game worlds</a>
+            <a href="{{ route('legal.show', 'rules') }}" class="rt-link underline">Game rules</a>
         </div>
     </x-panel>
 
     <x-panel title="Passo 1: Baixar o Client" icon="download">
-        <p class="mb-3 text-xs">Baixe o client do {{ $name }} para Windows e extraia em uma pasta do seu computador.</p>
+        <p class="mb-3 text-xs">Download the {{ $name }} client for Windows and extract it to a folder on your computer.</p>
         <x-button variant="success" icon="download" :href="route('download')">Baixar Client</x-button>
     </x-panel>
 
-    <x-panel title="Passo 2: Criar uma Conta" icon="user-plus">
-        <p class="mb-2 text-xs">Crie a sua conta no site. Você vai precisar de:</p>
+    <x-panel title="Step 2: Create an Account" icon="user-plus">
+        <p class="mb-2 text-xs">Create your account on the site. You will need:</p>
         <ul class="mb-3 list-disc space-y-1 pl-5 text-xs">
-            <li>Um endereço de e-mail válido</li>
-            <li>Um nome de conta único</li>
-            <li>Uma senha forte</li>
+            <li>A valid e-mail address</li>
+            <li>A unique account name</li>
+            <li>A strong password</li>
         </ul>
         @guest
-            <x-button icon="user-plus" :href="route('register')">Criar Conta</x-button>
+            <x-button icon="user-plus" :href="route('register')">Create Account</x-button>
         @else
-            <x-button icon="user-plus" :href="route('account.characters.create')">Criar Personagem</x-button>
+            <x-button icon="user-plus" :href="route('account.characters.create')">Create Character</x-button>
         @endguest
     </x-panel>
 
-    <x-panel title="Passo 3: Escolher sua Vocação" icon="users">
-        <p class="mb-3 text-xs">Ao chegar ao level 8, você escolhe uma das vocações:</p>
+    <x-panel title="Step 3: Choose Your Vocation" icon="users">
+        <p class="mb-3 text-xs">Upon reaching level 8, you choose one of the vocations:</p>
         <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             @foreach ($vocations as [$voc, $ico, $desc])
                 <x-card compact>
@@ -56,8 +56,8 @@
     </x-panel>
 
     @if (config('ot.guide.cities'))
-        <x-panel title="Passo 4: Explorar o Mundo" icon="map">
-            <p class="mb-2 text-xs">Depois de escolher a vocação, conheça as principais cidades:</p>
+        <x-panel title="Step 4: Explore the World" icon="map">
+            <p class="mb-2 text-xs">After choosing your vocation, get to know the main cities:</p>
             <ul class="space-y-1 text-xs">
                 @foreach (config('ot.guide.cities') as [$city, $about])
                     <li class="flex gap-2"><span class="text-muted">•</span><span><strong>{{ $city }}</strong> - {{ $about }}</span></li>
@@ -66,17 +66,17 @@
         </x-panel>
     @endif
 
-    <x-panel title="Dicas Úteis" icon="sparkles">
+    <x-panel title="Useful Tips" icon="sparkles">
         <ul class="space-y-1.5 text-xs">
-            @foreach (['Leve sempre supplies (potions e runas) quando for caçar.', 'Entre em uma guilda para fazer amigos e conseguir ajuda.', 'Pegue a recompensa diária todos os dias.'] as $tip)
+            @foreach (['Always take supplies (points and runes) when you go hunting.', 'Get into a guild to make friends and get help.', 'Take the daily reward every day.'] as $tip)
                 <li class="flex gap-2"><span class="font-bold text-success">✓</span>{{ $tip }}</li>
             @endforeach
             @php $discord = config('ot.links.discord'); @endphp
-            <li class="flex gap-2"><span class="font-bold text-success">✓</span><span>Entre no nosso @if ($discord && $discord !== '#')<a href="{{ $discord }}" target="_blank" rel="noopener noreferrer" class="rt-link underline">Discord</a>@else Discord @endif para tirar dúvidas com a comunidade.</span></li>
+            <li class="flex gap-2"><span class="font-bold text-success">✓</span><span>Join our @if ($discord && $discord !== '#')<a href="{{ $discord }}" target="_blank" rel="noopener noreferrer" class="rt-link underline">Discord</a>@else Discord @endif to get help from the community.</span></li>
         </ul>
     </x-panel>
 
-    <x-panel title="Dicas por Vocação" icon="award">
+    <x-panel title="Vocation Tips" icon="award">
         <div class="grid gap-3 sm:grid-cols-2">
             @foreach ($vocations as [$voc, $ico, , $tips])
                 <div>

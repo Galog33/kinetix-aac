@@ -20,7 +20,7 @@
                     @if ($issue->isResolved())
                         Corrigido em <x-date :value="$issue->resolved_at" />.
                     @else
-                        A equipe já está cuidando disso: não precisa abrir ticket. Atualizado em <x-date :value="$issue->updated_at" />.
+                        The staff is already taking care of this: no need to open ticket. Updated <x-date :value="$issue->updated_at" />.
                     @endif
                 </p>
             </x-alert>

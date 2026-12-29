@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Equipe')
+@section('title', 'Team')
 
 @php
     $staff = array_filter($groups, fn ($g) => $g['kind'] === 'staff');
@@ -8,8 +8,8 @@
 @endphp
 
 @section('content')
-    <x-panel :title="'Equipe '.config('ot.name')" icon="users">
-        <p class="text-xs">Conheça quem mantém o {{ config('ot.name') }} funcionando: atendendo reports, organizando eventos e ajudando jogadores todos os dias.</p>
+    <x-panel :title="'Team '.config('ot.name')" icon="users">
+        <p class="text-xs">Meet who keeps the {{ config('ot.name') }} working: attending reports, organizing events and helping players every day.</p>
 
         <div class="mt-3 grid grid-cols-2 sm:grid-cols-5 gap-2">
             @foreach ($groups as $g)
@@ -21,7 +21,7 @@
         </div>
     </x-panel>
 
-    @foreach (['Staff' => [$staff, 'Gamemasters, Community Managers e Administradores atendem todos os jogadores.'], 'Tutores' => [$tutors, 'Senior Tutors e Tutors ajudam os jogadores com dúvidas sobre o jogo.']] as $section => [$list, $intro])
+    @foreach (['Staff' => [$staff, 'Gamemasters, Community Managers and Administrators serve all players.'], 'Tutores' => [$tutors, 'Senior Tutors and Tutors help players with doubts about the game.']] as $section => [$list, $intro])
         <x-panel :title="$section" :icon="$section === 'Staff' ? 'shield' : 'user-plus'">
             <p class="mb-3 text-xs">{{ $intro }}</p>
             @foreach ($list as $g)
@@ -39,12 +39,12 @@
                             @endforeach
                         </div>
                     @else
-                        <p class="mt-1.5 text-[11px] text-muted">Nenhum membro no momento.</p>
+                        <p class="mt-1.5 text-[11px] text-muted">No members at the moment.</p>
                     @endif
                 </div>
             @endforeach
         </x-panel>
     @endforeach
 
-    <p class="px-1 text-center text-[11px] italic text-muted">Desejamos a todos a melhor experiência de jogo. Atenciosamente, a equipe {{ config('ot.name') }}.</p>
+    <p class="px-1 text-center text-[11px] italic text-muted">We wish you all the best gaming experience. Sincerely, the staff {{ config('ot.name') }}.</p>
 @endsection

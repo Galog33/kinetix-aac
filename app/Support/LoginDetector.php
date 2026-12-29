@@ -54,7 +54,7 @@ class LoginDetector
             }
 
             return self::raise('account_takeover', "event:{$event->id}", $event->account_id, self::SENSITIVE[$event->type],
-                AccountEvent::TYPES[$event->type][0].' a partir de uma rede nova',
+                AccountEvent::TYPES[$event->type][0].' from a new network',
                 ['O que mudou' => $event->detail ?? AccountEvent::TYPES[$event->type][0], 'Quando' => $event->created_at->format('d/m/Y H:i')] + self::origin($event));
         });
     }
@@ -73,7 +73,7 @@ class LoginDetector
                 }
                 $coins = DisplayNumber::format(abs((int) $sent->coin_amount));
 
-                return self::raise('account_takeover', "transfer:{$sent->id}", (int) $sent->account_id, 'danger', "Transferiu {$coins} coins depois de entrar por uma rede nova",
+                return self::raise('account_takeover', "transfer:{$sent->id}", (int) $sent->account_id, 'danger', "Transferred {$coins} coins after entering a new network",
                     ['Para' => substr($sent->description, strlen('You transferred this amount to ')), 'Quando' => $at->format('d/m/Y H:i')] + self::origin($access));
             });
     }
@@ -83,7 +83,7 @@ class LoginDetector
     {
         return self::recent(['code_failed'])->sum(fn (AccountEvent $event) => self::isNewNetwork($event->account_id, $event->ip, $event->created_at)
             ? self::raise('password_known', "account:{$event->account_id}:".self::network($event->ip), $event->account_id, 'warning',
-                'Alguém acertou a senha numa rede nova, mas parou na verificação em duas etapas',
+                'Someone hit the password on a new network, but stopped checking in two steps.',
                 ['Quando' => $event->created_at->format('d/m/Y H:i')] + self::origin($event))
             : 0);
     }
@@ -106,7 +106,7 @@ class LoginDetector
             $new += AccountEvent::successful()->where('ip', $attacker->ip)->where('created_at', '>=', $attacker->first_at)->whereNotIn('account_id', $before)
                 ->oldest('id')->get()->unique('account_id')
                 ->sum(fn (AccountEvent $event) => self::raise('login_stuffing', "entered:{$event->account_id}:{$attacker->ip}", $event->account_id, 'danger',
-                    'Login aceito de um IP que errou a senha de muitas contas', ['Quando' => $event->created_at->format('d/m/Y H:i'), 'Contas tentadas' => (int) $attacker->accounts] + self::origin($event)));
+                    'Accepted login from an IP that has missed the password of many accounts', ['Quando' => $event->created_at->format('d/m/Y H:i'), 'Contas tentadas' => (int) $attacker->accounts] + self::origin($event)));
         }
 
         return $new;
@@ -129,7 +129,7 @@ class LoginDetector
             ->unique(fn (AccountEvent $event) => $event->account_id.'|'.self::network($event->ip))
             ->sum(fn (AccountEvent $event) => self::isNewNetwork($event->account_id, $event->ip, $event->created_at)
                 ? self::raise('staff_new_network', "account:{$event->account_id}:".self::network($event->ip), $event->account_id, 'warning',
-                    'Membro da equipe entrou por uma rede nova', ['Quando' => $event->created_at->format('d/m/Y H:i')] + self::origin($event))
+                    'Staff member entered through a new network', ['Quando' => $event->created_at->format('d/m/Y H:i')] + self::origin($event))
                 : 0);
     }
 
@@ -144,7 +144,7 @@ class LoginDetector
                 }
 
                 return self::raise('new_country', "account:{$event->account_id}:{$event->country}", $event->account_id, 'warning',
-                    'Entrou de um país novo: '.self::countryName($event->country),
+                    'He came from a new country: '.self::countryName($event->country),
                     ['Países anteriores' => $known->map(self::countryName(...))->implode(', '), 'Quando' => $event->created_at->format('d/m/Y H:i')] + self::origin($event));
             });
     }
@@ -219,7 +219,7 @@ class LoginDetector
     public static function countryName(string $code): string
     {
         return match (true) {
-            $code === 'T1' => 'rede Tor',
+            $code === 'T1' => 'Tor network',
             class_exists(Locale::class) => Locale::getDisplayRegion("-{$code}", 'pt_BR') ?: $code,
             default => $code,
         };

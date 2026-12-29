@@ -1,33 +1,33 @@
 @extends('layouts.app')
 
-@section('title', 'Guildas')
+@section('title', 'Guilds')
 
 @section('content')
-    <x-panel title="Guildas" icon="shield">
+    <x-panel title="Guilds" icon="shield">
         <x-status />
         <form method="GET" action="{{ route('guilds') }}" class="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-3 items-end">
             <div>
-                <label class="block text-xs text-muted mb-1">Mundo</label>
-                <x-select disabled title="O servidor tem um único mundo"><option>{{ $gameWorld->name }}</option></x-select>
+                <label class="block text-xs text-muted mb-1">World</label>
+                <x-select disabled title="The server has a single world"><option>{{ $gameWorld->name }}</option></x-select>
             </div>
             <div>
-                <label for="gname" class="block text-xs text-muted mb-1">Buscar (Nome)</label>
-                <x-input id="gname" type="text" name="name" :value="$search" maxlength="30" placeholder="Nome da guilda" />
+                <label for="gname" class="block text-xs text-muted mb-1">Search (Name)</label>
+                <x-input id="gname" type="text" name="name" :value="$search" maxlength="30" placeholder="guild name" />
             </div>
-            <x-button size="sm" icon="search" class="h-[30px]">Buscar</x-button>
+            <x-button size="sm" icon="search" class="h-[30px]">Search</x-button>
         </form>
     </x-panel>
 
-    <x-panel :title="$search !== '' ? 'Resultado da busca' : 'Guildas Ativas em '.$gameWorld->name" icon="users">
+    <x-panel :title="$search !== '' ? 'Search result' : 'Active Guilds in Spain '.$gameWorld->name" icon="users">
         <x-slot:actions>
-            @auth<x-button variant="success" size="sm" :href="route('guilds.create')">Criar Guilda</x-button>@endauth
+            @auth<x-button variant="success" size="sm" :href="route('guilds.create')">Create Guild</x-button>@endauth
         </x-slot:actions>
 
         @if ($guilds->isEmpty())
-            <x-empty>Nenhuma guilda encontrada.</x-empty>
+            <x-empty>No guild found.</x-empty>
         @else
             <x-table scroll>
-                    <thead><tr><th class="px-3 w-20">Logo</th><th class="px-3">Descrição</th><th class="px-3 text-right">Ações</th></tr></thead>
+                    <thead><tr><th class="px-3 w-20">Logo</th><th class="px-3">Description</th><th class="px-3 text-right">Actions</th></tr></thead>
                     <tbody>
                         @foreach ($guilds as $i => $g)
                             <tr>
@@ -43,6 +43,6 @@
                     </tbody>
                 </x-table>
         @endif
-        <x-pagination :paginator="$guilds" label="guildas" />
+        <x-pagination :paginator="$guilds" label="guilds" />
     </x-panel>
 @endsection

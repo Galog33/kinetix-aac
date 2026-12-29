@@ -26,7 +26,7 @@ class AdjustCoinsRequest extends FormRequest
             'account' => ['required', 'string', 'max:255', function (string $attribute, mixed $value, Closure $fail) {
                 $this->target = AccountLookup::find((string) $value);
                 if (! $this->target) {
-                    $fail('Nenhuma conta com esse número, nome ou e-mail.');
+                    $fail('No account with this number, name or e-mail.');
                 }
             }],
             'operation' => ['required', Rule::in(['add', 'remove'])],

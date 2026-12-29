@@ -26,7 +26,7 @@ class UpdateGameCodeRequest extends FormRequest
     /** @return array<string, string> */
     public function messages(): array
     {
-        return ['max_uses.min' => 'O código já foi usado :min vezes; o máximo não pode ser menor que isso.'];
+        return ['max_uses.min' => 'The code has already been used :min times; the maximum cannot be less than that.'];
     }
 
     /** @return array{max_uses: int, expires_at: ?Carbon, note: ?string} */

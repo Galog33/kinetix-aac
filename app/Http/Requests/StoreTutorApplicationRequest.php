@@ -35,7 +35,7 @@ class StoreTutorApplicationRequest extends FormRequest
      */
     public function messages(): array
     {
-        return ['character_name.exists' => 'Escolha um personagem seu com level '.TutorApplication::MIN_LEVEL.' ou mais.'];
+        return ['character_name.exists' => 'Choose a character of yours with level '.TutorApplication::MIN_LEVEL.' or more.'];
     }
 
     /**
@@ -46,11 +46,11 @@ class StoreTutorApplicationRequest extends FormRequest
         return [function (Validator $validator) {
             $creation = (int) $this->user()->creation;
             if ($creation > now()->subDays(TutorApplication::MIN_ACCOUNT_DAYS)->timestamp) {
-                $validator->errors()->add('character_name', 'A conta precisa ter pelo menos '.TutorApplication::MIN_ACCOUNT_DAYS.' dias para se candidatar.');
+                $validator->errors()->add('character_name', 'The account must have at least '.TutorApplication::MIN_ACCOUNT_DAYS.' days to apply.');
             }
             $existing = TutorApplication::where('account_id', $this->user()->id)->value('status');
             if ($existing && $existing !== 'rejected') {
-                $validator->errors()->add('character_name', 'Você já tem uma candidatura '.($existing === 'approved' ? 'aprovada' : 'em análise').'.');
+                $validator->errors()->add('character_name', 'You already have an application '.($existing === 'approved' ? 'aprovada' : 'under analysis').'.');
             }
         }];
     }

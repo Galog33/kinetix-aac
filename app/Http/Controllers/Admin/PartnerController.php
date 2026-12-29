@@ -66,7 +66,7 @@ class PartnerController extends Controller
         $data = $request->validate([
             'decision' => ['required', Rule::in(['approved', 'rejected'])],
             'note' => ['nullable', 'required_if:decision,rejected', 'string', 'max:255'],
-        ], ['note.required_if' => 'Escreva o motivo da recusa: o streamer vê essa mensagem na conta dele.'], ['note' => 'mensagem']);
+        ], ['note.required_if' => 'Write the reason for the refusal: the streamer sees this message in his account.'], ['note' => 'mensagem']);
 
         $wasApproved = $application->status === 'approved';
         $application->update([

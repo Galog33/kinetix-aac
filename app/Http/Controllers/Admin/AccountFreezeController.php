@@ -20,7 +20,7 @@ use Illuminate\View\View;
  */
 class AccountFreezeController extends Controller
 {
-    public const FILTERS = ['active' => 'Em análise', 'due' => 'Revisão vencida', 'lifted' => 'Liberadas'];
+    public const FILTERS = ['active' => 'In analysis', 'due' => 'Revision won', 'lifted' => 'Liberadas'];
 
     public function index(Request $request): View
     {
@@ -49,10 +49,10 @@ class AccountFreezeController extends Controller
         $this->authorizeBan();
 
         if (AccountFreeze::activeFor($account->id)) {
-            return back()->with('status', 'Esta conta já está congelada.');
+            return back()->with('status', 'This account is already frozen.');
         }
         if ($account->id === $request->user()->id) {
-            return back()->with('status', 'Você não pode congelar a sua própria conta.');
+            return back()->with('status', 'You can\'t freeze your own account.');
         }
 
         $freeze = AccountFreezes::freeze($account, $request->validated(), $request->user());
@@ -67,12 +67,12 @@ class AccountFreezeController extends Controller
         $data = $request->validate(['lift_reason' => ['required', 'string', 'min:3', 'max:255']]);
 
         if (! $freeze->isActive()) {
-            return back()->with('status', 'Esta conta já foi liberada.');
+            return back()->with('status', 'This account has already been released.');
         }
 
         AccountFreezes::lift($freeze, $data['lift_reason'], $request->user());
 
-        return back()->with('status', 'Conta liberada. O jogador foi avisado no ticket.');
+        return back()->with('status', 'The player was notified in the ticket.');
     }
 
     private function authorizeBan(): void

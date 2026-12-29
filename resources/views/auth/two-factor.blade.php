@@ -1,9 +1,9 @@
 @extends('layouts.app')
 
-@section('title', 'Verificação em Duas Etapas')
+@section('title', 'Two Step Verification')
 
 @section('content')
-    <x-panel title="Verificação em Duas Etapas" icon="shield-check">
+    <x-panel title="Two Step Verification" icon="shield-check">
         <x-status />
         <form method="POST" action="{{ url('/login/2fa') }}" class="text-center">
             @csrf
@@ -16,11 +16,11 @@
             <x-code-input autofocus />
             <x-form.error name="code" />
             <div class="mt-4 flex justify-center gap-2">
-                <x-button variant="secondary" :href="route('login')">Cancelar</x-button>
+                <x-button variant="secondary" :href="route('login')">Cancel</x-button>
                 @if ($method === 'email')<x-button variant="secondary" name="resend" value="1" formnovalidate>Reenviar</x-button>@endif
-                <x-button>Entrar</x-button>
+                <x-button>Log In</x-button>
             </div>
-            <p class="mt-4 text-[11px] text-muted">Perdeu o acesso? Use a sua <a href="{{ route('password.request') }}" class="rt-link">Recovery Key</a> para trocar a senha e remover a verificação.</p>
+            <p class="mt-4 text-[11px] text-muted">Have you lost access? <a href="{{ route('password.request') }}" class="rt-link">Recovery Key</a> to change the password and remove the check.</p>
         </form>
     </x-panel>
 @endsection

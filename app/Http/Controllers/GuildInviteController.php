@@ -27,7 +27,7 @@ class GuildInviteController extends Controller
             ->first(['id', 'name']);
 
         if (! $player) {
-            return $fail('Personagem não encontrado.');
+            return $fail('Character not found.');
         }
         if (CharacterDeletion::where('player_id', $player->id)->exists()) {
             return $fail("{$player->name} está agendado para exclusão.");
@@ -56,7 +56,7 @@ class GuildInviteController extends Controller
         $this->invite($guild->id, $player)->delete() ?: abort(404);
         GuildEvent::record($guild->id, 'invite_cancelled', Guilds::db()->table('players')->where('id', $player)->value('name'));
 
-        return back()->with('status', 'Convite cancelado.');
+        return back()->with('status', 'Invitation cancelled.');
     }
 
     public function accept(Request $request, string $name, int $player): RedirectResponse

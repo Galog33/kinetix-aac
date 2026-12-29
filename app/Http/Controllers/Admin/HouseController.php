@@ -103,15 +103,15 @@ class HouseController extends Controller
         if (! Houses::setNewOwner($row, -1)) {
             return $this->changed($house);
         }
-        $this->audit('house.cancel', $row, null, ['cancelled' => (int) $row->new_owner === 0 ? 'despejo' : 'transferência para '.$row->new_owner_name]);
+        $this->audit('house.cancel', $row, null, ['cancelled' => (int) $row->new_owner === 0 ? 'despejo' : 'transfer to '.$row->new_owner_name]);
 
-        return redirect()->route('admin.houses.show', $house)->with('status', 'Mudança desmarcada. A casa continua como está.');
+        return redirect()->route('admin.houses.show', $house)->with('status', 'The house is still as it is.');
     }
 
     private function manageable(int $house): object
     {
         Gate::authorize(StaffPermission::PlayersBan->value, Worlds::default());
-        abort_unless(Houses::settings()['transferOnRestart'], 403, 'Ligue togglehouseTransferOnRestart no config.lua para mudar casas pelo painel.');
+        abort_unless(Houses::settings()['transferOnRestart'], 403, 'Connect togglehouseTransferOnRestart in the config.lua to change houses across the panel.');
 
         return Houses::find($house) ?? abort(404);
     }
@@ -120,7 +120,7 @@ class HouseController extends Controller
     private function alreadyPending(object $house): ?RedirectResponse
     {
         return (int) $house->new_owner >= 0
-            ? redirect()->route('admin.houses.show', $house->id)->withErrors(['house' => 'Esta casa já tem uma mudança marcada. Desmarque antes de marcar outra.'])
+            ? redirect()->route('admin.houses.show', $house->id)->withErrors(['house' => 'This house is already marked for a change.'])
             : null;
     }
 
@@ -131,7 +131,7 @@ class HouseController extends Controller
 
     private function changed(int $house): RedirectResponse
     {
-        return redirect()->route('admin.houses.show', $house)->withErrors(['house' => 'A casa mudou enquanto você olhava (outro dono ou outra mudança marcada). Confira e tente de novo.']);
+        return redirect()->route('admin.houses.show', $house)->withErrors(['house' => 'The house changed while you were looking (another owner or other marked change). Check and try again.']);
     }
 
     private function audit(string $action, object $house, ?string $reason, array $data): void

@@ -21,7 +21,7 @@ class GuildMemberController extends Controller
             ->firstWhere('id', (int) $request->input('player')) ?? abort(404);
 
         if ($member->rank_level >= GuildPolicy::LEADER) {
-            return back()->withErrors(['guild' => 'O líder não pode sair da guilda. Passe a liderança ou dissolva a guilda.']);
+            return back()->withErrors(['guild' => 'The leader cannot leave the guild. Pass the lead or dissolve the guild.']);
         }
 
         Guilds::db()->table('guild_membership')->where('player_id', $member->id)->where('guild_id', $guild->id)->delete();
@@ -72,6 +72,6 @@ class GuildMemberController extends Controller
     /** O Canary só lê a guilda no login: avisa quando a mudança fica para o próximo login. */
     private function onlineNotice(object $member): string
     {
-        return $member->online ? ' Como ele está online, vale no próximo login.' : '';
+        return $member->online ? ' As it is online, it goes on the next login.' : '';
     }
 }

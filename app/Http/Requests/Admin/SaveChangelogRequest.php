@@ -47,7 +47,7 @@ class SaveChangelogRequest extends FormRequest
      */
     public function attributes(): array
     {
-        return ['version' => 'versão', 'entries' => 'alterações'];
+        return ['version' => 'version', 'entries' => 'changes'];
     }
 
     /**
@@ -55,7 +55,7 @@ class SaveChangelogRequest extends FormRequest
      */
     public function messages(): array
     {
-        return ['version.unique' => 'Já existe essa versão nesta categoria.'];
+        return ['version.unique' => 'That version already exists in this category.'];
     }
 
     /**

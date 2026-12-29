@@ -40,9 +40,9 @@ class FraudDetector
     {
         $since = now()->subDays(self::LOOKBACK_DAYS);
         $ledger = DB::connection('canary')->table('coins_transactions')->where('type', 1)
-            ->where('description', 'like', 'Loja do site: pedido #%')->where('timestamp', '>=', $since)
+            ->where('description', 'like', 'Website store: request #%')->where('timestamp', '>=', $since)
             ->get(['account_id', 'amount', 'description'])
-            ->groupBy(fn ($r) => (int) substr($r->description, strlen('Loja do site: pedido #')));
+            ->groupBy(fn ($r) => (int) substr($r->description, strlen('Website store: request #')));
         $orders = ShopOrder::where('coins', '>', 0)
             ->where(fn ($q) => $q->where('coins_credited_at', '>=', $since)->orWhereIn('id', $ledger->keys()->all()))
             ->get()->keyBy('id');
@@ -66,8 +66,8 @@ class FraudDetector
             $order = $orders[$orderId] ?? null;
             if (! $order || $order->status !== 'paid' || (int) $rows->first()->account_id !== (int) $order->account_id) {
                 $new += (int) (bool) FraudAlert::raise('credit_orphan', "order:{$orderId}", (int) $rows->first()->account_id, 'danger',
-                    "Coins creditadas como \"pedido #{$orderId}\" sem um pedido pago dessa conta",
-                    ['Pedido citado' => "#{$orderId}", 'Coins' => (int) $rows->sum('amount'), 'Situação do pedido' => $order?->status ?? 'não existe']);
+                    "Coins credited as \"Request #{$orderId}\" without a paid request from that account",
+                    ['Pedido citado' => "#{$orderId}", 'Coins' => (int) $rows->sum('amount'), 'Situação do pedido' => $order?->status ?? 'does not exist']);
             }
         }
 
@@ -88,7 +88,7 @@ class FraudDetector
                     return;
                 }
                 $new += (int) (bool) FraudAlert::raise('new_account_transfer', "account:{$accountId}", (int) $accountId, 'warning',
-                    "Conta criada há menos de {$cfg['new_account_days']} dias recebeu {$total} coins transferidas",
+                    "Account created less than {$cfg['new_account_days']} days received {$total} coins transferred",
                     ['Coins recebidas' => $total, 'Transferências' => $rows->count(), 'De' => self::senders($rows)->implode(', '),
                         'Conta criada em' => Carbon::createFromTimestamp((int) $rows->first()->creation)->format('d/m/Y')]);
             });
@@ -156,7 +156,7 @@ class FraudDetector
                 }
                 if ($amount > 0 && $log->account_id && $log->target_id && self::shareIp((int) $log->account_id, (int) $log->target_id)) {
                     $new += (int) (bool) FraudAlert::raise('staff_related_adjust', "log:{$log->id}", $log->target_id, 'danger',
-                        "{$details['Quem ajustou']} deu {$amount} coins para uma conta que usa o mesmo IP que ele", $details);
+                        "{$details['Quem ajustou']} gave {$amount} coins to an account that uses the same IP as it", $details);
                 }
             });
 

@@ -1,4 +1,4 @@
-@props(['tabs', 'current', 'label' => 'Seções'])
+@props(['tabs', 'current', 'label' => 'Sections'])
 {{--
     Abas da página (cada aba é um link: ?tab=chave). Use no slot tabs do <x-admin.page-header>.
 

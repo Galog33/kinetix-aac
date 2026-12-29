@@ -36,7 +36,7 @@ class ScheduledEventController extends Controller
         $event = ScheduledEvent::create($request->eventData() + ['created_by' => $request->user()->id]);
         $this->audit('schedule.create', $event);
 
-        return redirect()->route('admin.schedule')->with('status', 'Marcado na agenda. Já aparece no calendário do site.');
+        return redirect()->route('admin.schedule')->with('status', 'Marked in the calendar. Already appears in the site calendar.');
     }
 
     public function update(SaveScheduledEventRequest $request, ScheduledEvent $event): RedirectResponse
@@ -44,7 +44,7 @@ class ScheduledEventController extends Controller
         $event->update($request->eventData());
         $this->audit('schedule.update', $event);
 
-        return redirect()->route('admin.schedule')->with('status', 'Agenda atualizada.');
+        return redirect()->route('admin.schedule')->with('status', 'Schedule updated.');
     }
 
     /** Termina agora um evento em andamento (a manutenção acabou antes do previsto). */
@@ -54,7 +54,7 @@ class ScheduledEventController extends Controller
         $event->update(['ends_at' => now()]);
         $this->audit('schedule.end', $event);
 
-        return redirect()->route('admin.schedule')->with('status', 'Encerrado. O aviso saiu do site.');
+        return redirect()->route('admin.schedule')->with('status', 'The notice\'s off the site.');
     }
 
     public function destroy(ScheduledEvent $event): RedirectResponse
@@ -62,7 +62,7 @@ class ScheduledEventController extends Controller
         $this->audit('schedule.delete', $event);
         $event->delete();
 
-        return redirect()->route('admin.schedule')->with('status', 'Excluído da agenda.');
+        return redirect()->route('admin.schedule')->with('status', 'Deleted from the agenda.');
     }
 
     private function audit(string $action, ScheduledEvent $event): void

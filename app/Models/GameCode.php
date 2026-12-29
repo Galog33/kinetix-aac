@@ -77,7 +77,7 @@ class GameCode extends Model
 
     public function statusLabel(): string
     {
-        return ['active' => 'Ativo', 'used_up' => 'Esgotado', 'expired' => 'Expirado'][$this->status()];
+        return ['active' => 'Active', 'used_up' => 'Esgotado', 'expired' => 'Expired'][$this->status()];
     }
 
     public function statusVariant(): string
@@ -95,6 +95,6 @@ class GameCode extends Model
             $parts[] = number_format($this->coins, 0, ',', '.').' '.config('ot.shop.coins_name');
         }
 
-        return implode(' + ', $parts) ?: 'Nada';
+        return implode(' + ', $parts) ?: 'Nothing.';
     }
 }

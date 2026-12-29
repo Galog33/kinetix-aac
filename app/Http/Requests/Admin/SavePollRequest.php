@@ -67,10 +67,10 @@ class SavePollRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'ends_at.after' => 'O fim precisa ser depois do início.',
-            'options.prohibited' => 'A enquete já tem votos: as opções não podem mais mudar.',
-            'type.prohibited' => 'A enquete já tem votos: o tipo de votação não pode mais mudar.',
-            'correct_option.required' => 'Marque qual opção é a resposta certa do quiz.',
+            'ends_at.after' => 'The end must be after the beginning.',
+            'options.prohibited' => 'The poll already has votes: the options can no longer change.',
+            'type.prohibited' => 'The poll already has votes: the type of vote cannot change anymore.',
+            'correct_option.required' => 'Check which option is the right answer to the quiz.',
         ];
     }
 
@@ -142,17 +142,17 @@ class SavePollRequest extends FormRequest
             && ($this->file("options.{$key}.image") || trim((string) $this->input("options.{$key}.description")) !== ''));
 
         if ($orphans) {
-            $fail('Toda opção com imagem ou descrição precisa de um texto.');
+            $fail('Every option with image or description needs a text.');
         } elseif ($this->input('type') === 'quiz' && $this->filled('correct_option') && ! in_array(true, array_column($this->optionList(), 'correct'), true)) {
-            $fail('A resposta certa do quiz precisa ser uma opção preenchida.');
+            $fail('The right answer to the quiz needs to be a full option.');
         } elseif (count($options) < 2) {
-            $fail('Preencha pelo menos 2 opções.');
+            $fail('Fill out at least two options.');
         } elseif (count($options) > self::MAX_OPTIONS) {
-            $fail('Use no máximo '.self::MAX_OPTIONS.' opções.');
+            $fail('Use maximum '.self::MAX_OPTIONS.' options.');
         } elseif (collect($options)->contains(fn (string $option) => mb_strlen($option) > 160)) {
-            $fail('Cada opção pode ter no máximo 160 caracteres.');
+            $fail('Each option can have a maximum of 160 characters.');
         } elseif (count(array_unique(array_map('mb_strtolower', $options))) !== count($options)) {
-            $fail('Há opções repetidas.');
+            $fail('There are repeated options.');
         }
     }
 }

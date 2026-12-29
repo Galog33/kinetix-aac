@@ -86,17 +86,17 @@ class PollController extends Controller
         }
 
         if ($outcome === 'already') {
-            return back()->withErrors(['option' => 'Sua conta já votou nesta enquete.']);
+            return back()->withErrors(['option' => 'Your account has already voted for this poll.']);
         }
 
         if (str_starts_with($outcome, 'reward:')) {
             $coins = (int) substr($outcome, 7);
             CoinLedger::credit($account->id, $coins, 'coins', "Enquete: {$poll->title}");
 
-            return back()->with('status', 'Voto registrado! Você ganhou '.number_format($coins, 0, ',', '.').' coins.');
+            return back()->with('status', 'Registered vote! '.number_format($coins, 0, ',', '.').' coins.');
         }
 
-        return back()->with('status', $outcome === 'changed' ? 'Voto atualizado.' : 'Voto registrado. Obrigado por participar!');
+        return back()->with('status', $outcome === 'changed' ? 'Vote updated.' : 'Thank you for participating!');
     }
 
     /** Imagem de uma opção (o disco é privado; a URL leva ?v=, então pode ficar em cache). */
@@ -123,17 +123,17 @@ class PollController extends Controller
         ))));
 
         if (array_diff($picked, $valid) !== []) {
-            return 'Escolha uma das opções.';
+            return 'Choose one of the options.';
         }
 
         return match ($poll->type) {
             'multiple' => match (true) {
-                $picked === [] => 'Escolha pelo menos uma opção.',
+                $picked === [] => 'Choose at least one option.',
                 $poll->max_choices && count($picked) > $poll->max_choices => "Escolha no máximo {$poll->max_choices} opções.",
                 default => $picked,
             },
-            'ranked' => count($picked) === count($valid) ? $picked : 'Ordene todas as opções.',
-            default => $picked === [] ? 'Escolha uma das opções.' : $picked,
+            'ranked' => count($picked) === count($valid) ? $picked : 'Order all options.',
+            default => $picked === [] ? 'Choose one of the options.' : $picked,
         };
     }
 }

@@ -3,7 +3,7 @@
 @section('title', 'Candidaturas — '.$guild->name)
 
 @php
-    $statusLabel = ['pending' => 'Pendente', 'accepted' => 'Aceita', 'rejected' => 'Recusada', 'withdrawn' => 'Cancelada'];
+    $statusLabel = ['pending' => 'Pending', 'accepted' => 'Take it.', 'rejected' => 'Denied', 'withdrawn' => 'Cancelled'];
 @endphp
 
 @section('content')
@@ -11,20 +11,20 @@
         <x-status />
         <x-alert error="application" class="mb-3" />
         <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <x-back-link :href="route('guilds.show', $guild->name)">Voltar para a Guilda</x-back-link>
+            <x-back-link :href="route('guilds.show', $guild->name)">Back to the Guild</x-back-link>
             <div class="flex flex-wrap items-center gap-2">
                 <x-badge :variant="$open ? 'success' : 'neutral'" soft :icon="$open ? 'check' : 'lock'">{{ $open ? 'Aceitando candidaturas' : 'Candidaturas fechadas' }}</x-badge>
                 @if ($canManage)
-                    <form method="POST" action="{{ route('guilds.applications.toggle', $guild->name) }}" data-confirm="{{ $open ? 'Fechar a guilda para candidaturas novas?' : 'Voltar a aceitar candidaturas?' }}">
+                    <form method="POST" action="{{ route('guilds.applications.toggle', $guild->name) }}" data-confirm="{{ $open ? 'Close the guild for new applications?' : 'Back to accepting applications?' }}">
                         @csrf
-                        <x-button variant="secondary" size="sm" :icon="$open ? 'lock' : 'lock-open'">{{ $open ? 'Fechar' : 'Abrir' }}</x-button>
+                        <x-button variant="secondary" size="sm" :icon="$open ? 'lock' : 'lock-open'">{{ $open ? 'Close' : 'Open' }}</x-button>
                     </form>
                 @endif
             </div>
         </div>
 
         @if ($canManage)
-            <p class="mb-2 text-xs font-semibold">Candidaturas pendentes</p>
+            <p class="mb-2 text-xs font-semibold">Pending applications</p>
             @forelse ($pending as $app)
                 @php
                     $p = $players[$app->player_id] ?? null;
@@ -42,40 +42,40 @@
                     </form>
                 </div>
             @empty
-                <x-empty compact>Nenhuma candidatura pendente.</x-empty>
+                <x-empty compact>No applications pending.</x-empty>
             @endforelse
-            <p class="mt-2 text-[10px] text-muted">Só dá para aceitar personagens que estão fora do jogo.</p>
+            <p class="mt-2 text-[10px] text-muted">You can only accept characters who are out of the game.</p>
         @else
-            <p class="mb-2 text-xs font-semibold">Candidatar-se a {{ $guild->name }}</p>
+            <p class="mb-2 text-xs font-semibold">Applying for {{ $guild->name }}</p>
             @if (! $open)
-                <x-alert type="info">{{ $guild->name }} não está aceitando candidaturas agora. Tente mais tarde ou fale com a liderança.</x-alert>
+                <x-alert type="info">{{ $guild->name }} You're not accepting applications now. Try later or talk to the leadership.</x-alert>
             @elseif ($characters->isEmpty())
                 <x-alert type="warning">
-                    <p class="font-semibold">Você não tem personagens que possam se candidatar.</p>
-                    <p class="mt-1">Para se candidatar, o personagem precisa:</p>
+                    <p class="font-semibold">You don't have characters who can apply.</p>
+                    <p class="mt-1">To apply, the character needs:</p>
                     <ul class="mt-1 list-disc pl-5">
                         <li>ser desta conta e não estar em nenhuma guilda;</li>
                         <li>não ter outra candidatura pendente (uma por vez, em qualquer guilda);</li>
-                        <li>não estar agendado para exclusão.</li>
+                        <li>not scheduled for exclusion.</li>
                     </ul>
                 </x-alert>
             @else
                 <form method="POST" action="{{ route('guilds.apply', $guild->name) }}" class="space-y-3">
                     @csrf
-                    <x-form-select name="player" label="Personagem">
+                    <x-form-select name="player" label="Character">
                         @foreach ($characters as $c)<option value="{{ $c->id }}" @selected((int) old('player') === $c->id)>{{ $c->name }} (level {{ $c->level }})</option>@endforeach
                     </x-form-select>
-                    <x-textarea name="message" label="Mensagem" mark="optional" rows="3" maxlength="255" placeholder="Conte um pouco sobre você para a liderança." />
-                    <div class="flex justify-end"><x-button>Enviar Candidatura</x-button></div>
+                    <x-textarea name="message" label="Message" mark="optional" rows="3" maxlength="255" placeholder="Tell a little about yourself to the leadership." />
+                    <div class="flex justify-end"><x-button>Send Application</x-button></div>
                 </form>
             @endif
         @endif
     </x-panel>
 
     @if ($mine->isNotEmpty())
-        <x-panel title="Minhas Candidaturas" icon="ticket">
+        <x-panel title="My Applications" icon="ticket">
             <x-table>
-                <thead><tr><th>Personagem</th><th>Enviada</th><th>Situação</th><th></th></tr></thead>
+                <thead><tr><th>Character</th><th>Sent</th><th>Situation</th><th></th></tr></thead>
                 <tbody>
                     @foreach ($mine as $app)
                         <tr>
@@ -84,7 +84,7 @@
                             <td>{{ $statusLabel[$app->status] ?? $app->status }}@if ($app->decided_by) <span class="text-muted">por {{ $app->decided_by }}</span>@endif</td>
                             <td class="text-right">
                                 @if ($app->status === 'pending')
-                                    <form method="POST" action="{{ route('guilds.applications.withdraw', [$guild->name, $app->id]) }}">@csrf<button class="rt-link text-[10px]">Cancelar</button></form>
+                                    <form method="POST" action="{{ route('guilds.applications.withdraw', [$guild->name, $app->id]) }}">@csrf<button class="rt-link text-[10px]">Cancel</button></form>
                                 @endif
                             </td>
                         </tr>

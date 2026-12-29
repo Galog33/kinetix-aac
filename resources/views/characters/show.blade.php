@@ -1,42 +1,42 @@
 @extends('layouts.app')
 
-@section('title', $character ? $character->name : 'Personagens')
+@section('title', $character ? $character->name : 'Characters')
 
 @section('content')
-    <x-panel title="Buscar Personagem" icon="search">
-        <x-search-bar :action="route('characters')" name="name" :value="$name" placeholder="Nome do personagem" button="Buscar" :maxlength="30" input-class="min-w-0 flex-1" class="flex-nowrap" />
+    <x-panel title="Search Character" icon="search">
+        <x-search-bar :action="route('characters')" name="name" :value="$name" placeholder="Character name" button="Search" :maxlength="30" input-class="min-w-0 flex-1" class="flex-nowrap" />
     </x-panel>
 
     @if ($name !== '' && ! $character)
-        <x-panel title="Informações do Personagem" icon="user">
-            <p class="py-4 text-center text-xs">O personagem <strong>{{ $name }}</strong> não existe.</p>
+        <x-panel title="Character Information" icon="user">
+            <p class="py-4 text-center text-xs">The character <strong>{{ $name }}</strong> It doesn't exist.</p>
         </x-panel>
     @elseif ($character)
-        <x-panel title="Informações do Personagem" icon="user">
+        <x-panel title="Character Information" icon="user">
             <x-table variant="info">
                 <tbody>
-                    <tr><th>Nome:</th><td>{{ $character->name }}</td></tr>
-                    @if ($title)<tr><th>Título:</th><td>{{ $title }}</td></tr>@endif
-                    <tr><th>Sexo:</th><td>{{ (int) $character->sex === 0 ? 'Female' : 'Male' }}</td></tr>
-                    <tr><th>Vocação:</th><td>{{ $character->vocation_name }}</td></tr>
-                    <tr><th>Nível:</th><td class="font-bold">{{ $character->level }}</td></tr>
-                    <tr><th>Mundo:</th><td>{{ $gameWorld->name }}</td></tr>
-                    @if ($town)<tr><th>Residência:</th><td>{{ $town }}</td></tr>@endif
+                    <tr><th>Name:</th><td>{{ $character->name }}</td></tr>
+                    @if ($title)<tr><th>Title:</th><td>{{ $title }}</td></tr>@endif
+                    <tr><th>Gender:</th><td>{{ (int) $character->sex === 0 ? 'Female' : 'Male' }}</td></tr>
+                    <tr><th>Vocation:</th><td>{{ $character->vocation_name }}</td></tr>
+                    <tr><th>Level:</th><td class="font-bold">{{ $character->level }}</td></tr>
+                    <tr><th>World:</th><td>{{ $gameWorld->name }}</td></tr>
+                    @if ($town)<tr><th>Residence:</th><td>{{ $town }}</td></tr>@endif
                     @if ($house)<tr><th>Casa:</th><td>{{ $house }}</td></tr>@endif
                     @if ($guild)
-                        <tr><th>Guilda:</th><td>{{ $guild->rank }} da <a href="{{ route('guilds', ['name' => $guild->guild]) }}" class="rt-link">{{ $guild->guild }}</a>@if ($guild->nick) ({{ $guild->nick }})@endif</td></tr>
+                        <tr><th>Guild:</th><td>{{ $guild->rank }} da <a href="{{ route('guilds', ['name' => $guild->guild]) }}" class="rt-link">{{ $guild->guild }}</a>@if ($guild->nick) ({{ $guild->nick }})@endif</td></tr>
                     @endif
-                    <tr><th>Último Login:</th><td>{{ $character->lastlogin ? $date($character->lastlogin) : 'Nunca entrou' }}</td></tr>
-                    @if (trim($character->comment) !== '')<tr><th>Comentário:</th><td class="whitespace-pre-line break-words">{{ $character->comment }}</td></tr>@endif
-                    <tr><th>Status da Conta:</th><td>@if ($vip)<span class="font-semibold text-success">Conta VIP</span>@else Conta Gratuita @endif</td></tr>
+                    <tr><th>Last Login:</th><td>{{ $character->lastlogin ? $date($character->lastlogin) : 'Nunca entrou' }}</td></tr>
+                    @if (trim($character->comment) !== '')<tr><th>Comment:</th><td class="whitespace-pre-line break-words">{{ $character->comment }}</td></tr>@endif
+                    <tr><th>Account Status:</th><td>@if ($vip)<span class="font-semibold text-success">VIP Account</span>@else Free Account @endif</td></tr>
                 </tbody>
             </x-table>
         </x-panel>
 
         @if ($deaths->isNotEmpty())
-            <x-panel title="Mortes do Personagem" icon="skull">
+            <x-panel title="Deaths of the Character" icon="skull">
                 <x-table>
-                    <thead><tr><th class="w-44">Data</th><th>Descrição</th></tr></thead>
+                    <thead><tr><th class="w-44">Date</th><th>Description</th></tr></thead>
                     <tbody>
                         @foreach ($deaths as $d)
                             <tr>
@@ -56,7 +56,7 @@
         @endif
 
         @if ($displayedAchievements)
-            <x-panel title="Conquistas Exibidas" icon="trophy">
+            <x-panel title="Shown Achievements" icon="trophy">
                 <div class="space-y-2">
                     @foreach ($displayedAchievements as $achievement)
                         <x-card compact class="flex items-start gap-2">
@@ -74,7 +74,7 @@
         @endif
 
         @if ($accountBadges && ! $hideAccount)
-            <x-panel title="Badges da Conta" icon="award">
+            <x-panel title="Account Badges" icon="award">
                 <x-card compact class="flex flex-wrap justify-center gap-1.5">
                     @foreach ($accountBadges as [$badgeName, , , $badgeHint])
                         <x-badge variant="gold" soft pill icon="award" title="{{ $badgeHint }}">{{ $badgeName }}</x-badge>
@@ -84,21 +84,21 @@
         @endif
 
         @if ($account && ! $hideAccount)
-            <x-panel title="Informações da Conta" icon="user">
+            <x-panel title="Account Information" icon="user">
                 <x-table variant="info">
                     <tbody>
-                        @if ($loyaltyTitle)<tr><th>Título de Lealdade:</th><td>{{ $loyaltyTitle }}</td></tr>@endif
-                        <tr><th>Pontos de Conquista:</th><td><x-number :value="$achievementPoints" /></td></tr>
-                        <tr><th>Criado em:</th><td>{{ $account->creation ? $date($account->creation) : '—' }}</td></tr>
+                        @if ($loyaltyTitle)<tr><th>Loyalty Title:</th><td>{{ $loyaltyTitle }}</td></tr>@endif
+                        <tr><th>Achievement Points:</th><td><x-number :value="$achievementPoints" /></td></tr>
+                        <tr><th>Created in:</th><td>{{ $account->creation ? $date($account->creation) : '—' }}</td></tr>
                     </tbody>
                 </x-table>
             </x-panel>
         @endif
 
         @unless ($hideAccount)
-        <x-panel title="Personagens nesta Conta" icon="users">
+        <x-panel title="Characters in this Account" icon="users">
             <x-table scroll>
-                    <thead><tr><th>Nome</th><th>Vocação</th><th class="text-center">Nível</th><th>Mundo</th><th class="w-14"></th></tr></thead>
+                    <thead><tr><th>Name</th><th>Vocation</th><th class="text-center">Level</th><th>World</th><th class="w-14"></th></tr></thead>
                     <tbody>
                         @foreach ($others as $p)
                             @php

@@ -45,7 +45,7 @@ class BusinessReportController extends Controller
         return response()->streamDownload(function () use ($report, $currency) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['Período', "Receita ({$currency})", 'Pedidos pagos', 'Pagantes', 'Contas novas'], ';');
+            fputcsv($out, ['Period', "Receita ({$currency})", 'Pedidos pagos', 'Pagantes', 'New accounts'], ';');
             foreach ($report->series() as $row) {
                 fputcsv($out, [$row['label'], number_format($row['revenue'] / 100, 2, ',', ''), $row['orders'], $row['payers'], $row['accounts']], ';');
             }

@@ -23,7 +23,7 @@ class PasswordResetController extends Controller
         Password::sendResetLink($request->only('email'));
 
         // Resposta idêntica exista ou não a conta, para não vazar quais e-mails estão cadastrados.
-        return back()->with('status', 'Se este e-mail estiver cadastrado, enviamos um link para redefinir a senha.');
+        return back()->with('status', 'If this email is registered, we send a link to reset the password.');
     }
 
     public function form(Request $request, string $token)
@@ -51,9 +51,9 @@ class PasswordResetController extends Controller
         );
 
         if ($status !== Password::PASSWORD_RESET) {
-            return back()->withErrors(['email' => 'Link inválido ou expirado. Solicite um novo.']);
+            return back()->withErrors(['email' => 'Invalid or expired link. Request a new link.']);
         }
 
-        return redirect('/login')->with('status', 'Senha redefinida. Você já pode entrar.');
+        return redirect('/login')->with('status', 'Redefined password. You can go in now.');
     }
 }

@@ -34,7 +34,7 @@ class SaveStaffPermissionsRequest extends FormRequest
     /** @return array<string, string> */
     public function messages(): array
     {
-        return ['current_role.in' => 'O cargo mudou enquanto você editava. Confira as permissões e salve de novo.'];
+        return ['current_role.in' => 'The position changed while you were editing. Check the permissions and save again.'];
     }
 
     /** @return list<StaffPermission> */
