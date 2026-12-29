@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Middleware\SetLocale;
 use App\Models\Canary\Account;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -36,6 +37,21 @@ class LanguageTest extends TestCase
                 ->assertSee('value="'.$locale.'" aria-label="'.$label.'" data-tooltip="'.$label.'" aria-pressed="true"', false)
                 ->assertDontSee('Español');
         }
+    }
+
+    public function test_language_is_kept_after_logging_out(): void
+    {
+        $account = Account::create(['name' => 'keeps-language', 'email' => 'keeps@example.test', 'password' => sha1('test'), 'creation' => time()]);
+        $this->actingAs($account)->post(route('language.update'), ['locale' => 'en'])->assertCookie(SetLocale::COOKIE, 'en');
+
+        $this->withCookie(SetLocale::COOKIE, 'en')->post(route('logout'))->assertSessionMissing('locale');
+        $this->assertGuest();
+        $this->get(route('login'))->assertOk()->assertSee('lang="en"', false);
+    }
+
+    public function test_an_unsupported_language_in_the_cookie_is_ignored(): void
+    {
+        $this->withCookie(SetLocale::COOKIE, 'de_DE')->get(route('login'))->assertOk()->assertSee('lang="pt-BR"', false);
     }
 
     public function test_an_unsupported_language_does_not_change_the_session(): void
