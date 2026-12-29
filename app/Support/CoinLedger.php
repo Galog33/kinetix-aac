@@ -29,10 +29,10 @@ class CoinLedger
 
     /** Origem da movimentação, descoberta pela descrição gravada por quem a fez. */
     public const SOURCES = [
-        'shop' => ['Website Store', 'Website store %'],
-        'bazaar' => ['Char Bazaar', 'Character Auction%'],
-        'staff' => ['Team', 'Staff adjustment %'],
-        'poll' => ['Polls', 'Poll:'],
+        'shop' => ['Website Store', ['Loja do site%', 'Website store%']],
+        'bazaar' => ['Char Bazaar', ['Character Auction%']],
+        'staff' => ['Team', ['Ajuste da equipe%', 'Staff adjustment%']],
+        'poll' => ['Polls', ['Enquete:%', 'Poll:%']],
     ];
 
     /**
@@ -55,10 +55,10 @@ class CoinLedger
             ->when($direction === 'in', fn ($q) => $q->where('coins_transactions.type', 1))
             ->when($direction === 'out', fn ($q) => $q->where('coins_transactions.type', 2))
             ->when($filters['coin_type'] ?? null, fn ($q, $type) => $q->where('coins_transactions.coin_type', $type))
-            ->when($source, fn ($q) => $q->where('coins_transactions.description', 'like', $source[1]))
+            ->when($source, fn ($q) => self::filterSource($q, $filters['source'], false, 'coins_transactions.description'))
             ->when(($filters['source'] ?? '') === 'other', fn ($q) => $q->where(function ($q) {
-                foreach (self::SOURCES as [, $pattern]) {
-                    $q->where('coins_transactions.description', 'not like', $pattern);
+                foreach (array_keys(self::SOURCES) as $key) {
+                    self::filterSource($q, $key, true, 'coins_transactions.description');
                 }
             }))
             ->when($filters['from'] ?? null, fn ($q, $d) => $q->where('coins_transactions.timestamp', '>=', Carbon::parse($d, $tz)->startOfDay()))
@@ -68,6 +68,20 @@ class CoinLedger
                 ->where('coins_transactions.description', 'like', '%'.addcslashes($search, '%_\\').'%')
                 ->orWhere('accounts.name', $search)))
             ->orderByDesc('coins_transactions.id');
+    }
+
+    /** Match both historical Portuguese entries and current English entries. */
+    public static function filterSource(Builder $query, string $source, bool $exclude = false, string $column = 'description'): Builder
+    {
+        return $query->where(function (Builder $conditions) use ($source, $exclude, $column) {
+            foreach (self::SOURCES[$source][1] as $pattern) {
+                if ($exclude) {
+                    $conditions->where($column, 'not like', $pattern);
+                } else {
+                    $conditions->orWhere($column, 'like', $pattern);
+                }
+            }
+        });
     }
 
     /** @param  array<string, mixed>  $filters */
@@ -125,9 +139,11 @@ class CoinLedger
     /** Chave de SOURCES pela descrição gravada (other quando não bate com nenhuma). */
     public static function sourceOf(?string $description): string
     {
-        foreach (self::SOURCES as $key => [, $pattern]) {
-            if (str_starts_with((string) $description, rtrim($pattern, '%'))) {
-                return $key;
+        foreach (self::SOURCES as $key => [, $patterns]) {
+            foreach ($patterns as $pattern) {
+                if (str_starts_with((string) $description, rtrim($pattern, '%'))) {
+                    return $key;
+                }
             }
         }
 

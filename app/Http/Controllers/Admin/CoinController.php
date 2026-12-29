@@ -27,7 +27,7 @@ class CoinController extends Controller
         $monthStart = now()->startOfMonth();
         $month = CoinLedger::totalsSince($monthStart);
         $staffMonth = DB::connection('canary')->table('coins_transactions')->where('timestamp', '>=', $monthStart)
-            ->where('description', 'like', CoinLedger::SOURCES['staff'][1])
+            ->where(fn ($query) => CoinLedger::filterSource($query, 'staff'))
             ->selectRaw('coalesce(sum(case when type = 1 then amount end), 0) as given, coalesce(sum(case when type = 2 then amount end), 0) as taken, count(*) as total')
             ->first();
 

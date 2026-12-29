@@ -40,9 +40,11 @@ class FraudDetector
     {
         $since = now()->subDays(self::LOOKBACK_DAYS);
         $ledger = DB::connection('canary')->table('coins_transactions')->where('type', 1)
-            ->where('description', 'like', 'Website store: request #%')->where('timestamp', '>=', $since)
+            ->where(fn ($query) => $query->where('description', 'like', 'Loja do site: pedido #%')
+                ->orWhere('description', 'like', 'Website store: request #%'))
+            ->where('timestamp', '>=', $since)
             ->get(['account_id', 'amount', 'description'])
-            ->groupBy(fn ($r) => (int) substr($r->description, strlen('Website store: request #')));
+            ->groupBy(fn ($row) => (int) substr($row->description, strrpos($row->description, '#') + 1));
         $orders = ShopOrder::where('coins', '>', 0)
             ->where(fn ($q) => $q->where('coins_credited_at', '>=', $since)->orWhereIn('id', $ledger->keys()->all()))
             ->get()->keyBy('id');

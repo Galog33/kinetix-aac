@@ -172,7 +172,7 @@ class AccountTimeline
     private function coins(): array
     {
         $query = $this->canary('coins_transactions')->where('account_id', $this->account->id)
-            ->where(fn ($q) => $q->whereNull('description')->orWhere('description', 'not like', CoinLedger::SOURCES['staff'][1]));
+            ->where(fn ($q) => $q->whereNull('description')->orWhere(fn ($q) => CoinLedger::filterSource($q, 'staff', true)));
 
         return $this->source('money', $query, 'timestamp', function (object $t) {
             $received = (int) $t->type === 1;

@@ -9,6 +9,7 @@ use App\Models\FraudAlert;
 use App\Models\ShopOrder;
 use App\Models\StaffAuditLog;
 use App\Models\StaffMember;
+use App\Support\CoinLedger;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -109,12 +110,33 @@ class FraudAndEconomyTest extends TestCase
         $this->order($buyer);
         $double = $this->order($buyer);
         $this->ledger($buyer, 750, "Loja do site: pedido #{$double->id}");
-        $this->ledger($buyer, 750, "Loja do site: pedido #{$double->id}");
+        $this->ledger($buyer, 750, "Website store: request #{$double->id}");
         $this->ledger($buyer, 5000, 'Loja do site: pedido #999');
 
         $this->artisan('ot:detect-fraud')->assertSuccessful();
 
         $this->assertSame(['credit_duplicate', 'credit_missing', 'credit_orphan'], $this->rules());
+    }
+
+    public function test_ledger_recognizes_portuguese_and_english_transaction_descriptions(): void
+    {
+        $buyer = $this->account('buyer');
+        $entries = [
+            'Loja do site: pedido #1' => 'shop',
+            'Website store: request #2' => 'shop',
+            'Ajuste da equipe: evento' => 'staff',
+            'Staff adjustment: event' => 'staff',
+            'Enquete: premio' => 'poll',
+            'Poll: reward' => 'poll',
+            'Unrelated game credit' => 'other',
+        ];
+        foreach ($entries as $description => $source) {
+            $this->ledger($buyer, 100, $description);
+            $this->assertSame($source, CoinLedger::sourceOf($description));
+        }
+        foreach (['shop' => 2, 'staff' => 2, 'poll' => 2, 'other' => 1] as $source => $count) {
+            $this->assertSame($count, CoinLedger::query(['source' => $source])->count());
+        }
     }
 
     public function test_detects_new_account_receiving_coins_and_many_senders(): void
