@@ -28,7 +28,7 @@ class InfoPagesTest extends TestCase
     public function test_vip_guide_and_download_pages(): void
     {
         $this->get('/vip')->assertOk()->assertSee('VIP Benefits')->assertSee('✓', false);
-        $this->get('/guide')->assertOk()->assertSee('Step 1: Download the Client')->assertSee('/download')->assertSee('Monk')->assertSee('Step 4: Explore the World')->assertSee('Thais')->assertSee('/legal/rules')->assertSee('/worlds');
+        $this->get('/guide')->assertOk()->assertSee('Step 1: Download the Client')->assertSee('Get Coins')->assertSee('/download')->assertSee('Monk')->assertSee('Step 4: Explore the World')->assertSee('Thais')->assertSee('/legal/rules')->assertSee('/worlds');
 
         config(['ot.download.client_url' => null]);
         $this->get('/download')->assertOk()->assertSee('Unavailable')->assertSee('System Requirements');
