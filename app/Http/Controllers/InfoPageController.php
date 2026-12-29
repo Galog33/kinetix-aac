@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Support\CanaryWorld;
+use App\Support\KinetixConfig;
 use App\Support\Loyalty;
 use App\Support\ServerInfo;
 use Illuminate\Http\Request;
@@ -12,10 +13,21 @@ class InfoPageController extends Controller
 {
     public function serverInfo()
     {
+        if (config('ot.kinetix_config')) {
+            $native = KinetixConfig::read();
+
+            return view('pages.serverinfo', [
+                'kinetix' => $native,
+                'configured' => $native !== null,
+                'worldType' => CanaryWorld::pvpTypeName(),
+            ]);
+        }
+
         $c = ServerInfo::config();
         $num = fn (string $key, $default = null) => isset($c[$key]) && is_numeric($c[$key]) ? $c[$key] + 0 : $default;
 
         return view('pages.serverinfo', [
+            'kinetix' => null,
             'configured' => $c !== [],
             'saveTime' => isset($c['globalServerSaveTime']) ? substr((string) $c['globalServerSaveTime'], 0, 5) : null,
             'worldType' => CanaryWorld::pvpTypeName(),

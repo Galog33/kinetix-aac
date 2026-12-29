@@ -9,8 +9,49 @@
 
 @section('content')
     @unless ($configured)
-        <x-alert type="error">The server config.lua is not configured (OT_CANARY_CONFIG). The values below may be incomplete.</x-alert>
+        <x-alert type="error">The server configuration is not configured or could not be read. The values below may be incomplete.</x-alert>
     @endunless
+
+    @if (config('ot.kinetix_config'))
+        <x-panel title="General Information" icon="book-open">
+            <ul class="space-y-1.5 text-xs">
+                <li>Type of world: <strong>{{ $worldType }}</strong>.</li>
+                @if ($kinetix && $kinetix['helps_beginners'])
+                    <li>Beginner experience bonus of up to <strong>100%</strong>, decreasing to zero at level 50.</li>
+                @endif
+            </ul>
+        </x-panel>
+        @if ($kinetix)
+            <x-panel title="Server Rates" icon="zap">
+                <x-table class="max-w-sm">
+                    <thead><tr><th>Rate</th><th class="text-right">Multiplier</th></tr></thead>
+                    <tbody>
+                        @foreach ($kinetix['rates'] as $label => $value)
+                            <tr><td>{{ $label }}</td><td class="text-right font-semibold">{{ $mult($value) }}</td></tr>
+                        @endforeach
+                    </tbody>
+                </x-table>
+                <x-table class="mt-3 max-w-sm">
+                    <thead><tr><th>Experience from level</th><th class="text-right">Multiplier</th></tr></thead>
+                    <tbody>
+                        @foreach ($kinetix['experience'] as $level => $rate)
+                            <tr><td>{{ $level }}</td><td class="text-right font-semibold">{{ $mult($rate) }}</td></tr>
+                        @endforeach
+                    </tbody>
+                </x-table>
+            </x-panel>
+            <x-panel title="Stamina" icon="hourglass">
+                <x-table>
+                    <thead><tr><th>Stamina remaining</th><th>Experience</th></tr></thead>
+                    <tbody>
+                        <tr><td>Above 39 hours (Premium)</td><td>150%</td></tr>
+                        <tr><td>Above 14 hours (otherwise)</td><td>100%</td></tr>
+                        <tr><td>14 hours or less</td><td>50%</td></tr>
+                    </tbody>
+                </x-table>
+            </x-panel>
+        @endif
+    @else
 
     <x-panel title="General Information" icon="book-open">
         <ul class="space-y-1.5 text-xs">
@@ -125,5 +166,6 @@
                 </x-table>
             </div>
         </x-panel>
+    @endif
     @endif
 @endsection

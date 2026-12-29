@@ -54,7 +54,7 @@ class Highscores
     public static function get(string $category, int $vocation, array $worldTypes = []): array
     {
         sort($worldTypes);
-        $key = 'highscores:'.$category.':'.$vocation.':'.implode(',', $worldTypes);
+        $key = 'highscores:'.(config('ot.kinetix_config') ? Cache::get('kinetix-highscores-revision', 'kinetix').':' : '').$category.':'.$vocation.':'.implode(',', $worldTypes);
 
         // Só arrays e números no cache: o cache do Laravel não desserializa objetos (cache.serializable_classes).
         $cached = Cache::remember($key, now()->addMinutes((int) config('ot.highscores.cache_minutes', 5)), fn () => [

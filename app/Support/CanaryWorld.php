@@ -37,6 +37,9 @@ class CanaryWorld
     public static function pvpType(?World $world = null): int
     {
         $world ??= Worlds::default();
+        if ($world->id === Worlds::default()->id && ($native = KinetixConfig::read())) {
+            return array_search($native['pvp'], self::PVP_TYPES, true);
+        }
         if ($world->pvpType && ($number = array_search($world->pvpType, self::PVP_TYPES, true)) !== false) {
             return $number;
         }

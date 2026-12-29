@@ -8,6 +8,9 @@ return [
     'name' => env('OT_NAME', 'OT Server'),
     'client_version' => env('OT_CLIENT_VERSION', '15.25'),
 
+    // Native Kinetix installation (optional; paths are relative to the website).
+    'kinetix_config' => env('OT_KINETIX_CONFIG'),
+
     // Login do client (endpoint HTTP que o client 13+ consulta antes de entrar no jogo).
     'client' => [
         // Deve ser igual ao `authType` do config.lua do Canary: 'session' (recomendado) ou 'password'.

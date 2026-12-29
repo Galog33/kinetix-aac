@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureAccountNotFrozen;
+use App\Http\Middleware\RefreshKinetixPlayerStats;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -15,6 +16,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->redirectUsersTo('/account');
+        $middleware->web(prepend: [RefreshKinetixPlayerStats::class]);
+        $middleware->api(prepend: [RefreshKinetixPlayerStats::class]);
         $middleware->alias(['not-frozen' => EnsureAccountNotFrozen::class]);
         // Alguns clients chamam /login.php (sem token CSRF); mesma rota do web service.
         $middleware->validateCsrfTokens(except: ['login.php', 'stripe/webhook']);
