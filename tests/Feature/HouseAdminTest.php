@@ -78,7 +78,7 @@ class HouseAdminTest extends TestCase
 
         $this->get(route('admin.houses'))->assertOk()->assertSee('Harbour Place 1')->assertSee('Sir Owner')->assertSee('Thais')->assertSee('2 delay warning(s)');
         $this->get(route('admin.houses', ['filter' => 'warnings']))->assertSee('Harbour Place 1')->assertDontSee('Old Lighthouse');
-        $this->get(route('admin.houses', ['filter' => 'auction']))->assertSee('Empty Flat')->assertSee('Lance de Sir Owner')->assertDontSee('Harbour Place 1');
+        $this->get(route('admin.houses', ['filter' => 'auction']))->assertSee('Empty Flat')->assertSee('Bid by Sir Owner')->assertDontSee('Harbour Place 1');
         $this->get(route('admin.houses', ['filter' => 'inactive']))->assertSee('Old Lighthouse')->assertSee('Lost in 3 day(s)')->assertDontSee('Harbour Place 1');
         $this->get(route('admin.houses', ['search' => 'sleepy']))->assertSee('Old Lighthouse')->assertDontSee('Empty Flat');
     }

@@ -506,7 +506,7 @@ class GuildTest extends TestCase
             ['player_id' => $p, 'time' => time(), 'level' => 99, 'killed_by' => 'Bad Guy', 'is_player' => 1, 'mostdamage_by' => 'Bad Guy', 'mostdamage_is_player' => 1, 'participants' => ''],
         ]);
 
-        $this->get('/deaths')->assertOk()->assertSeeInOrder(['Bad Guy', 'a dragon'])->assertSee('(maior dano por a dragon lord)', false);
+        $this->get('/deaths')->assertOk()->assertSeeInOrder(['Bad Guy', 'a dragon'])->assertSee('(most damage by a dragon lord)', false);
         $this->get('/deaths?type=pve')->assertSee('a dragon')->assertDontSee('Bad Guy');
         $this->get('/deaths?type=pvp')->assertSee('Bad Guy')->assertDontSee('a dragon lord');
         $this->get('/deaths?level=100')->assertSee('a dragon')->assertDontSee('Bad Guy');

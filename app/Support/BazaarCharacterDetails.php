@@ -85,9 +85,9 @@ class BazaarCharacterDetails
             'general' => [
                 'Life Points' => (int) $player->healthmax,
                 'Mana' => (int) $player->manamax,
-                'Capacidade' => (int) $player->cap,
+                'Capacity' => (int) $player->cap,
                 'Blessings' => count(array_filter($blessings, fn ($b) => $b['amount'] > 0)).'/'.count($blessings),
-                'Montarias' => count($cosmetics['mounts']),
+                'Mounts' => count($cosmetics['mounts']),
                 'Outfits' => count($cosmetics['outfits']),
                 'Titles' => count($titles),
             ],
@@ -95,31 +95,31 @@ class BazaarCharacterDetails
             // Três blocos como no RubinOT: progresso, charms e o restante.
             'progress' => [
                 'Experience' => (int) $player->experience,
-                'Ouro' => $gold,
-                'Pontos de Conquista' => (int) (CanaryKv::get("player.{$id}.achievements.points") ?? 0),
+                'Gold' => $gold,
+                'Achievement Points' => (int) (CanaryKv::get("player.{$id}.achievements.points") ?? 0),
             ],
             'charm_points' => [
                 'Charm Expansion' => $charms['expansion'] ? 'yes' : 'no',
                 'Available Charm Points' => $charms['points'],
-                'Charm Points Gastos' => max(0, $charms['max_points'] - $charms['points']),
+                'Spent Charm Points' => max(0, $charms['max_points'] - $charms['points']),
                 'Available Minor Charm Echoes' => $charms['echoes'],
-                'Minor Charm Echoes Gastos' => max(0, $charms['max_echoes'] - $charms['echoes']),
+                'Spent Minor Charm Echoes' => max(0, $charms['max_echoes'] - $charms['echoes']),
             ],
             'extra' => [
                 'Daily Reward Streak' => max(0, (int) DB::connection('canary')->table('player_storage')
                     ->where('player_id', $id)->where('key', self::DAILY_STREAK_KEY)->value('value')),
-                'Pontos de Hunting Task' => (int) $player->task_points,
+                'Hunting Task Points' => (int) $player->task_points,
                 'Permanent Weekly Task Expansion' => CanaryKv::get("player.{$id}.task-board.general.weekly-expansion-unlocked") ? 'yes' : 'no',
                 // Terceiro slot de prey (PreySlot_Three) liberado na store: estado diferente de bloqueado.
-                'Slots de Prey Permanentes' => DB::connection('canary')->table('player_prey')
+                'Permanent Prey Slots' => DB::connection('canary')->table('player_prey')
                     ->where('player_id', $id)->where('slot', 2)->where('state', '>', 0)->exists() ? 1 : 0,
                 'Prey Wildcards' => (int) $player->prey_wildcard,
                 'Hirelings' => count($hirelings),
-                'Trabalhos de Hireling' => count($hirelingJobs),
-                'Outfits de Hireling' => count($hirelingOutfits),
+                'Hireling jobs' => count($hirelingJobs),
+                'Hireling outfits' => count($hirelingOutfits),
                 'Exalted Dust' => number_format((int) $player->forge_dusts, 0, ',', '.').'/'.number_format((int) $player->forge_dust_level, 0, ',', '.'),
-                'Pontos de Boss' => (int) $player->boss_points,
-                'Pontos de Wheel' => self::wheelPoints($player),
+                'Boss Points' => (int) $player->boss_points,
+                'Wheel Points' => self::wheelPoints($player),
             ],
             'items' => $items,
             'store_inbox' => $allItems['store_inbox'],

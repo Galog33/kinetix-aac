@@ -32,7 +32,7 @@ class BazaarShowTest extends TestCase
         ]);
         $db->table('player_stash')->insert(['player_id' => $this->player, 'item_id' => 3043, 'item_count' => 5]);
         $db->table('player_items')->insert(['player_id' => $this->player, 'pid' => 1, 'sid' => 101, 'itemtype' => 3031, 'count' => 40, 'attributes' => '']);
-        // Montarias 1 e 3 (bits 0 e 2) e um outfit comprado com os dois addons.
+        // Mounts 1 e 3 (bits 0 e 2) e um outfit comprado com os dois addons.
         $db->table('player_storage')->insert([
             ['player_id' => $this->player, 'key' => 10_002_001, 'value' => 0b101],
             ['player_id' => $this->player, 'key' => 10_001_001, 'value' => (999 << 16) | 3],
@@ -58,7 +58,7 @@ class BazaarShowTest extends TestCase
         $this->get(route('bazaar.show', $id))->assertOk()
             ->assertSee('Knight For Sale')->assertSee('Auction Details')
             ->assertSee('2,000')->assertSee('2/8')                 // vida e bênçãos
-            ->assertSee('Sword Fighting')->assertSee('Ouro')
+            ->assertSee('Sword Fighting')->assertSee('Gold')
             ->assertSee('50,040');                                  // 5 crystal + 40 gold
         // Só as bênçãos que o personagem tem, com a quantidade.
         $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'blessings']))->assertOk()
@@ -68,7 +68,7 @@ class BazaarShowTest extends TestCase
         $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'charms']))->assertOk()->assertSee('Wound');
         $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'titles']))->assertOk()->assertSee('Legend of the Club');
         $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'hirelings']))->assertOk()->assertSee('Bob');
-        $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'cosmetics']))->assertOk()->assertSee('Montarias: 2')->assertSee('Addons 1 e 2');
+        $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'cosmetics']))->assertOk()->assertSee('Mounts: 2')->assertSee('Addons 1 e 2');
         // Dano nível 11 = 2,5 + 11 × 0,5; bestiário nível 60 = 40 + 5 × 0,2; nível 0 ainda dá 2,5%.
         $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'bounty']))->assertOk()
             ->assertSeeInOrder(['Bounty Points:', '114', 'Reroll Tokens:', '9'])
@@ -274,8 +274,8 @@ class BazaarShowTest extends TestCase
 
         $this->get(route('bazaar.show', ['auction' => $id]))->assertOk()
             ->assertSeeInOrder(['Daily Reward Streak', '12', 'Permanent Weekly Task Expansion', 'yes',
-                'Slots de Prey Permanentes', '0', 'Hireling jobs', '2', 'Hireling outfits', '1',
-                'Pontos de Wheel', '42/'.(max(0, $level - 50) + ($level >= 51 ? 5 : 0))]);
+                'Permanent Prey Slots', '0', 'Hireling jobs', '2', 'Hireling outfits', '1',
+                'Wheel Points', '42/'.(max(0, $level - 50) + ($level >= 51 ? 5 : 0))]);
         $this->get(route('bazaar.show', ['auction' => $id, 'tab' => 'hirelings']))->assertOk()
             ->assertSeeInOrder(['Hireling jobs: <strong class="text-ink">2</strong>', 'Banker', 'Cooking', 'Hireling outfits: 1', 'Banker Dress'], false);
     }

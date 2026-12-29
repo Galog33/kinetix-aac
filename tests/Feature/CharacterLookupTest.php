@@ -51,7 +51,7 @@ class CharacterLookupTest extends TestCase
             ->assertSee('Elite Knight')->assertSee('3288')->assertSee('Female')
             ->assertSee('Thais')->assertSee('Pirate Shipwreck 2')
             ->assertSee('Live todos os dias')->assertSee('VIP Account')
-            ->assertSee('Deaths of the Character')->assertSee('Morto no level <strong>3200</strong> por', false)
+            ->assertSee('Deaths of the Character')->assertSee('Died at level <strong>3200</strong> by', false)
             ->assertSee('Paradox Hard')->assertSee('vendo')
             ->assertDontSee('Segredo')->assertDontSee('Apagado');
 
