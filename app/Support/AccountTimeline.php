@@ -176,10 +176,10 @@ class AccountTimeline
 
         return $this->source('money', $query, 'timestamp', function (object $t) {
             $received = (int) $t->type === 1;
-            $kind = [2 => 'tournament coins', 3 => 'coins transferíveis'][(int) $t->coin_type] ?? 'coins';
+            $kind = __([2 => 'tournament coins', 3 => 'coins transferíveis'][(int) $t->coin_type] ?? 'coins');
 
             return $this->item(Carbon::parse($t->timestamp, config('app.timezone')), 'coins', $received ? 'success' : 'neutral',
-                ($received ? 'Recebeu ' : 'Gastou ').DisplayNumber::format($t->amount)." {$kind}", $t->description);
+                __($received ? 'Recebeu :amount :coins' : 'Gastou :amount :coins', ['amount' => DisplayNumber::format($t->amount), 'coins' => $kind]), CoinLedger::describe($t->description));
         });
     }
 

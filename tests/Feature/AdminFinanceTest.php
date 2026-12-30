@@ -132,6 +132,32 @@ class AdminFinanceTest extends TestCase
         $this->assertStringNotContainsString('Ajuste da equipe', $csv);
     }
 
+    public function test_the_ledger_is_read_in_english_and_stays_written_in_portuguese(): void
+    {
+        $player = $this->account('player');
+        $rows = [[1, 250, 'Loja do site: pedido #1'], [1, 90, 'Ajuste da equipe: Bug no evento'], [1, 25, 'Enquete: Nova montaria'], [2, 40, 'Character Auction (Test)']];
+        foreach ($rows as [$type, $amount, $description]) {
+            DB::connection('canary')->table('coins_transactions')->insert([
+                'account_id' => $player->id, 'type' => $type, 'coin_type' => 3, 'amount' => $amount, 'description' => $description, 'timestamp' => now(),
+            ]);
+        }
+        $this->actingAs($this->staff())->withSession(['locale' => 'en']);
+
+        $this->get('/admin/coins')->assertOk()
+            ->assertSee('Site shop: order #1')->assertSee('Staff adjustment: Bug no evento')->assertSee('Poll: Nova montaria')->assertSee('Character Auction (Test)')
+            ->assertSee('Transferable')->assertSee('Others (game, server)')
+            ->assertDontSee('Loja do site')->assertDontSee('Ajuste da equipe')->assertDontSee('Enquete');
+        $this->get('/admin/coins?source=shop')->assertSee('Site shop: order #1')->assertDontSee('Staff adjustment: Bug');
+        $this->get('/admin/coins?search='.urlencode('site shop: order #1'))->assertSee('Site shop: order #1')->assertDontSee('Staff adjustment: Bug');
+
+        $csv = $this->get('/admin/coins/export?source=shop')->assertOk()->streamedContent();
+        $this->assertStringContainsString('Date;Account;Description;"Coin type";In;Out', $csv);
+        $this->assertStringContainsString('player;"Site shop: order #1";Transferable;250;', $csv);
+        $this->assertDatabaseHas('coins_transactions', ['description' => 'Loja do site: pedido #1'], 'canary');
+
+        $this->withSession(['locale' => 'pt_BR'])->get('/admin/coins')->assertSee('Loja do site: pedido #1')->assertSee('Enquete: Nova montaria');
+    }
+
     public function test_adjust_form_lookup_shows_the_account_balance_to_coin_managers_only(): void
     {
         $this->account('player', ['coins_transferable' => 1200, 'coins' => 30]);

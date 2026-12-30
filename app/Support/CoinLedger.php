@@ -12,32 +12,35 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Extrato de coins do Canary (coins_transactions) e ajuste manual pela equipe.
- * type: 1 entrada, 2 saída. coin_type: 1 coins comuns, 2 tournament coins, 3 transferíveis.
- * O servidor lê o saldo direto do banco, então o ajuste vale na hora, mesmo com o jogador online.
+ * type: 1 entrada, 2 saÃ­da. coin_type: 1 coins comuns, 2 tournament coins, 3 transferÃ­veis.
+ * O servidor lÃª o saldo direto do banco, entÃ£o o ajuste vale na hora, mesmo com o jogador online.
  */
 class CoinLedger
 {
-    public const COIN_TYPES = [1 => 'Coins', 3 => 'Transferíveis', 2 => 'Tournament'];
+    public const COIN_TYPES = [1 => 'Coins', 3 => 'TransferÃ­veis', 2 => 'Tournament'];
 
     /** Coluna de accounts => coin_type do extrato. */
     public const COLUMNS = ['coins_transferable' => 3, 'coins' => 1];
 
-    public const DIRECTIONS = ['in' => 'Entradas', 'out' => 'Saídas'];
+    public const DIRECTIONS = ['in' => 'Entradas', 'out' => 'SaÃ­das'];
 
-    /** Movimentação a partir deste valor aparece destacada no extrato (conferir se faz sentido). */
+    /** MovimentaÃ§Ã£o a partir deste valor aparece destacada no extrato (conferir se faz sentido). */
     public const LARGE = 5000;
 
-    /** Origem da movimentação, descoberta pela descrição gravada por quem a fez. */
+    /** Origem da movimentaÃ§Ã£o, descoberta pela descriÃ§Ã£o gravada por quem a fez. */
     public const SOURCES = [
-        'shop' => ['Loja do site', ['Loja do site%', 'Website store%']],
+        'shop' => ['Loja do site', ['Loja do site%', 'Website store%', 'Site shop%']],
         'bazaar' => ['Char Bazaar', ['Character Auction%']],
         'staff' => ['Equipe', ['Ajuste da equipe%', 'Staff adjustment%']],
         'poll' => ['Enquetes', ['Enquete:%', 'Poll:%']],
     ];
 
+    /** ComeÃ§os que o site grava, sempre em portuguÃªs: filtros, economia e antifraude os procuram assim no banco. */
+    private const WRITTEN = ['Loja do site: pedido #', 'Ajuste da equipe: ', 'Enquete: '];
+
     /**
      * Filtros: account (id), direction (in|out), coin_type, source (chave de SOURCES ou other), search,
-     * from/to (datas Y-m-d no fuso do site), large (só movimentações a partir de LARGE).
+     * from/to (datas Y-m-d no fuso do site), large (sÃ³ movimentaÃ§Ãµes a partir de LARGE).
      *
      * @param  array{account?: ?int, direction?: string, coin_type?: ?int, source?: string, search?: string, from?: ?string, to?: ?string, large?: bool}  $filters
      */
@@ -46,6 +49,7 @@ class CoinLedger
         $direction = $filters['direction'] ?? '';
         $source = self::SOURCES[$filters['source'] ?? ''] ?? null;
         $search = $filters['search'] ?? '';
+        $written = self::asWritten($search);
         $tz = config('app.timezone');
 
         return DB::connection('canary')->table('coins_transactions')
@@ -66,6 +70,7 @@ class CoinLedger
             ->when($filters['large'] ?? false, fn ($q) => $q->where('coins_transactions.amount', '>=', self::LARGE))
             ->when($search !== '', fn ($q) => $q->where(fn ($q) => $q
                 ->where('coins_transactions.description', 'like', '%'.addcslashes($search, '%_\\').'%')
+                ->orWhere('coins_transactions.description', 'like', '%'.addcslashes($written, '%_\\').'%')
                 ->orWhere('accounts.name', $search)))
             ->orderByDesc('coins_transactions.id');
     }
@@ -91,11 +96,11 @@ class CoinLedger
     }
 
     /**
-     * Dá (amount > 0) ou tira (amount < 0) coins de uma conta, registra no extrato do jogo e no log de auditoria.
+     * DÃ¡ (amount > 0) ou tira (amount < 0) coins de uma conta, registra no extrato do jogo e no log de auditoria.
      *
      * @param  array<string, mixed>  $auditData  dados a mais no log (ex.: quem pediu, num ajuste aprovado por outra pessoa)
      *
-     * @throws ValidationException quando a conta não tem saldo para a retirada
+     * @throws ValidationException quando a conta nÃ£o tem saldo para a retirada
      */
     public static function adjust(Account $account, int $amount, string $column, string $reason, array $auditData = []): void
     {
@@ -106,7 +111,7 @@ class CoinLedger
             $balance = (int) $db->table('accounts')->where('id', $account->id)->lockForUpdate()->value($column);
             if ($balance + $amount < 0) {
                 throw ValidationException::withMessages([
-                    'amount' => 'A conta tem só '.number_format($balance, 0, ',', '.').' '.mb_strtolower(self::COIN_TYPES[$coinType]).'; não dá para tirar '.number_format(-$amount, 0, ',', '.').'.',
+                    'amount' => 'A conta tem sÃ³ '.number_format($balance, 0, ',', '.').' '.mb_strtolower(self::COIN_TYPES[$coinType]).'; nÃ£o dÃ¡ para tirar '.number_format(-$amount, 0, ',', '.').'.',
                 ]);
             }
             $db->table('accounts')->where('id', $account->id)->update([$column => $balance + $amount]);
@@ -136,7 +141,44 @@ class CoinLedger
         });
     }
 
-    /** Chave de SOURCES pela descrição gravada (other quando não bate com nenhuma). */
+    /** DescriÃ§Ã£o no idioma de quem lÃª. O motivo e o tÃ­tulo escritos por pessoas, e o que veio do jogo, ficam como estÃ£o. */
+    public static function describe(?string $description): string
+    {
+        foreach (self::WRITTEN as $start) {
+            if (str_starts_with((string) $description, $start)) {
+                return __($start).substr($description, strlen($start));
+            }
+        }
+
+        return (string) $description;
+    }
+
+    /** Busca digitada como a pessoa lÃª, trocada para o texto gravado. */
+    private static function asWritten(string $search): string
+    {
+        foreach (self::WRITTEN as $start) {
+            $read = rtrim(__($start), ' #');
+            if (stripos($search, $read) === 0) {
+                return rtrim($start, ' #').substr($search, strlen($read));
+            }
+        }
+
+        return $search;
+    }
+
+    /** @return array<string, string> origem => nome no idioma de quem lÃª */
+    public static function sourceLabels(): array
+    {
+        return array_map(fn (string $label) => __($label), [...array_map(fn ($s) => $s[0], self::SOURCES), 'other' => 'Outros (jogo, servidor)']);
+    }
+
+    /** @return array<int, string> coin_type => nome no idioma de quem lÃª */
+    public static function coinTypes(): array
+    {
+        return array_map(fn (string $label) => __($label), self::COIN_TYPES);
+    }
+
+    /** Chave de SOURCES pela descriÃ§Ã£o gravada (other quando nÃ£o bate com nenhuma). */
     public static function sourceOf(?string $description): string
     {
         foreach (self::SOURCES as $key => [, $patterns]) {
@@ -151,7 +193,7 @@ class CoinLedger
     }
 
     /**
-     * Entradas e saídas por origem desde uma data, maior volume primeiro.
+     * Entradas e saÃ­das por origem desde uma data, maior volume primeiro.
      *
      * @return list<array{source: string, label: string, in: int, out: int}>
      */
@@ -159,7 +201,7 @@ class CoinLedger
     {
         $rows = DB::connection('canary')->table('coins_transactions')->where('timestamp', '>=', $since)
             ->get(['type', 'amount', 'description']);
-        $labels = collect(self::SOURCES)->map(fn ($s) => $s[0])->put('other', 'Outros (jogo, servidor)');
+        $labels = self::sourceLabels();
 
         return $rows->groupBy(fn ($r) => self::sourceOf($r->description))
             ->map(fn ($group, $key) => [
@@ -170,7 +212,7 @@ class CoinLedger
     }
 
     /**
-     * Entradas e saídas por dia nos últimos N dias.
+     * Entradas e saÃ­das por dia nos Ãºltimos N dias.
      *
      * @return list<array{date: Carbon, in: int, out: int}>
      */
@@ -189,7 +231,7 @@ class CoinLedger
         })->all();
     }
 
-    /** Totais de entrada e saída desde uma data (para os números do painel). */
+    /** Totais de entrada e saÃ­da desde uma data (para os nÃºmeros do painel). */
     public static function totalsSince(\DateTimeInterface $since): object
     {
         return DB::connection('canary')->table('coins_transactions')->where('timestamp', '>=', $since)

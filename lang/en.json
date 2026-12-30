@@ -3088,7 +3088,7 @@
     " horas para responder.": " hours to respond.",
     "Este convite expirou.": "This invitation has expired.",
     "Este convite já foi respondido.": "This invitation has already been answered.",
-    "Enquete: ": "Survey: ",
+    "Enquete: ": "Poll: ",
     "Recompensa: ": "Reward: ",
     "Sua conta já votou nesta enquete.": "Your account has already voted for this poll.",
     "Voto registrado! Você ganhou ": "Vote recorded! You earned ",
@@ -3709,5 +3709,17 @@
     "Eventos da Guilda": "Guild Events",
     "Só membros": "Members only",
     "Já começou": "Has begun",
-    "Anunciado por": "Announced by"
+    "Anunciado por": "Announced by",
+    "Loja do site: pedido #": "Site shop: order #",
+    "Ajuste da equipe: ": "Staff adjustment: ",
+    "Loja do site": "Site shop",
+    "Char Bazaar": "Char Bazaar",
+    "Coins": "Coins",
+    "Tournament": "Tournament",
+    "Entrada": "In",
+    "Saída": "Out",
+    "tournament coins": "tournament coins",
+    "coins": "coins",
+    "Recebeu :amount :coins": "Received :amount :coins",
+    "Gastou :amount :coins": "Spent :amount :coins"
 }
