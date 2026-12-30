@@ -69,7 +69,7 @@ class CoinApproval extends Model
 
     public function coinTypeLabel(): string
     {
-        return CoinLedger::COIN_TYPES[CoinLedger::COLUMNS[$this->column] ?? -1] ?? $this->column;
+        return CoinLedger::coinTypes()[CoinLedger::COLUMNS[$this->column] ?? -1] ?? $this->column;
     }
 
     /** Pessoas da equipe que podem aprovar este pedido (têm coins.manage e não são quem pediu). */

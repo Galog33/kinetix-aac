@@ -35,6 +35,9 @@ class CoinLedger
         'poll' => ['Enquetes', 'Enquete:%'],
     ];
 
+    /** Começos que o site grava, sempre em português: filtros, economia e antifraude os procuram assim no banco. */
+    private const WRITTEN = ['Loja do site: pedido #', 'Ajuste da equipe: ', 'Enquete: '];
+
     /**
      * Filtros: account (id), direction (in|out), coin_type, source (chave de SOURCES ou other), search,
      * from/to (datas Y-m-d no fuso do site), large (só movimentações a partir de LARGE).
@@ -45,7 +48,7 @@ class CoinLedger
     {
         $direction = $filters['direction'] ?? '';
         $source = self::SOURCES[$filters['source'] ?? ''] ?? null;
-        $search = $filters['search'] ?? '';
+        $search = self::asWritten($filters['search'] ?? '');
         $tz = config('app.timezone');
 
         return DB::connection('canary')->table('coins_transactions')
@@ -122,6 +125,43 @@ class CoinLedger
         });
     }
 
+    /** Descrição no idioma de quem lê. O motivo e o título escritos por pessoas, e o que veio do jogo, ficam como estão. */
+    public static function describe(?string $description): string
+    {
+        foreach (self::WRITTEN as $start) {
+            if (str_starts_with((string) $description, $start)) {
+                return __($start).substr($description, strlen($start));
+            }
+        }
+
+        return (string) $description;
+    }
+
+    /** Busca digitada como a pessoa lê, trocada para o texto gravado. */
+    private static function asWritten(string $search): string
+    {
+        foreach (self::WRITTEN as $start) {
+            $read = rtrim(__($start), ' #');
+            if (stripos($search, $read) === 0) {
+                return rtrim($start, ' #').substr($search, strlen($read));
+            }
+        }
+
+        return $search;
+    }
+
+    /** @return array<string, string> origem => nome no idioma de quem lê */
+    public static function sourceLabels(): array
+    {
+        return array_map(fn (string $label) => __($label), [...array_map(fn ($s) => $s[0], self::SOURCES), 'other' => 'Outros (jogo, servidor)']);
+    }
+
+    /** @return array<int, string> coin_type => nome no idioma de quem lê */
+    public static function coinTypes(): array
+    {
+        return array_map(fn (string $label) => __($label), self::COIN_TYPES);
+    }
+
     /** Chave de SOURCES pela descrição gravada (other quando não bate com nenhuma). */
     public static function sourceOf(?string $description): string
     {
@@ -143,7 +183,7 @@ class CoinLedger
     {
         $rows = DB::connection('canary')->table('coins_transactions')->where('timestamp', '>=', $since)
             ->get(['type', 'amount', 'description']);
-        $labels = collect(self::SOURCES)->map(fn ($s) => $s[0])->put('other', 'Outros (jogo, servidor)');
+        $labels = self::sourceLabels();
 
         return $rows->groupBy(fn ($r) => self::sourceOf($r->description))
             ->map(fn ($group, $key) => [

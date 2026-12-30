@@ -70,7 +70,7 @@
                 <div class="mr-auto flex flex-wrap gap-1.5">
                     <x-admin.chip :href="route('admin.coins', array_merge($keep, ['direction' => null]))" :active="$direction === ''">{{ __('Tudo') }}</x-admin.chip>
                     @foreach (App\Support\CoinLedger::DIRECTIONS as $key => $label)
-                        <x-admin.chip :href="route('admin.coins', array_merge($keep, ['direction' => $key]))" :active="$direction === $key">{{ $label }}</x-admin.chip>
+                        <x-admin.chip :href="route('admin.coins', array_merge($keep, ['direction' => $key]))" :active="$direction === $key">{{ __($label) }}</x-admin.chip>
                     @endforeach
                     <x-admin.chip :href="route('admin.coins', array_merge($keep, ['large' => $large ? null : 1]))" :active="$large" alert><x-number :value="App\Support\CoinLedger::LARGE" />+</x-admin.chip>
                 </div>
@@ -78,7 +78,7 @@
                     <x-input type="date" name="from" :value="$from" :aria-label="__('A partir de')" :data-tooltip="__('A partir de')" class="w-36" />
                     <x-input type="date" name="to" :value="$to" aria-label="{{ __('Até') }}" :data-tooltip="__('Até')" class="w-36" />
                     <x-select name="source" :options="$sources" :selected="$source" placeholder="{{ __('Todas as origens') }}" :aria-label="__('Origem')" class="w-44" />
-                    <x-select name="coin_type" :options="App\Support\CoinLedger::COIN_TYPES" :selected="$coin_type" placeholder="{{ __('Todos os tipos') }}" aria-label="{{ __('Tipo de coin') }}" class="w-44" />
+                    <x-select name="coin_type" :options="App\Support\CoinLedger::coinTypes()" :selected="$coin_type" placeholder="{{ __('Todos os tipos') }}" aria-label="{{ __('Tipo de coin') }}" class="w-44" />
                 </x-search-bar>
             </x-slot:toolbar>
             <x-admin.coin-ledger :rows="$ledger" />

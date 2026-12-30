@@ -34,7 +34,7 @@ class CoinController extends Controller
         return view('admin.coins.index', [
             'ledger' => CoinLedger::paginate($filters),
             ...$filters,
-            'sources' => collect(CoinLedger::SOURCES)->map(fn ($s) => $s[0])->put('other', 'Outros (jogo, servidor)')->all(),
+            'sources' => CoinLedger::sourceLabels(),
             'totals' => [
                 'transferable' => (int) (clone $accounts)->sum('coins_transferable'),
                 'coins' => (int) (clone $accounts)->sum('coins'),
@@ -65,12 +65,13 @@ class CoinController extends Controller
         return response()->streamDownload(function () use ($filters) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['Data', 'Conta', 'Descrição', 'Tipo de coin', 'Entrada', 'Saída'], ';');
-            CoinLedger::query($filters)->chunk(1000, function ($rows) use ($out) {
+            fputcsv($out, array_map(fn ($title) => __($title), ['Data', 'Conta', 'Descrição', 'Tipo de coin', 'Entrada', 'Saída']), ';');
+            $types = CoinLedger::coinTypes();
+            CoinLedger::query($filters)->chunk(1000, function ($rows) use ($out, $types) {
                 foreach ($rows as $row) {
                     fputcsv($out, [
-                        $row->timestamp ? Carbon::parse($row->timestamp)->format('d/m/Y H:i') : '', $row->account_name ?? '#'.$row->account_id, $row->description,
-                        CoinLedger::COIN_TYPES[$row->coin_type] ?? $row->coin_type, $row->type == 1 ? $row->amount : '', $row->type == 1 ? '' : $row->amount,
+                        $row->timestamp ? Carbon::parse($row->timestamp)->format('d/m/Y H:i') : '', $row->account_name ?? '#'.$row->account_id, CoinLedger::describe($row->description),
+                        $types[$row->coin_type] ?? $row->coin_type, $row->type == 1 ? $row->amount : '', $row->type == 1 ? '' : $row->amount,
                     ], ';');
                 }
             });

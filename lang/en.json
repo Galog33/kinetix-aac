@@ -2946,5 +2946,20 @@
   "Eventos da Guilda": "Guild Events",
   "Só membros": "Members only",
   "Já começou": "Has begun",
-  "Anunciado por": "Announced by"
+  "Anunciado por": "Announced by",
+  "Loja do site: pedido #": "Site shop: order #",
+  "Ajuste da equipe: ": "Staff adjustment: ",
+  "Enquete: ": "Poll: ",
+  "Loja do site": "Site shop",
+  "Char Bazaar": "Char Bazaar",
+  "Outros (jogo, servidor)": "Others (game, server)",
+  "Coins": "Coins",
+  "Tournament": "Tournament",
+  "Entrada": "In",
+  "Saída": "Out",
+  "tournament coins": "tournament coins",
+  "coins transferíveis": "transferable coins",
+  "coins": "coins",
+  "Recebeu :amount :coins": "Received :amount :coins",
+  "Gastou :amount :coins": "Spent :amount :coins"
 }

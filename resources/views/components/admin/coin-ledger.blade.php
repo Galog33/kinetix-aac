@@ -34,11 +34,11 @@
                     <td class="max-w-md">
                         @php($source = App\Support\CoinLedger::sourceOf($row->description))
                         @if ($source !== 'other')
-                            <x-badge :variant="['shop' => 'success', 'bazaar' => 'purple', 'staff' => 'warning', 'poll' => 'info'][$source] ?? 'neutral'" soft class="mr-1">{{ App\Support\CoinLedger::SOURCES[$source][0] }}</x-badge>
+                            <x-badge :variant="['shop' => 'success', 'bazaar' => 'purple', 'staff' => 'warning', 'poll' => 'info'][$source] ?? 'neutral'" soft class="mr-1">{{ App\Support\CoinLedger::sourceLabels()[$source] }}</x-badge>
                         @endif
-                        {{ $row->description }}
+                        {{ App\Support\CoinLedger::describe($row->description) }}
                     </td>
-                    <td class="whitespace-nowrap text-muted">{{ App\Support\CoinLedger::COIN_TYPES[$row->coin_type] ?? $row->coin_type }}</td>
+                    <td class="whitespace-nowrap text-muted">{{ App\Support\CoinLedger::coinTypes()[$row->coin_type] ?? $row->coin_type }}</td>
                     <td @class(['whitespace-nowrap text-right font-semibold', 'text-success' => $row->type == 1, 'text-danger' => $row->type != 1])>
                         {{ $row->type == 1 ? '+' : '−' }}<x-number :value="$row->amount" />
                     </td>

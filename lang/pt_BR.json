@@ -2876,5 +2876,20 @@
   "Informações dos Mundos": "Informações dos Mundos",
   "Filtros em uso": "Filtros em uso",
   "Bestiário": "Bestiário",
-  "Proficiência de Arma": "Proficiência de Arma"
+  "Proficiência de Arma": "Proficiência de Arma",
+  "Loja do site: pedido #": "Loja do site: pedido #",
+  "Ajuste da equipe: ": "Ajuste da equipe: ",
+  "Enquete: ": "Enquete: ",
+  "Loja do site": "Loja do site",
+  "Char Bazaar": "Char Bazaar",
+  "Outros (jogo, servidor)": "Outros (jogo, servidor)",
+  "Coins": "Coins",
+  "Tournament": "Tournament",
+  "Entrada": "Entrada",
+  "Saída": "Saída",
+  "tournament coins": "tournament coins",
+  "coins transferíveis": "coins transferíveis",
+  "coins": "coins",
+  "Recebeu :amount :coins": "Recebeu :amount :coins",
+  "Gastou :amount :coins": "Gastou :amount :coins"
 }
