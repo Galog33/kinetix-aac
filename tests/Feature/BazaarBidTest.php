@@ -68,6 +68,19 @@ class BazaarBidTest extends TestCase
         $this->assertSame(101, BazaarBidding::reserveFor(1001));
     }
 
+    /** A mesma tabela testa as contas do servidor (kinetix-db/src/auction/bids.json): mudar aqui pede mudar lá. */
+    public function test_bids_go_as_on_the_game_server(): void
+    {
+        $cases = json_decode((string) file_get_contents(base_path('tests/fixtures/bazaar-bids.json')), true);
+        $this->assertGreaterThan(50, count($cases));
+        foreach ($cases as [$start, $leader, $price, $limit, $bidder, $bid, $lowest, $newLeader, $newPrice, $newLimit, $reserve]) {
+            $minimum = $leader === $bidder && $price > 0 ? $limit + 1 : BazaarBidding::minimumBid($start, $price);
+            $after = BazaarBidding::resolve(['leader' => $leader, 'current_bid' => $price, 'bid_limit' => $limit, 'start_bid' => $start], $bidder, $bid);
+            $this->assertSame([$lowest, $newLeader, $newPrice, $newLimit, $reserve],
+                [$minimum, $after['leader'], $after['current_bid'], $after['bid_limit'], BazaarBidding::reserveFor($bid)]);
+        }
+    }
+
     public function test_bid_reserves_coins_and_outbid_gets_reserve_back(): void
     {
         $seller = $this->account('seller');

@@ -110,7 +110,8 @@ class Bazaar
         return $q->where(fn ($q) => $q
             ->whereIn('players.id', fn ($sub) => $world === null
                 ? $sub->from('player_items')->whereIn('itemtype', $ids)->select('player_id')
-                : $sub->from("{$world}.items")->whereNotNull('character_id')->whereIn('type_id', $ids)->select('character_id'))
+                : $sub->from("{$world}.items")->whereNotNull('character_id')
+                    ->where(fn ($q) => $q->whereIn('type_id', $ids)->orWhereIn('attributes->custom.unWrapId', $ids))->select('character_id'))
             ->orWhereIn('character_auctions.id', fn ($sub) => $sub->from('character_auction_highlights')->whereIn('kind', [0, 1])->whereIn('item_id', $ids)->select('auction_id')));
     }
 

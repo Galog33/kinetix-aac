@@ -21,6 +21,11 @@ class KinetixBazaarCharacter implements BazaarCharacter
 
     private const HIRELING_LAMP = 29432;
 
+    private const DECORATION_KIT = 23398;
+
+    /** Móvel guardado num pacote de decoração: o pacote anota o tipo do que tem dentro, e é esse que se mostra. */
+    private const PACKED_TYPE = 'attributes->custom.unWrapId as packed_type';
+
     /** Echoes que cada grau de um charm Major dá. */
     private const ECHOES_PER_TIER = [50, 100, 200];
 
@@ -136,7 +141,7 @@ class KinetixBazaarCharacter implements BazaarCharacter
     public function items(): array
     {
         $rows = $this->own('items')->where(fn ($q) => $q->whereNull('kept_in')->orWhere('kept_in', '!=', self::REWARD_CHEST))
-            ->get(['id', 'container_id', 'kept_in', 'position', 'type_id', 'count']);
+            ->get(['id', 'container_id', 'kept_in', 'position', 'type_id', 'count', self::PACKED_TYPE]);
         $byId = $rows->keyBy('id');
         // Itens com cargas guardam as cargas em `count`: cada linha é um item só.
         $charged = CanaryData::chargedItems();
@@ -155,7 +160,8 @@ class KinetixBazaarCharacter implements BazaarCharacter
                 continue;
             }
             $list = $inStoreInbox ? 'store_inbox' : 'items';
-            $type = (int) $row->type_id;
+            $inside = (int) $row->type_id === self::DECORATION_KIT ? (int) $row->packed_type : 0;
+            $type = $inside > 0 && $inside <= 0xFFFF ? $inside : (int) $row->type_id;
             $found[$list][$type] = ($found[$list][$type] ?? 0) + (isset($charged[$type]) ? 1 : max(1, (int) $row->count));
         }
         foreach ($this->own('character_stash')->pluck('amount', 'type_id') as $type => $amount) {
