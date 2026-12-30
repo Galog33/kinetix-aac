@@ -9,7 +9,7 @@ use Illuminate\Validation\ValidationException;
 /**
  * Cancelamento de um leilão do Char Bazaar pelo vendedor.
  *
- * Mesmas regras do servidor (CharacterAuctionRules::cancelOutcome e CharacterAuction::cancelAuction):
+ * Regras (FAQ oficial do Char Bazaar):
  * - antes de começar: cancela e devolve a taxa;
  * - em andamento sem lance: cancela, mas a taxa não volta;
  * - com lance, aguardando pagamento ou encerrado: não cancela.
@@ -50,20 +50,12 @@ class BazaarCancellation
 
             $name = (string) $db->table('players')->where('id', $auction->player_id)->value('name');
             $fee = (int) $auction->fee;
-            $refunded = self::refundsFee($auction) ? $fee : 0;
-
-            $reserved = (int) $db->table('accounts')->where('id', $accountId)->lockForUpdate()->value('coins_reserved');
-            $db->table('accounts')->where('id', $accountId)->update([
-                'coins_reserved' => max(0, $reserved - $fee),
-                'coins_transferable' => $db->raw('coins_transferable + '.$refunded),
-            ]);
-            if ($refunded > 0) {
-                BazaarBidding::record($db, $accountId, $refunded, "Character Auction fee returned ({$name})");
-            }
+            $refunds = self::refundsFee($auction);
+            $taken = BazaarBidding::unreserve($db, $accountId, $fee, $refunds ? "Character Auction fee returned ({$name})" : null);
 
             $db->table('character_auctions')->where('id', $auctionId)->update(['status' => 4, 'finished_at' => time()]);
 
-            return ['name' => $name, 'refunded' => $refunded];
-        });
+            return ['name' => $name, 'refunded' => $refunds ? $taken : 0];
+        }, BazaarBidding::ATTEMPTS);
     }
 }

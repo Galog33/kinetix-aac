@@ -101,6 +101,22 @@ class BazaarBidTest extends TestCase
         $this->actingAs($y)->get('/bazaar/bids')->assertSee('Sorc For Sale')->assertSee('(vencendo)');
     }
 
+    public function test_the_outbid_gets_back_only_what_was_reserved(): void
+    {
+        $x = $this->account('xbuyer', 500);
+        $y = $this->account('ybuyer', 500);
+        $auction = $this->auction($this->account('seller'));
+        $this->actingAs($x)->post("/bazaar/{$auction}/bid", ['amount' => 900]);
+        $this->assertSame([410, 90], $this->coins($x));
+        DB::connection('canary')->table('accounts')->where('id', $x->id)->update(['coins_reserved' => 30]);
+
+        $this->actingAs($y)->post("/bazaar/{$auction}/bid", ['amount' => 1000]);
+
+        $this->assertSame([$y->id, 901, 1000], $this->state($auction));
+        $this->assertSame([440, 0], $this->coins($x));
+        $this->assertDatabaseHas('store_history', ['account_id' => $x->id, 'coin_amount' => 30], 'canary');
+    }
+
     public function test_bid_is_refused_when_not_allowed(): void
     {
         $seller = $this->account('seller', 5000);
