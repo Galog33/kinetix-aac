@@ -91,8 +91,8 @@ class WorldRatesKinetixTest extends TestCase
             ['id' => 2, 'name' => 'Belaria', 'kinetix_config' => $this->toml("[world]\npvp = \"hardcore\"\n[rates]\nskill = 5.0\n")],
         ]]);
 
-        $this->get(route('worlds.show', 'Auroria'))->assertOk()->assertSee('Optional PvP')->assertSee('3x')->assertDontSee('5x');
-        $this->get(route('worlds.show', 'Belaria'))->assertOk()->assertSee('Hardcore PvP')->assertSee('5x')->assertDontSee('3x');
+        $this->get(route('worlds.show', 'Auroria'))->assertOk()->assertSee('Optional PvP')->assertSee('>3x</td>', false)->assertDontSee('>5x</td>', false);
+        $this->get(route('worlds.show', 'Belaria'))->assertOk()->assertSee('Hardcore PvP')->assertSee('>5x</td>', false)->assertDontSee('>3x</td>', false);
     }
 
     public function test_without_the_file_the_page_has_no_rates(): void
