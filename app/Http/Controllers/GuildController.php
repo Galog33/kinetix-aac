@@ -70,6 +70,7 @@ class GuildController extends Controller
             // Personagens da conta nesta guilda: mudam o próprio título e saem (menos o líder, que passa a liderança ou dissolve).
             'ownMembers' => $accountId && ! $readOnly ? $members->where('account_id', $accountId)->values() : collect(),
             'nickMax' => Guilds::NICK_MAX,
+            'calendar' => $readOnly ? GuildTables::calendar((int) $guild->id, $isMember)->get() : collect(),
             'activeWars' => GuildTables::from('guild_wars')->where('status', 1)->where(fn ($q) => $q->where('guild1', $guild->id)->orWhere('guild2', $guild->id))->count(),
         ]);
     }

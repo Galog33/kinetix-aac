@@ -110,7 +110,8 @@ class Bazaar
         return $q->where(fn ($q) => $q
             ->whereIn('players.id', fn ($sub) => $world === null
                 ? $sub->from('player_items')->whereIn('itemtype', $ids)->select('player_id')
-                : $sub->from("{$world}.items")->whereNotNull('character_id')->whereIn('type_id', $ids)->select('character_id'))
+                : $sub->from("{$world}.items")->whereNotNull('character_id')
+                    ->where(fn ($q) => $q->whereIn('type_id', $ids)->orWhereIn('attributes->custom.unWrapId', $ids))->select('character_id'))
             ->orWhereIn('character_auctions.id', fn ($sub) => $sub->from('character_auction_highlights')->whereIn('kind', [0, 1])->whereIn('item_id', $ids)->select('auction_id')));
     }
 
@@ -210,7 +211,7 @@ class Bazaar
                 ->map(fn ($text) => ['text' => $text, 'icon' => stripos($text, 'charm') !== false ? 'clover' : 'chart-column'])->all();
             $a->items = $items[$a->id] ?? [];
             $a->watched = in_array($a->id, $watched, true);
-            // Status 1 já vencido: o servidor só processa no server save.
+            // Status 1 já vencido: o servidor encerra em até um minuto.
             $a->open = (int) $a->status === 1 && (int) $a->start_at <= time() && (int) $a->end_at > time();
             $a->status_label = (int) $a->status === 1 && ! $a->open && (int) $a->end_at <= time() ? 'Processando' : (self::STATUS_LABELS[$a->status] ?? '—');
             $a->min_bid = BazaarBidding::minimumBid((int) $a->start_bid, (int) $a->current_bid);

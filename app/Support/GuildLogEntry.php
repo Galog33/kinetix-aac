@@ -22,8 +22,9 @@ class GuildLogEntry
     {
         return match ((int) $this->row->kind) {
             1 => 'flag', 2, 8 => 'user-plus', 3 => 'log-out', 4, 9, 10, 35 => 'user-minus', 5 => 'mail', 6, 7 => 'mail-x',
-            11, 12 => 'arrow-up-down', 13 => 'tag', 14, 15, 32, 33, 34 => 'coins', 16 => 'plus', 17, 29 => 'pencil', 18 => 'trash-2', 19 => 'crown',
+            11, 12, 41 => 'arrow-up-down', 13 => 'tag', 14, 15, 32, 33, 34 => 'coins', 16 => 'plus', 17, 29, 39 => 'pencil', 18 => 'trash-2', 19 => 'crown',
             20, 21, 24, 28, 36 => 'swords', 22, 23 => 'shield-off', 25 => 'trophy', 26, 27 => 'flag-off', 30 => 'door-open', 31 => 'door-closed',
+            37 => 'hourglass', 38 => 'calendar-plus', 40 => 'calendar-x',
             default => 'circle',
         };
     }
@@ -73,6 +74,11 @@ class GuildLogEntry
             34 => __('A guilda :whom mandou :gold gold.', $with),
             35 => __(':who foi excluído.', $with),
             36 => __(':who: outros termos propostos para a guerra. Adversário: :whom.', $with),
+            37 => __(':who mudou a promoção automática do cargo :detail.', $with),
+            38 => __(':who anunciou o evento :detail.', $with),
+            39 => __(':who mudou o evento :detail.', $with),
+            40 => __(':who cancelou o evento :detail.', $with),
+            41 => __(':who foi promovido automaticamente para :detail.', $with),
             default => __('Mudança na guilda.'),
         };
     }

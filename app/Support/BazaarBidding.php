@@ -11,14 +11,18 @@ use Illuminate\Validation\ValidationException;
  *
  * O jogador informa o limite que aceita pagar e paga só o necessário para ficar na frente.
  * Ao dar o lance, uma parte do limite fica reservada (coins_transferable -> coins_reserved).
- * O servidor lê o que fica gravado aqui no server save: cobra o vencedor, devolve as reservas e transfere o personagem.
+ * O servidor lê o que fica gravado aqui a cada minuto: ao fim do leilão cobra o vencedor, devolve as reservas
+ * e transfere o personagem.
  *
- * Contrato com o servidor (character_auction_cycle.cpp):
+ * Contrato com o servidor:
  * - character_auctions: current_bid (preço do líder), bid_limit (limite do líder), bidder_account_id (líder).
  * - character_auction_bids: uma linha por lance; `reserved` é a reserva acrescentada por aquele lance.
  */
 class BazaarBidding
 {
+    /** Vezes que uma transação é tentada quando o banco a desfaz por espera cruzada (deadlock). */
+    public const ATTEMPTS = 3;
+
     /** Menor lance aceito de quem não é o líder. */
     public static function minimumBid(int $startBid, int $currentBid): int
     {
@@ -60,7 +64,8 @@ class BazaarBidding
     }
 
     /**
-     * Grava o lance numa transação, travando o leilão e a conta (o servidor trava as mesmas linhas).
+     * Grava o lance numa transação. Trava primeiro o leilão e depois as contas, da menor para a maior: o servidor
+     * segue a mesma ordem, e assim nenhum espera pelo outro para sempre.
      *
      * @return array{leading: bool, current_bid: int, reserved: int, name: string}
      *
@@ -103,7 +108,7 @@ class BazaarBidding
             $already = (int) $db->table('character_auction_bids')->where('auction_id', $auctionId)->where('account_id', $accountId)->sum('reserved');
             $needed = max(0, self::reserveFor($limit) - $already);
 
-            $balance = (int) $db->table('accounts')->where('id', $accountId)->lockForUpdate()->value('coins_transferable');
+            $balance = (int) (self::lockAccounts($db, [$accountId, $next['outbid']])[$accountId] ?? 0);
             if ($balance < $needed) {
                 self::fail('Você precisa de '.self::coins($needed).' transferíveis para a reserva deste lance (você tem '.self::coins($balance).').');
             }
@@ -131,7 +136,42 @@ class BazaarBidding
             ]);
 
             return ['leading' => $leading, 'current_bid' => $next['current_bid'], 'reserved' => $reserved, 'name' => $name];
-        });
+        }, self::ATTEMPTS);
+    }
+
+    /**
+     * Trava as contas em ordem crescente e devolve as coins transferíveis de cada uma.
+     *
+     * @param  list<int>  $accounts  0 = ninguém
+     * @return array<int, int>
+     */
+    private static function lockAccounts(Connection $db, array $accounts): array
+    {
+        return $db->table('accounts')->whereIn('id', array_filter($accounts))->orderBy('id')->lockForUpdate()
+            ->pluck('coins_transferable', 'id')->all();
+    }
+
+    /**
+     * Tira da reserva da conta até `$amount` coins e diz quanto saiu. Com `$returned`, elas voltam a ser transferíveis,
+     * com essa descrição no histórico. Só volta o que estava mesmo reservado: nenhuma coin nasce aqui.
+     */
+    public static function unreserve(Connection $db, int $accountId, int $amount, ?string $returned): int
+    {
+        $reserved = (int) $db->table('accounts')->where('id', $accountId)->lockForUpdate()->value('coins_reserved');
+        $taken = max(0, min($amount, $reserved));
+        if ($taken === 0) {
+            return 0;
+        }
+
+        $db->table('accounts')->where('id', $accountId)->update([
+            'coins_reserved' => $db->raw('coins_reserved - '.$taken),
+            'coins_transferable' => $db->raw('coins_transferable + '.($returned === null ? 0 : $taken)),
+        ]);
+        if ($returned !== null) {
+            self::record($db, $accountId, $taken, $returned);
+        }
+
+        return $taken;
     }
 
     /** Devolve para transferível a reserva de quem foi superado. */
@@ -142,13 +182,8 @@ class BazaarBidding
             return;
         }
 
-        $reservedNow = (int) $db->table('accounts')->where('id', $accountId)->lockForUpdate()->value('coins_reserved');
-        $db->table('accounts')->where('id', $accountId)->update([
-            'coins_reserved' => max(0, $reservedNow - $amount),
-            'coins_transferable' => $db->raw('coins_transferable + '.$amount),
-        ]);
+        self::unreserve($db, $accountId, $amount, "Character Auction bid reserve returned ({$name})");
         $db->table('character_auction_bids')->where('auction_id', $auctionId)->where('account_id', $accountId)->update(['reserved' => 0]);
-        self::record($db, $accountId, $amount, "Character Auction bid reserve returned ({$name})");
     }
 
     /** Mesmo registro que o servidor faz (recordCoins): aparece no histórico da loja do jogador. */

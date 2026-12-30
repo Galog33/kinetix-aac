@@ -61,6 +61,18 @@ class BazaarCancelTest extends TestCase
         $this->assertSame([60, 0], $this->coins($seller));
     }
 
+    public function test_only_what_was_reserved_comes_back(): void
+    {
+        $seller = $this->seller();
+        DB::connection('canary')->table('accounts')->where('id', $seller->id)->update(['coins_reserved' => 20]);
+        $auction = $this->auction($seller, ['status' => 0, 'start_at' => time() + 3600]);
+
+        $this->actingAs($seller)->post("/bazaar/{$auction}/cancel")->assertRedirect('/bazaar/my-auctions');
+
+        $this->assertSame([30, 0], $this->coins($seller));
+        $this->assertDatabaseHas('store_history', ['account_id' => $seller->id, 'coin_amount' => 20], 'canary');
+    }
+
     public function test_running_without_bids_cancels_and_keeps_the_fee(): void
     {
         $seller = $this->seller();

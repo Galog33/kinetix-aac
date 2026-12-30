@@ -109,11 +109,12 @@ class BazaarKinetixTest extends TestCase
         $this->own('character_scores', ['ranking' => 14, 'points' => 70]);
         $this->own('character_scores', ['ranking' => 1, 'points' => 9999]);
         $this->item(1, 3288);
+        $this->item(2, 23398, attributes: ['custom.unWrapId' => 3081]);
         config(['ot.client.canary_config' => $this->serverFiles()]);
 
         foreach ([
             ['level_min' => 100, 'level_max' => 100], ['vocation' => 4], ['skill' => 'sword', 'skill_min' => 95], ['boss_min' => 70, 'boss_max' => 70],
-            ['charm_min' => 1000], ['search' => 'magic sword', 'search_by' => 'item'], ['search' => 'rust'], ['sort' => 'level'],
+            ['charm_min' => 1000], ['search' => 'magic sword', 'search_by' => 'item'], ['search' => 'stone skin amulet', 'search_by' => 'item'], ['search' => 'rust'], ['sort' => 'level'],
         ] as $filter) {
             $this->get(route('bazaar', $filter))->assertOk()->assertSee('Rust Knight');
         }
@@ -161,15 +162,18 @@ class BazaarKinetixTest extends TestCase
         $this->item(7, 2852, keptIn: 101);
         $this->item(8, 3388, container: 7);
         $this->item(9, 3288, keptIn: 100);
+        // Móvel no pacote: conta como o que tem dentro.
+        $this->item(10, 23398, container: 5, attributes: ['custom.unWrapId' => 2853]);
+        $this->item(11, 23398, container: 5, attributes: ['custom.unWrapId' => -1]);
         $this->own('character_stash', ['type_id' => 3031, 'amount' => 60]);
 
         $page = $this->tab('items');
         $page->assertSee('Total de itens únicos: <strong class="text-ink">4</strong>', false)
-            ->assertSee('Total de itens da store inbox: <strong class="text-ink">2</strong>', false)
+            ->assertSee('Total de itens da store inbox: <strong class="text-ink">3</strong>', false)
             ->assertSee('magic sword')->assertDontSee('Item #3388')->assertDontSee('Item #23396');
         $items = KinetixBazaarCharacter::find('kinetix', DB::connection('canary')->table('players')->find($this->player))->items();
         $this->assertSame([2854 => 1, 3031 => 100, 3081 => 1, 3288 => 1], collect($items['items'])->sortKeys()->all());
-        $this->assertSame([2853 => 1, 3035 => 150], collect($items['store_inbox'])->sortKeys()->all());
+        $this->assertSame([2853 => 2, 3035 => 150, 23398 => 1], collect($items['store_inbox'])->sortKeys()->all());
     }
 
     public function test_other_tabs_read_the_tables_of_the_world(): void

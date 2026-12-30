@@ -53,6 +53,19 @@ class GuildTables
             ->selectRaw(self::unix('log.happened_at').' as happened_at');
     }
 
+    /**
+     * O que a guilda anunciou no jogo (só no Kinetix), na ordem em que começa. O servidor apaga cada evento um dia
+     * depois do início. Quem não é membro vê só os públicos.
+     */
+    public static function calendar(int $guildId, bool $isMember): Builder
+    {
+        return DB::connection('canary')->table(GameWorld::database().'.guild_events as event')->where('event.guild_id', $guildId)
+            ->when(! $isMember, fn ($q) => $q->where('event.is_public', 1))
+            ->orderBy('event.starts_at')->orderBy('event.id')
+            ->select(['event.id', 'event.title', 'event.text', 'event.is_public', 'event.announced_by'])
+            ->selectRaw(self::unix('event.starts_at').' as starts_at');
+    }
+
     private static function unix(string $column): string
     {
         return sprintf(self::UNIX, $column);

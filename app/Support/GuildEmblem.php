@@ -8,20 +8,14 @@ namespace App\Support;
  */
 class GuildEmblem
 {
-    /** Onde vai a segunda cor, em doze avos do escudo: [esquerda, topo, largura, altura]. */
-    private const PATTERNS = [
-        1 => [],
-        2 => [[6, 0, 6, 12]],
-        3 => [[0, 6, 12, 6]],
-        4 => [[6, 0, 6, 6], [0, 6, 6, 6]],
-        5 => [[4, 0, 4, 12]],
-        6 => [[0, 4, 12, 4]],
-        7 => [[5, 0, 2, 12], [0, 5, 12, 2]],
-        8 => [[0, 0, 12, 2], [0, 10, 12, 2], [0, 2, 2, 8], [10, 2, 2, 8]],
-    ];
+    /** Padrões em public/images/guild/patterns.png: uma faixa de quadros brancos, que a segunda cor tinge. */
+    public const PATTERNS = 20;
 
-    /** Símbolos em public/images/guild/symbols.png: uma faixa de quadros de 32 px, na ordem do cliente. */
-    private const SYMBOLS = 32;
+    /** Símbolos oficiais em public/images/guild/symbols.png: quadros de 32 px, na ordem do cliente. */
+    public const SYMBOLS = 32;
+
+    /** Símbolos nossos em public/images/guild/figures.png, do tamanho do emblema. Os números vêm depois dos oficiais. */
+    public const FIGURES = 14;
 
     /** Matizes por linha da paleta de roupas; a primeira coluna é a dos cinzas. */
     private const HUES = 19;
@@ -29,30 +23,44 @@ class GuildEmblem
     /** Saturação e brilho de cada linha da paleta. */
     private const ROWS = [[0.25, 1], [0.25, 0.75], [0.5, 0.75], [0.667, 0.75], [1, 1], [1, 0.75], [1, 0.5]];
 
-    /** Fundo do escudo em CSS, ou null se a guilda não tem emblema. */
-    public static function background(int $emblem): ?string
+    /**
+     * As camadas do emblema em CSS, ou null se a guilda não tem um. Tudo em %, para servir a qualquer tamanho.
+     *
+     * @return array{ground: string, pattern: string}|null
+     */
+    public static function field(int $emblem): ?array
     {
-        $pattern = self::PATTERNS[$emblem >> 24 & 255] ?? null;
-        if ($pattern === null) {
+        $pattern = $emblem >> 24 & 255;
+        if ($pattern < 1 || $pattern > self::PATTERNS) {
             return null;
         }
-        [$first, $second] = [self::color($emblem >> 16 & 255), self::color($emblem >> 8 & 255)];
-        $percent = fn (int $part, int $whole) => $whole === 0 ? 0 : round($part / $whole * 100, 3);
-        $layers = array_map(fn (array $part) => sprintf(
-            'linear-gradient(%s,%s) %s%% %s%% / %s%% %s%% no-repeat', $second, $second,
-            // No CSS, a posição em % é a parte do espaço que sobra.
-            $percent($part[0], 12 - $part[2]), $percent($part[1], 12 - $part[3]), $percent($part[2], 12), $percent($part[3], 12),
-        ), $pattern);
 
-        return 'background: '.implode(', ', [...$layers, $first]);
+        return [
+            'ground' => 'background: '.self::color($emblem >> 16 & 255),
+            'pattern' => 'background: '.self::color($emblem >> 8 & 255).'; '.self::frame('mask', $pattern - 1, self::PATTERNS),
+        ];
     }
 
-    /** Posição do símbolo na faixa, a partir de 0, ou null. */
-    public static function symbol(int $emblem): ?int
+    /**
+     * O símbolo: a classe da faixa e a posição do quadro nela, ou null.
+     *
+     * @return array{class: string, style: string}|null
+     */
+    public static function symbol(int $emblem): ?array
     {
-        $symbol = $emblem & 255;
+        $symbol = ($emblem & 255) - 1;
 
-        return $symbol >= 1 && $symbol <= self::SYMBOLS ? $symbol - 1 : null;
+        return match (true) {
+            $symbol < 0 || $symbol >= self::SYMBOLS + self::FIGURES => null,
+            $symbol < self::SYMBOLS => ['class' => 'gd-symbol', 'style' => self::frame('background', $symbol, self::SYMBOLS)],
+            default => ['class' => 'gd-symbol gd-figure', 'style' => self::frame('background', $symbol - self::SYMBOLS, self::FIGURES)],
+        };
+    }
+
+    /** Um quadro de uma faixa: no CSS, a posição em % é a parte do espaço que sobra. */
+    private static function frame(string $property, int $place, int $frames): string
+    {
+        return sprintf('%s-position: %s%% 0; %s-size: %d%% 100%%', $property, round($place / ($frames - 1) * 100, 4), $property, $frames * 100);
     }
 
     /** Uma cor de roupa do jogo, como `rgb(...)`. */

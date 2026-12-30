@@ -68,6 +68,19 @@ class BazaarBidTest extends TestCase
         $this->assertSame(101, BazaarBidding::reserveFor(1001));
     }
 
+    /** A mesma tabela testa as contas do servidor (kinetix-db/src/auction/bids.json): mudar aqui pede mudar lá. */
+    public function test_bids_go_as_on_the_game_server(): void
+    {
+        $cases = json_decode((string) file_get_contents(base_path('tests/fixtures/bazaar-bids.json')), true);
+        $this->assertGreaterThan(50, count($cases));
+        foreach ($cases as [$start, $leader, $price, $limit, $bidder, $bid, $lowest, $newLeader, $newPrice, $newLimit, $reserve]) {
+            $minimum = $leader === $bidder && $price > 0 ? $limit + 1 : BazaarBidding::minimumBid($start, $price);
+            $after = BazaarBidding::resolve(['leader' => $leader, 'current_bid' => $price, 'bid_limit' => $limit, 'start_bid' => $start], $bidder, $bid);
+            $this->assertSame([$lowest, $newLeader, $newPrice, $newLimit, $reserve],
+                [$minimum, $after['leader'], $after['current_bid'], $after['bid_limit'], BazaarBidding::reserveFor($bid)]);
+        }
+    }
+
     public function test_bid_reserves_coins_and_outbid_gets_reserve_back(): void
     {
         $seller = $this->account('seller');
@@ -99,6 +112,22 @@ class BazaarBidTest extends TestCase
         $this->assertSame(4, DB::connection('canary')->table('character_auction_bids')->where('auction_id', $auction)->count());
         $this->assertTrue(DB::connection('canary')->table('coins_transactions')->where('account_id', $x->id)->where('description', 'like', '%reserve returned%')->exists());
         $this->actingAs($y)->get('/bazaar/bids')->assertSee('Sorc For Sale')->assertSee('(vencendo)');
+    }
+
+    public function test_the_outbid_gets_back_only_what_was_reserved(): void
+    {
+        $x = $this->account('xbuyer', 500);
+        $y = $this->account('ybuyer', 500);
+        $auction = $this->auction($this->account('seller'));
+        $this->actingAs($x)->post("/bazaar/{$auction}/bid", ['amount' => 900]);
+        $this->assertSame([410, 90], $this->coins($x));
+        DB::connection('canary')->table('accounts')->where('id', $x->id)->update(['coins_reserved' => 30]);
+
+        $this->actingAs($y)->post("/bazaar/{$auction}/bid", ['amount' => 1000]);
+
+        $this->assertSame([$y->id, 901, 1000], $this->state($auction));
+        $this->assertSame([440, 0], $this->coins($x));
+        $this->assertDatabaseHas('store_history', ['account_id' => $x->id, 'coin_amount' => 30], 'canary');
     }
 
     public function test_bid_is_refused_when_not_allowed(): void

@@ -48,6 +48,24 @@
         @if ($readOnly)<x-guild.in-game class="mt-3" />@endif
     </x-panel>
 
+    @if ($calendar->isNotEmpty())
+        <x-panel :title="__('Eventos da Guilda')" icon="calendar">
+            <div class="space-y-2">
+                @foreach ($calendar as $event)
+                    <x-card>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h4 class="min-w-0 break-words text-xs font-bold">{{ $event->title }}</h4>
+                            @if (! $event->is_public)<x-badge variant="neutral" soft icon="lock">{{ __('Só membros') }}</x-badge>@endif
+                            @if ($event->starts_at <= now()->timestamp)<x-badge variant="success" soft>{{ __('Já começou') }}</x-badge>@endif
+                        </div>
+                        <p class="mt-0.5 text-[11px] text-muted"><x-date :value="(int) $event->starts_at" />@if ($event->announced_by !== '') | {{ __('Anunciado por') }} <x-character.link :name="$event->announced_by" />@endif</p>
+                        @if ($event->text !== '')<p class="mt-1 whitespace-pre-line break-words text-xs">{{ $event->text }}</p>@endif
+                    </x-card>
+                @endforeach
+            </div>
+        </x-panel>
+    @endif
+
     <x-panel :title="__('Membros da Guilda (:count)', ['count' => $members->count()])" icon="users" class="gd-members">
         <div class="mb-2 flex justify-end">
             <x-checkbox name="hide_offline" class="gd-hide-offline">{{ __('Ocultar offline') }}</x-checkbox>
