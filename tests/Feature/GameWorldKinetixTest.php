@@ -55,6 +55,7 @@ class GameWorldKinetixTest extends TestCase
         $db->getPdo()->sqliteCreateFunction('TO_DAYS', fn (?string $at) => $at === null ? null : intdiv(strtotime("{$at} UTC"), 86400) + 719528, 1);
         $db->getPdo()->sqliteCreateFunction('TIME_TO_SEC', fn (?string $at) => $at === null ? null : strtotime("{$at} UTC") % 86400, 1);
         $db->getPdo()->sqliteCreateFunction('FLOOR', fn ($x) => (int) floor((float) $x), 1);
+        $db->getPdo()->sqliteCreateCollation('utf8mb4_0900_ai_ci', strcasecmp(...));
         $db->getPdo()->sqliteCreateFunction('SUBSTRING_INDEX', function (string $text, string $mark, int $count) {
             $parts = explode($mark, $text);
 
@@ -157,6 +158,8 @@ class GameWorldKinetixTest extends TestCase
         $this->fall($this->druid, 'Rust Knight', 40);
         $this->fall($this->druid, 'a dragon', 41, 3 * 86400);
 
+        // Sem isto o MySQL recusa a consulta quando a regra de texto do banco é outra; o SQLite não reclamaria.
+        $this->assertSame(2, substr_count(GameWorld::deaths()->toSql(), 'COLLATE utf8mb4_0900_ai_ci'));
         $deaths = GameWorld::deaths()->orderBy('level')->get();
         $this->assertSame([['Rust Knight', 1, 'Rust Knight', 1], ['a dragon', 0, 'a dragon', 0], ['a rat', 0, 'Moss Druid', 1]],
             $deaths->map(fn ($d) => [$d->killed_by, (int) $d->is_player, $d->mostdamage_by, (int) $d->mostdamage_is_player])->all());

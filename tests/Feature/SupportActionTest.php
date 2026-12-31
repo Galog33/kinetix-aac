@@ -122,6 +122,13 @@ class SupportActionTest extends TestCase
             ->assertSessionHas('status', 'Preso Na Parede agora se chama Novo Nome.');
         $this->assertSame('Novo Nome', DB::connection('canary')->table('players')->where('id', $this->playerId)->value('name'));
         $this->assertSame(0, DB::connection('canary')->table('player_namelocks')->count());
+        // Trocado por bloqueio: reservado, sem aparecer como nome antigo.
+        $former = DB::connection('canary')->table('player_former_names')->sole();
+        $this->assertSame(['Preso Na Parede', 1], [$former->name, (int) $former->hidden]);
+
+        $this->post($this->url('rename', true), ['support_reason' => 'Pediu', 'name' => 'Preso Na Parede'])->assertSessionHasErrors('name');
+        $this->post($this->url('rename', true), ['support_reason' => 'Pediu', 'name' => 'Terceiro Nome']);
+        $this->assertSame(0, (int) DB::connection('canary')->table('player_former_names')->where('name', 'Novo Nome')->value('hidden'));
 
         $this->post($this->url('deletion', true), ['support_reason' => 'Desistiu']);
         $this->post($this->url('account-deletion'), ['support_reason' => 'Desistiu']);

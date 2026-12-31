@@ -61,6 +61,7 @@ class GuildKinetixTest extends TestCase
         $pdo->sqliteCreateFunction('FLOOR', fn ($x) => (int) floor((float) $x), 1);
         $pdo->sqliteCreateFunction('TO_DAYS', fn (?string $at) => $at === null ? null : intdiv(strtotime("{$at} UTC"), 86400) + 719528, 1);
         $pdo->sqliteCreateFunction('TIME_TO_SEC', fn (?string $at) => $at === null ? null : strtotime("{$at} UTC") % 86400, 1);
+        $pdo->sqliteCreateCollation('utf8mb4_0900_ai_ci', strcasecmp(...));
         $pdo->sqliteCreateFunction('SUBSTRING_INDEX', fn (string $text, string $mark, int $count) => $count > 0 ? explode($mark, $text)[0] : last(explode($mark, $text)), 3);
         foreach (self::TABLES as $table => $columns) {
             $db->statement("CREATE TABLE kinetix.{$table} ({$columns})");
@@ -159,10 +160,10 @@ class GuildKinetixTest extends TestCase
         $this->actingAs($this->outsider)->get($page)->assertDontSee('Secret council');
         $this->actingAs($this->leader)->get($page)->assertSeeInOrder(['Secret council', 'Só membros', 'Já começou', 'Open hunt']);
 
-        foreach ([37 => 'Officer', 38 => 'Open hunt', 39 => 'Open hunt', 40 => 'Open hunt', 41 => 'Officer'] as $kind => $detail) {
-            $this->own('guild_log', ['id' => $kind, 'guild_id' => 7, 'happened_at' => '2026-12-29 10:00:00', 'kind' => $kind, 'who' => 'Rose Chief', 'detail' => $detail]);
+        foreach ([37 => 'Officer', 38 => 'Open hunt', 39 => 'Open hunt', 40 => 'Open hunt', 41 => 'Officer', 42 => '', 43 => ''] as $kind => $detail) {
+            $this->own('guild_log', ['id' => $kind, 'guild_id' => 7, 'happened_at' => '2026-12-29 10:00:00', 'kind' => $kind, 'who' => 'Rose Chief', 'whom' => $kind > 41 ? 'Rose Bud' : '', 'detail' => $detail]);
         }
-        $this->get(route('guilds.events', 'Rose Guard'))->assertOk()->assertSeeInOrder(['promovido automaticamente para Officer', 'cancelou o evento Open hunt',
+        $this->get(route('guilds.events', 'Rose Guard'))->assertOk()->assertSeeInOrder(['ligou a promoção automática de Rose Bud', 'desligou a promoção automática de Rose Bud', 'promovido automaticamente para Officer', 'cancelou o evento Open hunt',
             'mudou o evento Open hunt', 'anunciou o evento Open hunt', 'mudou a promoção automática do cargo Officer'])->assertDontSee('Mudança na guilda.');
     }
 

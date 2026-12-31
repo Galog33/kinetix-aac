@@ -79,7 +79,7 @@ class AccountRequirements
         }
 
         $oldName = (string) $db->table('players')->where('id', $requirement->player_id)->value('name');
-        $db->table('players')->where('id', $requirement->player_id)->update(['name' => $newName]);
+        FormerNames::rename((int) $requirement->player_id, $newName, hideOld: true);
         self::removeNamelock($requirement);
         $requirement->update(['status' => 'done', 'resolved_at' => now(), 'resolution' => "Nome trocado: {$oldName} → {$newName}"]);
 
