@@ -61,6 +61,7 @@ class GuildKinetixTest extends TestCase
         $pdo->sqliteCreateFunction('FLOOR', fn ($x) => (int) floor((float) $x), 1);
         $pdo->sqliteCreateFunction('TO_DAYS', fn (?string $at) => $at === null ? null : intdiv(strtotime("{$at} UTC"), 86400) + 719528, 1);
         $pdo->sqliteCreateFunction('TIME_TO_SEC', fn (?string $at) => $at === null ? null : strtotime("{$at} UTC") % 86400, 1);
+        $pdo->sqliteCreateCollation('utf8mb4_0900_ai_ci', strcasecmp(...));
         $pdo->sqliteCreateFunction('SUBSTRING_INDEX', fn (string $text, string $mark, int $count) => $count > 0 ? explode($mark, $text)[0] : last(explode($mark, $text)), 3);
         foreach (self::TABLES as $table => $columns) {
             $db->statement("CREATE TABLE kinetix.{$table} ({$columns})");

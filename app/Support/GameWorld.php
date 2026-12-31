@@ -94,11 +94,14 @@ class GameWorld
         }
 
         [$killer, $worst] = ["SUBSTRING_INDEX(falls.fell_by, ' and by ', 1)", "SUBSTRING_INDEX(falls.fell_by, ' and by ', -1)"];
+        // `characters` compara textos pela regra do utf8mb4; `character_falls`, pela do banco, que pode ser outra.
+        // Sem dizer qual vale, o MySQL recusa a consulta.
+        $sameRules = ' COLLATE utf8mb4_0900_ai_ci';
 
         return $db->query()->fromSub(
             $db->table("{$world}.character_falls as falls")
-                ->leftJoin("{$world}.characters as killers", 'killers.name', '=', DB::raw($killer))
-                ->leftJoin("{$world}.characters as worst", 'worst.name', '=', DB::raw($worst))
+                ->leftJoin("{$world}.characters as killers", 'killers.name', '=', DB::raw($killer.$sameRules))
+                ->leftJoin("{$world}.characters as worst", 'worst.name', '=', DB::raw($worst.$sameRules))
                 ->select('falls.character_id as player_id', 'falls.fell_at as time', 'falls.level')
                 ->selectRaw("{$killer} as killed_by, CASE WHEN killers.id IS NULL THEN 0 ELSE 1 END as is_player")
                 ->selectRaw("{$worst} as mostdamage_by, CASE WHEN worst.id IS NULL THEN 0 ELSE 1 END as mostdamage_is_player"),
