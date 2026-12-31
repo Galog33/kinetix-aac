@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\Canary\Account;
 use App\Models\CharacterOption;
+use App\Support\CharacterCreator;
+use App\Support\FormerNames;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -57,6 +59,33 @@ class CharacterLookupTest extends TestCase
 
         // O personagem oculto ainda aparece quando é ele o buscado.
         $this->get('/characters?name=Segredo')->assertOk()->assertSee('Nitiin');
+    }
+
+    public function test_former_name_finds_the_character_and_is_reserved_for_six_months(): void
+    {
+        $id = $this->player(1, 'Velho Nome', 50);
+        FormerNames::rename($id, 'Novo Nome', hideOld: false);
+
+        $this->get('/characters?name=velho nome')->assertOk()->assertSee('Novo Nome')->assertSeeInOrder(['Nomes antigos:', 'Velho Nome']);
+        $this->assertSame(95, CharacterCreator::nameError('Velho Nome')[0]);
+
+        // Só maiúsculas diferentes não deixam nome antigo.
+        FormerNames::rename($id, 'NOVO Nome', hideOld: false);
+        $this->assertSame(['Velho Nome'], FormerNames::of($id)->all());
+
+        $this->travel(6)->months();
+        $this->travel(1)->days();
+        $this->get('/characters?name=Velho Nome')->assertSee('não existe');
+        $this->get('/characters?name=Novo Nome')->assertDontSee('Nomes antigos:');
+        $this->assertNull(CharacterCreator::nameError('Velho Nome'));
+
+        // Livre de novo: outro pode usar, e a linha velha sai.
+        $other = $this->player(2, 'Outro Nome', 8);
+        FormerNames::rename($other, 'Velho Nome', hideOld: true);
+        $this->assertSame(['Outro Nome'], DB::connection('canary')->table('player_former_names')->pluck('name')->all());
+        $this->get('/characters?name=Outro Nome')->assertSee('não existe');
+        $this->get('/characters?name=Velho Nome')->assertOk()->assertDontSee('Nomes antigos:');
+        $this->assertSame(95, CharacterCreator::nameError('Outro Nome')[0]);
     }
 
     public function test_title_and_displayed_achievements_chosen_by_owner(): void

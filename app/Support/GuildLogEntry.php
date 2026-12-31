@@ -24,7 +24,7 @@ class GuildLogEntry
             1 => 'flag', 2, 8 => 'user-plus', 3 => 'log-out', 4, 9, 10, 35 => 'user-minus', 5 => 'mail', 6, 7 => 'mail-x',
             11, 12, 41 => 'arrow-up-down', 13 => 'tag', 14, 15, 32, 33, 34 => 'coins', 16 => 'plus', 17, 29, 39 => 'pencil', 18 => 'trash-2', 19 => 'crown',
             20, 21, 24, 28, 36 => 'swords', 22, 23 => 'shield-off', 25 => 'trophy', 26, 27 => 'flag-off', 30 => 'door-open', 31 => 'door-closed',
-            37 => 'hourglass', 38 => 'calendar-plus', 40 => 'calendar-x',
+            37, 42, 43 => 'hourglass', 38 => 'calendar-plus', 40 => 'calendar-x',
             default => 'circle',
         };
     }
@@ -79,6 +79,8 @@ class GuildLogEntry
             39 => __(':who mudou o evento :detail.', $with),
             40 => __(':who cancelou o evento :detail.', $with),
             41 => __(':who foi promovido automaticamente para :detail.', $with),
+            42 => __(':who desligou a promoção automática de :whom.', $with),
+            43 => __(':who ligou a promoção automática de :whom.', $with),
             default => __('Mudança na guilda.'),
         };
     }

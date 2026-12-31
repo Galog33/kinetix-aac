@@ -9,6 +9,7 @@ use App\Models\CharacterOption;
 use App\Support\AccountBadges;
 use App\Support\CanaryData;
 use App\Support\DisplayedAchievements;
+use App\Support\FormerNames;
 use App\Support\GameWorld;
 use App\Support\GuildTables;
 use App\Support\Loyalty;
@@ -26,10 +27,12 @@ class CharacterLookupController extends Controller
             return view('characters.show', ['name' => '', 'character' => null]);
         }
 
-        $player = Player::played()->whereRaw('LOWER(name) = ?', [mb_strtolower($name)])
-            ->where('deletion', 0)
-            ->whereNotIn('name', (array) config('ot.highscores.hidden_names', []))
-            ->first();
+        $visible = fn () => Player::played()->where('deletion', 0)->whereNotIn('name', (array) config('ot.highscores.hidden_names', []));
+        $player = $visible()->whereRaw('LOWER(name) = ?', [mb_strtolower($name)])->first();
+        // Quem trocou de nome ainda é achado pelo antigo por um tempo.
+        if (! $player && ($formerId = FormerNames::playerId($name))) {
+            $player = $visible()->where('id', $formerId)->first();
+        }
         if (! $player) {
             return view('characters.show', ['name' => $name, 'character' => null]);
         }
@@ -74,6 +77,7 @@ class CharacterLookupController extends Controller
         return view('characters.show', [
             'name' => $player->name,
             'character' => $player,
+            'formerNames' => FormerNames::of($player->id),
             'account' => $account,
             'vip' => $vip,
             'title' => $title,

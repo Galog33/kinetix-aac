@@ -159,10 +159,10 @@ class GuildKinetixTest extends TestCase
         $this->actingAs($this->outsider)->get($page)->assertDontSee('Secret council');
         $this->actingAs($this->leader)->get($page)->assertSeeInOrder(['Secret council', 'Só membros', 'Já começou', 'Open hunt']);
 
-        foreach ([37 => 'Officer', 38 => 'Open hunt', 39 => 'Open hunt', 40 => 'Open hunt', 41 => 'Officer'] as $kind => $detail) {
-            $this->own('guild_log', ['id' => $kind, 'guild_id' => 7, 'happened_at' => '2026-12-29 10:00:00', 'kind' => $kind, 'who' => 'Rose Chief', 'detail' => $detail]);
+        foreach ([37 => 'Officer', 38 => 'Open hunt', 39 => 'Open hunt', 40 => 'Open hunt', 41 => 'Officer', 42 => '', 43 => ''] as $kind => $detail) {
+            $this->own('guild_log', ['id' => $kind, 'guild_id' => 7, 'happened_at' => '2026-12-29 10:00:00', 'kind' => $kind, 'who' => 'Rose Chief', 'whom' => $kind > 41 ? 'Rose Bud' : '', 'detail' => $detail]);
         }
-        $this->get(route('guilds.events', 'Rose Guard'))->assertOk()->assertSeeInOrder(['promovido automaticamente para Officer', 'cancelou o evento Open hunt',
+        $this->get(route('guilds.events', 'Rose Guard'))->assertOk()->assertSeeInOrder(['ligou a promoção automática de Rose Bud', 'desligou a promoção automática de Rose Bud', 'promovido automaticamente para Officer', 'cancelou o evento Open hunt',
             'mudou o evento Open hunt', 'anunciou o evento Open hunt', 'mudou a promoção automática do cargo Officer'])->assertDontSee('Mudança na guilda.');
     }
 

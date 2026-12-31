@@ -16,6 +16,7 @@
             <x-table variant="info">
                 <tbody>
                     <tr><th>{{ __('Nome:') }}</th><td>{{ $character->name }}</td></tr>
+                    @if ($formerNames->isNotEmpty())<tr><th>{{ __('Nomes antigos:') }}</th><td>{{ $formerNames->implode(', ') }}</td></tr>@endif
                     @if ($title)<tr><th>{{ __('Título:') }}</th><td>{{ $title }}</td></tr>@endif
                     <tr><th>{{ __('Sexo:') }}</th><td>{{ (int) $character->sex === 0 ? 'Female' : 'Male' }}</td></tr>
                     <tr><th>{{ __('Vocação:') }}</th><td>{{ $character->vocation_name }}</td></tr>

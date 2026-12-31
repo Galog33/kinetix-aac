@@ -18,7 +18,7 @@ class CharacterCreator
     /**
      * Regras do tibia.com para nomes: 2 a 29 letras, só letras e espaço, no máximo 3 palavras, cada palavra
      * começando com maiúscula, sem espaço no começo/fim ou duplo. Não pode estar na lista de nomes proibidos
-     * (painel › Nomes proibidos) nem existir no banco.
+     * (painel › Nomes proibidos), existir no banco nem ter sido trocado há pouco tempo (FormerNames).
      *
      * @return array{0:int,1:string}|null [errorCode do client, mensagem em inglês]
      */
@@ -50,7 +50,7 @@ class CharacterCreator
         if (ForbiddenName::firstMatch($name) !== null) {
             return [96, 'This name is not allowed. Please choose another name!'];
         }
-        if (Player::whereRaw('LOWER(name) = ?', [strtolower($name)])->exists()) {
+        if (Player::whereRaw('LOWER(name) = ?', [strtolower($name)])->exists() || FormerNames::isReserved($name)) {
             return [95, 'This name is already used. Please choose another name!'];
         }
 

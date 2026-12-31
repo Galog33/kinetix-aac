@@ -107,8 +107,8 @@ class SupportActions
             return $error;
         }
 
-        $db->table('players')->where('id', $player->id)->update(['name' => $name]);
-        $db->table('player_namelocks')->where('player_id', $player->id)->delete();
+        $wasLocked = $db->table('player_namelocks')->where('player_id', $player->id)->delete() > 0;
+        FormerNames::rename((int) $player->id, $name, hideOld: $wasLocked);
         self::audit('players.rename', $account, $note, ['from' => $player->name, 'to' => $name], $staff);
 
         return null;

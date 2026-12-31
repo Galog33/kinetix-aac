@@ -8,7 +8,7 @@
 
         <x-alert type="info" class="mb-3">
             <p class="whitespace-pre-line">{{ $requirement->message }}</p>
-            <p class="mt-1 text-[11px]">{{ __('A troca é gratuita. Saia do jogo com o personagem antes de trocar.') }}</p>
+            <p class="mt-1 text-[11px]">{{ __('A troca é gratuita. Saia do jogo com o personagem antes de trocar. O nome antigo fica reservado por 6 meses, também para você.') }}</p>
         </x-alert>
 
         <form method="POST" action="{{ route('account.requirements.rename.update', $requirement) }}" class="space-y-3">
